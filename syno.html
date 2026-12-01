@@ -223,6 +223,9 @@
             --text-main: #1a1a1a; --text-muted: #555555; --text-dim: #777777;
             --grid-line: rgba(0,0,0,0.06); --lib-item-bg: #fafafa; --lib-item-border: #ddd; --tab-bg: #e8e8e8;
         }
+        /* les cartes d'équipement restent sombres (couleur choisie par équipement) : leurs textes gardent des couleurs claires en thème clair */
+        body.light-theme #fixed-legend > div, body.light-theme #fixed-legend .fixed-legend-item { color: #333 !important; text-shadow: none !important; }
+        body.light-theme .node, body.light-theme #legend-box, body.light-theme #ip-box { --text-main: #f2f2f2; --text-muted: #bdbdbd; --text-dim: #9a9a9a; color: #f2f2f2; }
         body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-main); color: var(--text-main); overflow: hidden; display: flex; flex-direction: column; height: 100vh; transition: background-color 0.2s, color 0.2s; }
         
         #top-bar { background: var(--bg-topbar); padding: 5px 15px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; }
@@ -10721,7 +10724,7 @@ var XRED = (function () {
     }
 
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V150',
+        app: 'syno', title: 'SYNO', version: 'V151',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
