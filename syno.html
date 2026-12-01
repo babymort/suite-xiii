@@ -1215,6 +1215,7 @@
             <div class="divider"></div>
             <select id="export-format">
                 <option value="png">Image PNG</option>
+                <option value="pngw">Image PNG — fond blanc</option>
                 <option value="jpg">Image JPEG</option>
                 <option value="pdf">Document PDF</option>
             </select>
@@ -5650,7 +5651,7 @@
             throw last || new Error('Capture impossible');
         }
         async function exportVisual() {
-            const format = document.getElementById('export-format').value; closeCableEditor(); clearSelection();
+            let format = document.getElementById('export-format').value; const white = format === 'pngw'; if (white) format = 'png'; closeCableEditor(); clearSelection(); // fond blanc : mêmes cartes, fond et titre adaptés
             const loader = document.getElementById('export-loader'); loader.style.display = 'flex'; document.body.classList.add('exporting');
             const wsContainer = document.getElementById('workspace-container');
             const originalScrollLeft = wsContainer.scrollLeft; const originalScrollTop = wsContainer.scrollTop; const originalZoom = currentZoom;
@@ -5698,8 +5699,8 @@
             const currentProjName = currentProj ? currentProj.name : "Nouveau";
 
             const headerExp = document.createElement('div');
-            headerExp.innerHTML = `<div style="font-size: 38px; font-weight: bold; letter-spacing: 3px; color: #ffffff;">SYNO XIII - ${currentProjName}</div>` +
-                                  (globalAuthor.trim() !== "" ? `<div style="font-size: 16px; font-style: italic; color: #aaaaaa; margin-top: 6px;">Synoptique fait par ${globalAuthor}</div>` : '') + (window.xiiiProjHtml ? xiiiProjHtml() : '');
+            headerExp.innerHTML = `<div style="font-size: 38px; font-weight: bold; letter-spacing: 3px; color: ${white ? '#111111' : '#ffffff'};">SYNO XIII - ${currentProjName}</div>` +
+                                  (globalAuthor.trim() !== "" ? `<div style="font-size: 16px; font-style: italic; color: ${white ? '#555555' : '#aaaaaa'}; margin-top: 6px;">Synoptique fait par ${globalAuthor}</div>` : '') + (window.xiiiProjHtml ? xiiiProjHtml() : '');
             headerExp.style.position = 'absolute'; 
             headerExp.style.left = (minX + 50) + 'px'; 
             headerExp.style.top = (minY + 30) + 'px';
@@ -5722,7 +5723,7 @@
             await new Promise(r => setTimeout(r, 300));
             
             try {
-                const canvas = await xiiiShot(document.getElementById('workspace'), { scale: 2, backgroundColor: format === 'png' ? null : '#1e1e1e', logging: false, x: minX, y: minY, width: expWidth, height: expHeight });
+                const canvas = await xiiiShot(document.getElementById('workspace'), { scale: 2, backgroundColor: white ? '#ffffff' : format === 'png' ? null : '#1e1e1e', logging: false, x: minX, y: minY, width: expWidth, height: expHeight });
                 const activeTabName = currentProjName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
                 
                 if(format === 'png' || format === 'jpg') {
@@ -10720,7 +10721,7 @@ var XRED = (function () {
     }
 
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V149',
+        app: 'syno', title: 'SYNO', version: 'V150',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
