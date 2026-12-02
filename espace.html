@@ -107,9 +107,30 @@ body.nocrumb #empty{inset:46px 0 0}#empty{position:absolute;inset:72px 0 0;displ
 :root[data-skin=sobrec] #pick button,:root[data-skin=sobrec] #pmenu button{border-radius:8px!important}
 :root[data-skin=sobrec] .ld{background:var(--bg)!important}:root[data-skin=sobrec] .ld b{animation:none!important;background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important}
 :root[data-skin=sobrec] #sdiv{background:linear-gradient(90deg,transparent 5px,var(--line) 5px,var(--line) 7px,transparent 7px)!important}
+/* ---- 🔷 Win 11 : barre d'onglets façon Terminal Windows (onglets sur Mica, onglet actif fondu dans la page) ---- */
+:root[data-skin^=w11]{--tabon:#272727;--bg:#202020;--glass:#202020;--line:rgba(255,255,255,.08);--txt:#ffffff;--dim:#c5c5c5;--acc:#60cdff;--acc2:#60cdff;--flsub:rgba(255,255,255,.06);--flfly:#2c2c2c;--flst:rgba(255,255,255,.08);--flsh:0 8px 16px rgba(0,0,0,.26)}
+:root[data-skin=w11a]{--acc:#f0b378;--acc2:#f0b378}
+:root[data-skin=w11c]{--tabon:#f9f9f9;--bg:#f3f3f3;--glass:#f3f3f3;--line:rgba(0,0,0,.08);--txt:#1a1a1a;--dim:#5d5d5d;--acc:#005fb8;--acc2:#005fb8;--flsub:rgba(0,0,0,.04);--flfly:#f9f9f9;--flst:rgba(0,0,0,.08);--flsh:0 8px 16px rgba(0,0,0,.14)}
+:root[data-skin^=w11] body{font-family:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+:root[data-skin^=w11] *,:root[data-skin^=w11] *::before,:root[data-skin^=w11] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+:root[data-skin^=w11] #bar{background:var(--bg)!important;box-shadow:none!important;border-bottom:0!important}
+:root[data-skin^=w11] #bar::after{display:none!important}
+:root[data-skin^=w11] .t{background-image:none!important;box-shadow:none!important;border-radius:8px 8px 0 0;font-weight:400;color:var(--dim)}
+:root[data-skin^=w11] .t:hover{background:var(--flsub)!important;color:var(--txt)}
+:root[data-skin^=w11] .t.on{background:var(--tabon)!important;color:var(--txt)!important;box-shadow:inset 0 3px 0 var(--pc)!important}
+:root[data-skin^=w11] .t.on::before,:root[data-skin^=w11] .t.on>b::before,:root[data-skin^=w11] .t .gl{display:none!important}
+:root[data-skin^=w11] #home img,:root[data-skin^=w11] .ld img{filter:none!important}
+:root[data-skin^=w11] #proj{border-radius:4px!important;background:transparent!important;border-color:var(--flst)!important;color:var(--txt)!important}
+:root[data-skin^=w11] #proj:hover{background:var(--flsub)!important}
+:root[data-skin^=w11] #proj i,:root[data-skin^=w11] .t i,:root[data-skin^=w11] .t em{box-shadow:none!important}
+:root[data-skin^=w11] #crumb{background:var(--tabon)!important;border-bottom:1px solid var(--line)!important}
+:root[data-skin^=w11] #prev,:root[data-skin^=w11] #pmenu,:root[data-skin^=w11] #pick{background:var(--flfly)!important;border:1px solid var(--flst)!important;box-shadow:var(--flsh)!important;border-radius:8px!important}
+:root[data-skin^=w11] #pick button,:root[data-skin^=w11] #pmenu button{border-radius:4px!important}
+:root[data-skin^=w11] .ld{background:var(--tabon)!important}:root[data-skin^=w11] .ld b{animation:none!important;background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important}
+:root[data-skin^=w11] #sdiv{background:linear-gradient(90deg,transparent 5px,var(--line) 5px,var(--line) 6px,transparent 6px)!important}
 </style><link rel="icon" type="image/png" href="xiii-icon-192.png">
 <script>// thème de la suite (⚙️ › Thème) repris par la barre d'onglets : clair / sombre / Sobre…, mis à jour dès qu'il change dans un outil
-(function(){var SK={w2k:'light',xp:'light',cyber:'dark',rainbow:'dark',mac9:'light',term:'dark',sepia:'light',regie:'dark',soleil:'light',gb:'light',sobre:'dark',sobrec:'light'},R=document.documentElement;
+(function(){var SK={w2k:'light',xp:'light',cyber:'dark',rainbow:'dark',mac9:'light',term:'dark',sepia:'light',regie:'dark',soleil:'light',gb:'light',sobre:'dark',sobrec:'light',w11c:'light',w11:'dark',w11a:'dark'},R=document.documentElement;
 function ap(){var m='';try{m=localStorage.getItem('xiii.theme.mode')||'';if(!m){var h=JSON.parse(localStorage.getItem('hubXIII.prefs')||'{}');m=h.theme==='light'?'light':'dark';}}catch(e){m='dark';}var b=m==='auto'?'':(SK[m]||m);if(b==='light'||b==='dark')R.setAttribute('data-theme',b);else R.removeAttribute('data-theme');if(SK[m])R.setAttribute('data-skin',m);else R.removeAttribute('data-skin');}
 ap();addEventListener('storage',function(e){if(!e.key||e.key==='xiii.theme.mode'||e.key==='hubXIII.prefs')ap();});})();</script>
 </head><body>
@@ -321,4 +342,4 @@ const q = new URLSearchParams(location.search).get('open');
 S.ws = reg().cur || 'main'; if (!reg().list.some(w => w.id === S.ws)) S.ws = 'main'; S.list = S.list.filter(t => !t.pin); S.list.forEach(t => { if (!t.ws || !reg().list.some(w => w.id === t.ws)) t.ws = 'main'; }); S.list.unshift({ id: 'home', url: 'index.html', pin: 1 });
 S.split = S.split || null; S.sw = S.sw || .5;
 if (q && /^[\w-]+\.html([?#].*)?$/.test(q)) { history.replaceState(null, '', location.pathname); open(q); } else show((S.list.find(x => x.id === S.act) || S.list[0]).id);
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "espace";</script><script src="lib/suite-color.js?v=abfbae0698"></script><script src="lib/suite-ctheme.js?v=021d94f6c7"></script><script src="lib/suite-toolcfg.js?v=fd32e11e59"></script><script src="lib/suite-anim.js?v=ef4d6e163a"></script><script src="lib/suite-pident.js?v=01ef4569f2"></script><script src="lib/suite-notif.js?v=ac0dc3fd2e"></script><script src="lib/suite-a11y3.js?v=cf542bcc3b"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-wins.js?v=37f6c4e7c8"></script><script src="lib/suite-legible.js?v=be709ab9ee"></script><!-- SUITE XIII:XEXTRA:END --></body></html>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "espace";</script><script src="lib/suite-color.js?v=abfbae0698"></script><script src="lib/suite-ctheme.js?v=021d94f6c7"></script><script src="lib/suite-toolcfg.js?v=fd32e11e59"></script><script src="lib/suite-anim.js?v=ef4d6e163a"></script><script src="lib/suite-pident.js?v=01ef4569f2"></script><script src="lib/suite-notif.js?v=ac0dc3fd2e"></script><script src="lib/suite-a11y3.js?v=cf542bcc3b"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-wins.js?v=156fc20d62"></script><script src="lib/suite-legible.js?v=be709ab9ee"></script><script src="lib/suite-fluent.js?v=8ca507a7d6"></script><!-- SUITE XIII:XEXTRA:END --></body></html>

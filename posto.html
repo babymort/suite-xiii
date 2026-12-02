@@ -2120,7 +2120,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof CATS === 'undefined') return;
     function apply(S) { if (S.fps && P) P.fps = +S.fps; try { render(); } catch (e) { } }
     XSET.init({
-        app: 'posto', title: 'POSTO', version: 'v1.22',
+        app: 'posto', title: 'POSTO', version: 'v1.23',
         sections: [{ id: 'aff', icon: '🎞️', title: 'Post-production', open: true, desc: 'Retours au timecode → marqueurs EDL pour DaVinci Resolve / Premiere ; étapes → PLANNO.', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'versions', options: [['versions', 'Versions & retours'], ['steps', 'Étapes'], ['deliv', 'Livrables']] }, { k: 'fps', label: 'Images par seconde (timecode)', type: 'select', def: '25', options: [['25', '25'], ['24', '24'], ['30', '30'], ['50', '50']] }] }],
         apply
     });
@@ -2325,7 +2325,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=342774b737"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=ecc2dce8b3"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -2724,7 +2724,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=ad73a898d6"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=dbb62586c7"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -3135,8 +3135,9 @@ XDER.init();
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=409fbb531d"></script>
-<script src="lib/suite-a11y2.js?v=6876dd0406"></script>
+<script src="lib/suite-a11y2.js?v=5b2fe82970"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
+<script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
 <script src="lib/suite-topbar.js?v=9c0d75c997"></script>
 <script src="lib/suite-sectors.js?v=1e583a6ce3"></script>
@@ -3163,8 +3164,9 @@ XDER.init();
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
 <script src="lib/suite-emoji.js?v=39eccf87a9"></script>
-<script src="lib/suite-wins.js?v=37f6c4e7c8"></script>
+<script src="lib/suite-wins.js?v=156fc20d62"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
+<script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

@@ -736,7 +736,8 @@ body.nocams #view-group [data-view=cams], body.nocams #expand-btn, body.nocams .
         </span>
         <div class="divider"></div>
         <span class="btn-group">
-            <button onclick="exportCSV()" title="Exporter le conducteur pour Excel (CSV)"><span class="btn-icon">📋</span><span class="btn-label">Export Excel</span></button>
+            <button onclick="exportXLSX()" title="Exporter le conducteur en classeur Excel mis en page (.xlsx)"><span class="btn-icon">📊</span><span class="btn-label">Export Excel</span></button>
+            <button onclick="exportCSV()" title="Exporter le conducteur en texte brut (CSV, pour un autre logiciel)"><span class="btn-icon">📋</span><span class="btn-label">Export CSV</span></button>
             <button onclick="exportShotsCSV()" title="Exporter le découpage plan par plan (CSV)"><span class="btn-icon">🎞️</span><span class="btn-label">Découpage CSV</span></button>
             <button onclick="exportAsRun()" title="Exporter l'as-run : horaires et durées réels du direct (CSV)"><span class="btn-icon">⏱️</span><span class="btn-label">As-run</span></button>
         </span>
@@ -2306,6 +2307,33 @@ function exportCSV() {
     if (!items().some(it => it.kind === 'item' && it.script && it.script.trim())) keep[22] = false; // texte prompteur : seulement s'il y en a
     const out = rows.map(r => r.filter((v, i) => i >= keep.length || keep[i]));
     saveFile(fileBase('Conducteur') + '.csv', toCSV(out));
+}
+// 📊 Export Excel mis en page (classeur .xlsx : parties teintées, heures et durées calculables, prêt à imprimer) — module commun XXLSX
+function exportXLSX() {
+    if (!window.XXLSX) return exportCSV();
+    const c = compute(); const sec = sectionOf();
+    const H = ['N°', 'Partie', 'Type', 'Titre', 'Début', 'Fin', 'Durée', 'Heure fixe', 'Cumul', 'Back-time', 'Réel', 'Écart réel', 'Statut', 'Réserve', 'Intervenants', 'Caméras', 'Nb plans', 'Découpage', 'Habillage', 'Source', 'Son', 'Lumière', 'Texte prompteur', 'Notes'];
+    const T = ['int', 'text', 'text', 'text', 'time', 'time', 'hdur', 'time', 'hdur', 'time', 'hdur', 'text', 'text', 'text', 'text', 'text', 'int', 'text', 'text', 'text', 'text', 'text', 'text', 'text'];
+    const W = [6, 16, 22, 36, 10, 10, 9, 10, 9, 10, 9, 9, 13, 8, 26, 14, 8, 30, 30, 18, 22, 22, 36, 34];
+    const MAP = ['num', '', 'type', 'title', 'time', 'time', 'dur', 'time', 'cumul', 'back', 'real', 'real', 'status', '', 'talents', 'cams', 'decoup', 'decoup', 'gfx', 'source', 'audio', 'light', '', 'notes'];
+    const vis = new Set(visCols().map(x => x[0])), keep = MAP.map((k, i) => !k || vis.has(k));
+    keep[1] = false; // la partie est déjà donnée par les lignes de partie
+    if (!items().some(it => it.kind === 'item' && it.script && it.script.trim())) keep[22] = false;
+    if (!items().some(it => it.kind === 'item' && it.reserve)) keep[13] = false;
+    const K = a => a.filter((v, i) => keep[i]);
+    const rows = [];
+    items().forEach(it => {
+        if (it.kind === 'header') { const sc = c.sections[it.id] || {}; const n = items().filter(x => x.kind === 'item' && sec[x.id] === sec[it.id]).length;
+            rows.push({ section: it.title.toUpperCase(), color: it.color, info: [fmtClock(sc.start), n + ' élément' + (n > 1 ? 's' : ''), fmtDur(sc.dur, true)].filter(Boolean).join('  ·  ') }); return; }
+        const r = c.rows[it.id], a = tab().asrun[it.id], src = sourceById(it.source);
+        rows.push({ color: typeOf(it.type).col, cells: K([r.num, sec[it.id], typeOf(it.type).name, it.title, fmtClock(r.start), fmtClock(r.end), fmtDur(it.dur, true), it.hard, r.counted ? fmtDur(r.cumul, true) : '', r.back != null ? fmtClock(r.back) : '', a ? fmtDur(a.dur, true) : '', a ? fmtGap(a.dur - it.dur) : '', STATUS[it.status][0], it.reserve ? 'oui' : '',
+            it.talents.map(talentById).filter(Boolean).map(t => t.name).join(', '), itemCams(it).map(camLabel).join(' '), it.shots.length || '', shotsText(it),
+            it.gfx.map(g => g.kind + ' : ' + g.text + (g.at ? ' (' + g.at + ')' : '')).join('\n'), src ? src.code + ' — ' + src.name : '', it.audio, it.light, it.script, it.notes]) });
+    });
+    const cols = K(H.map((h, i) => ({ header: h, type: T[i], width: W[i], wrap: W[i] >= 22 })));
+    const tot = K(['', '', 'TOTAL', '', fmtClock(c.start), fmtClock(c.end), fmtDur(c.total, true), '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+    XXLSX.save(fileBase('Conducteur'), { title: 'CONDUCO XIII', project: P.name || 'Émission', subtitle: tab().name + '  ·  cible ' + fmtDur(tab().target, true) + '  ·  écart ' + fmtGap(c.gap),
+        sheets: [{ name: 'Conducteur', columns: cols, rows, totals: tot }] }).catch(() => { });
 }
 function exportShotsCSV() {
     const c = compute(); const rows = [['N° élément', 'Élément', 'Plan n°', 'Caméra', 'Poste', 'Cadreur', 'Valeur de plan', 'Mouvement', 'Description', 'Top / repère', 'Heure', 'Durée', 'Durée auto']];
@@ -5033,7 +5061,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'conduco', title: 'CONDUCO', version: 'v54',
+        app: 'conduco', title: 'CONDUCO', version: 'v55',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; zoom/horloge alignés à gauche du nouveau ⚙️ (hors badge Netlify) ; panneau de propriétés raccourci ; ⚙️ absent du Direct
@@ -5304,7 +5332,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=342774b737"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=ecc2dce8b3"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -5703,7 +5731,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=ad73a898d6"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=dbb62586c7"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -6063,8 +6091,9 @@ XLIVEED.init();
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=409fbb531d"></script>
-<script src="lib/suite-a11y2.js?v=6876dd0406"></script>
+<script src="lib/suite-a11y2.js?v=5b2fe82970"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
+<script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
 <script src="lib/suite-topbar.js?v=9c0d75c997"></script>
 <script src="lib/suite-sectors.js?v=1e583a6ce3"></script>
@@ -6092,6 +6121,7 @@ XLIVEED.init();
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
 <script src="lib/suite-emoji.js?v=39eccf87a9"></script>
-<script src="lib/suite-wins.js?v=37f6c4e7c8"></script>
+<script src="lib/suite-wins.js?v=156fc20d62"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
+<script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
 <!-- SUITE XIII:EXTRA:END -->
