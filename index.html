@@ -1289,7 +1289,8 @@ var XRED = (function () {
         if (seen && seen.ver === XNOTES.ver) return;
         const known = new Set((seen && seen.k) || []), fresh = XNOTES.items.filter(x => !known.has(x.k)), L = (fresh.length ? fresh : XNOTES.items).slice().reverse(), first = !seen;
         const mark = () => { try { localStorage.setItem('xiii.news.seen', JSON.stringify({ ver: XNOTES.ver, k: XNOTES.items.map(x => x.k) })); } catch (e) { } };
-        if (document.querySelector('#xs-ov,#xpj-ov,.modal-overlay[style*="flex"]')) { setTimeout(news, 3000); return; }
+        if (first) { mark(); return; } // saison 7 : une nouvelle personne n'a pas besoin des notes de version (la visite guidée suffit)
+        if (document.querySelector('#xs-ov,#xpj-ov,.modal-overlay[style*="flex"],#xt-root,#xmd-ov')) { setTimeout(news, 3000); return; } // une seule aide à la fois
         const E = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const o = document.createElement('div'); o.id = 'xnw-ov';
         o.innerHTML = '<div class="xnw" role="dialog" aria-label="Quoi de neuf"><div class="xnw-h"><span>📰</span><div><b>Quoi de neuf dans SUITE XIII</b><small>' + (first ? 'Les nouveautés de la ' + E(L[0].s) : L.length + ' nouveauté' + (L.length > 1 ? 's' : '') + ' depuis votre dernière visite') + '</small></div><button data-x aria-label="Fermer">✕</button></div>' +
@@ -2565,7 +2566,7 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
 <script src="lib/suite-emoji.js?v=39eccf87a9"></script>
-<script src="lib/suite-wins.js?v=156fc20d62"></script>
+<script src="lib/suite-wins.js?v=39cabd91f1"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
 <!-- SUITE XIII:EXTRA:END -->
