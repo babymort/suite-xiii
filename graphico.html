@@ -5924,7 +5924,7 @@ var XRED = (function () {
         const L = _al(type); const f = XSET.val('font'); if (L && f && /^(text|ticker|timer)$/.test(type) && L.font !== f) { L.font = f; try { touch(); renderProps(); } catch (e) { } } return L;
     };
     XSET.init({
-        app: 'graphico', title: 'GRAPHICO', version: 'v2.28',
+        app: 'graphico', title: 'GRAPHICO', version: 'v2.29',
         css: '#content{padding-bottom:70px}.gx-tl{margin-bottom:2px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -6790,6 +6790,7 @@ XVIT.init();
 <script src="lib/suite-wins.js?v=39cabd91f1"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
+<script src="lib/suite-guides.js?v=faa1351d54"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

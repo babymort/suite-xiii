@@ -5614,7 +5614,7 @@ var XRED = (function () {
     // ---------- paramètres ----------
     const cvf = (k, label, ph, hint) => ({ k: 'cv_' + k, label, hint, type: 'text', def: '', placeholder: ph });
     XSET.init({
-        app: 'dossier', title: 'DOSSIER', version: 'v48',
+        app: 'dossier', title: 'DOSSIER', version: 'v49',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         // écran peu haut : l'aperçu collant de la page de garde (≈ 500 px) dépassait sous le badge Netlify et cachait « Générer »
         css: '@media (max-height: 900px) { .cover-prev { position: static; } }',
@@ -6543,6 +6543,7 @@ XSLIDES.hook();
 <script src="lib/suite-wins.js?v=39cabd91f1"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
+<script src="lib/suite-guides.js?v=faa1351d54"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

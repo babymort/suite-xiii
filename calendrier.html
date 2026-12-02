@@ -1328,7 +1328,7 @@ var XRED = (function () {
 // CALENDRIER XIII — ⚙️ Paramètres
 (function () {
     if (typeof XSET === 'undefined' || typeof events !== 'function') return;
-    XSET.init({ app: 'calendrier', title: 'PLANNO', version: 'v1.29', theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
+    XSET.init({ app: 'calendrier', title: 'PLANNO', version: 'v1.30', theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         help: [{ icon: '🗓️', label: 'Comment ça marche ?', sub: 'Toutes les dates, export .ics', run: () => alert('PLANNO XIII rassemble les dates de tous les outils : tâches PLANNO, journées de tournage CALL SHEETO, directs CONDUCO, repérages REPERO, réservations et révisions MATOS, factures et échéances DEVISO, versions et livraisons POSTO, contrats et expirations de droits RESSOURCO, dates limites de candidature DOSSIER. Export .ics pour votre agenda. Raccourcis : 1 mois, 2 liste, ← →.') }],
         sections: [], apply() { } });
 })();
@@ -2054,6 +2054,7 @@ XVIT.init();
 <script src="lib/suite-wins.js?v=39cabd91f1"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
+<script src="lib/suite-guides.js?v=faa1351d54"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

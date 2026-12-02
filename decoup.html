@@ -4967,7 +4967,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.38',
+        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.39',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; ⚙️ absent de la lecture plein écran
@@ -5810,4 +5810,5 @@ XVIT.init();
 <script src="lib/suite-wins.js?v=39cabd91f1"></script>
 <script src="lib/suite-legible.js?v=be709ab9ee"></script>
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
+<script src="lib/suite-guides.js?v=faa1351d54"></script>
 <!-- SUITE XIII:EXTRA:END -->
