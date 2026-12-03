@@ -4,6 +4,7 @@
 //  • le bouton rond « + » se cache tant que l'écran est vide (les vrais boutons sont déjà là, il les chevauchait) ;
 //  • cibles tactiles : 44 px de haut minimum pour les boutons et champs ;
 //  • petits textes à 12-13 px minimum, libellés de champs en casse normale (seuls les titres de partie restent en capitales) ;
+//  • une seule formule courte pour « passer le projet du bureau au téléphone » ;
 //  • titres d'outil longs : taille réduite plutôt que coupés (« STORYBOARDO … »).
 // =====================================================================
 (function () {
@@ -18,4 +19,14 @@
         '.tile small,.b-key span,.b-sum span,.tbl th,.b-tab th,.d-pill-mine{font-size:12px!important}' +
         '.m-title b{font-size:clamp(13px,4.2vw,16px)!important;letter-spacing:.03em!important}';
     const st = document.createElement('style'); st.id = 'xmpolish'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
+    // Une seule formule pour expliquer le passage bureau → téléphone (l'audit en trouvait trois, longues, selon l'outil)
+    const one = () => { const t = ((document.querySelector('.m-title b') || {}).textContent || '').replace(/\s*XIII\s*$/, '').trim() || 'l\'outil';
+        return 'Sur l\'ordinateur, dans ' + t + ', touchez <b>📱 Mobile</b> puis scannez le QR code. Vous pouvez aussi ouvrir ici le lien ou le fichier reçu.'; };
+    const RX = /Envoyer vers le mobile|touchez[^.]{0,40}Mobile/;
+    function unify() {
+        document.querySelectorAll('p,.m-hint,ol,small').forEach(e => { if (e.dataset.xone || e.closest('.m-empty') || !RX.test(e.textContent) || e.textContent.length > 400 || e.querySelector('button,input')) return;
+            const html = one(); if (e.tagName === 'OL') { const p = document.createElement('p'); p.className = 'm-hint'; p.dataset.xone = 1; p.innerHTML = html; e.replaceWith(p); } else { e.dataset.xone = 1; e.innerHTML = html; } });
+    }
+    const go = () => { unify(); new MutationObserver(() => { clearTimeout(go.t); go.t = setTimeout(unify, 120); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
