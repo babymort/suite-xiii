@@ -2277,7 +2277,7 @@ var XRED = (function () {
 // IMPORT XIII — ⚙️ Paramètres
 (function () {
     if (typeof XSET === 'undefined' || typeof records !== 'function') return;
-    XSET.init({ app: 'importo', title: 'IMPORT', version: 'v1.24', theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
+    XSET.init({ app: 'importo', title: 'IMPORT', version: 'v1.25', theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         help: [{ icon: '📥', label: 'Comment ça marche ?', sub: 'Excel, CSV, PDF, StudioBinder, Movie Magic', run: () => alert('IMPORT XIII lit vos fichiers Excel, CSV, PDF, les copier-coller de Google Sheets et les exports StudioBinder / Movie Magic, reconnaît personnes, matériel ou dépouillement, puis les envoie vers l\'annuaire, CASTO, PACKINGO, DEVISO, le CATALOGUE ou PLANNO.') }],
         sections: [], apply() { } });
 })();
@@ -9026,6 +9026,8 @@ const xmTypeCards = (cur, sel) => XM_TYPES.map(t => '<button class="t' + (t === 
 function xmPick(tool) {
     tool = tool || XM_TOOL; const f = xmFiche() || {}, cur = xmTypeOfFiche(f); let sel = cur || 'live';
     const has = xmHas(tool), bak = xmJ('xiii.models.bak.' + tool, null), orig = window.__xmOrigExample;
+    // saison 7 · exemple en un clic : depuis l'écran « Pour commencer », un projet dont le type est connu et un outil vide reçoivent l'exemple directement
+    if (window.__xmQuick && cur && !has) { window.__xmQuick = 0; xmApply(tool, cur, true).then(() => { try { (window.XM && XM.toast ? XM.toast : console.log)('Exemple « ' + XMP[cur].label + ' » chargé. Autre type : bouton Exemples types.'); } catch (e) { } }).catch(err => { console.error(err); xmPick(tool); }); return; }
     const o = xmModal('<h3><span>📐 Exemple type — ' + xmEsc((XM_NAMES[tool] || tool).replace(/^\S+\s/, '')) + '</span><button data-x>✕</button></h3><p class="d">Un exemple complet et réaliste, construit pour le type de projet choisi' + (f.title || f.debut || f.lieu ? ', <b>calé sur votre projet</b> (' + xmEsc([f.title, f.debut && ('dès le ' + f.debut), f.lieu].filter(Boolean).join(' · ')) + ')' : '') + '. La même équipe, les mêmes lieux et les mêmes dates se retrouvent dans tous les outils.</p>' +
         '<div class="g">' + xmTypeCards(cur, sel) + '</div>' + (has ? '<div class="w">⚠️ L’outil contient déjà des données : elles seront remplacées. Une copie est gardée (↩️ Restaurer mes données).</div>' : '') +
         '<div class="a">' + (bak ? '<button data-bak>↩️ Restaurer mes données</button>' : '') + (orig ? '<button data-orig>Exemple d’origine</button>' : '') + '<button data-all>🧩 Pré-remplir tous les outils…</button><button class="p" data-go>📐 Charger l’exemple</button></div>');
@@ -9728,7 +9730,7 @@ XVIT.init();
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=c096ae824f"></script>
+<script src="lib/suite-empty.js?v=b52199d217"></script>
 <script src="lib/suite-dock.js?v=3f9857e3b8"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
