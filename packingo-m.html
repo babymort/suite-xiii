@@ -671,9 +671,7 @@ function render(flash) {
     if (flash) { const el = $('#row-' + flash); if (el) el.classList.add('pk-flash'); }
 }
 function vHome() {
-    return `<div class="m-card"><h3>📦 Aucune liste de colisage sur ce téléphone</h3><p style="margin:0 0 6px;color:var(--text-muted)">Emportez-la depuis l'ordinateur :</p>
-      <ol class="pk-steps"><li>Dans PACKINGO XIII (bureau), touchez le bouton <b>📱</b> de la barre d'outils.</li><li><b>Scannez le QR code</b> avec l'appareil photo du téléphone, ou envoyez-vous le lien / le fichier.</li>
-      <li>Pointez le matériel à la <b>sortie</b> et au <b>retour</b>, puis « Renvoyer au bureau ».</li></ol></div>
+    return `<div class="m-card"><h3>📦 Aucune liste de colisage sur ce téléphone</h3><p class="m-hint" style="margin:0 0 6px">Sur l'ordinateur, dans PACKINGO, touchez <b>📱 Mobile</b> puis scannez le QR code. Vous pouvez aussi ouvrir ici le lien ou le fichier reçu.</p><p class="m-hint" style="margin:0">Pointez le matériel à la sortie et au retour, puis « Renvoyer au bureau ».</p></div>
       <div class="m-actions"><button class="m-btn primary" data-act="homeLink">🔗 Coller un lien</button><button class="m-btn" data-act="homeFile">📂 Importer un fichier</button></div>
       <div class="m-actions"><button class="m-btn" data-act="example">📐 Essayer avec un exemple</button><button class="m-btn" data-act="newProj">✨ Nouveau</button></div>
       <p class="m-hint" style="text-align:center;margin-top:18px">Tout reste dans le téléphone : rien n'est envoyé sur Internet.<br>Fonctionne hors ligne.</p><p class="m-credit">Application développée par Matthieu Lamotte</p>`;
