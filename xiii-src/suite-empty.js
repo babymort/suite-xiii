@@ -43,7 +43,7 @@
         const keys = Object.keys(act); if (keys.length < 2) return;
         const t = document.createElement('div'); t.className = 'xem-trio'; t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Pour commencer');
         t.innerHTML = '<div class="xem-h">Pour commencer</div>' + ['ex', 'imp', 'zero'].filter(k => act[k]).map(k => '<button type="button" data-k="' + k + '" title="' + lab(act[k]).replace(/"/g, '') + '"><span class="i">' + TILE[k][0] + '</span><b>' + TILE[k][1] + '</b><small>' + (sub(act[k]) || TILE[k][2]).replace(/[<>&]/g, '') + '</small></button>').join('');
-        t.querySelectorAll('button').forEach(x => x.onclick = () => act[x.dataset.k].click());
+        t.querySelectorAll('button').forEach(x => x.onclick = () => { if (x.dataset.k === 'ex') { window.__xmQuick = 1; setTimeout(() => { window.__xmQuick = 0; }, 1500); } act[x.dataset.k].click(); });
         // place : après le titre et le texte d'introduction de l'écran, avant les boutons d'origine
         const firstBtn = [...card.querySelectorAll('button')].find(b => !b.closest('.xem-trio') && card.contains(b)); let at = firstBtn; while (at && at.parentElement !== card) at = at.parentElement;
         if (at) card.insertBefore(t, at); else card.appendChild(t);
