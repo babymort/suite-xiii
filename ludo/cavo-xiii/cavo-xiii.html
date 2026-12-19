@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.5';
+const VERSION = '9.6';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -17600,6 +17600,109 @@ const opt95Maj = () => typeof BOOK !== 'undefined' && BOOK.prevOn && G.opts.livr
   if (Input.pressed('left') || Input.pressed('right')) { if (G.menu === 1 || G.menu === 2) return _uo.apply(this, arguments); return changer(); }
   if (Input.pressed('confirm') || Input.pressed('back')) return _uo.apply(this, arguments);
 }; }
+
+// ====================================================================
+// v9.6 : bilan 9.3 (suite)
+// - Contrats : proposés dès l'arrivée sur l'étage (bandeau), avec une clause de pénalité
+//   affichée avant de signer ; un contrat rompu applique sa pénalité
+// - L'Armurerie : une salle de service où l'armurière échange ton style d'arme
+//   (trois armes au choix, gratuites ; les armes débloquées seulement)
+// ====================================================================
+// ---------- contrats : pénalités ----------
+const PENALITES = [
+  { id: 'dette', txt: 'tu perds la moitié de tes pièces', now: p => { p.coins = Math.floor(p.coins / 2); } },
+  { id: 'encre', txt: 'dégâts −15 % pendant l’étage suivant', etage: true, mods: { dmgMul: 0.85 } },
+  { id: 'sceau', txt: 'tu perds un cœur (jamais le dernier)', now: p => { p.hp = Math.max(1, p.hp - 2); } },
+  { id: 'lenteur', txt: 'vitesse −10 % pendant l’étage suivant', etage: true, mods: { speed: -0.1 } },
+];
+const penalDef = c => c && PENALITES.find(o => o.id === c.pen);
+// chaque contrat tiré reçoit sa pénalité (déterministe par graine et étage)
+onHook('floor', () => {
+  const run = G.run, c = run && run.contrat; if (!c) return;
+  c.pen = subRng(run.seed, 'penalite', run.floor).pick(PENALITES).id;
+  // le notaire s'annonce dès l'arrivée
+  const d = contratDef(); if (d && !G.bossIntro) G.hint = { txt: 'Le notaire propose un contrat : ' + d.txt + '. Récompense : ' + d.prix + '. Pénalité : ' + penalDef(c).txt + '.', t: 6 };
+});
+{ const _nq = npcQuestion; npcQuestion = function (n) {
+  if (n.id !== 'notaire') return _nq.apply(this, arguments);
+  const c = G.run.contrat, d = contratDef(), pd = penalDef(c);
+  return c && d && c.etat === 'offre' ? 'Signer : « ' + d.txt + ' » contre ' + d.prix + ' ?' + (pd ? ' En cas d’échec, ' + pd.txt + '.' : '') : null;
+}; }
+{ const _cf = contratFin; contratFin = function (ok, o) {
+  const run = G.run, c = run && run.contrat, was = c && c.etat === 'actif';
+  const r = _cf.apply(this, arguments);
+  if (was && !ok) { const pd = penalDef(c), p = run.player; if (pd && p) {
+    if (pd.now) pd.now(p);
+    if (pd.etage) run.penal = { id: pd.id, floor: run.floor + 1 };
+    recalcStats(p); G.banner = { title: 'Contrat rompu', col: '#e0607a', sub: 'Pénalité : ' + pd.txt, t: 3.5 };
+  } }
+  return r;
+}; }
+const penalActive = run => run && run.penal && run.penal.floor === run.floor ? PENALITES.find(o => o.id === run.penal.id) : null;
+{ const _sm = synergyMods; synergyMods = function (p) {
+  const out = _sm.apply(this, arguments), run = G.run, pd = run && run.player === p && penalActive(run);
+  if (pd) out.push(['penalite:' + pd.id, pd.mods]); return out;
+}; }
+onHook('floor', () => { const run = G.run; if (run && run.player) recalcStats(run.player); });
+onHook('renderAfter', x0 => {
+  const run = G.run, pd = penalActive(run); if (!pd || G.state !== 'play') return;
+  const y = 52 + (run.corr ? 7 : 0) + (run.grace ? 7 : 0) + (run.contrat && run.contrat.etat === 'actif' ? 7 : 0);
+  drawText(edgeL(x0), 'PÉNALITÉ : ' + (pd.id === 'encre' ? 'DÉG −15 %' : 'VIT −10 %'), 4, y, '#e0607a', 1, 'left');
+});
+// ---------- l'Armurerie ----------
+Object.assign(ROOM_ICONS, { armurerie: '#b6cbcf' });
+Object.assign(ROOM_BANNERS, { armurerie: { title: 'L’armurerie', col: '#b6cbcf', sub: 'Parle à l’armurière : change de style d’arme' } });
+Object.assign(NPCS, { armuriere: ['L’armurière', 'knight_m', 160] });
+const ARME_ICONE96 = { larmes: 'w_knife', faux: 'w_double_axe', rayon: 'w_red_magic_staff', orbes: 'w_green_magic_staff', chaine: 'w_hammer', tourelle: 'w_big_hammer', arc: 'w_spear',
+  boomerang: 'w_cleaver', lancebombes: 'w_waraxe', dagues: 'w_knife', bouclier: 'w_knight_sword', canon: 'w_big_hammer', essaim: 'w_green_magic_staff', pinceau: 'w_red_gem_sword', cartes: 'w_golden_sword', musique: 'w_rusty_sword' };
+function armesDispo96() { return ['larmes', ...ARMES86.filter(([w, need]) => WEAPONS[w] && unlocked(need)).map(([w]) => w)]; }
+// une salle normale en cul-de-sac devient l'armurerie (dès l'étage 2, environ un étage sur deux)
+onHook('floor', () => {
+  const run = G.run; if (!run || run.mode !== 'normal' || run.floor < 2 || !unlocked('armes1')) return;
+  const rng = subRng(run.seed, 'armurerie', run.floor); if (!rng.chance(0.5)) return;
+  const L = [...run.rooms.values()].filter(r => r.type === 'normal' && !bigRoom(r) && Object.keys(r.doors).length === 1 && !r.visited);
+  if (!L.length) return;
+  const r = rng.pick(L); r.type = 'armurerie'; r.spawns = []; r.cleared = true; r.tiles.fill(T_FLOOR);
+  const offre = rng.shuffle(armesDispo96().filter(w => w !== run.weapon)).slice(0, 3);
+  r.npc = { id: 'armuriere', x: CX, y: CY - 14, cd: 0, bang: true, offre, k: 0 };
+});
+function armeChoisie96(n) { return n.offre && n.offre.length ? n.offre[n.k % n.offre.length] : null; }
+{ const _nq = npcQuestion; npcQuestion = function (n) {
+  if (n.id !== 'armuriere') return _nq.apply(this, arguments);
+  const w = armeChoisie96(n); if (!w) return null;
+  return 'Prendre ' + WEAPONS[w].name.toLowerCase() + ' (' + WEAPONS[w].desc.toLowerCase() + ') ? (NON : le râtelier suivant)';
+}; }
+{ const _na = npcAsk; npcAsk = function (n) {
+  if (n.id !== 'armuriere') return _na.apply(this, arguments);
+  const w = armeChoisie96(n); if (!w) return npcSay('armuriere', 'Je n’ai rien de mieux pour toi.');
+  askConfirm(NPCS.armuriere[0], npcQuestion(n), () => npcTalk(n), () => { n.k++; SFX.play('menu'); });
+  G.npcAsk.n = n;
+}; }
+{ const _nt = npcTalk; npcTalk = function (n) {
+  if (n.id !== 'armuriere') return _nt.apply(this, arguments);
+  const run = G.run, p = G.p, w = armeChoisie96(n); if (!w) return npcSay('armuriere', 'Je n’ai rien de mieux pour toi.');
+  const ancienne = run.weapon; run.weapon = w; run.tours = []; run.orb = null; run.lash = null; recalcStats(p);
+  n.offre[n.k % n.offre.length] = ancienne;   // ton ancienne arme reste au râtelier
+  SFX.play('unlock'); puff(n.x, n.y, 10); run.armesChangees = (run.armesChangees || 0) + 1;
+  G.hint = { txt: 'Arme principale : ' + WEAPONS[w].name + ' — ' + WEAPONS[w].desc, t: 4 };
+  return npcSay('armuriere', 'Bonne prise. ' + WEAPONS[w].name + ' en main.');
+}; }
+// les trois râteliers : l'arme proposée brille
+onHook('renderAfter', x => {
+  const run = G.run, r = run && run.room, n = r && r.npc; if (!r || r.type !== 'armurerie' || !n || !n.offre || !['play', 'pause'].includes(G.state)) return;
+  inWorld(x, () => n.offre.forEach((w, i) => {
+    const X = CX - 40 + i * 40, Y = CY + 22, on = i === n.k % n.offre.length;
+    x.fillStyle = '#3a2420'; x.fillRect(X - 9, Y - 2, 18, 4); x.fillStyle = '#5d3a2a'; x.fillRect(X - 8, Y - 1, 16, 2);
+    x.fillStyle = '#222222'; x.fillRect(X - 7, Y - 22, 2, 21); x.fillRect(X + 5, Y - 22, 2, 21);
+    const s = uiSpr(ARME_ICONE96[w] || 'w_knife'); if (s) { if (!on) x.globalAlpha = 0.6; x.drawImage(s, Math.round(X - s.width / 2), Math.round(Y - 4 - s.height)); x.globalAlpha = 1; }
+    if (on) { const b = Math.round(Math.sin(G.t * 5) * 1); x.fillStyle = '#f0b429'; x.fillRect(X - 1, Y - 30 + b, 2, 2); }
+    drawText(x, WEAPONS[w].name.toUpperCase(), X, Y + 4, on ? C.amber : C.muted, 1, 'center');
+  }));
+});
+// le livre des mécaniques
+TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
+  { title: 'L’armurerie', lock: 'armes1', text: ['Dès l’étage 2, une salle sur deux étages : l’armurerie.', 'L’armurière propose trois styles d’arme. OUI pour prendre, NON pour voir le suivant. Ton ancienne arme reste au râtelier.'] },
+  { title: 'Pénalités de contrat', lock: 'contrats1', text: ['Chaque contrat annonce sa pénalité avant la signature.', 'Rompu, il coûte : la moitié des pièces, un cœur, ou des dégâts et de la vitesse en moins pendant l’étage suivant.'] });
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
