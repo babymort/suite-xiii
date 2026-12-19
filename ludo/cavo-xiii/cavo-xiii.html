@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.6';
+const VERSION = '9.7';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -9888,7 +9888,7 @@ function drawAch(ctx) {
 
 // ---------- menus ----------
 const MENUS = {
-  title: () => [...(hasSave() ? [TS() > 1 && textWidth('CONTINUER · ' + saveInfo(), 2) > W - 30 ? 'CONTINUER' : 'CONTINUER · ' + saveInfo()] : []), 'NOUVELLE PARTIE', 'PROGRESSION', (dailyStreak() ? 'GRAINE DU JOUR · SÉRIE ' + dailyStreak() : 'GRAINE DU JOUR'), 'AUTRES MODES', 'OPTIONS', 'CRÉDITS', ...(appBureau() ? ['QUITTER'] : Input.isTouch ? [] : ['JEU POUR WINDOWS'])],
+  title: () => [...(hasSave() ? [TS() > 1 && textWidth('CONTINUER · ' + saveInfo(), 2) > W - 30 ? 'CONTINUER' : 'CONTINUER · ' + saveInfo()] : []), 'NOUVELLE PARTIE', 'PROGRESSION', (dailyStreak() ? 'GRAINE DU JOUR · SÉRIE ' + dailyStreak() : 'GRAINE DU JOUR'), 'AUTRES MODES', 'OPTIONS', 'CRÉDITS', ...(appBureau() ? ['QUITTER'] : appAndroid() ? [] : Input.isTouch ? (/Android/i.test(navigator.userAgent || '') ? ['JEU POUR ANDROID'] : []) : ['JEU POUR WINDOWS'])],
   // v6.2 : variantes de partie [déblocage, libellé, palier, identifiant]
   modes: () => G.subVar ? VARIANTES_PARTIE.map(v => unlocked(v[0]) ? v[1] : v[1] + ' (PALIER ' + v[2] + ')').concat(['RETOUR']) : ['MODE AVIDITÉ', 'DÉFIS', 'GRAINE PERSONNALISÉE', 'THIS IS MY GAME !', 'TUTORIEL', 'COOP LOCALE (2 JOUEURS)', unlocked('bossRush') ? 'MODE BOSS RUSH' : 'BOSS RUSH (PALIER 4)', unlocked('arene') ? 'MODE ARÈNE' : 'ARÈNE (PALIER 4)', 'VARIANTES DE PARTIE', 'RETOUR'],
   pause: () => ['REPRENDRE', TS() > 1 ? 'RECOMMENCER' : 'RECOMMENCER (MÊME GRAINE)', 'NOUVELLE PARTIE', 'OPTIONS', 'SAUVER ET QUITTER', 'MESSAGES'],
@@ -9923,6 +9923,7 @@ function updateMenus() {
     if (pick === 1) { G.state = 'progress'; G.progTab = 0; G.progSel = 0; }
     if (pick === 4) { G.optFrom = 'title'; G.state = 'options'; G.menu = 0; }
     if (pick === 5) openCredits('title');
+    if (pick === 6 && !appBureau() && !appAndroid() && Input.isTouch && /Android/i.test(navigator.userAgent || '')) { SFX.play('menu'); try { window.open(MAJ_APK, '_blank', 'noopener'); } catch (e) { logErr('apk', e); } G.toast = { txt: 'TÉLÉCHARGEMENT DU JEU POUR ANDROID (APK)', t: 4 }; }
     if (pick === 6 && !appBureau() && !Input.isTouch) { SFX.play('menu'); try { window.open(MAJ_INSTALLATEUR, '_blank', 'noopener'); } catch (e) { logErr('installateur', e); } G.toast = { txt: 'TÉLÉCHARGEMENT DE L’INSTALLATEUR WINDOWS', t: 4 }; }
     if (pick === 6 && appBureau()) { try { saveStats(); } catch (e) { logErr('quitter', e); } window.close(); }
   } else if (G.state === 'modes') {
@@ -10608,6 +10609,7 @@ onHook('kill', (e, had) => { if (had && e.boss && !e.fromBoss) heroTrialCheck();
 // Une application de bureau plus ancienne garde son dépôt (babymort/cavo-xiii, à la racine) : on suit ce que dit le pont.
 const MAJ_API = 'https://api.github.com';
 let MAJ_DEPOT = 'babymort/suite-xiii', MAJ_DOSSIER = 'ludo/cavo-xiii/';
+const MAJ_APK = 'https://github.com/babymort/suite-xiii/raw/cavo-installables/CAVO-XIII.apk';
 const MAJ_INSTALLATEUR = 'https://github.com/babymort/suite-xiii/raw/cavo-installables/CAVO-XIII-Installation.exe';
 const MAJ = { info: null, res: null, st: '', msg: '', col: null, faite: null, scroll: 0, busy: false };
 function majPrefs() { try { return Object.assign({ canal: 'main', auto: false }, JSON.parse(localStorage.getItem('cavo-xiii-maj') || '{}')); } catch (e) { return { canal: 'main', auto: false }; } }
@@ -17703,6 +17705,30 @@ onHook('renderAfter', x => {
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
   { title: 'L’armurerie', lock: 'armes1', text: ['Dès l’étage 2, une salle sur deux étages : l’armurerie.', 'L’armurière propose trois styles d’arme. OUI pour prendre, NON pour voir le suivant. Ton ancienne arme reste au râtelier.'] },
   { title: 'Pénalités de contrat', lock: 'contrats1', text: ['Chaque contrat annonce sa pénalité avant la signature.', 'Rompu, il coûte : la moitié des pièces, un cœur, ou des dégâts et de la vitesse en moins pendant l’étage suivant.'] });
+
+// ====================================================================
+// v9.7 : CAVO XIII pour Android (APK, dossier android/)
+// L'appli expose CavoAndroid (Java) ; on en fait le même pont de mises à jour que
+// l'appli de bureau (window.cavoMaj) : le jeu télécharge la nouvelle version depuis
+// le dépôt de la Suite XIII, l'appli l'enregistre et la charge au prochain lancement.
+// ====================================================================
+function appAndroid() { return /CavoXIII-Android/i.test(navigator.userAgent || ''); }
+if (typeof window !== 'undefined' && window.CavoAndroid && !window.cavoMaj) {
+  const A = window.CavoAndroid, API = 'https://api.github.com';
+  window.cavoMaj = {
+    info: async () => JSON.parse(A.info()),
+    get: async chemin => { try { const r = await fetch(API + chemin, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }); return { status: r.status, corps: await r.json().catch(() => null) }; } catch (e) { return { status: 0, corps: null }; } },
+    installer: async o => {
+      try { const r = await fetch(API + '/repos/babymort/suite-xiii/contents/ludo/cavo-xiii/cavo-xiii.html?ref=' + o.ref, { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+        if (!r.ok) return { ok: false, msg: 'TÉLÉCHARGEMENT IMPOSSIBLE (' + r.status + ')' };
+        return JSON.parse(A.ecrire(await r.text(), String(o.version))); }
+      catch (e) { return { ok: false, msg: 'PAS DE CONNEXION' }; }
+    },
+    relancer: () => A.relancer(),
+  };
+}
+// vibrations : l'appli les fait elle-même (navigator.vibrate n'existe pas toujours dans une WebView)
+if (typeof window !== 'undefined' && window.CavoAndroid && !navigator.vibrate) { try { navigator.vibrate = ms => { window.CavoAndroid.vibrer(Array.isArray(ms) ? ms.reduce((a, b) => a + b, 0) : (ms | 0)); return true; }; } catch (e) { logErr('android', e); } }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
