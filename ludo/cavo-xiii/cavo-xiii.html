@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.4';
+const VERSION = '9.5';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -11780,7 +11780,7 @@ function touchStick(c, ox, oy, x, y, s, ghostLabel) {
 }
 
 // options : INTERFACE (XIII / classique) et COMMANDES TACTILES (ambre / simples)
-optPlus({ label: () => 'INTERFACE : ' + ((G.opts.skin || SKIN_DEF) === 'retro' ? 'RETRO INVENTORY' : 'CLASSIQUE'), act: () => { G.opts.skin = (G.opts.skin || SKIN_DEF) === 'retro' ? 'classique' : 'retro'; } });
+optPlus({ label: () => 'INTERFACE : ' + ((G.opts.skin || SKIN_DEF) === 'retro' ? 'XIII' : 'CLASSIQUE'), act: () => { G.opts.skin = (G.opts.skin || SKIN_DEF) === 'retro' ? 'classique' : 'retro'; } });
 optPlus({ label: () => 'COMMANDES TACTILES : ' + (touchSkin() ? 'AMBRE' : 'SIMPLES'), act: () => { G.opts.touchSkin = touchSkin() ? null : 'c'; } });   // v3.13 : registre des réglages
 
 // ====================================================================
@@ -17034,10 +17034,12 @@ function prixY89(o) { const p = G.p; return p && Math.abs(p.x - o.x) < 12 && p.y
   return r;
 }; }
 // salles voisines : un fond préparé toutes les 10 images, jamais la salle de départ
+// v9.5 : préparé aux dimensions de la salle voisine (une grande salle préparée depuis une petite avait un fond trop petit :
+// sol noir, mur au milieu et décors dessinés hors des murs)
 onHook('play', dt => {
   const run = G.run; if (!dt || !run || !run.room || ((G.t * 60) | 0) % 10) return;
   for (const d in run.room.doors) { if (run.room.doors[d].hidden) continue; let L; try { L = doorNb(run.room, d, run); } catch (e) { continue; }
-    const nb = L && L.nb; if (nb && !nb.bg && nb.type !== 'start' && nb.bgSeed != null) { try { nb.bg = roomBg(nb); } catch (e) { logErr('préparation salle', e); } return; } }
+    const nb = L && L.nb; if (nb && !nb.bg && nb.type !== 'start' && nb.bgSeed != null) { try { nb.bg = withRoomDims(nb, () => roomBg(nb)); } catch (e) { logErr('préparation salle', e); } return; } }
 });
 
 // ====================================================================
@@ -17448,6 +17450,156 @@ const NINJA92 = ['coeur_idle', 'coeur_run', 'totem_idle', 'bourg_idle', 'garde_i
 { const _o = B72_IMG.onload; B72_IMG.onload = function () { const r = _o && _o.apply(this, arguments);
   for (const k of NINJA92) for (const p of B72_PAIRS[k] || []) { const c = charte92(p.r); for (const [d, s] of [[p.r, c], [p.l, flipH(c)]]) { const g = d.getContext('2d'); g.clearRect(0, 0, d.width, d.height); g.drawImage(s, 0, 0); } }
   return r; }; }
+
+// ====================================================================
+// v9.5 : bilan 9.3
+// - Toutes les armes cassent les tonneaux (faux, rayon, orbes, chaîne, bouclier, tourelle)
+// - Toutes les armes profitent des effets de tir : feu, poison, glace, peur (les armes
+//   au corps à corps et les orbes passaient à côté) ; la tête chercheuse oriente le rayon,
+//   la chaîne, la faux et le bouclier vers l'ennemi le plus proche, et la chaîne se courbe
+// - (07zzz-v89) le fond des salles voisines est préparé à leurs propres dimensions
+// ====================================================================
+const TON95 = { cd: 0.22 };
+// casse un tonneau (une fois par coup et par tonneau) ; test(x, y) dit si le centre de la case est touché
+function coupTonneaux95(test, cle) {
+  const run = G.run, room = run && run.room; if (!room || !room.poopHp) return 0;
+  const vu = run._ton95 = run._ton95 || {}; let n = 0;
+  for (let i = 0; i < room.tiles.length; i++) {
+    if (room.tiles[i] !== T_POOP) continue;
+    const x = IX0 + (i % COLS) * TILE + 8, y = IY0 + ((i / COLS) | 0) * TILE + 8;
+    if (!test(x, y)) continue;
+    const k = cle + ':' + i; if (vu[k] != null && run.time - vu[k] < TON95.cd) continue; vu[k] = run.time;
+    room.poopHp[i] = (room.poopHp[i] || 3) - 1; SFX.play('tonneau'); particle(x, y, '#8f4029', 3, 40, 0.25); n++;
+    if (room.poopHp[i] <= 0) breakTiles(x, y, 1);
+  }
+  return n;
+}
+// effets de tir du joueur, pour les coups qui n'ont pas de projectile
+const armeSrc95 = p => ({ vx: 0, vy: 0, mine: true, burn: p.fl.burn, poison: p.fl.poison, slow: p.fl.slow, fear: (p.ef && p.ef.fear) || 0 });
+let ARME95 = null;
+const avecArme95 = (p, fn) => { const prev = ARME95; ARME95 = armeSrc95(p); try { return fn(); } finally { ARME95 = prev; } };
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, src) { if (src == null && ARME95) src = ARME95; return _de.call(this, e, dmg, src); }; }
+// ---------- tête chercheuse : vers l'ennemi le plus proche dans un cône de 50° ----------
+function cible95(p, a, cone = 0.9, portee = 160) {
+  let best = null, bd = 1e9;
+  for (const e of G.run.ents) { if (!(e.hp > 0) || e.ally || e.pet || e.minion || e.untouch || e.spawnT > 0) continue;
+    const dx = e.x - p.x, dy = e.y - (p.y - 6), d = Math.hypot(dx, dy); if (d > portee) continue;
+    let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    if (Math.abs(da) < cone && d < bd) { bd = d; best = e; } }
+  return best;
+}
+const dirDe95 = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : (dy > 0 ? 's' : 'n');
+// ---------- faux ----------
+{ const _s = scythe; scythe = function (p, dir, mul) {
+  const run = G.run; let a = DIR_A[dir] != null ? DIR_A[dir] : 0;
+  if (p.fl.homing) { const e = cible95(p, a); if (e) { dir = dirDe95(e.x - p.x, e.y - (p.y - 6)); a = DIR_A[dir]; } }
+  const r = avecArme95(p, () => _s.call(this, p, dir, mul));
+  const R = 26 + Math.max(0, (p.st.range - 105) / 6);
+  coupTonneaux95((x, y) => { const dx = x - p.x, dy = y - (p.y - 6), d = Math.hypot(dx, dy); if (d > R + 8) return false; let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return Math.abs(da) < 1.3; }, 'faux');
+  return r;
+}; }
+// ---------- chaîne : tête chercheuse = elle se courbe vers la cible ----------
+{ const _l = lash; lash = function (p, dir, mul) {
+  const run = G.run, [dx, dy] = DIRV[dir] || [1, 0], L = 44 + Math.max(0, (p.st.range - 105) / 3), x0 = p.x + dx * 4, y0 = p.y - 6 + dy * 4;
+  let cible = p.fl.homing ? cible95(p, Math.atan2(dy, dx), 0.9, L + 20) : null;
+  if (!cible) { const r = avecArme95(p, () => _l.call(this, p, dir, mul)); coupTonneaux95((x, y) => { const t = clamp(((x - x0) * dx + (y - y0) * dy) / L, 0, 1); return Math.hypot(x - (x0 + dx * L * t), y - (y0 + dy * L * t)) < 10; }, 'chaine'); return r; }
+  // courbe de Bézier : part dans la direction du tir, finit sur la cible
+  const cx = x0 + dx * L * 0.5, cy = y0 + dy * L * 0.5, x1 = cible.x, y1 = cible.y - 2, pts = [];
+  for (let i = 0; i <= 12; i++) { const t = i / 12, u = 1 - t; pts.push([u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]); }
+  const pres = (ox, oy, rr) => pts.some(([px, py]) => Math.hypot(ox - px, oy - py) < rr + 4), dmg = p.st.dmg * (p.st.dmgMul || 1) * 1.6 * (mul || 1);
+  avecArme95(p, () => { for (const e of [...run.ents]) if (e.hp > 0 && !e.ally && !e.pet && !e.minion && !e.untouch && pres(e.x, e.y, e.r || 6)) { damageEnemy(e, dmg, null); if (!e.boss) { e.vx = (e.vx || 0) + dx * 80; e.vy = (e.vy || 0) + dy * 80; } } });
+  for (const b of run.ebul) if (pres(b.x, b.y, b.r || 3)) b.life = 0;
+  coupTonneaux95((x, y) => pres(x, y, 6), 'chaine');
+  run.lash = { x0, y0, x1: x0, y1: y0, t: 0.14, pts }; SFX.play('shoot_heavy');
+}; }
+// la chaîne courbée se dessine maillon par maillon le long de sa courbe (le dessin droit d'origine reste pour la chaîne droite)
+onHook('renderAfter', x => {
+  const l = G.run && G.run.lash; if (!l || !l.pts || !['play', 'pause'].includes(G.state)) return;
+  inWorld(x, () => { for (let i = 0; i < l.pts.length - 1; i++) { const [ax, ay] = l.pts[i], [bx, by] = l.pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 4));
+    for (let k = 0; k < n; k++) { const X = Math.round(ax + (bx - ax) * k / n), Y = Math.round(ay + (by - ay) * k / n); x.fillStyle = (i * n + k) % 2 ? '#5d5d6e' : '#d3bfa9'; x.fillRect(X - 1, Y - 1, 3, 3); } } });
+});
+// ---------- bouclier ----------
+{ const _b = bash; bash = function (p, dir, mul) {
+  if (p.fl.homing) { const e = cible95(p, DIR_A[dir] != null ? DIR_A[dir] : 0, 0.9, 60); if (e) dir = dirDe95(e.x - p.x, e.y - (p.y - 6)); }
+  const a = DIR_A[dir] != null ? DIR_A[dir] : 0, r = avecArme95(p, () => _b.call(this, p, dir, mul));
+  coupTonneaux95((x, y) => { const dx = x - p.x, dy = y - (p.y - 6), d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return d < 36 && Math.abs(da) < 1.1; }, 'bouclier');
+  return r;
+}; }
+// ---------- orbes ----------
+{ const _op = orbPos; orbPos = function (p, run) { const P = _op.apply(this, arguments);
+  if (G.state === 'play' && run.weapon === 'orbes' && run.player === p) { ARME95 = armeSrc95(p); ARME95.orbT = G.t; coupTonneaux95((x, y) => P.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 11), 'orbes'); }
+  return P; }; }
+// les effets des orbes ne valent que pendant leur propre passage : on les retire juste après
+onHook('play', () => { if (ARME95 && ARME95.orbT != null) ARME95 = null; });
+// ---------- rayon : visée chercheuse, casse le tonneau qui l'arrête ----------
+{ const _ba = beamAngles; beamAngles = function (p, dir) {
+  const L = _ba.apply(this, arguments); if (!p.fl.homing || !G.run) return L;
+  const e = cible95(p, L[0], 0.8); if (!e) return L;
+  const d = Math.atan2(e.y - (p.y - 6), e.x - p.x) - L[0]; return L.map(a => a + d); }; }
+{ const _bh = beamHit; beamHit = function (p, dir) {
+  const r = _bh.apply(this, arguments);
+  // le rayon traverse les tonneaux : chacun sur son trajet prend un coup (toutes les 0,22 s)
+  for (const a of beamAngles(p, dir)) { const L = beamLen(p, dir, a), dx = Math.cos(a), dy = Math.sin(a), sx = p.x, sy = p.y - 7;
+    coupTonneaux95((x, y) => { const t = (x - sx) * dx + (y - sy) * dy; return t > 0 && t < L + 8 && Math.abs((x - sx) * dy - (y - sy) * dx) < 9; }, 'rayon'); }
+  return r; }; }
+// ---------- tourelle : sans ennemi à portée, elle tire sur le tonneau le plus proche ----------
+onHook('play', () => {
+  const run = G.run, p = run && run.player; if (!p || !run.tours || !run.tours.length || !run.room || !run.room.poopHp) return;
+  if (run.ents.some(e => e.hp > 0 && !e.ally && !e.pet && !e.minion && !e.untouch)) return;
+  for (const o of run.tours) { if (o.cd > 0) continue; let best = null, bd = 130;
+    run.room.tiles.forEach((t, i) => { if (t !== T_POOP) return; const x = IX0 + (i % COLS) * TILE + 8, y = IY0 + ((i / COLS) | 0) * TILE + 8, d = Math.hypot(x - o.x, y - o.y); if (d < bd) { bd = d; best = [x, y]; } });
+    if (!best) continue; const dir = dirDe95(best[0] - o.x, best[1] - o.y); o.dir = dir; o.cd = Math.max(0.3, p.st.delay / 2.5 * 1.3); tirTour(o, dir); }
+});
+// ---------- réglages : même livre que la Progression ----------
+// onglets en haut des deux pages, réglages nom / valeur sur la page de gauche puis de droite,
+// ↑ ↓ choisir, ← → ou ENTRÉE changer la valeur, TAB (ou LB / RB) changer d'onglet
+const OPT95 = { y0: 26, step: 11, nL: 12, nR: 10 };
+// icône « ← → » (⟦lr⟧) pour les aides
+{ const _ai = actIcons; actIcons = function (act) { if (act === 'lr') return (devPad() ? ['pad_Left', 'pad_Right'] : ['key_Left', 'key_Right']).map(k => uiSpr(k) || '<>'); return _ai.apply(this, arguments); }; }
+function opt95Tabs() { return OPT_SHORT.map((t, i) => { const nL = Math.ceil(OPT_SHORT.length / 2), left = i < nL, k = left ? i : i - nL, n = left ? nL : OPT_SHORT.length - nL;
+  return { t, i, x: (left ? 14 : CX + 14) + (k + 0.5) * (CX - 28) / n }; }); }
+function opt95Rows() { const vis = optVisible(); return vis.slice(0, -1); }
+function opt95Page(rows) { const per = OPT95.nL + OPT95.nR, k = Math.max(0, rows.indexOf(G.menu)); return Math.floor(k / per) * per; }
+function opt95Pos(j) { return j < OPT95.nL ? { x0: 16, x1: CX - 14, y: OPT95.y0 + j * OPT95.step } : { x0: CX + 14, x1: W - 16, y: OPT95.y0 + (j - OPT95.nL) * OPT95.step }; }
+const opt95On = () => opt82On();
+// pendant la mise à jour, le livre n'est pas « armé » (il ne l'est que pendant le dessin) : on regarde s'il était affiché
+const opt95Maj = () => typeof BOOK !== 'undefined' && BOOK.prevOn && G.opts.livreMenus !== false && !G.touchEdit;
+{ const _do = drawOptions; drawOptions = function (x) {
+  if (!opt95On()) return _do.apply(this, arguments);
+  skinScreen(x, 'rgba(15,10,6,0.9)');
+  const t0 = G.optTab || 0, L = optionItems().map(l => { const [a, b] = l.split(' : '); return [optNom83(a), b == null ? '' : b.replace(/\s*← →\s*$/, '')]; });
+  for (const o of opt95Tabs()) { if (o.i === t0) { x.fillStyle = 'rgba(240,180,41,0.22)'; x.fillRect(Math.round(o.x - textWidth(o.t) / 2 - 3), 3, textWidth(o.t) + 6, 10); } drawText(x, o.t, o.x, 6, o.i === t0 ? C.amber : C.muted, 1, 'center'); }
+  const rows = opt95Rows(), p0 = opt95Page(rows);
+  rows.slice(p0, p0 + OPT95.nL + OPT95.nR).forEach((idx, j) => { const { x0, x1, y } = opt95Pos(j), on = idx === G.menu, [nm, val] = L[idx];
+    if (on) { x.fillStyle = 'rgba(240,180,41,0.18)'; x.fillRect(x0 - 3, y - 2, x1 - x0 + 6, 10); }
+    drawText(x, fitTxt(nm, (x1 - x0) * (val ? 0.6 : 1)), x0, y, on ? C.amber : C.cream);
+    if (val) drawText(x, on ? '‹ ' + val + ' ›' : val, x1, y, on ? '#ffd977' : C.muted, 1, 'right'); });
+  if (p0 > 0) drawText(x, '↑', CX - 12, OPT95.y0 - 9, C.amber); if (p0 + OPT95.nL + OPT95.nR < rows.length) drawText(x, '↓', W - 12, OPT95.y0 + OPT95.nR * OPT95.step, C.amber);
+  // explication du réglage choisi, en bas de la page de droite
+  const cur = L[G.menu] && L[G.menu][0], dk = cur && Object.keys(OPT_DESC82).find(k => cur.startsWith(k.trim()));
+  if (dk) wrapPx(OPT_DESC82[dk], CX - 30).slice(0, 2).forEach((s, i) => drawText(x, s, RX86(), H - 34 + i * 8, '#cae6f5', 1, 'center'));
+  if (G.rebind || G.rebindPad) drawText(x, 'APPUIE SUR LA NOUVELLE TOUCHE · ÉCHAP : ANNULER', RX86(), H - 42, C.red, 1, 'center');
+  aideLivre86(x, kl('inv') + ' : ONGLETS', '⟦lr⟧ : CHANGER   ' + kl('back') + ' : RETOUR');
+}; }
+{ const _uo = updateOptions; updateOptions = function () {
+  if (!opt95Maj() || G.rebind || G.rebindPad || G.padLock > 0) return _uo.apply(this, arguments);
+  const rows = opt95Rows(); if (!rows.includes(G.menu)) G.menu = rows[0];
+  G.optTabRow = false;
+  const tab = d => { G.optTab = ((G.optTab || 0) + d + OPT_SHORT.length) % OPT_SHORT.length; G.menu = opt95Rows()[0]; SFX.play('menu'); };
+  const changer = () => { Input.actions.add('confirm'); try { return _uo.apply(this, arguments); } finally { Input.actions.delete('confirm'); } };
+  // souris : onglets en haut, puis les lignes (un clic choisit, un second clic change)
+  if (G.click) { const c = G.click; G.click = null;
+    if (c.y < 15) { let best = null, bd = 1e9; for (const o of opt95Tabs()) { const d = Math.abs(c.x - o.x); if (d < bd) { bd = d; best = o; } } if (best) { G.optTab = best.i; G.menu = opt95Rows()[0]; SFX.play('menu'); } return; }
+    const p0 = opt95Page(rows);
+    for (let j = 0; j < OPT95.nL + OPT95.nR; j++) { const idx = rows[p0 + j]; if (idx == null) break; const { x0, x1, y } = opt95Pos(j);
+      if (c.x >= x0 - 3 && c.x <= x1 + 3 && c.y >= y - 2 && c.y < y + 9) { if (G.menu === idx) return changer(); G.menu = idx; SFX.play('menu'); return; } }
+    return; }
+  if (Input.pressed('inv') || Input.pressed('active')) return tab(1);
+  if (Input.pressed('bomb')) return tab(-1);
+  if (Input.pressed('up') || Input.pressed('down')) { const k = rows.indexOf(G.menu), d = Input.pressed('down') ? 1 : -1; G.menu = rows[(k + d + rows.length) % rows.length]; SFX.play('menu'); return; }
+  if (Input.pressed('left') || Input.pressed('right')) { if (G.menu === 1 || G.menu === 2) return _uo.apply(this, arguments); return changer(); }
+  if (Input.pressed('confirm') || Input.pressed('back')) return _uo.apply(this, arguments);
+}; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
