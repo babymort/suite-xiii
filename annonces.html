@@ -374,7 +374,7 @@ const XANN = (() => {
     const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
     const q = new URLSearchParams((location.hash || '').slice(1)), room = q.get('r'), key = q.get('k'), F = XANN.fold;
-    if (!room || !key) { $('m').innerHTML = '<div class="empty">📣<br>Lien incomplet.<br>Demandez à la régie de vous le renvoyer (QR code).</div>'; $('pj').textContent = 'Lien invalide'; $('nav').hidden = true; return; }
+    if (!room || !key) { (window.XLINKERR||function(t,b){window.__xle=[t,b]})('Lien incomplet', 'Demandez à la régie de vous renvoyer le lien ou le QR code.'); return; }
     const LS = (k, d) => { try { return JSON.parse(localStorage.getItem('xiii.ann.' + k + '.' + room)) || d; } catch (e) { return d; } }, SV = (k, v) => { try { localStorage.setItem('xiii.ann.' + k + '.' + room, JSON.stringify(v)); } catch (e) { } };
     let me = LS('me', null), acked = LS('acks', {}), reqs = LS('reqs', []), pair = LS('pair', null), seenAnn = LS('seen', {}), seenRep = LS('seenrep', {});
     if (!pair) { pair = await XANN.newPair(); SV('pair', pair); }
@@ -522,5 +522,5 @@ const XANN = (() => {
         if (a.target === '_blank') { a.removeAttribute('target'); }
     }, true);
 })();
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "annonces";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><!-- SUITE XIII:XEXTRA:END --></body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "annonces";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-linkerr.js?v=29f3bebe40"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>

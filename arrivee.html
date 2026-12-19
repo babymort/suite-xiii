@@ -206,7 +206,7 @@ function form(msg) {
         const r = await api('ci_add', { n }); if (r.ok) { localStorage.setItem('xiii.ci.me', JSON.stringify(n)); done(r.ts, r.deja, n); } else form(r.err === 'net' ? 'Pas de réseau : réessayez dans un instant.' : r.err === 'code' ? 'Ce QR code n\'est plus valable : demandez le nouveau à la production.' : 'Erreur : ' + r.err); };
 }
 (async () => {
-    if (!H.u || !H.k) { $('m').innerHTML = '<h1>📲 Arrivée</h1><p class="err">QR code incomplet.</p>'; return; }
+    if (!H.u || !H.k) { (window.XLINKERR||function(t,b){window.__xle=[t,b]})('QR code incomplet', 'Scannez à nouveau le QR code d\'arrivée affiché par la production.'); return; }
     const d = J('xiii.ci.done.' + new Date().toISOString().slice(0, 10), null); if (d && d.ts) { done(d.ts, true, d.nom); return; }
     form(); const r = await api('ci_get'); if (r.ok && !H.p && r.name) { H.p = r.name; const p = document.querySelector('.pj'); if (p) p.textContent = r.name; } if (!r.ok && r.err === 'code') form('Ce QR code n\'est plus valable : demandez le nouveau à la production.');
 })();
@@ -229,5 +229,5 @@ function form(msg) {
         if (a.target === '_blank') { a.removeAttribute('target'); }
     }, true);
 })();
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "arrivee";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><!-- SUITE XIII:XEXTRA:END --></body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "arrivee";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-linkerr.js?v=29f3bebe40"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>

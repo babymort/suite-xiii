@@ -211,7 +211,7 @@ if (BC) { BC.onmessage = e => { const m = e.data || {}; if (m.t === 'st') { S = 
     document.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); BC.postMessage({ t: 'cmd', c: 'go', rec: 1 }); } else if (e.key === 'p' || e.key === 'P') BC.postMessage({ t: 'cmd', c: 'pause', rec: 1 }); else if (e.key === 'ArrowLeft') BC.postMessage({ t: 'cmd', c: 'prev', rec: 1 }); });
     document.addEventListener('dblclick', e => { const it = e.target.closest('.it[id^="i-"]'); if (it) BC.postMessage({ t: 'cmd', c: 'jump', id: it.id.slice(2), rec: 1 }); }); }
 let AGE = null; // âge de l'état côté serveur (horloge Google), indépendant de l'heure du téléphone
-async function poll() { if (BC) { if (S && Date.now() - rx > 4000) err = 'Fenêtre CONDUCO fermée ou direct arrêté'; return; } if (!H.u || !H.k) { err = 'Lien incomplet'; return; } try { const r = await (await fetch(H.u, { method: 'POST', body: JSON.stringify({ a: 'cdl_get', k: H.k }), redirect: 'follow' })).json(); if (r.ok) { S = r.st; rx = Date.now(); err = ''; AGE = r.now && S && S._srv ? Math.max(0, r.now - S._srv) : null; } else err = r.err === 'nolive' ? 'Le direct n\'est pas diffusé pour le moment.' : (r.err === 'action' ? 'Le script Google du Drive est à mettre à jour (page Drive XIII) pour diffuser le direct.' : 'Erreur : ' + r.err); } catch (e) { err = 'Pas de réseau…'; } }
+async function poll() { if (BC) { if (S && Date.now() - rx > 4000) err = 'Fenêtre CONDUCO fermée ou direct arrêté'; return; } if (!H.u || !H.k) { err = 'Lien incomplet'; (window.XLINKERR||function(t,b){window.__xle=[t,b]})('Lien incomplet', 'Demandez à la régie de vous renvoyer le lien du direct.'); return; } try { const r = await (await fetch(H.u, { method: 'POST', body: JSON.stringify({ a: 'cdl_get', k: H.k }), redirect: 'follow' })).json(); if (r.ok) { S = r.st; rx = Date.now(); err = ''; AGE = r.now && S && S._srv ? Math.max(0, r.now - S._srv) : null; } else err = r.err === 'nolive' ? 'Le direct n\'est pas diffusé pour le moment.' : (r.err === 'action' ? 'Le script Google du Drive est à mettre à jour (page Drive XIII) pour diffuser le direct.' : 'Erreur : ' + r.err); } catch (e) { err = 'Pas de réseau…'; } }
 function draw() {
     const d = new Date(); $('hr').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
     const oa = $('oa'); if (!S) { oa.className = ''; oa.textContent = err ? 'HORS LIGNE' : 'CONNEXION…'; $('m').innerHTML = '<div class="wait">' + E(err || 'Connexion au direct…') + '</div>'; return; }
@@ -248,6 +248,5 @@ let wl = null; (async () => { try { if ('wakeLock' in navigator) wl = await navi
         if (a.target === '_blank') { a.removeAttribute('target'); }
     }, true);
 })();
-</script>
-</body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "direct";</script><script src="lib/suite-linkerr.js?v=29f3bebe40"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>

@@ -202,7 +202,7 @@ body.hide #bar{opacity:0;pointer-events:none}
     const u8 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
     let D = null;
     try { const code = decodeURIComponent((location.hash || '').slice(1)), data = u8(code.slice(2)); D = JSON.parse(code.slice(0, 2) === 'z.' ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(data)); } catch (e) { }
-    if (!D || !Array.isArray(D.it)) { document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>Lien de prompteur incomplet.</p><p>Recréez-le depuis CONDUCO : Prompteur, puis Tablette ou 2e écran.</p></div>'); $('bar').style.display = 'none'; return; }
+    if (!D || !Array.isArray(D.it)) { (window.XLINKERR||function(t,b){window.__xle=[t,b]})('Lien de prompteur incomplet', 'Recréez-le depuis CONDUCO : Prompteur, puis Tablette ou 2e écran.'); $('bar').style.display = 'none'; return; }
     const KP = 'xiii.prompteur.prefs', o = Object.assign({ size: 44, speed: 45, mirror: false }, D.o || {}); try { Object.assign(o, JSON.parse(localStorage.getItem(KP)) || {}); } catch (e) { }
     const save = () => { try { localStorage.setItem(KP, JSON.stringify({ size: o.size, speed: o.speed, mirror: o.mirror, follow: o.follow })); } catch (e) { } };
     function draw(keepPos) { const y = sc.scrollTop; tx.innerHTML = D.it.map(x => '<div class="h" data-id="' + esc(x.id) + '">' + esc(x.h) + '</div><div class="b">' + esc(x.s) + '</div>').join('') + '<div class="h">— Fin —</div>'; if (keepPos) sc.scrollTop = y; }
@@ -244,5 +244,5 @@ body.hide #bar{opacity:0;pointer-events:none}
         ch.postMessage({ t: 'gettexts' }); ch.postMessage({ t: 'hello' }); setInterval(() => { if (seen && Date.now() - seen > 4000) { $('lv').textContent = ''; } }, 2000);
     } catch (e) { }
 })();
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "prompteur";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><!-- SUITE XIII:XEXTRA:END --></body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "prompteur";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-linkerr.js?v=29f3bebe40"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>

@@ -207,7 +207,7 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--in);border:1
     const u8 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
     let D;
     try { const code = decodeURIComponent((location.hash || '').slice(1)), data = u8(code.slice(2)); const txt = code.slice(0, 2) === 'z.' ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(data); D = JSON.parse(txt); }
-    catch (e) { $('h-t').textContent = 'Lien incomplet'; m.innerHTML = '<p class="err">🔗 Ce lien est incomplet (il a peut-être été coupé par la messagerie). Demandez à la production de vous le renvoyer.</p>'; return; }
+    catch (e) { (window.XLINKERR||function(t,b){window.__xle=[t,b]})('Lien incomplet', ['Il a peut-être été coupé par la messagerie.', 'Demandez à la production de vous le renvoyer.']); return; }
     const fps = +D.f || 25, pad = n => String(n).padStart(2, '0');
     const tcStr = sec => { let f = Math.round((sec || 0) * fps); const ff = f % fps; f = (f - ff) / fps; return pad(Math.floor(f / 3600)) + ':' + pad(Math.floor(f / 60) % 60) + ':' + pad(f % 60) + ':' + pad(ff); };
     const parseTc = s => { const p = String(s || '').trim().split(/[:;.]/).map(Number); if (!p.length || p.some(isNaN)) return null; let h = 0, mi = 0, se = 0, fr = 0; if (p.length === 4) [h, mi, se, fr] = p; else if (p.length === 3) [h, mi, se] = p; else if (p.length === 2) [mi, se] = p; else se = p[0]; return h * 3600 + mi * 60 + se + fr / fps; };
@@ -263,5 +263,5 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--in);border:1
         if (a.target === '_blank') { a.removeAttribute('target'); }
     }, true);
 })();
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "posto-client";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><!-- SUITE XIII:XEXTRA:END --></body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "posto-client";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-linkerr.js?v=29f3bebe40"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>
