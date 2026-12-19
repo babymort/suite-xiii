@@ -107,7 +107,7 @@
             '#tabs-container .tab *{opacity:1}iframe:focus{outline:2px solid #f0b378!important;outline-offset:2px}'; document.head.appendChild(s); }
     // ---------- démarrage ----------
     let T = 0;
-    const pass = () => { names(); contrast(); $$('[id*=watermark]:not([aria-hidden])').forEach(e => e.setAttribute('aria-hidden', 'true')); };
+    const pass = () => { if (document.body.classList.contains('exporting')) { clearTimeout(T); T = setTimeout(pass, 1200); return; } /* pendant un export : on ne touche pas aux couleurs du rendu */ names(); contrast(); $$('[id*=watermark]:not([aria-hidden])').forEach(e => e.setAttribute('aria-hidden', 'true')); };
     function start() {
         css(); base = new Set([...document.body.children].filter(isLayer)); pass();
         addEventListener('keydown', onKey, true);
