@@ -3201,7 +3201,7 @@ var XRED = (function () {
     const _bp = blankProject;
     blankProject = function () { const p = _bp(); if (XSET.val('author')) p.author = XSET.val('author'); if (XSET.val('client')) p.client = XSET.val('client'); return p; };
     XSET.init({
-        app: 'moodo', title: 'MOODO', version: 'v1.37',
+        app: 'moodo', title: 'MOODO', version: 'v1.38',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         help: [{ icon: '📖', label: 'Guide d\'utilisation', sub: 'Planches, images, sources, présentation, export', run: openGuide }],
@@ -4082,6 +4082,7 @@ XVIT.init();
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
 <script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
+<script src="lib/suite-calm.js?v=a177a2c30c"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
