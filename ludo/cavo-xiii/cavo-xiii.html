@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.7';
+const VERSION = '9.8';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -9629,7 +9629,8 @@ function drawRoom(x) {
     for (const an of beamAngles(p, run.beam.dir)) {
       const L = beamLen(p, run.beam.dir, an);
       x.save(); x.translate(Math.round(sx), Math.round(sy)); x.rotate(an);
-      x.fillStyle = p.fl.torch ? 'rgba(218,78,56,0.6)' : 'rgba(238,142,46,0.55)'; x.fillRect(0, -3 - fl, L, 6 + fl * 2); x.fillStyle = p.fl.prism && an !== beamAngles(p, run.beam.dir)[0] ? '#72d6ce' : '#facb3e'; x.fillRect(0, -2, L, 4); x.fillStyle = '#fdf7ed'; x.fillRect(0, -1, L, 2);
+      if (window.drawBeam98) drawBeam98(x, p, an, L, an !== beamAngles(p, run.beam.dir)[0]); else {
+      x.fillStyle = p.fl.torch ? 'rgba(218,78,56,0.6)' : 'rgba(238,142,46,0.55)'; x.fillRect(0, -3 - fl, L, 6 + fl * 2); x.fillStyle = p.fl.prism && an !== beamAngles(p, run.beam.dir)[0] ? '#72d6ce' : '#facb3e'; x.fillRect(0, -2, L, 4); x.fillStyle = '#fdf7ed'; x.fillRect(0, -1, L, 2); }
       x.restore();
     }
   }
@@ -13484,7 +13485,7 @@ function lash(p, dir, mul = 1) {
 }; }
 onHook('play', dt => { const run = G.run; if (run && run.lash) { run.lash.t -= dt; if (run.lash.t <= 0) run.lash = null; } });
 onHook('renderAfter', x => {
-  const l = G.run && G.run.lash; if (!l || !['play', 'pause'].includes(G.state)) return;
+  const l = G.run && G.run.lash; if (!l || window.CH98 || !['play', 'pause'].includes(G.state)) return;
   inWorld(x, () => { const n = Math.max(1, Math.round(Math.hypot(l.x1 - l.x0, l.y1 - l.y0) / 4));
     for (let i = 0; i <= n; i++) { const X = Math.round(l.x0 + (l.x1 - l.x0) * i / n), Y = Math.round(l.y0 + (l.y1 - l.y0) * i / n); x.fillStyle = i % 2 ? '#8a7f70' : '#c8c0b0'; x.fillRect(X - 1, Y - 1, 3, 3); }
     x.fillStyle = '#fdf7ed'; x.fillRect(Math.round(l.x1) - 2, Math.round(l.y1) - 2, 4, 4); });
@@ -17516,7 +17517,7 @@ const dirDe95 = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') :
 }; }
 // la chaîne courbée se dessine maillon par maillon le long de sa courbe (le dessin droit d'origine reste pour la chaîne droite)
 onHook('renderAfter', x => {
-  const l = G.run && G.run.lash; if (!l || !l.pts || !['play', 'pause'].includes(G.state)) return;
+  const l = G.run && G.run.lash; if (!l || !l.pts || window.CH98 || !['play', 'pause'].includes(G.state)) return;
   inWorld(x, () => { for (let i = 0; i < l.pts.length - 1; i++) { const [ax, ay] = l.pts[i], [bx, by] = l.pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 4));
     for (let k = 0; k < n; k++) { const X = Math.round(ax + (bx - ax) * k / n), Y = Math.round(ay + (by - ay) * k / n); x.fillStyle = (i * n + k) % 2 ? '#5d5d6e' : '#d3bfa9'; x.fillRect(X - 1, Y - 1, 3, 3); } } });
 });
@@ -17696,7 +17697,7 @@ onHook('renderAfter', x => {
     const X = CX - 40 + i * 40, Y = CY + 22, on = i === n.k % n.offre.length;
     x.fillStyle = '#3a2420'; x.fillRect(X - 9, Y - 2, 18, 4); x.fillStyle = '#5d3a2a'; x.fillRect(X - 8, Y - 1, 16, 2);
     x.fillStyle = '#222222'; x.fillRect(X - 7, Y - 22, 2, 21); x.fillRect(X + 5, Y - 22, 2, 21);
-    const s = uiSpr(ARME_ICONE96[w] || 'w_knife'); if (s) { if (!on) x.globalAlpha = 0.6; x.drawImage(s, Math.round(X - s.width / 2), Math.round(Y - 4 - s.height)); x.globalAlpha = 1; }
+    const s = (window.armeVis98 && armeVis98(w)) || uiSpr(ARME_ICONE96[w] || 'w_knife'); if (s) { if (!on) x.globalAlpha = 0.6; x.drawImage(s, Math.round(X - s.width / 2), Math.round(Y - 4 - s.height)); x.globalAlpha = 1; }
     if (on) { const b = Math.round(Math.sin(G.t * 5) * 1); x.fillStyle = '#f0b429'; x.fillRect(X - 1, Y - 30 + b, 2, 2); }
     drawText(x, WEAPONS[w].name.toUpperCase(), X, Y + 4, on ? C.amber : C.muted, 1, 'center');
   }));
@@ -17729,6 +17730,122 @@ if (typeof window !== 'undefined' && window.CavoAndroid && !window.cavoMaj) {
 }
 // vibrations : l'appli les fait elle-même (navigator.vibrate n'existe pas toujours dans une WebView)
 if (typeof window !== 'undefined' && window.CavoAndroid && !navigator.vibrate) { try { navigator.vibrate = ms => { window.CavoAndroid.vibrer(Array.isArray(ms) ? ms.reduce((a, b) => a + b, 0) : (ms | 0)); return true; }; } catch (e) { logErr('android', e); } }
+
+// v9.8 : visuels des styles d'arme (planche validée, docs/CHARTE_SPRITES.md §7) — chaîne en maillons, rayon coloré selon l'effet,
+// projectiles propres à chaque style ; l'Armurerie montre exactement les mêmes visuels sur ses râteliers.
+window.CH98 = true;
+const OUT98 = '#222222';
+function contour98(c, col) {   // anneau de 1 px autour des pixels opaques : #222222 (contour de la charte) ou couleur d'effet (halo, hors contour)
+  const w = c.width, h = c.height, x = c.getContext('2d'), d = x.getImageData(0, 0, w, h), s = new Uint8ClampedArray(d.data), o = d.data;
+  const [r, g, b] = col ? [1, 3, 5].map(i => parseInt(col.substr(i, 2), 16)) : [0x22, 0x22, 0x22];
+  const op = (i, j) => i >= 0 && j >= 0 && i < w && j < h && s[(j * w + i) * 4 + 3] > 0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j * w + i) * 4; if (s[k + 3]) continue;
+    if (op(i + 1, j) || op(i - 1, j) || op(i, j + 1) || op(i, j - 1)) { o[k] = r; o[k + 1] = g; o[k + 2] = b; o[k + 3] = col ? 200 : 255; } }
+  x.putImageData(d, 0, 0); return c;
+}
+function spr98(rows, pal) {
+  const w = Math.max(...rows.map(r => r.length)) + 2, c = mk(w, rows.length + 2), x = c.getContext('2d');
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i + 1, j + 1, 1, 1); } }));
+  return contour98(c);
+}
+// ---------- projectiles ----------
+const PROJ98_DEF = {
+  fleche: [['......L.', 'WWWWWWLl', '......L.'], { W: '#8f4029', L: '#d3bfa9', l: '#5d5d6e' }, true],
+  dague: [['..LLLll', 'GGLLLLl', '..LLLll'], { G: '#5d3a2a', L: '#d3bfa9', l: '#5d5d6e' }, true],
+  boulet: [['.ss.', 'sLss', 'ssss', '.ss.'], { s: '#34343f', L: '#8f7a63' }],
+  carte: [['RRRR', 'RwwR', 'RwrR', 'RwwR', 'RRRR'], { R: '#62232f', w: '#fdf7ed', r: '#da4e38' }],
+  note: [['..ll', '..l.', '..l.', 'aal.', 'aa..'], { a: '#f0b429', l: '#ee8e2e' }],
+  orbe: [['.yy.', 'ywyy', 'yyyo', '.oo.'], { y: '#facb3e', w: '#fdf7ed', o: '#ee8e2e' }],
+  boomerang: [['BB...', 'Bb...', '.bb..', '..bbB', '...BB'], { B: '#8f4029', b: '#5d3a2a' }, 'tourne'],
+  bombe: [['...f', '.ssf', 'sLss', 'ssss', '.ss.'], { s: '#26262e', L: '#5d5d6e', f: '#ee8e2e' }],
+};
+const ARME_PROJ98 = { arc: 'fleche', dagues: 'dague', canon: 'boulet', cartes: 'carte', musique: 'note', boomerang: 'boomerang', lancebombes: 'bombe', orbes: 'orbe' };
+// l'effet du tir ajoute un halo coloré autour du contour #222222 (qui reste intact) : on voit que feu, poison, glace, peur s'appliquent aussi aux projectiles des autres styles
+const EFFET98 = { feu: '#da4e38', poison: '#4ba747', glace: '#417089', ombre: '#6a4a8a', sang: '#9f294e' };
+const PROJ98 = {};
+function proj98(k, eff) {
+  const key = k + ':' + (eff || ''); if (PROJ98[key]) return PROJ98[key];
+  const [rows, pal] = PROJ98_DEF[k]; let c = spr98(rows, pal);
+  if (eff && EFFET98[eff]) { const h = mk(c.width + 2, c.height + 2); h.getContext('2d').drawImage(c, 1, 1); c = contour98(h, EFFET98[eff]); }
+  return PROJ98[key] = c;
+}
+const ROT98 = {};
+function projTourne98(k, eff, a) {   // 8 orientations précalculées, rotation au plus proche voisin (pixels nets)
+  const q = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, key = k + ':' + (eff || '') + ':' + q; if (ROT98[key]) return ROT98[key];
+  const s = proj98(k, eff), D = Math.ceil(Math.hypot(s.width, s.height)) + 1, c = mk(D, D), x = c.getContext('2d');
+  x.imageSmoothingEnabled = false; x.translate(D / 2, D / 2); x.rotate(q * Math.PI / 4); x.drawImage(s, -Math.round(s.width / 2), -Math.round(s.height / 2));
+  return ROT98[key] = c;
+}
+function effet98(o) { return o.burn ? 'feu' : o.poison ? 'poison' : o.slow ? 'glace' : o.fear > 0 ? 'ombre' : null; }
+function effetJoueur98(p) { if (!p) return null; const f = p.fl || {}, e = p.ef || {}; return f.burn || f.torch ? 'feu' : f.poison ? 'poison' : f.slow ? 'glace' : e.fear > 0 ? 'ombre' : e.lifesteal > 0 ? 'sang' : null; }
+{ const _ft = fireTear; fireTear = function (x, y, a, dmgMul, fromFam, owner) {
+  const r = _ft.apply(this, arguments), run = G.run, t = run && run.tears[run.tears.length - 1];
+  if (t && !fromFam && ARME_PROJ98[run.weapon] && run.weapon !== 'orbes') t.w98 = ARME_PROJ98[run.weapon];
+  return r;
+}; }
+{ const _ts = tearSpr; tearSpr = function (t, r) {
+  if (!t.w98) return _ts.apply(this, arguments);
+  const def = PROJ98_DEF[t.w98], eff = effet98(t);
+  if (def[2] === 'tourne') return projTourne98(t.w98, eff, (t.d || 0) * 0.25);
+  if (def[2]) return projTourne98(t.w98, eff, Math.atan2(t.vy, t.vx));
+  return proj98(t.w98, eff);
+}; }
+// orbes : le sprite d'orbe remplace les carrés jaunes (dessiné par-dessus, à la même place)
+onHook('renderAfter', x => {
+  const run = G.run, p = run && run.player; if (!p || run.weapon !== 'orbes' || !run.orb || !['play', 'pause'].includes(G.state)) return;
+  const s = proj98('orbe', effetJoueur98(p) === 'sang' ? null : effetJoueur98(p));
+  inWorld(x, () => { for (const [ox, oy] of orbPos(p, run)) x.drawImage(s, Math.round(ox - s.width / 2), Math.round(oy - s.height / 2)); });
+});
+// ---------- rayon : cœur blanc, bord coloré, pointe en flèche ----------
+const RAY98 = { ambre: ['#f0b429', '#ee8e2e'], feu: ['#da4e38', '#8f4029'], poison: ['#97da3f', '#4ba747'], glace: ['#72d6ce', '#417089'], sang: ['#9f294e', '#62232f'], ombre: ['#6a4a8a', '#3a2a52'] };
+function rayon98(x, L, col, t) {   // dans un repère déjà tourné : le rayon part de (0,0) vers +x
+  const [c1, c2] = RAY98[col] || RAY98.ambre; L = Math.max(4, Math.round(L) - 6);
+  for (let s = 0; s < L; s += 9) {   // tronçons de 9 px : les 2 premiers pixels de chacun s'élargissent et défilent (scintillement)
+    const n = Math.min(9, L - s), o = ((s - t) % 9 + 9) % 9;
+    const band = (w, a, b) => { x.fillStyle = OUT98; x.fillRect(a, -w - 2, b, 2 * w + 5); x.fillStyle = c2; x.fillRect(a, -w - 1, b, 2 * w + 3); x.fillStyle = c1; x.fillRect(a, -w + 1, b, 2 * w - 1); x.fillStyle = '#fdf7ed'; x.fillRect(a, -1, b, 3); };
+    band(3, s, n); const e = Math.min(2, n - o); if (o < n && e > 0) band(4, s + o, e);
+  }
+  for (let k = 0; k < 6; k++) { const h = 5 - k; x.fillStyle = OUT98; x.fillRect(L + k, -h - 1, 1, 2 * h + 3); x.fillStyle = c1; x.fillRect(L + k, -h, 1, 2 * h + 1); const cw = Math.max(0, 1 - (k >> 1)); x.fillStyle = '#fdf7ed'; x.fillRect(L + k, -cw, 1, 2 * cw + 1); }
+}
+window.drawBeam98 = function (x, p, an, L, second) {
+  const col = second && p.fl.prism ? 'glace' : effetJoueur98(p) || 'ambre';
+  rayon98(x, L, col, Math.floor(G.t * 30));
+};
+// ---------- chaîne : anneaux (face) et barres (profil) alternés, 2 tons + reflet ----------
+const CH98 = { fer: ['#d3bfa9', '#5d5d6e', '#fdf7ed'], or: ['#facb3e', '#ee8e2e', '#fdf7ed'], rouille: ['#8f4029', '#62232f', '#da4e38'] };
+const MAIL98 = {};
+function maillon98(mat, face) {
+  const key = mat + (face ? 'f' : 'p'); if (MAIL98[key]) return MAIL98[key];
+  const [cl, cs, hl] = CH98[mat], c = mk(face ? 8 : 4, 10), x = c.getContext('2d');
+  if (face) { for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) { const bord = i === 0 || i === 5 || j === 0 || j === 7, coin = (i === 0 || i === 5) && (j === 0 || j === 7);
+    if (bord && !coin) { x.fillStyle = i < 3 ? cl : cs; x.fillRect(i + 1, j + 1, 1, 1); } } x.fillStyle = hl; x.fillRect(2, 2, 1, 1); }
+  else { x.fillStyle = cl; x.fillRect(1, 1, 1, 8); x.fillStyle = cs; x.fillRect(2, 1, 1, 8); }
+  return MAIL98[key] = contour98(c);
+}
+function matChaine98(p) { const e = effetJoueur98(p); return e === 'poison' || e === 'sang' ? 'rouille' : e === 'feu' ? 'or' : 'fer'; }
+function chaine98(x, pts, mat) {   // pose les maillons tous les 4 px le long de la ligne brisée ; anneaux d'abord, barres par-dessus
+  const pos = []; let base = 0, next = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], d = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax);
+    while (d > 0 && next <= base + d) { const s = (next - base) / d; pos.push([ax + (bx - ax) * s, ay + (by - ay) * s, a]); next += 4; } base += d; }
+  x.imageSmoothingEnabled = false;
+  for (const face of [true, false]) pos.forEach(([X, Y, a], k) => { if ((k % 2 === 0) !== face) return; const s = maillon98(mat, face);
+    x.save(); x.translate(Math.round(X), Math.round(Y)); x.rotate(a + Math.PI / 2); x.drawImage(s, -Math.round(s.width / 2), -Math.round(s.height / 2)); x.restore(); });
+}
+onHook('renderAfter', x => {
+  const l = G.run && G.run.lash; if (!l || !['play', 'pause'].includes(G.state)) return;
+  const pts = l.pts || [[l.x0, l.y0], [l.x1, l.y1]];
+  inWorld(x, () => { chaine98(x, pts, matChaine98(G.run.player)); const [ex, ey] = pts[pts.length - 1]; x.fillStyle = OUT98; x.fillRect(Math.round(ex) - 3, Math.round(ey) - 3, 6, 6); x.fillStyle = '#fdf7ed'; x.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4); });
+});
+// ---------- Armurerie : les râteliers montrent les visuels du jeu ----------
+const VIS98 = {};
+window.armeVis98 = function (w) {
+  if (VIS98[w] !== undefined) return VIS98[w];
+  let c = null;
+  if (ARME_PROJ98[w]) { const s = PROJ98_DEF[ARME_PROJ98[w]][2] === true ? projTourne98(ARME_PROJ98[w], null, -Math.PI / 2) : proj98(ARME_PROJ98[w], null); c = mk(s.width * 2, s.height * 2); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(s, 0, 0, c.width, c.height); }
+  else if (w === 'chaine') { c = mk(10, 22); chaine98(c.getContext('2d'), [[5, 1], [5, 21]], 'fer'); }
+  else if (w === 'rayon') { c = mk(14, 22); const x = c.getContext('2d'); x.translate(7, 21); x.rotate(-Math.PI / 2); rayon98(x, 20, 'ambre', 0); }
+  return VIS98[w] = c;
+};
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
