@@ -4245,7 +4245,7 @@ var XRED = (function () {
         return p;
     };
     XSET.init({
-        app: 'packingo', title: 'PACKINGO', version: 'v64',
+        app: 'packingo', title: 'PACKINGO', version: 'v65',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         help: [{ icon: '📖', label: 'Guide d\'utilisation', sub: 'Caisses, chargement, vérification, rapport', run: openGuide }],
@@ -6282,6 +6282,7 @@ XCAT.initTool('packingo');
 <script src="lib/suite-calm.js?v=a177a2c30c"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
+<script src="lib/suite-print.js?v=59dcabbc63"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
