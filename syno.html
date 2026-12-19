@@ -205,7 +205,18 @@ body.xpaper .node-details{background:#f6f6f6!important;color:#444!important}body
 body.xpaper .port-wrapper,body.xpaper .port-wrapper span,body.xpaper .port-text-col *{color:#1a1a1a!important;text-shadow:none!important}
 body.xpaper .port-linked-label{color:#666!important}body.xpaper .port{box-shadow:0 0 0 1.5px #555!important}
 body.xpaper #legend-box *,body.xpaper #ip-box *{color:#1a1a1a!important}
-body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}body.xpaper #legend-box>*:first-child{background:#ececec!important;color:#111!important}</style>
+body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}
+.ports{column-gap:14px}.ports-col{min-width:0;flex:0 1 auto}.port-text-col{min-width:0;overflow-wrap:anywhere}.out-col .port-text-col{text-align:right}body.xpaper #legend-box>*:first-child{background:#ececec!important;color:#111!important}
+/* XIII:REGIE saison 7 : rendu « affichage régie » (nom de l'équipement en grand, sans IP, commentaire ni noms des ports) */
+body.xexpreg .node-details,body.xexpreg .node-image-container{display:none!important}
+body.xexpreg .port-text-col{visibility:hidden!important}
+body.xexpreg .node:not(#ip-box) .node-header{min-height:96px!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px 22px!important;border:0!important}
+body.xexpreg .node-title{font-size:24px!important;line-height:1.15!important;font-weight:700!important;text-align:center!important;white-space:normal!important;margin:0!important}
+body.xexpreg .ports{position:absolute!important;left:0;right:0;top:0;bottom:0;padding:8px 0!important;pointer-events:none}
+body.xexpreg .ports-col{justify-content:space-evenly!important;height:100%}
+body.exporting .editable{border:0!important;outline:0!important;text-decoration:none!important;box-shadow:none!important}
+body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zone-box,body.xpaper .zone-box *{color:#333!important;text-shadow:none!important}body.exporting.xexpreg:not(.xpaper) #workspace{background-color:#1e1e1e!important}
+</style>
 </head><body>
 <!DOCTYPE html>
 <html lang="fr">
@@ -3381,7 +3392,7 @@ body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}body.xpaper #le
                 const idMap = {};
                 tpl.nodes.forEach(n => { const newId = genId('node'); idMap[n.originalId] = newId; createNodeFromData({ id: newId, x: snapVal(dropX + n.offsetX) + 'px', y: snapVal(dropY + n.offsetY) + 'px', title: n.title, ip: n.ip, comment: n.comment, img: n.img, width: n.width, height: n.height, inPorts: n.inPorts, outPorts: n.outPorts, bg: n.bg, hdr: n.hdr }); });
                 tpl.connections.forEach(c => { currentConnectionsData.push({ id: genId('cable'), fromNode: idMap[c.fromNodeOrigin], fromPort: c.fromPort, toNode: idMap[c.toNodeOrigin], toPort: c.toPort, name: c.name, length: c.length, color: c.color, style: c.style, stroke: c.stroke, weight: c.weight, elbowRatio: c.elbowRatio, anchors: c.anchors }); });
-                updateCables();
+                synoUnoverlap(Object.values(idMap)); updateCables();
             } else {
                 const safeInPorts = (tpl.inPorts || []).map((p, i) => typeof p === 'string' ? {id: 'in-'+i, text: p} : p); const safeOutPorts = (tpl.outPorts || []).map((p, i) => typeof p === 'string' ? {id: 'out-'+i, text: p} : p);
                 createNodeFromData({ id: genId('node'), x: dropX + 'px', y: dropY + 'px', title: tpl.name, ip: "", comment: "", img: tpl.img, inPorts: safeInPorts, outPorts: safeOutPorts, bg: tpl.bg, hdr: tpl.hdr });
@@ -3542,6 +3553,7 @@ body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}body.xpaper #le
                 const newNodeId = genId('node'); idMap[n.originalId] = newNodeId;
                 createNodeFromData({ id: newNodeId, x: (baseX + n.offsetX) + 'px', y: (baseY + n.offsetY) + 'px', title: n.title, ip: n.ip || '', comment: n.comment || '', img: n.img || null, width: n.width, height: n.height, inPorts: n.inPorts, outPorts: n.outPorts, bg: n.bg, hdr: n.hdr });
             });
+            synoUnoverlap(Object.values(idMap));
             (tpl.annotations || []).forEach(a => {
                 createAnnotationFromData({ id: genId('ann'), x: (baseX + a.offsetX) + 'px', y: (baseY + a.offsetY) + 'px', width: a.width, height: a.height, text: a.text, color: a.color });
             });
@@ -5665,7 +5677,9 @@ body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}body.xpaper #le
             throw last || new Error('Capture impossible');
         }
         async function exportVisual() {
-            let format = document.getElementById('export-format').value; const white = format === 'pngw' || format === 'pdf'; if (format === 'pngw') format = 'png'; if (format === 'pdfd') format = 'pdf'; if (white) document.body.classList.add('xpaper'); // saison 7 : le PDF sort sur papier blanc, cartes claires (encre et lisibilité) closeCableEditor(); clearSelection(); // fond blanc : mêmes cartes, fond et titre adaptés
+            const mode = await synoExportMode(); if (!mode) return; let format = document.getElementById('export-format').value; const white = format === 'pngw' || format === 'pdf'; if (format === 'pngw') format = 'png'; if (format === 'pdfd') format = 'pdf'; closeCableEditor(); clearSelection();
+            if (mode === 'regie') { document.querySelectorAll('.node:not(#ip-box)').forEach(n => { n.dataset.xrw = n.style.width || '-'; n.style.width = n.offsetWidth + 'px'; }); document.body.classList.add('xexpreg'); try { updateCables(); } catch (e) { } } // saison 7 : rendu régie, largeur des cartes figée (le grand titre passe à la ligne)
+            try { window.XA11Y2 && XA11Y2.resetContrast(); } catch (e) { } if (white) document.body.classList.add('xpaper'); // saison 7 : le PDF sort sur papier blanc, cartes claires (encre et lisibilité)
             const loader = document.getElementById('export-loader'); loader.style.display = 'flex'; document.body.classList.add('exporting');
             const wsContainer = document.getElementById('workspace-container');
             const originalScrollLeft = wsContainer.scrollLeft; const originalScrollTop = wsContainer.scrollTop; const originalZoom = currentZoom;
@@ -5737,6 +5751,7 @@ body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}body.xpaper #le
             await new Promise(r => setTimeout(r, 300));
             
             try {
+                if (mode === 'regie') { try { updateCables(); } catch (e) { } await new Promise(r => setTimeout(r, 60)); }
                 const canvas = await xiiiShot(document.getElementById('workspace'), { scale: 2, backgroundColor: white ? '#ffffff' : format === 'png' ? null : '#1e1e1e', logging: false, x: minX, y: minY, width: expWidth, height: expHeight });
                 const activeTabName = currentProjName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
                 
@@ -5767,7 +5782,7 @@ body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}body.xpaper #le
                 applyZoom(); 
                 wsContainer.scrollLeft = originalScrollLeft; 
                 wsContainer.scrollTop = originalScrollTop; 
-                document.body.classList.remove('exporting', 'xpaper'); 
+                document.body.classList.remove('exporting', 'xpaper'); if (document.body.classList.contains('xexpreg')) { document.body.classList.remove('xexpreg'); document.querySelectorAll('.node[data-xrw]').forEach(n => { n.style.width = n.dataset.xrw === '-' ? '' : n.dataset.xrw; delete n.dataset.xrw; }); try { updateCables(); } catch (e) { } } 
                 loader.style.display = 'none'; 
                 updateCables(); 
             }
@@ -8436,6 +8451,31 @@ const XProj = (() => {
 
 // ---------- SYNO XIII → DOSSIER XIII ----------
 let REPORT_ONLY = null; // onglet seul pour le rapport complet (envoi vers DOSSIER)
+// saison 7 : à l'export, choix entre la version détaillée et une version « affichage régie » (titres en grand, sans IP, commentaire ni noms des ports)
+function synoExportMode() {
+    return new Promise(res => {
+        let last = 'detail'; try { last = localStorage.getItem('syno.exportMode') || 'detail'; } catch (e) { }
+        const ov = document.createElement('div'); ov.id = 'xexp-mode'; ov.dataset.xnodock = '1';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px';
+        const card = (k, t, d, svg) => '<button type="button" data-k="' + k + '" style="display:block;flex:1 1 220px;min-width:200px;text-align:left;padding:14px;border-radius:10px;border:2px solid ' + (k === last ? '#f0b378' : 'rgba(127,127,127,.35)') + ';background:transparent;color:inherit;cursor:pointer;font:inherit">' + svg + '<b style="display:block;font-size:15px;margin:10px 0 4px">' + t + '</b><span style="font-size:13px;opacity:.75;line-height:1.4">' + d + '</span></button>';
+        const det = '<svg viewBox="0 0 120 60" width="100%" height="60" aria-hidden="true"><rect x="20" y="4" width="80" height="52" rx="5" fill="none" stroke="currentColor" opacity=".5"/><rect x="20" y="4" width="80" height="12" rx="5" fill="currentColor" opacity=".25"/><rect x="38" y="20" width="44" height="4" fill="#4fc3f7"/><rect x="30" y="28" width="60" height="3" fill="currentColor" opacity=".3"/><g fill="currentColor" opacity=".55"><rect x="26" y="38" width="22" height="3"/><rect x="26" y="46" width="18" height="3"/><rect x="74" y="38" width="20" height="3"/></g></svg>';
+        const reg = '<svg viewBox="0 0 120 60" width="100%" height="60" aria-hidden="true"><rect x="20" y="4" width="80" height="52" rx="5" fill="none" stroke="currentColor" opacity=".5"/><rect x="32" y="22" width="56" height="9" rx="2" fill="currentColor" opacity=".8"/><rect x="40" y="34" width="40" height="7" rx="2" fill="currentColor" opacity=".55"/><g fill="#f0b378"><circle cx="20" cy="22" r="3"/><circle cx="20" cy="38" r="3"/><circle cx="100" cy="30" r="3"/></g></svg>';
+        ov.innerHTML = '<div role="alertdialog" aria-modal="true" aria-label="Type de rendu" style="max-width:560px;width:100%;background:var(--bg-panel,#262626);color:var(--text-main,#ececec);border-top:3px solid #f0b378;border-radius:12px;padding:20px;box-shadow:0 18px 48px rgba(0,0,0,.45)"><h3 style="margin:0 0 4px;font-size:18px">Quel rendu ?</h3><p style="margin:0 0 14px;font-size:13px;opacity:.75">Le format choisi (image ou PDF) ne change pas.</p><div style="display:flex;gap:12px;flex-wrap:wrap">' +
+            card('detail', 'Détaillé', 'Tout le synoptique : adresses IP, commentaires, noms des entrées et des sorties.', det) +
+            card('regie', 'Affichage régie', 'Lisible de loin : le nom de chaque équipement en grand, sans IP, commentaire ni noms des ports. Les câbles restent.', reg) +
+            '</div><div style="text-align:right;margin-top:14px"><button type="button" data-k="" style="min-height:36px;padding:0 14px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;cursor:pointer;font:inherit">Annuler</button></div></div>';
+        const done = k => { document.removeEventListener('keydown', key, true); ov.remove(); if (k) try { localStorage.setItem('syno.exportMode', k); } catch (e) { } res(k || null); };
+        const key = e => { if (e.key === 'Escape') { e.preventDefault(); done(''); } else if (e.key === 'Enter') { e.preventDefault(); done(last); } };
+        ov.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) done(b.dataset.k); else if (e.target === ov) done(''); });
+        document.addEventListener('keydown', key, true); document.body.appendChild(ov); setTimeout(() => { const b = ov.querySelector('[data-k="' + last + '"]'); b && b.focus(); }, 0);
+    });
+}
+// saison 7 : les cartes d'un modèle inséré ne se chevauchent plus (les cartes ont grandi depuis l'écriture des modèles)
+function synoUnoverlap(ids) {
+    const E = ids.map(id => document.getElementById(id)).filter(Boolean).sort((a, b) => (parseFloat(a.style.top) || 0) - (parseFloat(b.style.top) || 0));
+    const box = e => { const x = parseFloat(e.style.left) || 0, y = parseFloat(e.style.top) || 0; return { x, y, r: x + e.offsetWidth, b: y + e.offsetHeight }; };
+    E.forEach((e, i) => { for (let guard = 0; guard < 50; guard++) { const a = box(e); const hit = E.slice(0, i).map(box).find(o => a.x < o.r + 20 && a.r + 20 > o.x && a.y < o.b + 24 && a.b + 24 > o.y); if (!hit) break; e.style.top = Math.ceil((hit.b + 30) / 10) * 10 + 'px'; } });
+}
 function reportTabs() { const T = REPORT_ONLY ? projectsData.filter(p => p.id === REPORT_ONLY) : projectsData; const full = T.filter(p => (p.nodes || []).length); return full.length ? full : T; } // saison 7 : un onglet vide ne donne plus une page blanche dans le rapport
 function openSendToDossier() {
     try { closeCableEditor(); } catch (e) { }
@@ -10735,7 +10775,7 @@ var XRED = (function () {
     }
 
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V165',
+        app: 'syno', title: 'SYNO', version: 'V168',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -12245,7 +12285,7 @@ XCOMPAT.init();
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=409fbb531d"></script>
-<script src="lib/suite-a11y2.js?v=5b2fe82970"></script>
+<script src="lib/suite-a11y2.js?v=54a6f48ada"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
@@ -12255,7 +12295,7 @@ XCOMPAT.init();
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
 <script src="lib/suite-empty.js?v=fc73eb4e18"></script>
-<script src="lib/suite-dock.js?v=3f9857e3b8"></script>
+<script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
 <script src="lib/suite-density.js?v=4f4b5dc8e1"></script>
