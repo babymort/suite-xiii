@@ -180,7 +180,7 @@ body.hide #bar{opacity:0;pointer-events:none}
 #bar button.on{background:#e53935;border-color:#e53935}#bar .v{font:700 15px ui-monospace,monospace;color:#ccc;min-width:64px;text-align:center}
 #top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;padding:8px 14px;font-size:13px;color:#999;background:linear-gradient(rgba(0,0,0,.85),transparent);transition:opacity .3s;pointer-events:none}body.hide #top{opacity:0}
 #lv{color:#777}#lv.on{color:#ff5252;font-weight:700}
-.err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#999;padding:30px}
+.err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-align:center;color:#999;padding:30px}
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
 </head>
@@ -202,7 +202,7 @@ body.hide #bar{opacity:0;pointer-events:none}
     const u8 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
     let D = null;
     try { const code = decodeURIComponent((location.hash || '').slice(1)), data = u8(code.slice(2)); D = JSON.parse(code.slice(0, 2) === 'z.' ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(data)); } catch (e) { }
-    if (!D || !Array.isArray(D.it)) { document.body.insertAdjacentHTML('beforeend', '<div class="err">📜<br>Lien de prompteur incomplet.<br>Recréez-le depuis CONDUCO (📜 Prompteur › 📱 Tablette / 2e écran).</div>'); $('bar').style.display = 'none'; return; }
+    if (!D || !Array.isArray(D.it)) { document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>Lien de prompteur incomplet.</p><p>Recréez-le depuis CONDUCO : Prompteur, puis Tablette ou 2e écran.</p></div>'); $('bar').style.display = 'none'; return; }
     const KP = 'xiii.prompteur.prefs', o = Object.assign({ size: 44, speed: 45, mirror: false }, D.o || {}); try { Object.assign(o, JSON.parse(localStorage.getItem(KP)) || {}); } catch (e) { }
     const save = () => { try { localStorage.setItem(KP, JSON.stringify({ size: o.size, speed: o.speed, mirror: o.mirror, follow: o.follow })); } catch (e) { } };
     function draw(keepPos) { const y = sc.scrollTop; tx.innerHTML = D.it.map(x => '<div class="h" data-id="' + esc(x.id) + '">' + esc(x.h) + '</div><div class="b">' + esc(x.s) + '</div>').join('') + '<div class="h">— Fin —</div>'; if (keepPos) sc.scrollTop = y; }
