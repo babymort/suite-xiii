@@ -471,7 +471,8 @@ body.light-theme #scale-bar-line { border-color: #333; box-shadow: none; }
         <select id="export-format" title="Format du rendu">
             <option value="png">Image PNG</option>
             <option value="jpg">Image JPEG</option>
-            <option value="pdf">Document PDF</option>
+            <option value="pdf">Document PDF (papier blanc)</option>
+            <option value="pdfd">Document PDF — fond sombre</option>
         </select>
         <span class="btn-group">
             <button onclick="exportVisual()" title="Créer un rendu du plan avec cartouche et légende"><span class="btn-icon">🖼️</span><span class="btn-label">Créer Rendu</span></button>
@@ -957,9 +958,9 @@ function isPositional(it) { return ['obj', 'light', 'zone', 'text', 'bg'].includ
 
 // ---------- Thème du plan ----------
 function TH() {
-    const light = document.body.classList.contains('light-theme');
+    const light = document.body.classList.contains('light-theme') || window.__xpaper; // saison 7 : __xpaper = rendu papier (fond blanc)
     return light
-        ? { bg: '#eef0f2', minor: 'rgba(0,0,0,0.055)', major: 'rgba(0,0,0,0.12)', text: '#1a1a1a', halo: '#eef0f2', wall: '#455a64', dim: '#0277bd', blend: 'multiply', light: true, fov: '#0288d1' }
+        ? { bg: window.__xpaper ? '#ffffff' : '#eef0f2', minor: 'rgba(0,0,0,0.055)', major: 'rgba(0,0,0,0.12)', text: '#1a1a1a', halo: '#eef0f2', wall: '#455a64', dim: '#0277bd', blend: 'multiply', light: true, fov: '#0288d1' }
         : { bg: '#1e1e1e', minor: 'rgba(255,255,255,0.035)', major: 'rgba(255,255,255,0.09)', text: '#eeeeee', halo: '#1e1e1e', wall: '#b4b4b4', dim: '#4fc3f7', blend: 'screen', light: false, fov: '#4fc3f7' };
 }
 
@@ -2389,8 +2390,8 @@ function buildExportSVG() {
     return { W, H, svg: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${th.bg}"/>${head}${content}${planFrame}${side}</svg>` };
 }
 async function exportVisual() {
-    const fmt = $('export-format').value;
-    const ex = buildExportSVG(); if (!ex) return toast('Le plan est vide : rien à exporter');
+    let fmt = $('export-format').value; window.__xpaper = fmt === 'pdf'; if (fmt === 'pdfd') fmt = 'pdf'; // le PDF sort sur papier blanc ; « fond sombre » garde l'écran
+    let ex; try { ex = buildExportSVG(); } finally { if (!ex) window.__xpaper = false; } if (!ex) return toast('Le plan est vide : rien à exporter');
     $('export-loader').style.display = 'flex';
     try {
         const img = new Image();
@@ -2417,6 +2418,7 @@ async function exportVisual() {
             await saveFile(base + (fmt === 'jpg' ? '.jpg' : '.png'), blob);
         }
     } catch (err) { console.error('PLANO rendu', err); const at = String(err && err.stack || '').split('\n').slice(1, 3).map(l => l.trim().replace(/https?:\/\/[^ )]*\//g, '')).join(' · '); openModal('Le rendu a échoué : ' + esc(err && err.message ? err.message : 'erreur inconnue') + (at ? '<br><small style="opacity:.6">' + esc(at) + '</small>' : ''), false, '', null, true); }
+    window.__xpaper = false;
     $('export-loader').style.display = 'none';
 }
 
@@ -3306,26 +3308,26 @@ const XProj = (() => {
 
 // ---------- 📚 Dossier complet PLANO (tous les plans ou l'onglet en cours) : plans + patch lumière + matériel ----------
 async function planImage() {
-    const ex = buildExportSVG(); if (!ex) return null;
+    window.__xpaper = true; let ex; try { ex = buildExportSVG(); } finally { window.__xpaper = false; } if (!ex) return null; // dossier : plans sur papier blanc
     const img = new Image(), clean = sv => String(sv).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/&(?!(?:[a-zA-Z][a-zA-Z0-9]*|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;'), noExt = sv => sv.replace(/<image\b[^>]*?(?:href|xlink:href)="(?!data:)[^"]*"[^>]*?(?:\/>|>\s*<\/image>)/g, '');
     const load = sv => new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv); });
     try { await load(clean(ex.svg)); } catch (e) { await load(noExt(clean(ex.svg))); }
     const k = ex.W * ex.H * 2.25 < 40e6 ? 1.5 : 1, c = document.createElement('canvas'); c.width = Math.round(ex.W * k); c.height = Math.round(ex.H * k);
-    const g = c.getContext('2d'); g.fillStyle = TH().bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
     return { url: c.toDataURL('image/jpeg', 0.9), W: ex.W, H: ex.H };
 }
 async function exportDossierPDF(onlyActive) {
     if (!window.jspdf) throw new Error('jsPDF indisponible');
     const start = P.active, idx = onlyActive ? [P.active] : P.tabs.map((t, i) => i);
     const pdf = new window.jspdf.jsPDF({ orientation: 'l', unit: 'pt', format: 'a4' }), PW = 842, PH = 595, M = 36;
-    const head = (t, sub) => { pdf.setFillColor(30, 30, 30); pdf.rect(0, 0, PW, 46, 'F'); pdf.setTextColor(240, 179, 120); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.text(t.replace(/[^\u0000-\u00ff]/g, ''), M, 29); if (sub) { pdf.setTextColor(200); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.text(sub, PW - M, 29, { align: 'right' }); } pdf.setTextColor(25); };
+    const head = (t, sub) => { pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, PW, 46, 'F'); pdf.setFillColor(240, 179, 120); pdf.rect(0, 44, PW, 2, 'F'); pdf.setTextColor(30, 30, 30); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.text(t.replace(/[^\u0000-\u00ff]/g, ''), M, 29); if (sub) { pdf.setTextColor(200); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.text(sub, PW - M, 29, { align: 'right' }); } pdf.setTextColor(25); };
     const table = (y, cols, rows) => { const W = cols.map(c => c[1]); let x = M; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5); pdf.setFillColor(240, 179, 120); pdf.rect(M, y - 11, PW - 2 * M, 16, 'F'); cols.forEach((c, i) => { pdf.text(c[0], x + 4, y); x += W[i]; }); y += 16; pdf.setFont('helvetica', 'normal');
         rows.forEach((r, n) => { if (y > PH - M) { pdf.addPage(); head('Suite'); y = 80; } if (n % 2) { pdf.setFillColor(246, 246, 246); pdf.rect(M, y - 11, PW - 2 * M, 15, 'F'); } x = M; r.forEach((v, i) => { pdf.text(String(v == null ? '' : v).slice(0, Math.floor(W[i] / 4.6)), x + 4, y); x += W[i]; }); y += 15; }); return y + 14; };
     const proj = P.name || 'Projet', date = new Date().toLocaleDateString('fr-FR');
     // couverture
-    pdf.setFillColor(30, 30, 30); pdf.rect(0, 0, PW, PH, 'F'); pdf.setTextColor(255); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(30); pdf.text(onlyActive ? P.tabs[start].name : proj, M + 10, 230);
+    pdf.setFillColor(255, 255, 255); pdf.rect(0, 0, PW, PH, 'F'); pdf.setTextColor(20); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(30); pdf.text(onlyActive ? P.tabs[start].name : proj, M + 10, 230);
     pdf.setDrawColor(240, 179, 120); pdf.setLineWidth(3); pdf.line(M + 10, 248, M + 110, 248); pdf.setTextColor(240, 179, 120); pdf.setFontSize(14); pdf.text('Dossier complet PLANO XIII' + (onlyActive ? ' — onglet « ' + P.tabs[start].name + ' »' : ''), M + 10, 272);
-    pdf.setTextColor(210); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.text([onlyActive ? proj : idx.length + ' plan(s) : ' + idx.map(i => P.tabs[i].name).join(', '), date], M + 10, 296);
+    pdf.setTextColor(90); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.text([onlyActive ? proj : idx.length + ' plan(s) : ' + idx.map(i => P.tabs[i].name).join(', '), date], M + 10, 296);
     try {
         for (const i of idx) {
             if (P.active !== i) { switchTab(i); await new Promise(r => setTimeout(r, 180)); }
@@ -6943,17 +6945,17 @@ const CD = (() => {
     }
     const _ev = window.exportVisual;
     window.exportVisual = exportVisual = async function () {
-        const fmt = (document.getElementById('export-format') || {}).value, multi = F() && P.fopt.multi && /^(pdf|png|jpg)$/.test(fmt || '');
+        const fmt = (document.getElementById('export-format') || {}).value, multi = F() && P.fopt.multi && /^(pdf|pdfd|png|jpg)$/.test(fmt || '');
         if (!multi) return _ev.apply(this, arguments);
-        let pages = []; try { pages = await perFilter(); } catch (e) { console.warn(e); }
-        if (fmt === 'pdf' && pages.length && window.jspdf) {
+        let pages = []; window.__xpaper = fmt === 'pdf'; try { pages = await perFilter(); } catch (e) { console.warn(e); } finally { window.__xpaper = false; } // versions filtrées : même papier que la version complète
+        if (/^pdfd?$/.test(fmt) && pages.length && window.jspdf) {
             const NS = window.jspdf, Orig = NS.jsPDF;
             const Wrap = function () { const d = new Orig(...arguments), out = d.output; d.output = function () { d.output = out; try { pages.forEach(p => { const pw = p.ex.W * 0.75, ph = p.ex.H * 0.75; d.addPage([pw, ph], pw > ph ? 'l' : 'p'); d.addImage(p.c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, ph); }); } catch (e) { console.warn(e); } return out.apply(d, arguments); }; NS.jsPDF = Orig; return d; };
             Object.keys(Orig).forEach(k => { try { Wrap[k] = Orig[k]; } catch (e) { } }); Wrap.API = Orig.API; NS.jsPDF = Wrap; setTimeout(() => { if (NS.jsPDF === Wrap) NS.jsPDF = Orig; }, 30000);
         }
         ONLY = 'all'; let r; try { r = _ev.apply(this, arguments); } finally { ONLY = null; } // version complète (tous les filtres)
         await r;
-        if (fmt !== 'pdf') for (const p of pages) { const b = await new Promise(res => p.c.toBlob(res, fmt === 'jpg' ? 'image/jpeg' : 'image/png', 0.92)); await saveFile(fileBase() + ' - ' + p.f.name + (fmt === 'jpg' ? '.jpg' : '.png'), b); }
+        if (!/^pdfd?$/.test(fmt)) for (const p of pages) { const b = await new Promise(res => p.c.toBlob(res, fmt === 'jpg' ? 'image/jpeg' : 'image/png', 0.92)); await saveFile(fileBase() + ' - ' + p.f.name + (fmt === 'jpg' ? '.jpg' : '.png'), b); }
         if (pages.length) say('🎚️ Version complète + ' + pages.length + ' version(s) filtrée(s) : ' + pages.map(p => p.f.name).join(', '));
         return r;
     };
@@ -8086,7 +8088,7 @@ var XRED = (function () {
 
     const opt = (a) => a.map(x => [String(x[0]), x[1]]);
     XSET.init({
-        app: 'plano', title: 'PLANO', version: 'v91',
+        app: 'plano', title: 'PLANO', version: 'v92',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
