@@ -5304,7 +5304,7 @@ var XRED = (function () {
 
     ready = true;
     XSET.init({
-        app: 'deviso', title: 'DEVISO', version: 'v61',
+        app: 'deviso', title: 'DEVISO', version: 'v62',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // tableaux (type list) sur toute la largeur du panneau, bouton « ＋ » dessous
@@ -6295,6 +6295,14 @@ var SYNODB = (() => {
     E('cam', 'RED', 'KOMODO 6K', ['Jack MIC IN', 'TC IN (jack)', 'Alim DC IN'], ['SDI OUT (12G)', 'USB-C']);
     E('cam', 'RED', 'V-RAPTOR', ['XLR AUDIO IN 1 (module)', 'XLR AUDIO IN 2 (module)', 'BNC TC IN', 'BNC GENLOCK IN'], ['SDI OUT 1 (12G)', 'SDI OUT 2', ETH]);
     E('cam', 'DJI', 'Ronin 4D', ['XLR AUDIO IN 1', 'XLR AUDIO IN 2', 'Jack TC IN'], ['SDI OUT (12G)', 'HDMI OUT', 'HF OUT (transmission vidéo)']);
+    // saison 7 · phase V : articles pour les pictos jusqu'ici sans usage (caméra box, drone, optique, serveur, Fresnel, tube, lyre, PAR)
+    E('cam', 'Panasonic', 'AW-UB300 (caméra box 4K)', ['BNC GENLOCK IN', 'RJ45 IN (contrôle)', 'Alim DC IN'], ['SDI OUT (12G)', 'HDMI OUT', ETH]);
+    E('cam', 'DJI', 'Inspire 3 (drone)', [], ['HF OUT (transmission vidéo)']);
+    E('cam', 'Fujinon', 'UA107x8.4 (optique, téléobjectif box)', ['Hirose IN (contrôle)'], []);
+    E('dmx', 'ARRI', 'Fresnel T2 (2 kW)', ['Alim 230 V IN'], []);
+    E('dmx', 'Astera', 'Titan Tube (tube LED)', ['DMX IN (sans fil)'], []);
+    E('dmx', 'Robe', 'LEDBeam 150 (lyre)', ['DMX IN', 'Alim PowerCON IN'], ['DMX OUT', 'Alim PowerCON OUT']);
+    E('dmx', 'Générique', 'PAR LED RGBW', ['DMX IN', 'Alim PowerCON IN'], ['DMX OUT', 'Alim PowerCON OUT']);
     E('cam', 'GoPro', 'HERO (Media Mod)', ['Jack MIC IN', 'USB-C Alim'], ['HDMI OUT (micro)', 'USB-C Webcam']);
     E('cam', 'Générique', 'Caméra HDMI', ['Jack MIC IN', 'Alim DC IN'], ['HDMI OUT']);
     E('cam', 'Générique', 'Caméra SDI', ['XLR AUDIO IN 1', 'XLR AUDIO IN 2', 'BNC GENLOCK IN'], ['SDI OUT 1', 'SDI OUT 2', 'HDMI OUT']);
@@ -6886,6 +6894,7 @@ const XIMG = (() => {
     };
     // ---------- type d'un appareil ----------
     const RULES = [
+        ['cam_box', /camera box|cam(e|é)ra box|ak-ub\d|\bbox cam/], ['server', /serveur|\bserver\b|xt-via|xt-go|vibox/],
         ['mixer_panel', /pupitre|skaarhoj/], ['rack', /\(ccu\)|hxcu|hdcu|ak-ucu/], ['receiver', /solidcom c1|freespeak.*(base|transceiver)|bolero antenne|eartec.*base/], ['minibox', /switch hdmi|hdmi switch|selecteur|splitter hdmi|distributeur/], ['dongle', /cam link|hd60|cle de capture|usb capture/], ['mon_field', /pix-e/],
         ['drone', /\bdrone|mavic|inspire|matrice\b/], ['action', /webcam|gopro|hero ?\d|osmo pocket|insta360|action ?cam/], ['ptz', /\bptz\b|aw-u?e\d|aw-he|brc-|srg-|cr-n\d|birddog p|fr7|tourelle|robotis/],
         ['cam_studio', /hdc-|hxc-|ldx|ak-uc|camera studio|camera plateau|chaine plateau|studio camera|ursa broadcast/], ['mixer_panel', /camera control panel|\brcp\b|control panel|advanced panel|master control|panneau de controle/],
@@ -6918,7 +6927,7 @@ const XIMG = (() => {
         mix: 'mixer_panel', ptz: 'ptz', ccu: 'rack', conv: 'minibox', rtr: 'rack_ports', cap: 'card', disp: 'ledwall', str: 'tx', hf: 'tx', ext: 'minibox', aud: 'console_audio', aio: 'interface', mic: 'mic_hand', icm: 'bodypack', net: 'net_switch', pc: 'pc_tower', sync: 'scope', dmx: 'dmx_node', pwr: 'ups' };
     const G = s2 => s2.split(' ');
     const AV = 'mixer_small mixer_panel card dongle minibox rack_ports rack mon_field mon_desk tx backpack laptop desktop tablet phone pc_tower timecode scope router dish net_switch drive memcard ledproc generic';
-    const ALLOW = { cam: 'drone action ptz cam_studio mixer_panel rack minibox cam_eng cam_hybrid cam_cine lens', ptz: 'ptz mixer_panel', ccu: 'cam_studio mixer_panel rack minibox', opt: 'lens', mach: 'tripod gimbal dolly jib mon_desk',
+    const ALLOW = { cam: 'drone action ptz cam_studio mixer_panel rack minibox cam_eng cam_hybrid cam_cine lens cam_box', ptz: 'ptz mixer_panel', ccu: 'cam_studio mixer_panel rack minibox', opt: 'lens', mach: 'tripod gimbal dolly jib mon_desk',
         hfv: 'backpack tx minibox rack router dish', hf: 'backpack tx', str: 'backpack tx minibox rack router pc_tower laptop', mon: 'projector ledproc ledwall mon_field mon_desk rack rack_ports tx', disp: 'projector ledproc ledwall mon_desk rack', led: 'ledproc ledwall projector rack',
         lum: 'light_console dmx_node movinghead tube cob fresnel led_panel par jib', dmx: 'light_console dmx_node movinghead tube cob fresnel led_panel par',
         son: 'console_audio rack_ports_xlr interface receiver bodypack mic_shotgun mic_lav mic_studio speaker headset mic_hand rack', aud: 'console_audio rack', aio: 'rack_ports_xlr interface console_audio rack speaker', mic: 'receiver bodypack mic_shotgun mic_lav mic_studio mic_hand headset',
@@ -7150,7 +7159,7 @@ const XCAT = (() => {
     // « 12G-SDI OUT ×4; HDMI OUT » → ['12G-SDI OUT 1', … '12G-SDI OUT 4', 'HDMI OUT']
     function ports(s) { const out = []; String(s || '').split(/[;\n]+/).map(x => x.trim()).filter(Boolean).forEach(p => { const m = /^(.*?)\s*[×x]\s*(\d+)$/.exec(p); if (m && +m[2] > 1) { for (let i = 1; i <= Math.min(+m[2], 64); i++) out.push(m[1].trim() + ' ' + i); } else out.push(m ? m[1].trim() : p); }); return out; }
     // base SUITE XIII : les 454 équipements de SYNO (IN / OUT nommés comme sur les appareils), en lecture seule
-    const BMAP = { mix: 'vid', cam: 'cam', ptz: 'cam', ccu: 'vid', conv: 'cab', rtr: 'vid', rec: 'rec', cap: 'vid', mon: 'mon', disp: 'led', str: 'vid', hf: 'hfv', ext: 'cab', aud: 'son', aio: 'son', mic: 'son', icm: 'com', net: 'cab', pc: 'vid', sync: 'vid', dmx: 'lum', pwr: 'nrj' };
+    const BMAP = { mix: 'vid', cam: 'cam', ptz: 'cam', ccu: 'vid', conv: 'cab', rtr: 'vid', rec: 'rec', cap: 'vid', mon: 'mon', disp: 'led', str: 'vid', hf: 'hfv', ext: 'cab', aud: 'son', aio: 'son', mic: 'son', icm: 'com', net: 'cab', pc: 'vid server', sync: 'vid', dmx: 'lum', pwr: 'nrj' };
     let BASE = null;
     function base() {
         if (BASE) return BASE; if (typeof SYNODB === 'undefined') return [];
