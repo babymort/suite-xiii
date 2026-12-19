@@ -56,6 +56,12 @@
                     // le sous-menu 🖨️ « Exporter, imprimer » est déplié : tous les exports au même niveau
                     others.forEach(b => { const h = b.id === 'xb-exp' && $('xb-hold'); if (h) [...h.querySelectorAll('button')].forEach(x => it.push([ico(x).slice(0, 3) || '📄', tip(x), () => x.click()])); else it.push([ico(b).slice(0, 3) || '📄', tip(b), () => b.click()]); });
                     if (json) it.push(['📦', 'Fichier du projet : ' + tip(json).replace(/^Exporter\s*/i, ''), () => json.click()]);
+                    // saison 7 : même ordre dans tous les outils (imprimer/PDF, tableur, image, autres, fichier du projet en dernier) ;
+                    // les tableaux « CSV » sortent désormais en Excel mis en page (le CSV brut reste proposé après l'export)
+                    const rank = t => /^Fichier du projet/i.test(t) ? 5 : /pdf|imprim|document|rapport|book|étiquette|dossier/i.test(t) ? 1 : /excel|csv|tableau|classeur|liste|as-run|découpage|patch|adress|tableur/i.test(t) ? 2 : /png|jpe?g|image|visio|svg/i.test(t) ? 3 : 4;
+                    const raw = /^(conduco|deviso)$/.test(XIII_APP);
+                    it.forEach(x => { if (!raw) x[1] = x[1].replace(/\(CSV, Excel/g, '(Excel').replace(/\(CSV\)/g, '(Excel)').replace(/CSV, Excel, /g, 'Excel, ').replace(/\(CSV,/g, '(Excel,').replace(/CSV\/Excel/g, 'Excel'); });
+                    it.sort((a, b) => rank(a[1]) - rank(b[1]));
                     return it.map(x => [x[0], x[1], () => { last('exp', x[1]); x[2](); }]);
                 };
                 X = mk('xtop-exp', '⬇️', 'Exporter ▾', 'Exporter : PDF, images, tableaux, impression, fichier du projet (Ctrl E · clic droit : export rapide)', null);

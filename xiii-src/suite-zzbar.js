@@ -87,7 +87,7 @@ var XZZB = window.XZZB || (() => {
         const r = at.getBoundingClientRect(); m = document.createElement('div'); m.id = 'xb-menu';
         m.style.cssText = 'position:fixed;z-index:2147483001;top:' + (r.bottom + 6) + 'px;left:' + Math.max(8, Math.min(innerWidth - 310, r.left - 60)) + 'px';
         const E = s => String(s).replace(/[<>&"]/g, '');
-        m.innerHTML = '<b>' + title + '</b><p>' + sub + '</p>' + items.map((x, i) => { const h = x[1].split(/ : | — |\. | \(/)[0].slice(0, 60), rest = x[1].slice(h.length).replace(/^[\s:—.(]+/, '').slice(0, 100); return '<button data-i="' + i + '"><span>' + E(x[0]) + '</span><span><b>' + E(h) + '</b>' + (rest ? '<small>' + E(rest) + '</small>' : '') + '</span></button>'; }).join('');
+        m.innerHTML = '<b>' + title + '</b><p>' + sub + '</p>' + items.map((x, i) => { const h = x[1].split(/ : | — |\. | \(/)[0].slice(0, 60), rest = (r0 => (r0.split('(').length < r0.split(')').length ? r0.replace(/\)\s*$/, '') : r0))(x[1].slice(h.length).replace(/^[\s:—.(]+/, '')).slice(0, 100); /* sous-titre sans parenthèse fermante orpheline */ return '<button data-i="' + i + '"><span>' + E(x[0]) + '</span><span><b>' + E(h) + '</b>' + (rest ? '<small>' + E(rest) + '</small>' : '') + '</span></button>'; }).join('');
         document.body.appendChild(m); m.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { m.remove(); items[+x.dataset.i][2](); });
         setTimeout(() => document.addEventListener('click', function off(ev) { if (!ev.target.closest('#xb-menu')) { m.remove(); document.removeEventListener('click', off); } }), 0);
     }
