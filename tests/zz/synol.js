@@ -1,9 +1,5 @@
-const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }); await ctx.route('**/*', r => r.request().url().startsWith('http://localhost') ? r.continue() : r.abort());
- await ctx.addInitScript(() => { localStorage.setItem('xiii.tips.off', 'true'); localStorage.setItem('xiii.tour2.syno.hide', '1'); });
- const p = await ctx.newPage(); await p.goto('http://localhost:8765/syno.html?desktop=1'); await p.waitForTimeout(3000);
- await p.evaluate(() => [...document.querySelectorAll('button')].find(x => /Partir d.un exemple/.test(x.textContent)).click()); await p.waitForTimeout(1200);
- console.log(await p.evaluate(() => [...document.querySelectorAll('button,[data-ex],.xem-card,li')].filter(x => x.getClientRects().length && /plateau|régie|exemple|multicam|live/i.test(x.textContent)).slice(0, 6).map(x => x.tagName + ':' + x.textContent.trim().slice(0, 40))));
- await p.evaluate(() => { createTabFromTemplate('builtin', 0); }); await p.waitForTimeout(2500);
- await p.evaluate(() => { document.body.classList.add('light-theme'); updateCables(); document.querySelectorAll('#xt-root,#xtp,#xoff,#xau-chip').forEach(x => x.remove()); document.body.click(); }); await p.mouse.click(800, 820); await p.waitForTimeout(600);
- console.log('équipements :', await p.evaluate(() => document.querySelectorAll('.node').length)); await p.screenshot({ path: '/tmp/zz/syno_light.png' }); await b.close(); })();
+const {chromium}=require('playwright');const X=require('./xenv');
+module.exports=async function(theme,shot,extra){const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});await X.route(c);await X.prep(c,'syno',theme);await c.addInitScript(()=>{try{localStorage.setItem('xiii.projets',JSON.stringify({list:[{id:'p1',ptype:'live',title:'Concert test'}],active:'p1'}))}catch(e){}});const p=await c.newPage();await p.goto('http://localhost:8765/syno.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{const t=document.querySelector('.xem-trio [data-k=ex]')||document.querySelector('#xem-syno [data-k=ex]');t&&t.click()});await p.waitForTimeout(1000);await p.evaluate(()=>{const c=[...document.querySelectorAll('button,div,li')].filter(x=>x.offsetWidth&&x.children.length<5&&/^\W*Exemple type selon/.test(x.textContent.trim())).pop();c&&c.click()});await p.waitForTimeout(1200);await p.evaluate(()=>{const c=[...document.querySelectorAll('button')].find(x=>x.offsetWidth&&/Charger l.exemple/.test(x.textContent));c&&c.click()});await p.waitForTimeout(3500);
+if(shot)await p.screenshot({path:shot});let r;if(extra)r=await extra(p);await b.close();return r};
+if(require.main===module)module.exports(process.argv[2],process.argv[3]);
