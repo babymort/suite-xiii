@@ -3795,11 +3795,40 @@ function renderLib() {
             const g = GAMES.find(x => x.id === id), i = GAMES.indexOf(g);
             const r = records[g.id] && records[g.id][0];
             return `<div class="lib-item${g === cur ? ' active' : ''}" style="border-left-color:${g.color}" data-g="${g.id}"><div class="lib-ico">${g.icon}</div><div class="lib-txt"><div class="lib-title">${esc(g.name)} ${gameKey(i) ? `<span style="font-weight:normal;color:var(--text-dim);font-size:10px">· ${gameKey(i)}</span>` : ''}</div><div class="lib-sub">${esc(g.sub)}</div><div class="lib-insp">D’après ${esc(g.inspired)}</div><div class="lib-rec">${r ? '🏆 ' + esc(g.fmtScore(r.s)) + ' — ' + esc(r.n) : 'Aucun record'}</div></div></div>`;
-        }).join('')).join('');
+        }).join('')).join('') + CAVO_ITEM();
     }
 }
 $('lib-categories-bar').onclick = e => { const t = e.target.closest('[data-c]'); if (t) showCat(t.dataset.c); };
 $('lib-list').onclick = e => { const t = e.target.closest('.lib-item[data-g]'); if (t) selectGame(t.dataset.g); };
+// ---------- 🎮 CAVO XIII : le grand jeu de la Suite (roguelike complet, dossier ludo/cavo-xiii) ----------
+// La pause de 15 min s'applique aussi : lancer CAVO démarre le chrono, la fin de la pause ferme le jeu (la partie est sauvegardée par le jeu).
+var CAVO = { dir: 'ludo/cavo-xiii/', exe: 'https://github.com/babymort/suite-xiii/raw/cavo-installables/CAVO-XIII-Installation.exe', v: '' };
+fetch(CAVO.dir + 'version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.version) { CAVO.v = j.version; renderLib(); } }).catch(() => { });
+function CAVO_ITEM() {
+    return `<div class="lib-group">Grand jeu</div><div class="lib-item" style="border-left-color:#f0b429" data-cavo="1"><div class="lib-ico">⚔️</div><div class="lib-txt"><div class="lib-title">CAVO XIII${CAVO.v ? ` <span style="font-weight:normal;color:var(--text-dim);font-size:10px">· v${esc(CAVO.v)}</span>` : ''}</div><div class="lib-sub">Roguelike complet : des donjons, des boss, des centaines d’objets.</div><div class="lib-insp">D’après The Binding of Isaac</div><div class="lib-rec"><a href="${CAVO.exe}" data-cavo-exe="1" style="color:var(--acc,#f0b378)">⬇️ Installateur Windows</a></div></div></div>`;
+}
+function cavoOpen() {
+    if (isLocked()) { lockScreen(); return; }
+    if (!breakRunning()) startBreak();
+    pauseIfPlaying(); let o = document.getElementById('cavo-layer');
+    if (!o) {
+        o = document.createElement('div'); o.id = 'cavo-layer';
+        o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#0d0906;display:flex;flex-direction:column';
+        o.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#1d1b19;color:#eee;font:13px system-ui"><b style="color:#f0b429">⚔️ CAVO XIII</b><span id="cavo-left" style="opacity:.7"></span><span style="flex:1"></span>'
+            + '<a href="' + CAVO.exe + '" style="color:#f0b378;text-decoration:none;border:1px solid #f0b37866;border-radius:6px;padding:4px 10px">⬇️ Installateur Windows</a>'
+            + '<button id="cavo-close" style="background:#333;color:#eee;border:0;border-radius:6px;padding:5px 12px;cursor:pointer">✕ Fermer</button></div>'
+            + '<iframe id="cavo-frame" title="CAVO XIII" allow="gamepad; fullscreen; autoplay" allowfullscreen style="flex:1;border:0;width:100%"></iframe>';
+        document.body.appendChild(o); o.querySelector('#cavo-close').onclick = cavoClose;
+    }
+    o.style.display = 'flex'; const f = o.querySelector('#cavo-frame');
+    if (!f.src) f.src = CAVO.dir + 'cavo-xiii.html?suite=1';
+    setTimeout(() => { try { f.focus(); f.contentWindow.focus(); } catch (e) { } }, 300);
+    cavoTick();
+}
+function cavoClose() { const o = document.getElementById('cavo-layer'); if (!o) return; const f = o.querySelector('#cavo-frame'); try { f.contentWindow.saveRun && f.contentWindow.saveRun(); } catch (e) { } f.removeAttribute('src'); o.style.display = 'none'; canvas.focus(); }
+function cavoTick() { const o = document.getElementById('cavo-layer'); if (!o || o.style.display === 'none') return; if (isLocked()) { cavoClose(); return; } const l = document.getElementById('cavo-left'); if (l) l.textContent = '· pause : reste ' + fmtMS(breakLeft()); setTimeout(cavoTick, 1000); }
+$('lib-list').addEventListener('click', e => { if (e.target.closest('[data-cavo-exe]')) return; if (e.target.closest('.lib-item[data-cavo]')) cavoOpen(); });
+{ const _ls = lockScreen; lockScreen = function () { cavoClose(); return _ls.apply(this, arguments); }; }
 function renderOpts() {
     const html = cur.opts ? cur.opts() : '';
     $('game-opts').innerHTML = html; $('game-opts').style.display = html ? '' : 'none'; $('opts-div').style.display = html ? '' : 'none';
