@@ -2017,7 +2017,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof STATUS === 'undefined') return;
     function apply(S) { if (S.view) { } try { render(); } catch (e) { } }
     XSET.init({
-        app: 'casto', title: 'CASTO', version: 'v1.39',
+        app: 'casto', title: 'CASTO', version: 'v1.41',
         sections: [{ id: 'aff', icon: '🎭', title: 'Casting', open: true, desc: 'Les talents confirmés partent vers CALL SHEETO, RESSOURCO, DEVISO et l\'annuaire avec 📤 Envoyer.', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'cards', options: [['cards', 'Fiches'], ['avail', 'Disponibilités'], ['list', 'Tableau']] }] }],
         apply
     });
@@ -2863,6 +2863,7 @@ XVIT.init();
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-print.js?v=59dcabbc63"></script>
+<script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

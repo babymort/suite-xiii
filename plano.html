@@ -8088,7 +8088,7 @@ var XRED = (function () {
 
     const opt = (a) => a.map(x => [String(x[0]), x[1]]);
     XSET.init({
-        app: 'plano', title: 'PLANO', version: 'v99',
+        app: 'plano', title: 'PLANO', version: 'v101',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -10102,4 +10102,5 @@ XCAT.initTool('plano');
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
+<script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <!-- SUITE XIII:EXTRA:END -->

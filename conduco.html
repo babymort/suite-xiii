@@ -5061,7 +5061,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'conduco', title: 'CONDUCO', version: 'v69',
+        app: 'conduco', title: 'CONDUCO', version: 'v71',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; zoom/horloge alignés à gauche du nouveau ⚙️ (hors badge Netlify) ; panneau de propriétés raccourci ; ⚙️ absent du Direct
@@ -6130,4 +6130,5 @@ XLIVEED.init();
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
+<script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <!-- SUITE XIII:EXTRA:END -->

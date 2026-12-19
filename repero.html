@@ -4174,7 +4174,7 @@ var XRED = (function () {
     }
     const DEF_LAYERS = ['sun', 'noise', 'health', 'shops', 'air', 'drone', 'rights'];
     XSET.init({
-        app: 'repero', title: 'REPERO', version: 'v3.57',
+        app: 'repero', title: 'REPERO', version: 'v3.59',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         help: [{ icon: '📖', label: 'Guide d\'utilisation', sub: 'Ajouter un lieu, analyse des alentours, fiche, comparaison, rapport', run: openGuide }],
@@ -5179,6 +5179,7 @@ XVIT.init();
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-print.js?v=59dcabbc63"></script>
+<script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
