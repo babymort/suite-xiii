@@ -888,18 +888,18 @@ const AUD_OK = { mp4: ['aac', 'mp3', 'ac3', 'opus', 'copy', 'none'], mov: ['aac'
 const V0 = { vcodec: 'h264', cont: 'mp4', prof: '', pix: 'yuv420p', rc: 'crf', q: 23, br: 8000, maxbr: 12000, size: 50, pass2: false, speed: 'veryfast', res: 'keep', w: 1920, h: 1080, fit: 'fit', fps: 'keep', rot: '0', deint: false, crop: false, cw: 0, chh: 0, cx: 0, cy: 0, ss: '', to: '', acodec: 'aac', abr: 192, ar: 'keep', ac: 'keep', norm: 'off', gain: 0, allaud: false, strip: false, faststart: true, extra: '', frame: false, gifw: 480, giffps: 12 };
 const PRESETS = {
     video: [
-        ['h264', '🌐 H.264 — MP4 (web, universel)', {}],
-        ['h265', '🗜️ H.265 / HEVC — MP4 (deux fois plus léger)', { vcodec: 'h265', q: 26 }],
-        ['pr422', '🍏 Apple ProRes 422 — MOV (montage)', { vcodec: 'prores', cont: 'mov', prof: '2', acodec: 'pcm24' }],
-        ['pr422hq', '🍏 Apple ProRes 422 HQ — MOV', { vcodec: 'prores', cont: 'mov', prof: '3', acodec: 'pcm24' }],
-        ['pr422lt', '🍏 Apple ProRes 422 LT — MOV', { vcodec: 'prores', cont: 'mov', prof: '1', acodec: 'pcm24' }],
-        ['prproxy', '🍏 Apple ProRes Proxy — MOV (proxys)', { vcodec: 'prores', cont: 'mov', prof: '0', acodec: 'pcm24' }],
-        ['pr4444', '🍏 Apple ProRes 4444 — MOV (avec couche alpha)', { vcodec: 'prores', cont: 'mov', prof: '4', acodec: 'pcm24' }],
-        ['dnxsq', '🟣 DNxHR SQ — MXF (Avid)', { vcodec: 'dnxhr', cont: 'mxf', prof: 'dnxhr_sq', acodec: 'pcm24' }],
-        ['dnxhq', '🟣 DNxHR HQ — MXF (Avid)', { vcodec: 'dnxhr', cont: 'mxf', prof: 'dnxhr_hq', acodec: 'pcm24' }],
-        ['dnxlb', '🟣 DNxHR LB — MOV (proxys)', { vcodec: 'dnxhr', cont: 'mov', prof: 'dnxhr_lb', acodec: 'pcm16' }],
-        ['vp9', '🟢 VP9 — WebM (web ouvert)', { vcodec: 'vp9', cont: 'webm', q: 32, acodec: 'opus', abr: 128 }],
-        ['mpeg2', '📀 MPEG-2 — .mpg (DVD, diffusion)', { vcodec: 'mpeg2', cont: 'mpg', rc: 'cbr', br: 8000, acodec: 'ac3', abr: 192 }],
+        ['h264', '🌐 H.264 · MP4 (web, universel)', {}],
+        ['h265', '🗜️ H.265 / HEVC · MP4 (deux fois plus léger)', { vcodec: 'h265', q: 26 }],
+        ['pr422', '🍏 Apple ProRes 422 · MOV (montage)', { vcodec: 'prores', cont: 'mov', prof: '2', acodec: 'pcm24' }],
+        ['pr422hq', '🍏 Apple ProRes 422 HQ · MOV', { vcodec: 'prores', cont: 'mov', prof: '3', acodec: 'pcm24' }],
+        ['pr422lt', '🍏 Apple ProRes 422 LT · MOV', { vcodec: 'prores', cont: 'mov', prof: '1', acodec: 'pcm24' }],
+        ['prproxy', '🍏 Apple ProRes Proxy · MOV (proxys)', { vcodec: 'prores', cont: 'mov', prof: '0', acodec: 'pcm24' }],
+        ['pr4444', '🍏 Apple ProRes 4444 · MOV (avec couche alpha)', { vcodec: 'prores', cont: 'mov', prof: '4', acodec: 'pcm24' }],
+        ['dnxsq', '🟣 DNxHR SQ · MXF (Avid)', { vcodec: 'dnxhr', cont: 'mxf', prof: 'dnxhr_sq', acodec: 'pcm24' }],
+        ['dnxhq', '🟣 DNxHR HQ · MXF (Avid)', { vcodec: 'dnxhr', cont: 'mxf', prof: 'dnxhr_hq', acodec: 'pcm24' }],
+        ['dnxlb', '🟣 DNxHR LB · MOV (proxys)', { vcodec: 'dnxhr', cont: 'mov', prof: 'dnxhr_lb', acodec: 'pcm16' }],
+        ['vp9', '🟢 VP9 · WebM (web ouvert)', { vcodec: 'vp9', cont: 'webm', q: 32, acodec: 'opus', abr: 128 }],
+        ['mpeg2', '📀 MPEG-2 · .mpg (DVD, diffusion)', { vcodec: 'mpeg2', cont: 'mpg', rc: 'cbr', br: 8000, acodec: 'ac3', abr: 192 }],
         ['insta', '📱 Instagram post (1080 × 1350)', { res: 'custom', w: 1080, h: 1350, fit: 'fill', q: 22, fps: '30' }],
         ['story', '📱 Story / Reels / TikTok (1080 × 1920)', { res: 'custom', w: 1080, h: 1920, fit: 'fill', q: 22, fps: '30' }],
         ['yt1080', '▶️ YouTube 1080p', { res: '1080', q: 20, norm: 'web' }],
@@ -2083,7 +2083,7 @@ var XRED = (function () {
         try { savePrefs(); renderQueue(); } catch (e) { }
     }
     XSET.init({
-        app: 'encodo', title: 'ENCODO', version: 'v1.38',
+        app: 'encodo', title: 'ENCODO', version: 'v1.39',
         help: [{ icon: '📖', label: 'Comment convertir', sub: 'Glisser, choisir, régler, convertir', run: () => toast('Glissez vos fichiers, choisissez Vidéo / Audio / Image / PDF puis une fonction, ajustez les réglages à droite et lancez ▶️ Convertir (Ctrl+Entrée).', 9000) }],
         sections: [
             { id: 'out', icon: '📁', title: 'Fichiers produits', open: true, desc: 'Nom et téléchargement des fichiers convertis.', fields: [
@@ -2866,6 +2866,7 @@ XVIT.init();
 <script src="lib/suite-guides.js?v=faa1351d54"></script>
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
 <script src="lib/suite-alert.js?v=9437e08ee1"></script>
+<script src="lib/suite-zero.js?v=2973c5baa1"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
