@@ -207,13 +207,13 @@ body.xpaper .port-linked-label{color:#666!important}body.xpaper .port{box-shadow
 body.xpaper #legend-box *,body.xpaper #ip-box *{color:#1a1a1a!important}
 body.xpaper .zone-box{background-color:rgba(0,0,0,.03)!important}
 .ports{column-gap:14px}.ports-col{min-width:0;flex:0 1 auto}.port-text-col{min-width:0;overflow-wrap:anywhere}.out-col .port-text-col{text-align:right}body.xpaper #legend-box>*:first-child{background:#ececec!important;color:#111!important}
-/* XIII:REGIE saison 7 : rendu « affichage régie » (nom de l'équipement en grand, sans IP, commentaire ni noms des ports) */
-body.xexpreg .node-details,body.xexpreg .node-image-container{display:none!important}
-body.xexpreg .port-text-col{visibility:hidden!important}
-body.xexpreg .node:not(#ip-box) .node-header{min-height:96px!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px 22px!important;border:0!important}
-body.xexpreg .node-title{font-size:24px!important;line-height:1.15!important;font-weight:700!important;text-align:center!important;white-space:normal!important;margin:0!important}
-body.xexpreg .ports{position:absolute!important;left:0;right:0;top:0;bottom:0;padding:8px 0!important;pointer-events:none}
-body.xexpreg .ports-col{justify-content:space-evenly!important;height:100%}
+/* XIII:REGIE saison 7 : rendu « affichage régie » — cartes, ports et câbles exactement à leur place ; seul le texte change :
+   le nom de l'équipement, en grand, recouvre toute la carte (calque .xreg-t ajouté le temps de l'export) */
+body.xexpreg .node:not(#ip-box){overflow:hidden}
+body.xexpreg .node:not(#ip-box) .node-header>*,body.xexpreg .node-details,body.xexpreg .node-image-container,body.xexpreg .port-text-col{visibility:hidden!important}
+body.xexpreg .node-header{background:transparent!important;border-color:transparent!important}
+.xreg-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 22px;box-sizing:border-box;text-align:center;font-weight:700;line-height:1.15;z-index:1;pointer-events:none;overflow:hidden;overflow-wrap:anywhere}
+body.xexpreg .ports{position:relative;z-index:2}
 body.exporting .editable{border:0!important;outline:0!important;text-decoration:none!important;box-shadow:none!important}
 body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zone-box,body.xpaper .zone-box *{color:#333!important;text-shadow:none!important}body.exporting.xexpreg:not(.xpaper) #workspace{background-color:#1e1e1e!important}
 </style>
@@ -5678,7 +5678,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         }
         async function exportVisual() {
             const mode = await synoExportMode(); if (!mode) return; let format = document.getElementById('export-format').value; const white = format === 'pngw' || format === 'pdf'; if (format === 'pngw') format = 'png'; if (format === 'pdfd') format = 'pdf'; closeCableEditor(); clearSelection();
-            if (mode === 'regie') { document.querySelectorAll('.node:not(#ip-box)').forEach(n => { n.dataset.xrw = n.style.width || '-'; n.style.width = n.offsetWidth + 'px'; }); document.body.classList.add('xexpreg'); try { updateCables(); } catch (e) { } } // saison 7 : rendu régie, largeur des cartes figée (le grand titre passe à la ligne)
+            if (mode === 'regie') { document.querySelectorAll('.node:not(#ip-box)').forEach(n => { n.dataset.xrw = n.style.width || '-'; n.dataset.xrh = n.style.height || '-'; n.style.width = n.offsetWidth + 'px'; n.style.height = n.offsetHeight + 'px'; }); document.body.classList.add('xexpreg'); document.querySelectorAll('.node:not(#ip-box)').forEach(n => { const t = (n.querySelector('.node-title') || {}).textContent || ''; const o = document.createElement('div'); o.className = 'xreg-t'; o.textContent = t.trim(); const W = n.offsetWidth, H = n.offsetHeight; o.style.fontSize = Math.max(14, Math.min(34, Math.sqrt(W * H / Math.max(8, t.length)) * 0.62)) + 'px'; n.appendChild(o); }); } // saison 7 : rendu régie, largeur des cartes figée (le grand titre passe à la ligne)
             try { window.XA11Y2 && XA11Y2.resetContrast(); } catch (e) { } if (white) document.body.classList.add('xpaper'); // saison 7 : le PDF sort sur papier blanc, cartes claires (encre et lisibilité)
             const loader = document.getElementById('export-loader'); loader.style.display = 'flex'; document.body.classList.add('exporting');
             const wsContainer = document.getElementById('workspace-container');
@@ -5751,7 +5751,6 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             await new Promise(r => setTimeout(r, 300));
             
             try {
-                if (mode === 'regie') { try { updateCables(); } catch (e) { } await new Promise(r => setTimeout(r, 60)); }
                 const canvas = await xiiiShot(document.getElementById('workspace'), { scale: 2, backgroundColor: white ? '#ffffff' : format === 'png' ? null : '#1e1e1e', logging: false, x: minX, y: minY, width: expWidth, height: expHeight });
                 const activeTabName = currentProjName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
                 
@@ -5782,7 +5781,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                 applyZoom(); 
                 wsContainer.scrollLeft = originalScrollLeft; 
                 wsContainer.scrollTop = originalScrollTop; 
-                document.body.classList.remove('exporting', 'xpaper'); if (document.body.classList.contains('xexpreg')) { document.body.classList.remove('xexpreg'); document.querySelectorAll('.node[data-xrw]').forEach(n => { n.style.width = n.dataset.xrw === '-' ? '' : n.dataset.xrw; delete n.dataset.xrw; }); try { updateCables(); } catch (e) { } } 
+                document.body.classList.remove('exporting', 'xpaper'); if (document.body.classList.contains('xexpreg')) { document.body.classList.remove('xexpreg'); document.querySelectorAll('.xreg-t').forEach(o => o.remove()); document.querySelectorAll('.node[data-xrw]').forEach(n => { n.style.width = n.dataset.xrw === '-' ? '' : n.dataset.xrw; delete n.dataset.xrw; n.style.height = n.dataset.xrh === '-' ? '' : (n.dataset.xrh || ''); delete n.dataset.xrh; }); try { updateCables(); } catch (e) { } } 
                 loader.style.display = 'none'; 
                 updateCables(); 
             }
@@ -10775,7 +10774,7 @@ var XRED = (function () {
     }
 
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V168',
+        app: 'syno', title: 'SYNO', version: 'V169',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
