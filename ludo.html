@@ -4583,7 +4583,7 @@ var XRED = (function () {
         askConfirm('Effacer tous les records de ce navigateur&nbsp;?', () => { records = {}; Store.set(KEY_REC, records); renderLib(); updateStats(); toast('🧹 Records effacés'); });
     }
     XSET.init({
-        app: 'ludo', title: 'LUDO', version: 'v42',
+        app: 'ludo', title: 'LUDO', version: 'v43',
         // horloges « Fin de pause / Heure » : en colonne, à gauche du ⚙️, au-dessus du badge Netlify
         css: '#zoom-controls{right:72px;bottom:80px;flex-direction:column;align-items:flex-end;gap:6px;padding:30px 0 0 40px}#zoom-controls::before{display:none}#zoom-controls .clock{margin-right:0;text-align:right}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t === 'light' ? 'light' : 'dark'; applyTheme(); savePrefs(); } },
@@ -5408,7 +5408,7 @@ XVIT.init();
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
 <script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
-<script src="lib/suite-calm.js?v=a177a2c30c"></script>
+<script src="lib/suite-calm.js?v=e1bfcb0abe"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
