@@ -5304,7 +5304,7 @@ var XRED = (function () {
 
     ready = true;
     XSET.init({
-        app: 'deviso', title: 'DEVISO', version: 'v54',
+        app: 'deviso', title: 'DEVISO', version: 'v55',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // tableaux (type list) sur toute la largeur du panneau, bouton « ＋ » dessous
@@ -7267,6 +7267,7 @@ XCAT.initTool('deviso');
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
 <script src="lib/suite-guides.js?v=faa1351d54"></script>
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
+<script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

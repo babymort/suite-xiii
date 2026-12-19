@@ -4727,7 +4727,7 @@ var XRED = (function () {
     // personnage ajouté : type et couleur par défaut quand on clique « Personnage » sans choisir
     const _ap = addPuppet; addPuppet = function (type) { return _ap(type || XSET.val('pupType') || 'homme'); };
     XSET.init({
-        app: 'storyboardo', title: 'STORYBOARDO', version: 'v4.40',
+        app: 'storyboardo', title: 'STORYBOARDO', version: 'v4.41',
         css: '.sb-props{max-height:calc(100vh - 370px)!important}#content{padding-bottom:90px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -5536,6 +5536,7 @@ XVIT.init();
 <script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
 <script src="lib/suite-guides.js?v=faa1351d54"></script>
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
+<script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
