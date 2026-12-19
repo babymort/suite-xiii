@@ -2364,7 +2364,7 @@ var XRED = (function () {
         if (ch) { try { dirty(); renderAll(); } catch (e) { } }
     }
     XSET.init({
-        app: 'cadro', title: 'CADRO', version: 'v1.47',
+        app: 'cadro', title: 'CADRO', version: 'v1.48',
         css: '#content{padding-bottom:70px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -3838,7 +3838,7 @@ const XIMG = (() => {
         mon_desk() { return shadow(100, 130, 70) + P('M92 112 l-24 16 h64 l-24 -16z', sh(C.b, -0.1)) + Rc(94, 100, 12, 14, 1, sh(C.b, -0.2)) + block(22, 22, 156, 82, 8) + screen(28, 27, 144, 72, C.scr || 'multi') + label(100, 103, 5); },
         projector() { return shadow(100, 120, 76) + block(30, 56, 132, 52, 20, C.b) + lensFront(64, 82, 18) + Array.from({ length: 6 }, (_, i) => L(118 + i * 6, 64, 118 + i * 6, 100, 'rgba(0,0,0,.35)', 2)).join('') + label(96, 102, 6) + Rc(150, 44, 12, 6, 2, '#1a1a1a') + P('M46 82 L-10 40 L-10 124z', 'rgba(255,248,210,.12)'); },
         ledwall() { let s = shadow(100, 128, 84); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) s += Rc(22 + c * 39, 20 + r * 34, 38, 33, 1, '#0f1012', '#2a2a2a'); return s + P('M22 20 h156 v102 h-156z', 'url(#gled)') + P('M22 120 h156 v8 h-156z', sh(C.b, -0.2)) + label(100, 136, 5); },
-        ledproc() { return D.rack.call(this); },
+        ledproc() { C.scr = 'multi'; return D.rack(); }, // processeur LED : écran en mosaïque (se distingue du rack vidéo)
         tx() { return shadow(100, 120, 52) + L(70, 60, 62, 18, '#1a1a1a', 4) + L(130, 60, 138, 18, '#1a1a1a', 4) + Ci(62, 18, 3, '#2a2a2a') + Ci(138, 18, 3, '#2a2a2a') + block(56, 56, 86, 54, 14) + screen(68, 66, 34, 18, 'ui') + bnc(122, 72) + hdmi(122, 88) + led(70, 98) + label(98, 104, 6); },
         backpack() { return shadow(100, 128, 56) + Rc(54, 30, 92, 94, 16, 'url(#gb)', 'rgba(0,0,0,.45)') + Rc(64, 40, 72, 40, 6, sh(C.b, -0.2)) + screen(74, 46, 52, 26, 'ui') + Array.from({ length: 6 }, (_, i) => L(60 + i * 16, 30, 56 + i * 16, 8, '#1a1a1a', 3)).join('') + label(100, 104, 7) + Rc(70, 88, 60, 6, 2, C.a); },
         console_audio() { let s = shadow(100, 128, 94) + P('M8 110 l22 -64 h140 l22 64z', 'url(#gb)', 'rgba(0,0,0,.45)') + P('M8 110 h184 v12 h-184z', sh(C.b, -0.35)) + P('M44 46 l4 -24 h104 l4 24z', sh(C.b, -0.15));
@@ -3862,9 +3862,9 @@ const XIMG = (() => {
         tablet() { return shadow(100, 126, 56) + Rc(44, 18, 112, 104, 10, '#1d1e20', '#000') + screen(52, 26, 96, 88, 'ui'); },
         phone() { return shadow(100, 128, 30) + Rc(76, 12, 48, 114, 9, '#1d1e20', '#000') + screen(80, 18, 40, 100, 'img') + Rc(94, 15, 12, 3, 1.5, '#000'); },
         pc_tower() { return shadow(100, 128, 46) + block(66, 22, 60, 102, 22) + Array.from({ length: 12 }, (_, i) => L(74, 32 + i * 5, 118, 32 + i * 5, 'rgba(0,0,0,.35)', 1.5)).join('') + Ci(96, 106, 4, '#3a9df0') + label(96, 118, 5); },
-        server() { C.scr = 'ui'; return D.rack(); },
+        server() { let s = shadow(100, 120, 92) + block(16, 44, 160, 56, 10) + Rc(10, 44, 8, 56, 1, sh(C.b, 0.1), 'rgba(0,0,0,.4)') + Rc(174, 44, 8, 56, 1, sh(C.b, -0.1), 'rgba(0,0,0,.4)'); for (let i = 0; i < 7; i++) s += Rc(26 + i * 17, 52, 13, 38, 1.5, '#17181a', '#000') + Rc(29 + i * 17, 84, 7, 2, 0.5, i % 3 ? '#3ddc84' : '#ffb300'); return s + Rc(148, 54, 18, 10, 1, '#111') + led(150, 74) + led(158, 74, '#3a9df0') + label(156, 94, 5); }, // serveur : 2U à tiroirs de disques
         timecode() { return shadow(100, 112, 34) + block(70, 62, 56, 40, 10) + screen(78, 70, 40, 16, 'ui') + Tx(98, 82, '10:24:13:07', 5, '#4ef18a') + led(84, 94, '#e33') + label(98, 99, 5); },
-        scope() { C.scr = 'wave'; return D.rack(); },
+        scope() { return shadow(100, 112, 90) + block(16, 50, 160, 42, 10) + Rc(10, 50, 8, 42, 1, sh(C.b, 0.1), 'rgba(0,0,0,.4)') + Rc(174, 50, 8, 42, 1, sh(C.b, -0.1), 'rgba(0,0,0,.4)') + screen(24, 56, 96, 30, 'wave') + knob(136, 66, 6) + knob(156, 66, 6) + btns(128, 80, 4, 1, 7, 5, 3, ['#5a5d63', '#3ddc84']) + label(150, 90, 5); }, // oscilloscope : grand écran de forme d'onde
         light_console() { let s = shadow(100, 128, 94) + P('M8 112 l20 -48 h144 l20 48z', 'url(#gb)', 'rgba(0,0,0,.45)') + P('M8 112 h184 v10 h-184z', sh(C.b, -0.35)) + block(30, 22, 60, 38, 8, '#1b1c1e') + block(108, 22, 60, 38, 8, '#1b1c1e') + screen(33, 25, 54, 32, 'ui') + screen(111, 25, 54, 32, 'ui');
             for (let i = 0; i < 10; i++) { const x = 34 + i * 10; s += L(x, 76, x - 2, 104, '#0c0c0d', 1.6) + Rc(x - 4, 86 + (i * 5) % 12, 7, 5, 1, '#d9dbde'); } return s + btns(136, 72, 4, 3, 7, 6, 3, ['#5a5d63', C.a]) + label(100, 120, 6); },
         led_panel() { return shadow(100, 128, 66) + P('M44 116 L56 76 M156 116 L144 76', 'none', '#2a2b2d', 5) + Rc(30, 20, 140, 72, 6, 'url(#gb)', 'rgba(0,0,0,.5)') + Rc(36, 26, 128, 60, 3, 'url(#gwarm)') + Array.from({ length: 6 }, (_, i) => L(36 + i * 21.3, 26, 36 + i * 21.3, 86, 'rgba(255,255,255,.25)', 0.6)).join('') + label(100, 99, 5) + L(100, 92, 100, 124, '#2a2b2d', 5); },
@@ -3873,7 +3873,7 @@ const XIMG = (() => {
         tube() { return shadow(100, 112, 90) + Rc(10, 62, 180, 16, 8, 'url(#gwarm)', 'rgba(0,0,0,.4)') + Rc(10, 62, 14, 16, 6, '#202022') + Rc(176, 62, 14, 16, 6, '#202022') + Rc(10, 62, 180, 6, 3, 'rgba(255,255,255,.35)') + label(100, 96, 6); },
         movinghead() { return shadow(100, 130, 46) + Rc(66, 104, 68, 22, 4, 'url(#gb)', 'rgba(0,0,0,.4)') + P('M68 104 v-50 h12 v50z M120 104 v-50 h12 v50z', sh(C.b, -0.1)) + Rc(76, 34, 48, 58, 14, 'url(#gb)', 'rgba(0,0,0,.45)') + Ci(100, 60, 16, 'url(#gwarm)') + label(100, 119, 5); },
         par() { return shadow(100, 126, 46) + P('M64 118 L78 92 M136 118 L122 92', 'none', '#2a2b2d', 5) + Rc(62, 40, 76, 58, 10, 'url(#gb)', 'rgba(0,0,0,.45)') + Ci(100, 69, 24, '#151515') + Array.from({ length: 12 }, (_, i) => Ci(100 + Math.cos(i * 0.52) * 14, 69 + Math.sin(i * 0.52) * 14, 3, ['#ff5555', '#55ff88', '#5588ff'][i % 3])).join('') + Ci(100, 69, 4, '#fff'); },
-        dmx_node() { return D.minibox(); },
+        dmx_node() { return shadow(100, 116, 54) + block(56, 60, 82, 46, 16) + xlr(70, 86, 0.9) + xlr(90, 86, 0.9) + rj(118, 86) + led(70, 70, '#ffb300') + led(78, 70) + label(97, 100, 5) + Tx(104, 72, 'DMX', 6, '#ffb300'); }, // nœud DMX : prises XLR 5 broches + réseau
         ups() { return shadow(100, 128, 40) + block(70, 22, 54, 102, 16) + screen(80, 34, 34, 16, 'ui') + Ci(97, 64, 6, '#1b1b1c', '#3ddc84', 1.2) + label(97, 112, 5); },
         powerstrip() { return shadow(100, 108, 90) + block(16, 74, 168, 22, 8, '#e6e6e4') + Array.from({ length: 6 }, (_, i) => Ci(36 + i * 22, 85, 6, '#d2d2d0', '#999') + Ci(33 + i * 22, 85, 1, '#333') + Ci(39 + i * 22, 85, 1, '#333')).join('') + Rc(166, 78, 10, 14, 2, '#e33') + P('M16 85 C 0 85, 6 120, 30 118', 'none', '#111', 3); },
         cabinet() { return shadow(100, 130, 44) + block(66, 14, 64, 112, 14, '#8e9399') + Rc(72, 20, 52, 100, 2, 'rgba(0,0,0,.08)', 'rgba(0,0,0,.4)') + Rc(118, 60, 4, 18, 1, '#222') + P('M90 40 l8 -10 l-3 9 h6 l-8 10 l3 -9z', '#ffcc00', '#222', 0.6) + Array.from({ length: 4 }, (_, i) => Ci(84 + i * 10, 104, 4, ['#e33', '#1d6fd6', '#1d6fd6', '#e8e8e8'][i], '#333')).join(''); },
@@ -4281,7 +4281,7 @@ XCAT.initTool('cadro');
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
 <script src="lib/suite-calm.js?v=a177a2c30c"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
-<script src="lib/suite-picto.js?v=680a75c09e"></script>
+<script src="lib/suite-picto.js?v=901ca3aec6"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
