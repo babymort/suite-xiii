@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);
+await X.prep(c,'conduco');const p=await c.newPage();await p.goto('http://localhost:8765/conduco.html');await p.waitForTimeout(1000);
+for(const w of [0,300,1500]){await p.waitForTimeout(w);console.log(await p.evaluate(()=>{const e=[...document.querySelectorAll('body *')].reverse().find(n=>/Pas encore prêt/.test(n.textContent)&&getComputedStyle(n).position==='fixed');if(!e)return 'none';let x=e;const ch=[];while(x&&x!==document.body){const s=getComputedStyle(x);ch.push((x.id||x.tagName+'.'+x.className).slice(0,30)+' '+s.position+' b='+s.bottom+' xsb='+(x.dataset.xsb||''));x=x.parentElement}return ch.join(' / ')+' rect='+Math.round(e.getBoundingClientRect().bottom)}))}await b.close()})();
