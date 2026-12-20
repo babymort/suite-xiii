@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.14';
+const VERSION = '9.15';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -9693,8 +9693,10 @@ function drawHUD(x0) {
   // v3.5b : clés rouillées sous le compteur de clés (seulement si tu en as)
   const ry = run.rusty > 0 ? 10 : 0;
   if (ry) { const s = rustyKeySpr(); x.drawImage(s, 3 + Math.floor((10 - s.width) / 2), y0 + 30 + Math.floor((9 - s.height) / 2)); drawText(x, String(run.rusty).padStart(2, '0'), 14, y0 + 32, '#c56025'); }
-  drawStatsColumn(x, y0 + 40 + ry);
-  if (p.bagNew > 0 && Math.floor(G.t * 3) % 2 === 0) drawText(x, 'SAC +' + p.bagNew + ' (TAB)', 3, y0 + 31 + ry, C.amber);
+  // v9.15 : jauges et contrat se rangent sous les compteurs (ils étaient fixés à y = 52 et recouvraient la clé)
+  G.hudBas = y0 + 31 + ry; const xtra = (unlocked('jauges1') ? ((run.corr ? 7 : 0) + (run.grace ? 7 : 0)) : 0) + (run.contrat && run.contrat.etat === 'actif' ? 8 : 0) + (typeof penalActive === 'function' && penalActive(run) ? 8 : 0);
+  drawStatsColumn(x, y0 + 40 + ry + xtra);
+  if (p.bagNew > 0 && Math.floor(G.t * 3) % 2 === 0) drawText(x, 'SAC +' + p.bagNew + ' (TAB)', 3, G.hudBas + xtra, C.amber);
   if (p.pocket) {
     const ic = pocketIcon(p.pocket); x.fillStyle = 'rgba(15,10,6,0.55)'; x.fillRect(2, H - 20, 18, 18); x.drawImage(ic, 3, H - 19);
     drawText(x, pocketName(p.pocket).toUpperCase(), 23, H - 16, C.cream); drawText(x, 'F', 23, H - 8, C.muted);
@@ -12285,8 +12287,9 @@ onHook('floor', () => { for (const r of G.run.rooms.values()) if (r.type === 'ch
 // ---------- équilibrage d'après le bilan 4.6 ----------
 // PV des boss : ×1,6 aux étages 5-6, ×3 aux étages 7-12, un peu plus si le héros frappe très fort
 function bossLate(f, isBoss) {
-  if (!isBoss) return 1;
-  const base = f >= 7 ? 3 : f >= 5 ? 1.6 : 1, p = G.p; if (base === 1 || !p || !p.st) return base;
+  // v9.15 : courbe lissée d'après la remesure du robot (52 graines) : plus de marches brusques à 5 et à 7
+  if (!isBoss) return f === 7 ? 0.88 : f === 6 ? 0.94 : 1;   // l'entrée dans le palier 3 des biomes doublait les coups pris en salle
+  const base = [1, 1, 1, 1, 1, 1.35, 1.7, 2.2, 2.7, 3][f] || 3, p = G.p; if (base === 1 || !p || !p.st) return base;
   const dps = p.st.dmg * p.st.dmgMul / Math.max(0.1, p.st.delay), expect = 9 * (1 + (f - 1) * 0.18);
   return base * clamp(Math.sqrt(dps / expect), 1, 1.5);
 }
@@ -13304,7 +13307,7 @@ onHook('renderAfter', x0 => {
   const run = G.run; if (!run || G.state !== 'play' || !unlocked('jauges1') || !(run.corr || run.grace)) return;
   const x = edgeL(x0);
   const row = (k, col, y, lbl) => { const v = run[k] || 0; if (!v) return y; drawText(x, lbl, 4, y, col, 1, 'left'); for (let i = 0; i < 9; i++) { x.fillStyle = i < v ? col : 'rgba(58,42,28,0.8)'; x.fillRect(16 + i * 4 + (i >= 3 ? 1 : 0) + (i >= 6 ? 1 : 0), y + 1, 3, 3); } return y + 7; };
-  let y = 52; y = row('corr', '#e0607a', y, 'C'); row('grace', '#facb3e', y, 'G');
+  let y = G.hudBas || 52; y = row('corr', '#e0607a', y, 'C'); row('grace', '#facb3e', y, 'G');
 });
 // ---------- contrats I ----------
 Object.assign(NPCS, { notaire: ['Le notaire', 'wizzard_m', 300] });
@@ -13355,7 +13358,7 @@ onHook('floorBefore', () => { const run = G.run, c = run && run.contrat; if (c &
 onHook('renderAfter', x0 => {
   const run = G.run, c = run && run.contrat, d = contratDef(); if (!c || c.etat !== 'actif' || !d || G.state !== 'play') return;
   const x = edgeL(x0);
-  const y = 52 + (run.corr ? 7 : 0) + (run.grace ? 7 : 0);
+  const y = (G.hudBas || 52) + (unlocked('jauges1') ? (run.corr ? 7 : 0) + (run.grace ? 7 : 0) : 0);
   drawText(x, 'CONTRAT ' + d.suivi(c), 4, y, '#e8c890', 1, 'left');
 });
 // ---------- le livre ----------
@@ -17647,7 +17650,7 @@ const penalActive = run => run && run.penal && run.penal.floor === run.floor ? P
 onHook('floor', () => { const run = G.run; if (run && run.player) recalcStats(run.player); });
 onHook('renderAfter', x0 => {
   const run = G.run, pd = penalActive(run); if (!pd || G.state !== 'play') return;
-  const y = 52 + (run.corr ? 7 : 0) + (run.grace ? 7 : 0) + (run.contrat && run.contrat.etat === 'actif' ? 7 : 0);
+  const y = (G.hudBas || 52) + (unlocked('jauges1') ? (run.corr ? 7 : 0) + (run.grace ? 7 : 0) : 0) + (run.contrat && run.contrat.etat === 'actif' ? 8 : 0);
   drawText(edgeL(x0), 'PÉNALITÉ : ' + (pd.id === 'encre' ? 'DÉG −15 %' : 'VIT −10 %'), 4, y, '#e0607a', 1, 'left');
 });
 // ---------- l'Armurerie ----------
