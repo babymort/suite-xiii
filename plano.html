@@ -173,7 +173,7 @@
     color-scheme: dark;
     --bg-main: #1e1e1e; --bg-panel: #2d2d2d; --bg-panel-alt: #252525; --bg-header: #1a1a1a; --bg-topbar: #222;
     --bg-input: #444; --bg-menu: #2d2d2d; --border-color: #444; --border-soft: #333;
-    --text-main: #ffffff; --text-muted: #aaaaaa; --text-dim: #888888;
+    --text-main: #ffffff; --text-muted: #aaaaaa; --text-dim: #9e9e9e;
     --lib-item-bg: #333; --lib-item-border: #444; --tab-bg: #333;
     --accent: 240, 179, 120;
     --btn-bg: rgba(var(--accent), 0.12); --btn-bg-hover: rgba(var(--accent), 0.24);
@@ -185,7 +185,7 @@ body.light-theme {
     color-scheme: light;
     --bg-main: #eef0f2; --bg-panel: #ffffff; --bg-panel-alt: #f5f6f7; --bg-header: #e4e6e8; --bg-topbar: #ffffff;
     --bg-input: #e4e6e8; --bg-menu: #ffffff; --border-color: #d5d8db; --border-soft: #ddd;
-    --text-main: #1a1a1a; --text-muted: #555555; --text-dim: #777777;
+    --text-main: #1a1a1a; --text-muted: #555555; --text-dim: #6b6b6b;
     --lib-item-bg: #fafafa; --lib-item-border: #ddd; --tab-bg: #e8e8e8;
 }
 html, body { height: 100%; }
@@ -8088,7 +8088,7 @@ var XRED = (function () {
 
     const opt = (a) => a.map(x => [String(x[0]), x[1]]);
     XSET.init({
-        app: 'plano', title: 'PLANO', version: 'v106',
+        app: 'plano', title: 'PLANO', version: 'v108',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -10061,19 +10061,19 @@ XCAT.initTool('plano');
 <script src="lib/plano-photo3d.js?v=ec43f07957"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
-<script src="lib/suite-zzbar.js?v=28ff468478"></script>
+<script src="lib/suite-zzbar.js?v=227fc2012e"></script>
 <script src="lib/suite-a11y2.js?v=54a6f48ada"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
-<script src="lib/suite-topbar.js?v=d428f532d9"></script>
+<script src="lib/suite-topbar.js?v=045ddec916"></script>
 <script src="lib/suite-sectors.js?v=1e583a6ce3"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
 <script src="lib/suite-empty.js?v=fc73eb4e18"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
-<script src="lib/suite-insp.js?v=306bea759f"></script>
+<script src="lib/suite-insp.js?v=14f9504eda"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
 <script src="lib/suite-density.js?v=4f4b5dc8e1"></script>

@@ -53,5 +53,5 @@ const fr = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day:
     $('m').innerHTML = '<h2>Le projet en détail</h2>' + (A.length ? '<div class="grid">' + A.map(a => { const m = [0, ICONS[a] || '📄', String(NAMES[a])]; return '<a class="t" href="' + a + '.html"><span class="i">' + m[1] + '</span><b>' + esc(m[2]) + '</b><small>' + esc(DESC[a] || '') + (r.apps[a].ts ? ' · mis à jour le ' + new Date(r.apps[a].ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '') + '</small></a>'; }).join('') + '</div>' : '<p class="empty">La production n\'a encore rien partagé.</p>') +
         '<p class="note">Consultation en lecture seule, toujours à jour. ' + (c.master ? 'Partagé par ' + esc(c.master) + ' · ' : '') + 'SUITE XIII</p>';
 })();
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "vitrine";</script><script src="lib/suite-linkerr.js?v=29f3bebe40"></script><!-- SUITE XIII:XEXTRA:END --></body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "vitrine";</script><script src="lib/suite-linkerr.js?v=5f9c0bb225"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>

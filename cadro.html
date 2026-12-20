@@ -173,7 +173,7 @@
     color-scheme: dark;
     --bg-main: #1e1e1e; --bg-panel: #2d2d2d; --bg-panel-alt: #252525; --bg-header: #1a1a1a; --bg-topbar: #222;
     --bg-input: #444; --bg-menu: #2d2d2d; --border-color: #444; --border-soft: #333;
-    --text-main: #ffffff; --text-muted: #aaaaaa; --text-dim: #888888;
+    --text-main: #ffffff; --text-muted: #aaaaaa; --text-dim: #9e9e9e;
     --lib-item-bg: #333; --lib-item-border: #444; --tab-bg: #333;
     --row-bg: #262626; --row-alt: #2a2a2a; --row-hover: #303030;
     --accent: 240, 179, 120; --accent-text: rgb(240,179,120);
@@ -187,7 +187,7 @@ body.light-theme {
     color-scheme: light;
     --bg-main: #eef0f2; --bg-panel: #ffffff; --bg-panel-alt: #f5f6f7; --bg-header: #e4e6e8; --bg-topbar: #ffffff;
     --bg-input: #e4e6e8; --bg-menu: #ffffff; --border-color: #d5d8db; --border-soft: #ddd;
-    --text-main: #1a1a1a; --text-muted: #555555; --text-dim: #777777;
+    --text-main: #1a1a1a; --text-muted: #555555; --text-dim: #6b6b6b;
     --lib-item-bg: #fafafa; --lib-item-border: #ddd; --tab-bg: #e8e8e8;
     --row-bg: #ffffff; --row-alt: #f8f9fa; --row-hover: #f0f3f6;
     --accent-text: #b8651f; --wm: rgba(0,0,0,0.22); --wm2: rgba(0,0,0,0.13); --ok: #2e7d32;
@@ -2364,7 +2364,7 @@ var XRED = (function () {
         if (ch) { try { dirty(); renderAll(); } catch (e) { } }
     }
     XSET.init({
-        app: 'cadro', title: 'CADRO', version: 'v1.59',
+        app: 'cadro', title: 'CADRO', version: 'v1.61',
         css: '#content{padding-bottom:70px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -4245,12 +4245,12 @@ XCAT.initTool('cadro');
 <script src="lib/suite-aichat.js?v=46c7c12b95"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
-<script src="lib/suite-zzbar.js?v=28ff468478"></script>
+<script src="lib/suite-zzbar.js?v=227fc2012e"></script>
 <script src="lib/suite-a11y2.js?v=54a6f48ada"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
-<script src="lib/suite-topbar.js?v=d428f532d9"></script>
+<script src="lib/suite-topbar.js?v=045ddec916"></script>
 <script src="lib/suite-sectors.js?v=1e583a6ce3"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
