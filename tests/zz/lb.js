@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const W=+process.env.W||1440;const c=await b.newContext({viewport:{width:W,height:900}});await X.route(c);
+const shots=[];for(const pg of process.argv.slice(2)){await X.prep(c,pg);const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8765/'+pg+'.html');await p.waitForTimeout(3200);
+const f='/tmp/zz/big/lb-'+pg+'.png';await p.screenshot({path:f,clip:{x:0,y:48,width:W,height:52}});shots.push(f);
+console.log(pg.padEnd(12),errs.join('|'),await p.evaluate(()=>[...document.querySelectorAll('.xlbl')].map(b=>(b.classList.contains('xlbl-off')?'-':'')+b.querySelector('.btn-label').textContent.trim()).join(' · ')+' | fit:'+[1,2,3,4,5].filter(i=>document.getElementById('toolbar').classList.contains('xfit'+i)).join('')));await p.close()}
+require('child_process').execSync('python3 -c "import sys;from PIL import Image;ims=[Image.open(f) for f in sys.argv[1:]];o=Image.new(\'RGB\',(ims[0].width,sum(i.height for i in ims)));y=0\nfor i in ims:o.paste(i,(0,y));y+=i.height\no.save(\'/tmp/zz/big/lb-all.png\')" '+shots.join(' '));await b.close()})();

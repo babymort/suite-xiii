@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);
+await X.prep(c,'lumo');const p=await c.newPage();await p.goto('http://localhost:8765/lumo.html');await p.waitForTimeout(3200);
+console.log(await p.evaluate(()=>{const b=[...document.querySelectorAll('.xlbl')][2];const l=b.querySelector('.btn-label');const out=['html:'+document.documentElement.className,'inline:'+l.getAttribute('style'),'disp:'+getComputedStyle(l).display+' w:'+l.getBoundingClientRect().width+' fs:'+getComputedStyle(l).fontSize+' max:'+getComputedStyle(l).maxWidth+' ov:'+getComputedStyle(l).overflow];
+for(const s of document.styleSheets){let rs;try{rs=s.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText&&/btn-label/.test(r.selectorText)){try{if(l.matches(r.selectorText.replace(/::?[a-z-]+$/,'')))out.push(r.selectorText.slice(0,140)+' {'+r.style.cssText.slice(0,120))}catch(e){}}}}return out.join('\n')}));await b.close()})();

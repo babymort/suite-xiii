@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);
+await X.prep(c,'conduco');const p=await c.newPage();await p.goto('http://localhost:8765/conduco.html');await p.waitForTimeout(3200);
+console.log(await p.evaluate(()=>{const tb=document.getElementById('toolbar');const P=[...document.querySelectorAll('.xlbl')];const F=[...tb.querySelectorAll('input,select,label,span')].filter(e=>!e.closest('button')&&e.offsetWidth);const m=()=>F.map(e=>(e.id||e.tagName+'.'+e.className).slice(0,18)+':'+e.offsetWidth+'x'+e.offsetHeight+'/'+e.scrollWidth);const a=m();P[1].classList.remove('xlbl-off');const bb=m();P[1].classList.add('xlbl-off');return 'over:'+(tb.scrollWidth+'/'+tb.clientWidth)+'\n'+a.map((x,i)=>x+'  ->  '+bb[i]).filter(x=>{const [l,r]=x.split('  ->  ');return l.split(':')[1]!==r.split(':')[1]}).join('\n')}));await b.close()})();

@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:850}});
-await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(5000);
-for(const f of p.frames()){const r=await f.evaluate(()=>{const tb=document.getElementById('top-bar');if(!tb)return null;return tb.outerHTML.replace(/<svg[\s\S]*?<\/svg>/g,'<svg/>').slice(0,6000)}).catch(()=>null);if(r)console.log(r)}
-await b.close()})()
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);
+for(const pg of process.argv.slice(2)){await X.prep(c,pg);const p=await c.newPage();await p.goto('http://localhost:8765/'+pg+'.html');await p.waitForTimeout(2200);
+console.log('== '+pg);console.log(await p.evaluate(()=>{const tb=document.getElementById('toolbar');if(!tb)return 'no toolbar';return [...tb.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>{const kids=[...b.children].map(k=>k.className.split(' ')[0]+(getComputedStyle(k).display==='none'?'(h)':'')).join(',');return (b.id||'-')+' | '+(b.title||'').slice(0,50)+' | ['+kids+'] | '+Math.round(b.getBoundingClientRect().width)}).join('\n')}));await p.close()}await b.close()})();
