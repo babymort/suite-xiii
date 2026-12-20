@@ -4545,7 +4545,7 @@ var XRED = (function () {
 
     const isView = viewing();
     const CFG = {
-        app: 'callsheeto', title: 'CALL SHEETO', version: 'v78',
+        app: 'callsheeto', title: 'CALL SHEETO', version: 'v79',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // fin de la feuille dégagée du ⚙️ et du badge Netlify quand on fait défiler jusqu'en bas
@@ -5771,6 +5771,7 @@ XWXS.init('callsheeto');
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
+<script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
