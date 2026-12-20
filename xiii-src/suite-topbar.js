@@ -60,7 +60,7 @@
                     // les tableaux « CSV » sortent désormais en Excel mis en page (le CSV brut reste proposé après l'export)
                     const rank = t => /^Fichier du projet/i.test(t) ? 5 : /pdf|imprim|document|rapport|book|étiquette|dossier/i.test(t) ? 1 : /excel|csv|tableau|classeur|liste|as-run|découpage|patch|adress|tableur/i.test(t) ? 2 : /png|jpe?g|image|visio|svg/i.test(t) ? 3 : 4;
                     const raw = /^(conduco|deviso)$/.test(XIII_APP);
-                    it.forEach(x => { if (!raw) x[1] = x[1].replace(/\(CSV, Excel/g, '(Excel').replace(/\(CSV\)/g, '(Excel)').replace(/CSV, Excel, /g, 'Excel, ').replace(/\(CSV,/g, '(Excel,').replace(/CSV\/Excel/g, 'Excel'); });
+                    it.forEach(x => { if (!raw) x[1] = x[1].replace(/\(CSV, Excel/g, '(Excel').replace(/\(CSV\)/g, '(Excel)').replace(/CSV, Excel, /g, 'Excel, ').replace(/\(CSV,/g, '(Excel,').replace(/CSV\/Excel/g, 'Excel').replace(/^Tableau CSV\b/, 'Tableau'); });
                     it.sort((a, b) => rank(a[1]) - rank(b[1]));
                     return it.map(x => [x[0], x[1], () => { last('exp', x[1]); x[2](); }]);
                 };

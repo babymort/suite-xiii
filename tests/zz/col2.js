@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,'notes','light');const p=await c.newPage();await p.goto('http://localhost:8765/notes.html');await p.waitForTimeout(1800);
+console.log(await p.evaluate(()=>{const a=[...document.querySelectorAll('a')].find(e=>/Saison 6/.test(e.textContent));let bg=null;for(let n=a;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'){bg=c+' on '+(n.id||n.tagName+'.'+n.className);break}}return document.body.className+' | '+getComputedStyle(a).color+' | bg '+bg+' | '+a.outerHTML.slice(0,120)}));await b.close()})();
