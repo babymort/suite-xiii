@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);
+for(const pg of ['lumo','syno','conduco']){await X.prep(c,pg);const p=await c.newPage();
+await p.addInitScript(()=>{window.__mut={};addEventListener('DOMContentLoaded',()=>{const t0=performance.now();new MutationObserver(ms=>{const t=performance.now();if(t>t0+2500)return;for(const m of ms){if(m.type==='attributes'&&m.oldValue===m.target.getAttribute(m.attributeName))continue;if(m.type==='attributes'&&!/^(class|style|hidden)$/.test(m.attributeName))continue;const e=m.target.nodeType===1?m.target:m.target.parentElement;const k=m.type[0]+':'+(e?(e.id||e.tagName+'.'+(e.className+'').split(' ')[0]):'?')+(m.attributeName?'@'+m.attributeName:'');(window.__mut[k]=window.__mut[k]||[]).push(Math.round(t-t0))}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden'],attributeOldValue:true})})});
+await p.goto('http://localhost:8765/'+pg+'.html');await p.waitForTimeout(3000);
+console.log(pg,JSON.stringify(Object.entries(await p.evaluate(()=>window.__mut)).sort((a,b)=>b[1].length-a[1].length).slice(0,12)));await p.close()}await b.close()})();
