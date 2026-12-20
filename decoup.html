@@ -3365,8 +3365,8 @@ const XProj = (() => {
         if (!trig) return;
         const f = current(), l = B && B.getLink();
         { const dd = f ? 'block' : 'none'; if (dot.style.display !== dd) dot.style.display = dd; }
-        const _tt = f ? '🎬 Fiche projet XIII : « ' + (f.title || 'sans nom') + ' »' + (fmtDates(f) ? ' — ' + fmtDates(f) : '') + '\nReprise dans cet outil. Cliquez pour la voir ou la modifier.'
-            : (l ? '🎬 Fiche projet « ' + (l.title || '') + ' » introuvable dans ce navigateur : importez-la (.xiii.json)' : '🎬 Fiche projet XIII — nom, dates, lieu, équipe clé… communs à tous les outils'); if (trig.title !== _tt) trig.title = _tt;
+        const _tt = f ? '🎬 Fiche projet XIII : « ' + (f.title || 'sans nom') + ' »' + (fmtDates(f) ? ' · ' + fmtDates(f) : '') + '\nReprise dans cet outil. Cliquez pour la voir ou la modifier.'
+            : (l ? '🎬 Fiche projet « ' + (l.title || '') + ' » introuvable dans ce navigateur : importez-la (.xiii.json)' : '🎬 Fiche projet XIII : nom, dates, lieu, équipe clé… communs à tous les outils'); if (trig.title !== _tt) trig.title = _tt;
     }
     function mount(where) {
         let el;
@@ -3478,7 +3478,7 @@ const XProj = (() => {
         const used = () => B ? new Set(B.fields.flatMap(fd => [].concat(fd.src || fd.k)).concat(B.srcs || [])) : new Set();
         const fillSel = () => {
             const L = list();
-            $('xp-sel').innerHTML = L.length ? L.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).map(f => '<option value="' + E(f.id) + '"' + (cur && f.id === cur.id ? ' selected' : '') + '>' + E((f.title || 'Projet sans nom') + (fmtDates(f) ? ' — ' + fmtDates(f) : '')) + '</option>').join('') : '<option value="">Aucune fiche projet</option>';
+            $('xp-sel').innerHTML = L.length ? L.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).map(f => '<option value="' + E(f.id) + '"' + (cur && f.id === cur.id ? ' selected' : '') + '>' + E((f.title || 'Projet sans nom') + (fmtDates(f) ? ' · ' + fmtDates(f) : '')) + '</option>').join('') : '<option value="">Aucune fiche projet</option>';
             $('xp-sel').disabled = !L.length; $('xp-exp').disabled = !cur; $('xp-del').disabled = !cur;
         };
         const status = () => {
@@ -4967,7 +4967,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.56',
+        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.58',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; ⚙️ absent de la lecture plein écran
@@ -5802,7 +5802,7 @@ XVIT.init();
 <script src="lib/suite-kmap.js?v=d4b0728a57"></script>
 <script src="lib/suite-toolcfg.js?v=fd32e11e59"></script>
 <script src="lib/suite-anim.js?v=ef4d6e163a"></script>
-<script src="lib/suite-pident.js?v=01ef4569f2"></script>
+<script src="lib/suite-pident.js?v=5b3081c164"></script>
 <script src="lib/suite-prof.js?v=88657470e3"></script>
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
@@ -5818,6 +5818,7 @@ XVIT.init();
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
-<script src="lib/suite-labels.js?v=ad01a4430d"></script>
+<script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
+<script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <!-- SUITE XIII:EXTRA:END -->

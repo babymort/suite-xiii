@@ -2364,7 +2364,7 @@ var XRED = (function () {
         if (ch) { try { dirty(); renderAll(); } catch (e) { } }
     }
     XSET.init({
-        app: 'cadro', title: 'CADRO', version: 'v1.57',
+        app: 'cadro', title: 'CADRO', version: 'v1.59',
         css: '#content{padding-bottom:70px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -4270,7 +4270,7 @@ XCAT.initTool('cadro');
 <script src="lib/suite-kmap.js?v=d4b0728a57"></script>
 <script src="lib/suite-toolcfg.js?v=fd32e11e59"></script>
 <script src="lib/suite-anim.js?v=ef4d6e163a"></script>
-<script src="lib/suite-pident.js?v=01ef4569f2"></script>
+<script src="lib/suite-pident.js?v=5b3081c164"></script>
 <script src="lib/suite-prof.js?v=88657470e3"></script>
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
@@ -4293,8 +4293,9 @@ XCAT.initTool('cadro');
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
-<script src="lib/suite-labels.js?v=ad01a4430d"></script>
+<script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
+<script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
