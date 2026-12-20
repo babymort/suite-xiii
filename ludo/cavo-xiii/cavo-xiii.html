@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.13';
+const VERSION = '9.14';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -17911,6 +17911,82 @@ function palierLignes(n) { return n ? ECHELLE.slice(0, n).map(([t], i) => (i + 1
   vis.forEach((l, i) => { wrapPx(l, PW).slice(0, 1).forEach(s => drawText(x, fitTxt(s, PW), R0, y, i === vis.length - 1 ? C.cream : '#8f8273')); y += 8; });
   drawText(x, 'XP DE COMPTE +' + Math.round(e.sel * ECHELLE_XP * 100) + ' %', R0, y + 2, C.gold);
 }; }
+
+// v9.14 : signes des biomes (icône par biome sur la carte, sur les trappes et à l'arrivée ; son propre à chaque trappe)
+// et plafond absolu de 12 cœurs (cœurs rouges + cœurs d'âme ≤ 24 demi-cœurs), quelle que soit la source.
+// ---------- icônes : une forme par ambiance du biome, remplie de la teinte du biome, contour #222222 ----------
+const ICO914_FORMES = {
+  dust: ['..##..', '.####.', '######', '.####.'],
+  drip: ['..#...', '.###..', '#####.', '#####.', '.###..'],
+  bones: ['#....#', '.####.', '.####.', '#....#'],
+  creak: ['######', '#.##.#', '..##..', '..##..', '..##..'],
+  wind: ['####..', '....#.', '.###..', '#.....', '.####.'],
+  beat: ['##.##.', '#####.', '.###..', '..#...'],
+  fire: ['..#...', '.##.#.', '.####.', '######', '.####.'],
+  chime: ['.####.', '#.##.#', '######', '#.##.#', '######'],
+  void: ['.####.', '##..##', '#.##.#', '##..##', '.####.'],
+};
+const ICO914 = {};
+function biomeIcone(id) {
+  if (ICO914[id] !== undefined) return ICO914[id];
+  const b = BIOMES[id]; if (!b) return ICO914[id] = null;
+  const ch = CHAPTERS[b.ch] || {}, forme = ICO914_FORMES[(SFX.AMB || [])[b.ch]] || ICO914_FORMES.dust, col = ch.tint || '#d3bfa9';
+  const c = mk(10, 9), x = c.getContext('2d');
+  forme.forEach((r, j) => [...r].forEach((k, i) => { if (k === '#') { x.fillStyle = col; x.fillRect(i + 2, j + 2, 1, 1); } }));
+  { const d = x.getImageData(0, 0, 10, 9), s = new Uint8ClampedArray(d.data), o = d.data, op = (i, j) => i >= 0 && j >= 0 && i < 10 && j < 9 && s[(j * 10 + i) * 4 + 3];
+    for (let j = 0; j < 9; j++) for (let i = 0; i < 10; i++) { const k = (j * 10 + i) * 4; if (!s[k + 3] && (op(i + 1, j) || op(i - 1, j) || op(i, j + 1) || op(i, j - 1))) { o[k] = o[k + 1] = o[k + 2] = 0x22; o[k + 3] = 255; } }
+    x.putImageData(d, 0, 0); }
+  return ICO914[id] = c;
+}
+function biomeIdNow(run = G.run) { return run && biomeMode(run) ? run.biomes[tierOf(run.floor)] : null; }
+// carte : icône du biome en cours à gauche de la mini-carte
+{ const _mm = drawMinimap; drawMinimap = function (x) {
+  _mm.apply(this, arguments);
+  const id = biomeIdNow(), s = id && biomeIcone(id); if (!s || !G.run || G.run.curse === 'egare') return;
+  const known = [...G.run.rooms.values()].filter(r => r.seen || r.visited); if (!known.length) return;
+  let minx = 1e9, maxx = -1e9; for (const r of known) { minx = Math.min(minx, r.gx); maxx = Math.max(maxx, r.gx + (r.cw || 1) - 1); }
+  const sx = G.state === 'play' ? 9 : 8, mw = (maxx - minx + 1) * sx + 3; x.drawImage(s, W - mw - 3 - s.width - 1, 3);
+}; }
+// trappes de choix de route : icône à gauche du nom du biome
+{ const _de = drawExits; drawExits = function (x) {
+  _de.apply(this, arguments);
+  const room = G.run.room; if (!room || !room.exits) return;
+  for (const o of room.exits) { const s = biomeIcone(o.to); if (!s) continue; const X = Math.round(o.x), Y = Math.round(o.y), w = textWidth(biomeName(o.to));
+    x.drawImage(s, Math.round(X - w / 2 - 2 - s.width), Y + 10); }
+}; }
+// arrivée dans un nouveau biome : l'icône encadre « NOUVEAU BIOME »
+onHook('renderAfter', x => {
+  const run = G.run; if (!run || !(G.floorBanner > 0) || G.bossIntro || !G.treeAnim || G.treeAnim.floor !== run.floor) return;
+  const id = biomeIdNow(), s = id && biomeIcone(id); if (!s) return;
+  const a = clamp(Math.min(G.floorBanner, (G.floorBanner > 2.6 ? 3.4 : 2.6) - G.floorBanner) * 3, 0, 1), w = textWidth('NOUVEAU BIOME');
+  x.globalAlpha = a; x.drawImage(s, Math.round(CX - w / 2 - 4 - s.width), 54); x.drawImage(s, Math.round(CX + w / 2 + 4), 54); x.globalAlpha = 1;
+});
+// son des trappes : en s'approchant d'une trappe, on entend son biome ; en tombant aussi
+function sonBiome(id) {
+  const b = BIOMES[id]; if (!b || !SFX.ctx) return;
+  const t = SFX.ambT, mv = SFX.musVol; SFX.ambT = 0; if (!SFX.musVol) SFX.musVol = 0.5;
+  try { SFX.ambience(0, b.ch); } catch (e) { logErr('v914', e); }
+  SFX.ambT = t; SFX.musVol = mv;
+}
+onHook('play', () => {
+  const run = G.run, room = run && run.room; if (!room || !room.exits) return;
+  const p = run.player;
+  for (const o of room.exits) { const d = Math.hypot(o.x - p.x, o.y - p.y);
+    if (d < 34 && !o.entendu) { o.entendu = true; sonBiome(o.to); } else if (d > 60) o.entendu = false; }
+});
+{ const _nf = nextFloor; nextFloor = function () { const to = G.run && G.run.nextBiome; if (to && G.state === 'play') sonBiome(to); return _nf.apply(this, arguments); }; }
+// ---------- 12 cœurs au maximum, quoi qu'il arrive ----------
+const COEURS_MAX914 = 24;   // en demi-cœurs
+function plafondCoeurs(p) {
+  if (!p) return;
+  if (p.hpMax > COEURS_MAX914) p.hpMax = COEURS_MAX914;
+  if (p.soul > 0) p.soul = Math.max(0, Math.min(p.soul, COEURS_MAX914 - (p.hpMax || 0)));
+  if (p.hp > p.hpMax) p.hp = p.hpMax;
+}
+function plafondTous() { const run = G.run; if (!run) return; plafondCoeurs(run.player); if (run.p2) plafondCoeurs(run.p2); }
+{ const _rs = recalcStats; recalcStats = function (p) { const r = _rs.apply(this, arguments); plafondCoeurs(p); return r; }; }
+onHook('play', plafondTous);
+{ const _r = render; render = function () { plafondTous(); return _r.apply(this, arguments); }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
