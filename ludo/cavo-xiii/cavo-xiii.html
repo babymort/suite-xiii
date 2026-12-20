@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.12';
+const VERSION = '9.13';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -3716,7 +3716,7 @@ function endRun(win) {
   const before = acctLevel(), parts = [['Étages (déjà gagnés)', run.floorXp || 0], ['Ennemis', run.kills], ['Boss', (run.bossKills || 0) * 40], ['Niveau atteint', run.lvl * 10]];
   if (win) parts.push(['Victoire', 300]); if (run.challenge && win) parts.push(['Défi', 150]);
   if (run.floor >= 13) parts.push(['Le Trône du XIII', 200]);
-  { const pb = pactBonus(run.pacts); if (pb) parts.push(['Pactes +' + Math.round(pb * 100) + ' %', Math.round(parts.reduce((a, b) => a + b[1], 0) * pb)]); }
+  { const pb = pactBonus(run.pacts); if (pb) parts.push([(run.palier ? 'Palier ' + run.palier + ((run.pacts || []).length ? ' et pactes' : '') : 'Pactes') + ' +' + Math.round(pb * 100) + ' %', Math.round(parts.reduce((a, b) => a + b[1], 0) * pb)]); }
   const total = Math.round(parts.reduce((a, b) => a + b[1], 0) + (parts.reduce((a, b) => a + b[1], 0) - (run.floorXp || 0)) * 0.1 * talentRank('erudit'));
   G.stats.axp = (G.stats.axp || 0) + total - (run.floorXp || 0); saveStats();
   run.xpReport = { parts, total, before, after: acctLevel() };
@@ -4579,8 +4579,8 @@ function touchItems() {
   if (st === 'modes') return MENUS.modes().slice(0, -1).map((s, i) => [s, pick(i)]).concat([['← RETOUR', v('back')]]);
   if (st === 'pause') return MENUS.pause().map((s, i) => [s, pick(i)]);
   if (st === 'bigmap' || st === 'log') return [['← RETOUR', v('back')]];
-  if (st === 'chars') return [['← HÉROS', v('left')], ['JOUER', v('confirm')], ['HÉROS →', v('right')], ...(pactsAllowed() ? [['PACTES', v('inv')]] : []), ['← RETOUR', v('back')]];
-  if (st === 'pacts') return PACTS.map((p, i) => [((G.stats.pacts || []).includes(p[0]) ? '[X] ' : '[ ] ') + p[1].toUpperCase(), () => { G.pactSel = i; v('confirm')(); }]).concat([['← RETOUR AU HÉROS', v('back')]]);
+  if (st === 'chars') return [['← HÉROS', v('left')], ['JOUER', v('confirm')], ['HÉROS →', v('right')], ...(pactsAllowed() ? [['PACTES ET ÉCHELLE', v('inv')]] : []), ['← RETOUR', v('back')]];
+  if (st === 'pacts') return (typeof echelle === 'function' && echelle().max ? [['ÉCHELLE : PALIER ' + echelle().sel + ' / ' + echelle().max + ' (CHANGER)', () => { const e = echelle(); e.sel = (e.sel + 1) % (e.max + 1); saveStats(); SFX.play('menu'); }]] : []).concat(PACTS.map((p, i) => [((G.stats.pacts || []).includes(p[0]) ? '[X] ' : '[ ] ') + p[1].toUpperCase(), () => { G.pactSel = i; v('confirm')(); }])).concat([['← RETOUR AU HÉROS', v('back')]]);
   if (st === 'challenges') return [['↑ DÉFI', v('up')], ['JOUER CE DÉFI', v('confirm')], ['DÉFI ↓', v('down')], ['← RETOUR', v('back')]];
   if (st === 'progress') return [['ONGLET SUIVANT', v('inv')], ...(G.progTab === 0 ? [['←', v('left')], ['↑', v('up')], ['DÉBLOQUER', v('confirm')], ['↓', v('down')], ['→', v('right')], ['RÉINIT.', () => skillResetPress()]] : G.progTab === 3 ? [['COPIER LE BILAN', () => balCopy()]] : G.progTab >= 5 ? [['↑', v('up')], ['↓', v('down')]] : []), ['← RETOUR', v('back')]];
   if (st === 'levelup' && G.run && G.run.perkChoice) return G.run.perkChoice.map((k, i) => [k.name.toUpperCase(), () => { G.perkSel = i; v('confirm')(); }]);
@@ -16577,6 +16577,7 @@ function drawChars83(x) {
   else if (G.mode === 'perso') info = ['THIS IS MY GAME !', C.amber];
   else if (G.daily) { const td = (G.stats.daily || {})[todayKey()]; info = ['SÉRIE ' + dailyStreak() + ' J' + (td != null ? ' · AUJOURD’HUI ' + td : ''), '#cae6f5']; }
   else if (pactsAllowed() && (G.stats.pacts || []).length) { const n = G.stats.pacts.length; info = [n + ' PACTE' + (n > 1 ? 'S' : '') + ' · XP +' + Math.round(pactBonus(G.stats.pacts) * 100) + ' %', C.red]; }
+  if (pactsAllowed() && typeof echelle === 'function' && echelle().sel) { const n = echelle().sel, np = (G.stats.pacts || []).length; info = ['PALIER ' + n + (np ? ' · ' + np + ' PACTE' + (np > 1 ? 'S' : '') : '') + ' · XP +' + Math.round((pactBonus(G.stats.pacts) + n * ECHELLE_XP) * 100) + ' %', '#9f294e']; }
   if (G.pendingSeed) info = ['GRAINE ' + G.pendingSeed, C.muted];
   if (info) wrapPx(info[0], PW).slice(0, 2).forEach((s, i) => drawText(x, s, RX, 10 + i * 8, info[1], 1, 'center'));
   const st = charWin();
@@ -17843,6 +17844,73 @@ window.armeVis98 = function (w) {
   else if (w === 'rayon') { c = mk(14, 22); const x = c.getContext('2d'); x.translate(7, 21); x.rotate(-Math.PI / 2); rayon98(x, 20, 'ambre', 0); }
   return VIS98[w] = c;
 };
+
+// v9.13 : l'Échelle — paliers de difficulté cumulables, façon Ascension. La première victoire ouvre le palier 1 ;
+// gagner au plus haut palier ouvert ouvre le suivant. On choisit son palier sur l'écran des pactes (← →).
+// Chaque palier garde les contraintes des précédents et rapporte +8 % d'XP de compte. Partie normale seulement.
+const ECHELLE = [   // [contrainte affichée, réglages (multiplicateurs comme les pactes)]
+  ['Monstres plus résistants (PV +15 %)', { enemyHp: 1.15 }],
+  ['Boss enragés (PV +25 %)', { bossHp: 1.25 }],
+  ['Moins de cœurs trouvés (−25 %)', { heals: 0.75 }],
+  ['Monstres plus rapides (+12 %)', { enemySpeed: 1.12 }],
+  ['Champions plus fréquents', { champions: 1.6 }],
+  ['Boutique plus chère (+40 %)', { prices: 1.4 }],
+  ['Un cœur de moins au départ', {}],
+  ['Étages plus souvent maudits', { curses: 0.7 }],
+  ['Butin réduit (−25 %)', { loot: 0.75 }],
+  ['Coups lourds (dégâts subis +50 %)', { dmgTaken: 1.5 }],
+];
+const ECHELLE_XP = 0.08;
+function echelle() { const e = G.stats.echelle = G.stats.echelle || { max: 0, sel: 0 }; e.max = clamp(e.max | 0, 0, ECHELLE.length); e.sel = clamp(e.sel | 0, 0, e.max); return e; }
+function palierRun(run) { return (run && run.palier) | 0; }
+// effets : cumulés dans pactMul (les mêmes réglages que les pactes)
+{ const _ap = applyPacts; applyPacts = function (run) {
+  _ap.apply(this, arguments);
+  const p = run.player, moinsUn = () => { p.hpBase = (p.hpBase || 0) - 2; recalcStats(p); p.hp = Math.min(p.hp, p.hpMax); };
+  // « Fragile » ne retirait le cœur que de hpMax, que recalcStats recalcule depuis hpBase : le cœur revenait. Corrigé ici.
+  if ((run.pacts || []).includes('fragile')) moinsUn();
+  run.palier = 0; if (!pactsAllowed() || run.perso || run.mode === 'tuto') return;
+  const n = echelle().sel; if (!n) return; run.palier = n; run.pactMul = run.pactMul || {};
+  for (let i = 0; i < n; i++) { const m = ECHELLE[i][1]; for (const k in m) run.pactMul[k] = k === 'curses' ? Math.max(run.pactMul[k] || 0, m[k]) : (run.pactMul[k] || 1) * m[k]; }
+  if (n >= 7) moinsUn();
+}; }
+// XP de compte : le bonus du palier s'ajoute à celui des pactes (axpMult et bilan de fin)
+{ const _pb = pactBonus; pactBonus = function (list) { const b = _pb.apply(this, arguments); return G.run && list === G.run.pacts ? b + palierRun(G.run) * ECHELLE_XP : b; }; }
+// déblocage : une victoire au plus haut palier ouvert ouvre le suivant
+{ const _rr = recordRun; recordRun = function (win) {
+  const run = G.run;
+  if (run && !run.recorded && win && pactsAllowed() && !run.perso && run.mode !== 'tuto') {
+    const e = echelle();
+    if (palierRun(run) >= e.max && e.max < ECHELLE.length) { e.max++; e.sel = e.max; run.palierOuvert = e.max;
+      G.toast = { txt: e.max === 1 ? 'L’ÉCHELLE S’OUVRE : PALIER 1 (ÉCRAN DES PACTES)' : 'ÉCHELLE : PALIER ' + e.max + ' OUVERT', t: 5 }; }
+    if (palierRun(run) > (G.stats.palierGagne | 0)) G.stats.palierGagne = palierRun(run);
+  }
+  const r = _rr.apply(this, arguments);
+  const h = G.stats.history; if (run && h && h[0] && palierRun(run)) { h[0].palier = palierRun(run); saveStats(); }
+  return r;
+}; }
+// écran des pactes : ← → change de palier ; la page droite montre l'Échelle sous le pacte choisi
+{ const _up = updatePacts; updatePacts = function () {
+  const e = echelle();
+  if (e.max && Input.pressed('left')) { e.sel = Math.max(0, e.sel - 1); saveStats(); SFX.play('menu'); return; }
+  if (e.max && Input.pressed('right')) { e.sel = Math.min(e.max, e.sel + 1); saveStats(); SFX.play('menu'); return; }
+  return _up.apply(this, arguments);
+}; }
+function palierLignes(n) { return n ? ECHELLE.slice(0, n).map(([t], i) => (i + 1) + '. ' + t) : []; }
+{ const _dp = drawPacts; drawPacts = function (x) {
+  _dp.apply(this, arguments);
+  if (!(typeof livre84 === 'function' && livre84() && TS() === 1)) return;
+  const { R0, RX, PW } = L88(), e = echelle(); let y = 92;
+  x.fillStyle = '#6d5a48'; x.fillRect(R0, y - 4, PW, 1);
+  if (!e.max) { wrapPx('Échelle : gagne une partie pour ouvrir le palier 1.', PW).forEach(l => { drawText(x, l, R0, y, C.muted); y += 8; }); return; }
+  drawText(x, fitTxt('ÉCHELLE : PALIER ' + e.sel + ' / ' + e.max, PW - 14), R0, y, e.sel ? '#9f294e' : C.cream);
+  drawText(x, '⟦lr⟧', R0 + PW, y, C.amber, 1, 'right'); y += 10;
+  if (!e.sel) { wrapPx('Palier 0 : partie normale.', PW).forEach(l => { drawText(x, l, R0, y, C.muted); y += 8; }); return; }
+  const L = palierLignes(e.sel), vis = L.slice(-3);     // les 3 dernières contraintes, la plus récente en bas
+  if (L.length > 3) { drawText(x, '+ ' + (L.length - 3) + ' AUTRES', R0, y, C.muted); y += 8; }
+  vis.forEach((l, i) => { wrapPx(l, PW).slice(0, 1).forEach(s => drawText(x, fitTxt(s, PW), R0, y, i === vis.length - 1 ? C.cream : '#8f8273')); y += 8; });
+  drawText(x, 'XP DE COMPTE +' + Math.round(e.sel * ECHELLE_XP * 100) + ' %', R0, y + 2, C.gold);
+}; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
