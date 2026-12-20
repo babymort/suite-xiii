@@ -1,6 +1,6 @@
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1400,height:900}});
-await pg.addInitScript(()=>{window.__L=[];const t0=performance.now();addEventListener('DOMContentLoaded',()=>{new MutationObserver(ms=>ms.forEach(m=>{const d=document.getElementById('xd-dash');if(!d)return;if(m.target===d||d.contains(m.target)){const add=[...m.addedNodes].filter(x=>x.nodeType===1).length,rm=[...m.removedNodes].filter(x=>x.nodeType===1).length;if(add||rm)window.__L.push(((performance.now()-t0)|0)+'ms '+(m.target.id||m.target.className).toString().slice(0,25)+' +'+add+' -'+rm)}if(m.target===document.body||m.target===document.documentElement){}})).observe(document.documentElement,{subtree:true,childList:true})});
- const tick=()=>{const C=[...document.querySelectorAll('#xd-dash .xd-c')];if(C.length)window.__L.push('@'+((performance.now()-t0)|0)+' '+C.map(c=>(+getComputedStyle(c).opacity).toFixed(1)).join(' ')+' cls='+document.documentElement.className.match(/xd-\w+|xb0/g));if(performance.now()-t0<9000)setTimeout(tick,200)};setTimeout(tick,200);});
-await pg.goto('http://localhost:8765/index.html?xembed=0');await pg.waitForTimeout(9500);
-const F=pg.frames().find(f=>/index\.html/.test(f.url())&&f!==pg.mainFrame())||pg.mainFrame();
-console.log(F===pg.mainFrame()?'main':'frame');console.log((await F.evaluate(()=>window.__L)).join('\n'));await b.close()})();
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);let tot=0;const ex=[];
+for(const pg of process.argv.slice(2)){await X.prep(c,pg);const p=await c.newPage();await p.goto('http://localhost:8765/'+pg+'.html');await p.waitForTimeout(2000);
+const r=await p.evaluate(()=>{const T=[],A=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/—/.test(n.nodeValue)&&n.parentElement&&n.parentElement.offsetParent&&!n.parentElement.closest('script,style'))T.push(n.nodeValue.trim().slice(0,70))}document.querySelectorAll('[title]').forEach(e=>{if(/—/.test(e.title))A.push(e.title.slice(0,70))});return {T,A}});
+tot+=r.T.length+r.A.length;console.log(pg.padEnd(12),'texte',r.T.length,'bulles',r.A.length);ex.push(...r.T.slice(0,2),...r.A.slice(0,2));await p.close()}
+console.log('total',tot);console.log(ex.slice(0,25).join('\n'));await b.close()})();
