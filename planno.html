@@ -2081,7 +2081,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof ZW === 'undefined') return;
     function apply(S) { if (S.zoom != null) { prefs.zoom = +S.zoom; } try { render(); } catch (e) { } }
     XSET.init({
-        app: 'planno', title: 'PLANNO', version: 'v1.47',
+        app: 'planno', title: 'PLANNO', version: 'v1.48',
         sections: [{ id: 'aff', icon: '📊', title: 'Frise', open: true, desc: 'Échelle par défaut de la frise (modifiable avec − / +).',
             fields: [{ k: 'zoom', label: 'Échelle', type: 'select', def: 2, options: [[0, 'Trimestre'], [1, 'Mois'], [2, 'Semaines'], [3, 'Jours'], [4, 'Jours (large)']] }] }],
         apply
@@ -2931,6 +2931,7 @@ XVIT.init();
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
 <script src="lib/suite-labels.js?v=ad01a4430d"></script>
+<script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

@@ -2050,7 +2050,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof FX === 'undefined') return;
     function apply(S) { try { render(); } catch (e) { } }
     XSET.init({
-        app: 'lumo', title: 'LUMO', version: 'v1.49',
+        app: 'lumo', title: 'LUMO', version: 'v1.50',
         sections: [{ id: 'aff', icon: '💡', title: 'Plan de feu', open: true, desc: 'Alimentation, calibre des circuits et tension se règlent dans ⚡ Puissance. Puissances et canaux du catalogue : valeurs indicatives.', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'fx', options: [['fx', 'Projecteurs'], ['dmx', 'Univers DMX'], ['pow', 'Puissance']] }] }],
         apply
     });
@@ -4048,6 +4048,7 @@ XCAT.initTool('lumo');
 <script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
 <script src="lib/suite-labels.js?v=ad01a4430d"></script>
 <script src="lib/suite-rowinsp.js?v=cbfc167ceb"></script>
+<script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <!-- SUITE XIII:EXTRA:END -->
 <!-- SUITE XIII:DEVISO:START -->
 <script>

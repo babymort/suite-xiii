@@ -2364,7 +2364,7 @@ var XRED = (function () {
         if (ch) { try { dirty(); renderAll(); } catch (e) { } }
     }
     XSET.init({
-        app: 'cadro', title: 'CADRO', version: 'v1.56',
+        app: 'cadro', title: 'CADRO', version: 'v1.57',
         css: '#content{padding-bottom:70px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -4294,6 +4294,7 @@ XCAT.initTool('cadro');
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
 <script src="lib/suite-labels.js?v=ad01a4430d"></script>
+<script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

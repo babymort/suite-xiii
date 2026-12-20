@@ -1403,7 +1403,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof pref === 'undefined') return;
     function apply(S) { if (S.big != null) pref.big = !!S.big; savePref(); applyPref(); }
     XSET.init({
-        app: 'jour', title: 'MODE TOURNAGE', version: 'v1.40',
+        app: 'jour', title: 'MODE TOURNAGE', version: 'v1.41',
         sections: [{ id: 'aff', icon: '🎬', title: 'Affichage', open: true, desc: 'La journée de tournage rassemble CALL SHEETO, SCRIPTO, BACKUPO, PACKINGO et CONDUCO.',
             fields: [{ k: 'big', label: 'Grands caractères', type: 'toggle', def: false }] }],
         apply
@@ -2269,6 +2269,7 @@ XWXS.init('jour');
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
 <script src="lib/suite-statbar.js?v=ba09e8ed67"></script>
 <script src="lib/suite-labels.js?v=ad01a4430d"></script>
+<script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
