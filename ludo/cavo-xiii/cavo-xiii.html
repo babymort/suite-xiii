@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.15';
+const VERSION = '9.16';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -17279,7 +17279,7 @@ function lumGather(run, mode) {
   }
   // 6. ennemis de feu ou pâles
   for (const e of run.ents) { if (e.hp <= 0 || e.ally) continue; const k = e.kind || ''; if (LUM_GLOW.test(k)) add(e.x, e.y - 6, 40, 12, '#ff8a3d', 0.7, false); else if (LUM_PALE.test(k)) add(e.x, e.y - 6, 34, 12, '#a8d8ff', 0.55, false); }
-  for (const e of run.ents) if (e.boss && e.hp > 0) { const k = clamp(1 - e.hp / (e.maxHp || e.hp), 0, 1), pul = 0.5 + 0.5 * Math.sin(LUM.t * (2 + k * 6)); add(e.x, e.y - 10, 70 + k * 30, 14, k > 0.5 ? '#ff3d2a' : '#ff8a5a', 0.35 + 0.35 * pul, false); }
+  for (const e of run.ents) if (e.boss && e.hp > 0 && typeof lumBoss916 === 'function') lumBoss916(e, add); else if (e.boss && e.hp > 0) { const k = clamp(1 - e.hp / (e.maxHp || e.hp), 0, 1), pul = 0.5 + 0.5 * Math.sin(LUM.t * (2 + k * 6)); add(e.x, e.y - 10, 70 + k * 30, 14, k > 0.5 ? '#ff3d2a' : '#ff8a5a', 0.35 + 0.35 * pul, false); }
   // 7. tirs (les plus proches)
   const near = (arr, n) => arr.filter(Boolean).map(o => [o, p ? Math.hypot(o.x - p.x, o.y - p.y) : 0]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
   for (const t of near(run.tears || [], 6)) add(t.x, t.y - (t.z || 0), 26, 8, '#9ad8ff', 0.55, false);
@@ -17313,6 +17313,7 @@ const lumActif = () => lumMode() !== 'non' && !(G.opts && G.opts.calm === 'max')
     let amb = bi.amb.map(v => Math.max(0.2, v + 0.08 - dk * 0.3 + (run.room.cleared ? 0.06 : 0)));
     if (lumNoir(run)) amb = amb.map(v => v * 0.22);   // salle sombre ou Ténèbres : la lumière du héros et les lueurs seulement
     if (G.state === 'dying') { const k = clamp((G.dieT || 0) / 1.5, 0, 1); amb = amb.map(v => v * (0.25 + 0.75 * k)); }
+    if (LUM.ambK) amb = amb.map((v, i) => v * LUM.ambK[i]);   // v9.16 : éclair d'orage
     lumApply(G.layer, x, { room: run.room, cam: [CAMX, CAMY], lights: g.lights, ents: g.ents, amb, grade: bi.grade, shadow: lumMode() === 'haute', norm: 2.2, rays: bi.rays, vig: 0.55 });
   } catch (e) { logErr('lumière', e); }
   return r;
@@ -17990,6 +17991,124 @@ function plafondTous() { const run = G.run; if (!run) return; plafondCoeurs(run.
 { const _rs = recalcStats; recalcStats = function (p) { const r = _rs.apply(this, arguments); plafondCoeurs(p); return r; }; }
 onHook('play', plafondTous);
 { const _r = render; render = function () { plafondTous(); return _r.apply(this, arguments); }; }
+
+// v9.16 : jeux de lumière — signature lumineuse des boss, objets qui changent la lumière du héros, orage et brume,
+// filet de lumière des murs secrets, lumière à la mort et à la victoire, reflets sur l'eau, braises au-dessus de la lave.
+// Tout passe par le moteur de lumière de la v9.0 (lumGather / lumDecor) ; rien ne s'affiche si la lumière est coupée.
+const L916 = { orage: { prochain: 6, flash: 0 }, braises: [], vu: 0 };
+const nomCh916 = run => (run && run.chapter && run.chapter.name) || '';
+const ORAGE916 = new Set(['FORÊT PÉTRIFIÉE', 'VILLAGE ENGLOUTI', 'MARAIS NOIR']);
+const BRUME916 = new Set(['BOURBIER', 'MARAIS NOIR', 'ÉGOUTS', 'CATACOMBES', 'VILLAGE ENGLOUTI']);
+const eau916 = run => !!(run && run.chapter && run.chapter.liquid && run.chapter.liquid.body === 'sw_water');
+const lave916 = run => !!(run && run.chapter && run.chapter.set === 'lava');
+const r916 = (i, s) => (((Math.imul(i + 1, 2654435761) ^ Math.imul(s + 7, 40503)) >>> 0) % 10000) / 10000;
+// ---------- 1. signature lumineuse des boss : une couleur et un rythme par boss ----------
+const BOSS_LUM916 = [   // [motif du nom, couleur, rythme] — rythmes : battement (double pulsation), souffle (lent), clignote (rapide), braise (vacille)
+  [/coeur|cœur/i, '#ff2a3d', 'battement'], [/oeil|œil|masque/i, '#d07aff', 'souffle'], [/feu|flam|forge|demon|démon|magma|lave|cyclope_demon/i, '#ff7a2a', 'braise'],
+  [/spectre|fant|liche|necro|nécro|ombre/i, '#9a7aff', 'souffle'], [/crapaud|larve|reine|slime|vase|bourbe/i, '#9ae05a', 'souffle'],
+  [/glace|givre|ice/i, '#8ae0ff', 'clignote'], [/ogre|orc|gobelin|geolier|geôlier|belier|bélier/i, '#ffb35c', 'braise'],
+];
+function bossSignature(e) { const k = e.kind || ''; for (const [m, c, r] of BOSS_LUM916) if (m.test(k)) return [c, r]; return [(lumBiome(G.run).sc) || '#ff8a5a', 'souffle']; }
+window.lumBoss916 = function (e, add) {
+  const [c, ry] = bossSignature(e), k = clamp(1 - e.hp / (e.maxHp || e.hp), 0, 1), t = LUM.t, v = 1 + k * 1.5;   // plus le boss faiblit, plus le rythme s'emballe
+  let pul;
+  if (ry === 'battement') { const ph = (t * 1.2 * v) % 1; pul = Math.max(Math.exp(-ph * 14), 0.7 * Math.exp(-Math.max(0, ph - 0.22) * 14) * (ph > 0.22 ? 1 : 0)); }
+  else if (ry === 'clignote') pul = (Math.floor(t * 6 * v) % 2) ? 1 : 0.35;
+  else if (ry === 'braise') pul = 0.55 + 0.45 * Math.abs(Math.sin(t * 3.1 * v) * Math.sin(t * 7.3));
+  else pul = 0.5 + 0.5 * Math.sin(t * 1.6 * v);
+  add(e.x, e.y - 10, 72 + k * 34, 14, c, 0.3 + 0.55 * pul, false);
+};
+onHook('killBefore', (e, had) => {
+  if (!e || !e.boss || !had) return; const [c] = bossSignature(e);
+  LUM.pulses.push({ x: e.x, y: e.y - 8, r: 190, col: c, t: 0.9 }); LUM.pulses.push({ x: e.x, y: e.y - 8, r: 90, col: '#fff4d6', t: 0.35 });
+});
+// ---------- 2. objets qui changent la lumière du héros ----------
+const LANTERNE916 = /lanterne|bougie|torche|lampe|lumi|soleil|lune|étoile|etoile|phare|luciole/i;
+function lumHeros916(p) {
+  const f = p.fl || {}, e = p.ef || {}; let col = null, r = 1, k = 1;
+  if (f.burn || f.torch) col = '#ffa05a'; else if (f.poison) col = '#c8f08a'; else if (f.slow) col = '#a8e8ff'; else if (e.fear > 0) col = '#d0a8ff'; else if (e.lifesteal > 0) col = '#ff9a9a';
+  const lux = (p.bag || []).concat(Object.values(p.eq || {})).filter(id => id && ITEMS[id] && LANTERNE916.test(ITEMS[id].name || '')).length;
+  if (lux) { r = 1 + Math.min(0.45, lux * 0.18); k = 1 + Math.min(0.3, lux * 0.1); }
+  if (p.cursedN > 0 || (p.bag || []).some(id => ITEMS[id] && ITEMS[id].cursed && !ITEMS[id].pure)) { r *= 0.9; col = col || '#e0b8d8'; }
+  return { col, r, k };
+}
+// ---------- 3. orage (éclairs et tonnerre) ----------
+function orage916(dt, run) {
+  const o = L916.orage; if (!ORAGE916.has(nomCh916(run)) || G.state !== 'play' || calm()) { o.flash = 0; return; }
+  o.prochain -= dt; if (o.flash > 0) o.flash -= dt;
+  if (o.prochain <= 0) { o.flash = 0.42; o.prochain = 9 + Math.random() * 9; o.tonnerre = 0.25 + Math.random() * 0.5; }
+  if (o.tonnerre > 0 && (o.tonnerre -= dt) <= 0) { try { SFX.noise(1.6, 0.16, 240, 0, 1, null, 'lowpass', 0.4); SFX.noise(0.5, 0.1, 600, 0.05, 1, null, 'lowpass', 0.6); } catch (e) { logErr('orage', e); } }
+}
+function flashOrage916() { const f = L916.orage.flash; if (!(f > 0)) return 0; const t = 0.42 - f; return t < 0.08 ? 1 : t < 0.14 ? 0.25 : t < 0.22 ? 0.8 : Math.max(0, (0.42 - t) / 0.2) * 0.35; }
+onHook('play', dt => { const run = G.run; if (run) orage916(dt || 0, run); });
+// ---------- 4 à 7 : l'ambiance et les lumières ajoutées ----------
+{ const _lg = lumGather; lumGather = function (run, mode) {
+  const g = _lg.apply(this, arguments), L = g.lights, p = run.player, room = run.room;
+  const add = (x, y, r, h, col, k, sh) => { const c = typeof col === 'string' ? hex90(col) : col; L.push([x, y, r, h, c[0] * k, c[1] * k, c[2] * k, sh]); };
+  // la lumière du héros (première lumière de la liste) prend la couleur de ses objets
+  if (p && p.hp > 0 && L[0]) { const h = lumHeros916(p); L[0][2] *= h.r; if (h.col) { const c = hex90(h.col); L[0][4] = c[0] * 0.95 * h.k; L[0][5] = c[1] * 0.95 * h.k; L[0][6] = c[2] * 0.95 * h.k; } else if (h.k !== 1) for (const i of [4, 5, 6]) L[0][i] *= h.k; }
+  // filet de lumière : un mur secret laisse passer un peu de lumière quand on s'en approche
+  for (const d in room.doors || {}) { const dr = room.doors[d]; if (!dr.hidden || bigRoom(room)) continue;
+    const s = d[0], pos = s === 'n' ? [CX, IY0 + 1] : s === 's' ? [CX, IY0 + ROWS * TILE - 1] : s === 'w' ? [IX0 + 1, CY] : [IX0 + COLS * TILE - 1, CY];
+    const dist = p ? Math.hypot(pos[0] - p.x, pos[1] - p.y) : 999; if (dist > 110) continue;
+    add(pos[0], pos[1], 26, 6, '#f0e0ff', (0.16 + 0.06 * Math.sin(LUM.t * 2.3)) * clamp((110 - dist) / 60, 0, 1), false); }
+  // braises au-dessus de la lave : les plus chaudes éclairent un peu
+  for (const b of L916.braises.slice(0, 3)) if (b.v > 0.6) add(b.x, b.y, 14, 6, '#ffb040', 0.35 * b.v, false);
+  // mort : le héros s'éteint dans une lueur rouge ; victoire : une gerbe dorée
+  if (G.state === 'dying' && p) { const k = clamp((G.dieT || 0) / 1.5, 0, 1); add(p.x, p.y - 6, 60 + 40 * (1 - k), 12, '#ff3d2a', 0.9 * (1 - k * 0.6), false); if (L[0]) L[0][2] *= 0.4 + 0.6 * k; }
+  if (G.winT > 0 && p) { const k = clamp(G.winT / 2.5, 0, 1); add(p.x, p.y - 10, 160, 30, '#ffe08a', 1.1 * k + 0.3, true); add(CX, IY0 + 4, 200, 40, '#fff4d6', 0.5 * k, false); }
+  // ambiance : éclair (toute la salle blanchit un instant)
+  const fo = flashOrage916(); LUM.ambK = fo ? [1 + 1.6 * fo, 1 + 1.7 * fo, 1 + 2.0 * fo] : null;
+  return g;
+}; }
+// ---------- dessins sous la lumière (dans le repère de la salle) : brume, reflets, braises, fissure des murs secrets ----------
+function liquides916(room) {
+  if (room.liq916) return room.liq916; const cols = roomCols(room), L = [];
+  room.tiles.forEach((t, i) => { if (t === T_PIT) L.push([IX0 + (i % cols) * TILE, IY0 + ((i / cols) | 0) * TILE]); });
+  return (room.liq916 = L);
+}
+function braises916(dt, run) {
+  const B = L916.braises; for (const b of B) { b.y -= b.vy * dt; b.x += Math.sin(LUM.t * 3 + b.s) * 6 * dt; b.v -= dt / b.vie; }
+  for (let i = B.length - 1; i >= 0; i--) if (B[i].v <= 0) B.splice(i, 1);
+  if (!lave916(run) || calm()) { B.length = 0; return; }
+  const liq = liquides916(run.room); if (!liq.length) return;
+  for (let n = 0; n < 2 && B.length < 40; n++) if (Math.random() < Math.min(0.9, liq.length * 0.02)) { const [x, y] = liq[(Math.random() * liq.length) | 0];
+    B.push({ x: x + 2 + Math.random() * 12, y: y + 4 + Math.random() * 8, vy: 10 + Math.random() * 14, v: 1, vie: 0.9 + Math.random() * 1.1, s: Math.random() * 9 }); }
+}
+onHook('play', dt => { const run = G.run; if (run && run.room) braises916(dt || 0, run); });
+{ const _ld = lumDecor; lumDecor = function (x, run) {
+  _ld.apply(this, arguments);
+  const room = run.room, t = LUM.t; x.save(); x.translate(-CAMX, -CAMY);
+  // reflets sur l'eau : éclats qui glissent, et la colonne de lumière des appliques
+  if (eau916(run)) {
+    const liq = liquides916(room), sc = lumSconces(room), bi = lumBiome(run);
+    liq.forEach(([tx, ty], i) => {
+      for (let k = 0; k < 2; k++) { const ph = (t * 0.5 + r916(i, k)) % 1, a = Math.sin(ph * Math.PI); if (a < 0.3) continue;
+        x.globalAlpha = 0.25 + 0.45 * a; x.fillStyle = '#e8f4ff'; const ex = tx + 2 + Math.floor(r916(i, k + 5) * 10 + ph * 3), ey = ty + 3 + Math.floor(r916(i, k + 9) * 10); x.fillRect(ex, ey, 2, 1); }
+      for (const sx of sc) if (sx >= tx && sx < tx + TILE) { x.globalAlpha = 0.22 + 0.08 * Math.sin(t * 4 + i); x.fillStyle = bi.sc; for (let yy = 1; yy < TILE; yy += 2) x.fillRect(sx - 1 + Math.round(Math.sin(t * 3 + yy * 0.7)), ty + yy, 2, 1); }
+    });
+    const p = run.player; if (p) { const [tx, ty] = liq.find(([lx, ly]) => p.x >= lx && p.x < lx + TILE && p.y + 10 >= ly && p.y + 10 < ly + TILE) || []; if (tx !== undefined) { x.globalAlpha = 0.18; x.fillStyle = '#ffe8c0'; x.fillRect(Math.round(p.x) - 3, ty + 4, 6, 1); x.fillRect(Math.round(p.x) - 2, ty + 7, 4, 1); } }
+    x.globalAlpha = 1;
+  }
+  // braises
+  for (const b of L916.braises) { x.globalAlpha = Math.max(0, Math.min(1, b.v * 1.2)); x.fillStyle = b.v > 0.6 ? '#ffd060' : b.v > 0.3 ? '#ff8a3d' : '#a8402a'; x.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
+  x.globalAlpha = 1;
+  // fissure lumineuse du mur secret (seulement de près)
+  const p = run.player;
+  for (const d in room.doors || {}) { const dr = room.doors[d]; if (!dr.hidden || bigRoom(room) || !p) continue; const s = d[0];
+    const pos = s === 'n' ? [CX, IY0 - 2] : s === 's' ? [CX, IY0 + ROWS * TILE + 1] : s === 'w' ? [IX0 - 2, CY] : [IX0 + COLS * TILE + 1, CY];
+    const a = clamp((110 - Math.hypot(pos[0] - p.x, pos[1] - p.y)) / 60, 0, 1) * (0.35 + 0.15 * Math.sin(t * 2.3)); if (a <= 0) continue;
+    x.globalAlpha = a; x.fillStyle = '#f0e0ff'; if (s === 'n' || s === 's') { x.fillRect(pos[0] - 3, pos[1], 1, 1); x.fillRect(pos[0] - 1, pos[1], 2, 1); x.fillRect(pos[0] + 2, pos[1], 1, 1); } else { x.fillRect(pos[0], pos[1] - 3, 1, 1); x.fillRect(pos[0], pos[1] - 1, 1, 2); x.fillRect(pos[0], pos[1] + 2, 1, 1); } }
+  x.globalAlpha = 1;
+  // brume : nappes pâles qui dérivent au ras du sol
+  if (BRUME916.has(nomCh916(run)) && !calm()) {
+    const cols = roomCols(room), rows = roomRows(room), w = cols * TILE, h = rows * TILE, s = room.bgSeed || 3;
+    for (let i = 0; i < 7; i++) { const bx = IX0 + ((r916(i, s) * w + t * (4 + r916(i, s + 1) * 5)) % (w + 60)) - 30, by = IY0 + 10 + r916(i, s + 2) * (h - 20), bw = 34 + r916(i, s + 3) * 30;
+      for (let k = 0; k < 4; k++) { x.globalAlpha = 0.045; x.fillStyle = '#d8e4d0'; x.fillRect(Math.round(bx + k * 3), Math.round(by + k), Math.round(bw - k * 6), 6 - k); } }
+    x.globalAlpha = 1;
+  }
+  x.restore();
+}; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
