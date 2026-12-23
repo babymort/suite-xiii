@@ -21,6 +21,7 @@
     // fond réellement visible derrière le texte (calques semi-transparents composés), null si image.
     // Chaque élément n'est calculé qu'une fois par passe : le fond d'un enfant part de celui de son parent, déjà connu.
     function bgOf(e) {
+        const on = e && e.closest && e.closest('.xs-seg>button.on'); if (on && on.parentElement.querySelector(':scope>.xgl-ind')) return [240, 180, 41]; // choix actif : la pastille ambre est un élément voisin, pas un fond
         if (!e) { const d = document.body.classList.contains('light-theme') ? [250, 248, 244] : [30, 30, 30], b = rgb(getComputedStyle(document.documentElement).backgroundColor); return b && b[3] > .5 ? b.slice(0, 3) : d; }
         if (BGC.has(e)) return BGC.get(e);
         const c = getComputedStyle(e), bi = c.backgroundImage, over = []; let solid = null, img = false;

@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,'syno','dark');const p=await c.newPage();await p.goto('http://localhost:8765/syno.html');await p.waitForTimeout(3000);await p.getByText('Partir d').first().click();await p.waitForTimeout(900);
+console.log(await p.evaluate(()=>{const out=[];let e=document.elementFromPoint(720,300);while(e&&e!==document.body){out.push(e.tagName+'#'+e.id+'.'+e.className+' '+getComputedStyle(e).backgroundColor);e=e.parentElement}return out.join('\n')}));await b.close()})();

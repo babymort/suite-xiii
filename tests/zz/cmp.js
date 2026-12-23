@@ -1,0 +1,9 @@
+// captures accueil/outils par thème, dans les vrais onglets : node cmp.js <préfixe> <port> <liste page:theme[:y]>
+const {chromium}=require('playwright');const X=require('./xenv');
+const proj=()=>{try{const d=n=>{const x=new Date(Date.now()+n*864e5);return x.toISOString().slice(0,10)};const o={active:'p1',list:[{id:'p1',title:'Les Nuits Électriques',genre:'Captation',ptype:'live',debut:d(9),fin:d(11),lieu:'Le Zénith, Nantes',production:'Volt Production',team:[{name:'Sarah Leroy',role:'Réalisatrice'}],names:{},locs:[],tech:{}}]};if(!localStorage.getItem('xiii.projets'))localStorage.setItem('xiii.projets',JSON.stringify(o));localStorage.setItem('xiii.recent',JSON.stringify({conduco:Date.now()-36e5,lumo:Date.now()-9e6,plano:Date.now()-864e5}))}catch(e){}};
+(async()=>{const [,,pre,port,...L]=process.argv;const b=await chromium.launch();
+for(const it of L){const [pg,th,y,W,H]=it.split(':');const c=await b.newContext({viewport:{width:+W||1440,height:+H||900}});await X.route(c);await X.prep(c,pg,th);if(!/np/.test(pre))await c.addInitScript(proj);const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:'+port+'/espace.html'+(pg==='index'?'':'?open='+pg+'.html'));await p.waitForTimeout(3800);const f=p.frames().find(x=>x.url().includes('/'+pg+'.html'))||p.mainFrame();
+if(y){await f.evaluate(v=>{if(/^\d+$/.test(v))scrollTo(0,+v);else{const e=[...document.querySelectorAll('#xh-nav button')].find(b=>b.textContent.includes(v));e&&e.click()}},y);await p.waitForTimeout(1500)}
+const i=await f.evaluate(()=>({h:document.documentElement.scrollHeight,deb:document.documentElement.scrollWidth-innerWidth,cls:document.body.className.slice(0,80),y:scrollY,on:(document.querySelector('#xh-nav .on')||{}).textContent}));
+await p.screenshot({path:'/tmp/zz/big/'+pre+'-'+pg+'-'+th+(y?'-'+y:'')+(W?'-'+W:'')+'.png'});console.log(it,JSON.stringify(i),er.join('|'));await c.close()}await b.close()})();
