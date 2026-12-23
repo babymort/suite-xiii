@@ -1,0 +1,5 @@
+// messages fixes visibles 4 s puis 12 s après l'ouverture, page par page
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);
+for(const a of (process.argv[2]||'syno,plano,deviso,conduco,planno,callsheeto,lumo,casto,packingo,moodo,matos,dossier').split(',')){const p=await c.newPage();await p.addInitScript(()=>{try{localStorage.setItem('xiii.tips.off','true')}catch(e){}});await p.goto('http://localhost:8765/'+a+'.html');
+for(const t of [4000,7000]){await p.waitForTimeout(t);console.log(a,t,await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);if(s.position!=='fixed'||s.display==='none'||s.visibility==='hidden'||+s.opacity<.1)return 0;const r=e.getBoundingClientRect();return r.width>160&&r.height>24&&r.height<200&&r.bottom>500&&e.textContent.trim().length>15&&e.id!=='xstat'}).map(e=>(e.id||e.className)+' « '+e.textContent.trim().slice(0,70)+' »').join(' ; ')||'-'))}await p.close()}await b.close()})();

@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});await X.route(c);await X.prep(c,'syno','dark');const p=await c.newPage();await p.goto('http://localhost:8765/syno.html');await p.waitForTimeout(3800);
+console.log(await p.evaluate(()=>JSON.stringify([(window.XSET_HELP||[]).map(x=>x.k||x.label),window.XTOP&&XTOP.newItems&&XTOP.newItems().map(x=>x[1]),!!document.getElementById('xmd-btn'),[...document.querySelectorAll('button')].filter(b=>/exemple/i.test(b.title+b.textContent)).map(b=>b.id+'|'+b.title+'|'+b.textContent.trim().slice(0,40)+'|'+(b.parentElement.id))])));await b.close()})();

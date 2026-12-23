@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();for(const a of ['plano','syno']){const c=await b.newContext({viewport:{width:1440,height:828}});await X.route(c);await X.prep(c,a,'dark');const p=await c.newPage();await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(3500);
+console.log(a,await p.evaluate(()=>{const o=[Object.keys(XSET).join(',')];try{o.push('val '+XSET.val('fitStart'))}catch(e){o.push(e.message)}try{typeof fitView==='function'?fitView():centerViewOnNodes();o.push('fit ok '+document.getElementById('zoom-level').textContent)}catch(e){o.push('ERR '+e.message)}return o.join(' | ')}))}await b.close()})();

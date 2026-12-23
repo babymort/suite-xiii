@@ -28,8 +28,8 @@
         const sc = b => k === 'zero' ? (/^\s*[➕＋]/.test(b.textContent) ? 0 : 1) + (/import|depuis|exemple/i.test(txt(b)) ? 2 : 0) : 0;
         if (inCard.length) return inCard.sort((a, b) => sc(a) - sc(b))[0];
         const tb = $('toolbar'), top = $('xb-file');
-        if (k === 'ex') { const n = window.XTOP && XTOP.newItems ? XTOP.newItems().find(x => /exemple/i.test(x[1])) : null; if (n) return { click: n[2], label: n[1].split(/ : | — /)[0] };
-            const z = $('xzz-ex') || $('xmd-btn'); if (z) return { click: () => z.click(), label: 'Exemples types' };
+        if (k === 'ex') { const h = (window.XSET_HELP || []).find(x => x.k === 'xmd'); if (h) return { click: h.run, label: 'Exemples types' }; /* le choix d'exemple lui-même, pas le menu de la barre */ const n = window.XTOP && XTOP.newItems ? XTOP.newItems().find(x => /exemple/i.test(x[1])) : null; if (n) return { click: n[2], label: n[1].split(/ : | — /)[0] };
+            const z = $('xmd-btn') || $('xzz-ex'); if (z) return { click: () => z.click(), label: 'Exemples types' };
             return (tb && [...tb.querySelectorAll('button')].find(b => vis(b) && /exemple/i.test(txt(b)))) || null; }
         if (k === 'imp') { const t1 = tb && [...tb.querySelectorAll('button')].find(b => vis(b) && /📥/.test(b.textContent) && /import|depuis/i.test(txt(b))); if (t1) return t1; const o = top && [...top.querySelectorAll('button')].find(b => vis(b) && /📂/.test(b.textContent)); return o ? { click: () => o.click(), label: 'Ouvrir un fichier du projet' } : null; }
         const cre = tb && tb.querySelector(':scope > .xsec[data-sec="cre"]'); return (cre && [...cre.querySelectorAll('button')].find(b => vis(b) && /^[➕＋]/.test((b.textContent || '').trim()))) || null;
