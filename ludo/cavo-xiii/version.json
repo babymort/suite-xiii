@@ -1,7 +1,14 @@
 {
- "version": "9.17",
+ "version": "9.18",
  "date": "2026-12-23",
  "nouveautes": [
+  {
+   "version": "9.18",
+   "lignes": [
+    "Corrigé : héros bloqué quand un personnage parle pendant un dash",
+    "Corrigé : salle très secrète sans issue, coffre qui barre un couloir, personnages inaccessibles"
+   ]
+  },
   {
    "version": "9.17",
    "lignes": [
@@ -29,13 +36,6 @@
    "lignes": [
     "Une icône par biome : carte, trappes de route, arrivée ; chaque trappe fait entendre son biome",
     "Jamais plus de 12 cœurs, cœurs d’âme compris"
-   ]
-  },
-  {
-   "version": "9.13",
-   "lignes": [
-    "L’Échelle : 10 paliers de difficulté ouverts par tes victoires (écran des pactes, ← →)",
-    "+8 % d’XP de compte par palier ; le pacte « Fragile » retire bien un cœur"
    ]
   }
  ]

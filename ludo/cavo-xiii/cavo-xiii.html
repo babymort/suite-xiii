@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.17';
+const VERSION = '9.18';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -12064,7 +12064,7 @@ function askUpdate() {
 }
 onHook('play', askUpdate);
 { const _ui = updateInv; updateInv = function () { if (G.npcAsk) { askUpdate(); return; } return _ui.apply(this, arguments); }; }
-{ const _up = updatePlay; updatePlay = function () { if (G.npcAsk) { runHooks('play'); return; } return _up.apply(this, arguments); }; }   // le jeu attend la réponse
+{ const _up = updatePlay; updatePlay = function () { if (G.npcAsk) { runHooks('play', 0); return; } return _up.apply(this, arguments); }; }   // le jeu attend la réponse
 onHook('renderAfter', x => {
   const a = G.npcAsk; if (!a || !['play', 'inv', 'pause'].includes(G.state)) return;
   const b = npcAskBox(), raw = BOOK.raw; BOOK.raw = true; try {   // v9.17 : sur fond sombre, jamais les couleurs d'encre du livre
@@ -12077,6 +12077,8 @@ onHook('renderAfter', x => {
 });
 // ---------- téléportation : arrivée sûre ----------
 function tpArrive(room) {
+  // v9.18 : arrivée dans une salle dont toutes les portes sont cachées (secrète, très secrète) → elles s'ouvrent, sinon on y reste enfermé sans bombe
+  { const ds = Object.values(room.doors); if (ds.length && ds.every(d => d.hidden)) for (const d of ds) d.hidden = false; }
   for (const k in room.doors) { const d = room.doors[k]; if (d.locked) { d.locked = false; G.toast = { txt: 'La porte s’ouvre devant toi', t: 1.6 }; } }
   const busy = (px, py) => [...G.run.peds, ...G.run.picks].some(o => !o.gone && Math.hypot(o.x - px, o.y - py) < 22) || room.tiles[tileIdx(px, py)] !== T_FLOOR;
   const tries = [];
@@ -14257,8 +14259,9 @@ onHook('kill', (e, had) => {
 onHook('play', dt => {
   const run = G.run, p = run && run.player; if (!p || !run.ames || !run.ames.length) return;
   run.ameA = (run.ameA || 0) + dt * 2.2; const n = run.ames.length, dmg = p.st.dmg * (p.st.dmgMul || 1) * 0.7 * ameMul(p);
-  for (let i = 0; i < n; i++) { const a = run.ameA + i * Math.PI * 2 / n, ox = p.x + Math.cos(a) * 32, oy = p.y - 8 + Math.sin(a) * 24; run.ames[i].x = ox; run.ames[i].y = oy;
-    for (const e of run.ents) { if (!(e.hp > 0) || e.ally || e.pet || e.minion || e.untouch) continue; e.ameCd = (e.ameCd || 0) - dt / n; if (e.ameCd > 0) continue; if (Math.hypot(e.x - ox, e.y - oy) < (e.r || 6) + (run.ames[i].big ? 7 : 4)) { damageEnemy(e, dmg * (run.ames[i].big ? 1.8 : 1), null); e.ameCd = 0.4; } }
+  for (let i = 0; i < n; i++) { const am = run.ames[i]; if (!am) break;   // v9.18 : un coup peut dépenser des âmes pendant la boucle
+    const a = run.ameA + i * Math.PI * 2 / n, ox = p.x + Math.cos(a) * 32, oy = p.y - 8 + Math.sin(a) * 24; am.x = ox; am.y = oy;
+    for (const e of run.ents) { if (!(e.hp > 0) || e.ally || e.pet || e.minion || e.untouch) continue; e.ameCd = (e.ameCd || 0) - dt / n; if (e.ameCd > 0) continue; if (Math.hypot(e.x - ox, e.y - oy) < (e.r || 6) + (am.big ? 7 : 4)) { damageEnemy(e, dmg * (am.big ? 1.8 : 1), null); e.ameCd = 0.4; } }
     for (const b of run.ebul) if (Math.hypot(b.x - ox, b.y - oy) < (b.r || 3) + 3) b.life = 0; }
 });
 onHook('renderAfter', x => {
@@ -18349,6 +18352,47 @@ drawLevelUp = function (x) {
 { const _ul = updateLevelUp; updateLevelUp = function () {   // zones de clic aux dimensions des nouvelles cartes
   if (G.click) { const c = G.click; G.click = null; if (c.y < NIV917.y || c.y > NIV917.y + NIV917.h) return; const i = [0, 1, 2].find(j => c.x >= NIV917.x(j) && c.x < NIV917.x(j) + NIV917.w); if (i != null && G.run.perkChoice[i]) { if (i === G.perkSel) pickPerk(i); else G.perkSel = i; } return; }
   return _ul.apply(this, arguments); }; }
+
+// ====================================================================
+// v9.18 : défauts trouvés par le robot de parties complètes (tests/robot.py)
+// Corrigés à la source : héros bloqué en dash après une question (07zk-v315), âmes perdues pendant la boucle (07zy-v61),
+// salle très secrète sans issue après une téléportation (tpArrive, 07zk-v315). Ici : personnages posés sur un rocher ou entourés de trous.
+// ====================================================================
+function atteignables918(room, x, y) {   // cases où l'on peut marcher depuis (x, y), sans bombe ni vol
+  const C = roomCols(room), R = roomRows(room), ok = (a, b) => { const t = tileAt(room, a, b); return t === T_FLOOR || t === T_SPIKE; }, seen = new Set(), Q = [];
+  const s = [Math.max(0, Math.min(C - 1, Math.floor((x - IX0) / TILE))), Math.max(0, Math.min(R - 1, Math.floor((y - IY0) / TILE)))]; Q.push(s); seen.add(s[1] * C + s[0]);
+  while (Q.length) { const [a, b] = Q.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = a + i, v = b + j; if (u < 0 || v < 0 || u >= C || v >= R || seen.has(v * C + u) || !ok(u, v)) continue; seen.add(v * C + u); Q.push([u, v]); } }
+  return { seen, C };
+}
+onHook('play', () => {
+  const run = G.run, room = run && run.room, n = room && room.npc, p = run && run.player; if (!n || !p || n.pose918 === room) return;
+  if (p.x < IX0 || p.y < IY0 || p.x > IX1 || p.y > IY1) return;   // encore dans l'encadrement de la porte
+  Object.defineProperty(n, 'pose918', { value: room, configurable: true, writable: true, enumerable: false });
+  const { seen, C } = atteignables918(room, p.x, p.y), cx = Math.floor((n.x - IX0) / TILE), cy = Math.floor((n.y - IY0) / TILE); if (seen.has(cy * C + cx)) return;
+  let best = null; for (const k of seen) { const a = k % C, b = (k / C) | 0; if (tileAt(room, a, b) !== T_FLOOR) continue; const X = IX0 + a * TILE + 8, Y = IY0 + b * TILE + 8, d = Math.hypot(X - n.x, Y - n.y) + (Math.hypot(X - p.x, Y - p.y) < 24 ? 60 : 0); if (!best || d < best[2]) best = [X, Y, d]; }
+  if (best) { n.x = best[0]; n.y = best[1]; }
+});
+// ---------- coffre fermé qui barre un passage étroit : il glisse vers la première place dégagée ----------
+const FIXES918 = new Set(['slot', 'beggar', 'bloodbank', 'altar', 'die', 'greedbtn', 'fountain', 'reroll']);
+function casesCoffre918(o, C) { const L = [], cx = Math.floor((o.x - IX0) / TILE), cy = Math.floor((o.y - IY0) / TILE); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (Math.hypot(IX0 + (cx + i) * TILE + 8 - o.x, IY0 + (cy + j) * TILE + 8 - o.y) < 12) L.push((cy + j) * C + cx + i); return L; }
+function reste918(room, x, y, murs) {   // cases atteignables quand `murs` est interdit
+  const C = roomCols(room), R = roomRows(room), s = Math.floor((y - IY0) / TILE) * C + Math.floor((x - IX0) / TILE), seen = new Set([s]), Q = [s];
+  while (Q.length) { const k = Q.pop(), a = k % C, b = (k / C) | 0; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = a + i, v = b + j, q = v * C + u; if (u < 0 || v < 0 || u >= C || v >= R || seen.has(q) || murs.has(q)) continue; const t = tileAt(room, u, v); if (t !== T_FLOOR && t !== T_SPIKE) continue; seen.add(q); Q.push(q); } }
+  return seen;
+}
+onHook('play', dt => {
+  const run = G.run, room = run && run.room, p = run && run.player; if (!dt || !p || !room.cleared || p.fl.hover) return;
+  run.cof918 = (run.cof918 || 0) - dt; if (run.cof918 > 0) return; run.cof918 = 0.5;
+  if (p.x < IX0 || p.y < IY0 || p.x > IX1 || p.y > IY1) return;
+  const L = run.picks.filter(o => !o.gone && !o.open && CHESTS.has(o.kind) && !FIXES918.has(o.kind) && !o.price && o.t > 0.4 && !o.ok918 && Math.hypot(o.vx || 0, o.vy || 0) < 4); if (!L.length) return;
+  const C = roomCols(room), libre = reste918(room, p.x, p.y, new Set());
+  for (const o of L) {
+    const barre = (x, y) => { const m = new Set(casesCoffre918({ x, y }, C)); m.delete(Math.floor((p.y - IY0) / TILE) * C + Math.floor((p.x - IX0) / TILE)); return reste918(room, p.x, p.y, m).size + m.size < libre.size; };
+    if (!barre(o.x, o.y)) { o.ok918 = true; continue; }
+    let best = null; for (const k of libre) { const a = k % C, b = (k / C) | 0, x = IX0 + a * TILE + 8, y = IY0 + b * TILE + 8; if (tileAt(room, a, b) !== T_FLOOR || Math.hypot(x - p.x, y - p.y) < 20 || Object.keys(room.doors).some(d => { const q = doorPosOf(d); return Math.hypot(q[0] - x, q[1] - y) < 40; })) continue; const d = Math.hypot(x - o.x, y - o.y); if ((!best || d < best[2]) && !barre(x, y)) best = [x, y, d]; }
+    if (best) { o.x = best[0]; o.y = best[1]; animFx('spark', o.x, o.y - 4, 0.15); } o.ok918 = true;
+  }
+});
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
