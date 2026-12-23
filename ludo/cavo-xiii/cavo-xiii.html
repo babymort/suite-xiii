@@ -18272,9 +18272,10 @@ function orbPos(p, run) {
   const o = run.orb, n = ORB.n = 3 + nTirs917(p) - 1 + (p.fl.backshot ? 1 : 0), L = [];   // une orbe par tir en plus, une pour le dos
   let r = o.r + clamp((p.st.range - 105) / 8, 0, 20) + large917(p) * 1.5 + (p.fl.wave ? Math.sin(G.t * 5) * 6 : 0) + (p.fl.boomerang ? 8 + 8 * Math.sin(G.t * 4) : 0);
   const e = nearestEnemy(p.x, p.y, 80), de = e ? Math.hypot(e.x - p.x, (e.y - p.y + 6) / 0.8) : 0;
-  if (e && !p.fl.homing) { o.serre = (o.serre == null ? 1 : o.serre) + ((de < r - 10 ? Math.max(12, de) / r : 1) - (o.serre == null ? 1 : o.serre)) * 0.12; r *= o.serre; } else o.serre = 1;   // un ennemi collé au héros passait sous l'anneau : les orbes se resserrent sur lui
   if (p.fl.homing) { if (e) r = clamp(de, 14, 80); }
-  for (let i = 0; i < n; i++) { const a = o.a + i * Math.PI * 2 / n; L.push([p.x + Math.cos(a) * r, p.y - 6 + Math.sin(a) * r * 0.8]); } return L;
+  for (let i = 0; i < n; i++) { const a = o.a + i * Math.PI * 2 / n; L.push([p.x + Math.cos(a) * r, p.y - 6 + Math.sin(a) * r * 0.8]); }
+  if (e && !p.fl.homing && de < r - 10) { const a = o.a * 1.6, q = Math.max(12, de); L.push([p.x + Math.cos(a) * q, p.y - 6 + Math.sin(a) * q * 0.8]); }   // un ennemi collé au héros passait sous l'anneau : une orbe de plus tourne à sa distance
+  return L;
 }
 onHook('play', dt => {
   const run = G.run, p = run && run.player; if (!p || run.weapon !== 'orbes') return;
