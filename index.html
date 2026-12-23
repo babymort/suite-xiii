@@ -320,7 +320,7 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
 <style>/* XIII:MOBHOME saison 7 : accueil sur téléphone. Dans les onglets, la barre du bas est prise : les rubriques passent en bande défilante sous la recherche */@media (max-width:700px){body.xh main,body.xh #xa-main{margin:0!important;padding:72px 16px 120px!important;flex:1 1 auto;min-width:0}.xd-g{grid-template-columns:1fr!important}body.xh::before{display:block!important;left:0}
-html.xtab-in body.xh main,html.xtab-in body.xh #xa-main{padding-top:128px!important}
+html.xtab-in body.xh main,html.xtab-in body.xh #xa-main{padding-top:128px!important}body.xh main>section[data-xh]{scroll-margin-top:124px!important}html body.xh #ui-title .hero-logo{height:60px!important}body.xh .xh-h,body.xh .phase-name{font-size:44px!important;line-height:50px!important}
 html.xtab-in body #xh-nav{top:56px!important;bottom:auto!important;height:48px!important;padding:4px 12px!important;gap:4px;border-top:0;border-bottom:1px solid var(--xh-line);background:var(--xh-bg);scrollbar-width:none}
 html.xtab-in body #xh-nav button{flex:none!important;flex-direction:row!important;height:40px!important;padding:0 12px!important;font-size:14px!important;min-width:0}html.xtab-in body #xh-nav button .i,html.xtab-in body #xh-nav #xnf-btn{display:none!important}
 #xh-start .xs-list,body.xh>footer{display:none}}</style>
@@ -769,7 +769,7 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "index"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=622e34521c"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -1367,7 +1367,7 @@ var XRED = (function () {
     addEventListener('scroll', () => { if (BR.cur) show(BR.cur); }, { passive: true }); addEventListener('resize', () => BR.clear());
     document.addEventListener('keydown', e => { if (document.body.classList.contains('xs-nokeys')) e.stopImmediatePropagation(); }, true);
     XSET.init({
-        app: 'index', title: 'SUITE', version: 'Saison 6',
+        app: 'index', title: 'SUITE', version: 'Saison 7',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['button[onclick="toggleTheme()"]'],
         help: [{ icon: '📰', label: 'Notes de mise à jour', sub: 'Toutes les nouveautés de la suite, saison par saison', run: () => { location.href = 'notes.html'; } }, { icon: '⌨️', label: 'Raccourcis', sub: '1 à 9 ouvrent un outil · R : REPERO · M : MOODO · B : STORYBOARDO · 0 : la pause', run: () => alert('Raccourcis de l\'accueil :\n1 à 9 : ouvrir un outil\nR : REPERO\nM : MOODO\nB : STORYBOARDO\n0 : la pause LUDO') }],
@@ -1387,7 +1387,7 @@ var XRED = (function () {
     });
 })();
 
-</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=f9fe29d4c8"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=6fb459c081"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -1512,7 +1512,7 @@ const XFIT = (() => {
     return { init, fit };
 })();
 
-</script><script src="lib/core-05.js?v=1d94f16ec0"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=900701b45b"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -1802,7 +1802,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=6bc82356c9"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -2046,49 +2046,55 @@ const XHOME = (() => {
     let TABS = [], cur = '';
     const member = () => { const c = J('xiii.drive'); return !!(c && c.url && c.tok && !c.code); };
     const CSS = `
-/* Accueil, saison 7. Règles : fond neutre, 3 niveaux de texte, 1 accent ; ni halo, ni flou, ni dégradé.
-   Seule touche vive : les logos des outils. Signature : le voyant de couleur par métier. Pas de 4 px. */
-body.xh{--xh-bg:#141416;--xh-glass:#1b1b1e;--xh-glass2:#242428;--xh-line:rgba(255,255,255,.08);--xh-acc:#f0b429;--xh-acc2:#ffcf5c;--xh-txt:#ededef;--xh-mut:#b4b4ba;--xh-dim:#94949c;--xh-on:#1b1406;--xh-w:208px;background:var(--xh-bg)!important;color:var(--xh-txt);font-family:Inter,"Segoe UI",system-ui,sans-serif}
-body.xh.light-theme{--xh-bg:#f5f5f4;--xh-glass:#fff;--xh-glass2:#ececea;--xh-line:rgba(20,20,22,.12);--xh-acc:#8f5c00;--xh-acc2:#a86d00;--xh-txt:#1c1c1e;--xh-mut:#48484d;--xh-dim:#62626a;--xh-on:#fff}
+/* Accueil, saison 7 : la régie dans le noir. Une seule lampe ambrée en haut à gauche, des surfaces chaudes et mates,
+   les titres manuscrits de la suite, une règle de timeline sous chaque rubrique. Au survol, un outil « s'allume » :
+   son logo et son voyant de métier s'éclairent. Le style lumineux d'avant reste au choix : thème ✨ Glow. */
+body.xh{--xh-bg:#12100e;--xh-glass:#1c1916;--xh-glass2:#282320;--xh-line:rgba(255,232,200,.1);--xh-lamp:radial-gradient(1100px 620px at 12% -12%,rgba(240,166,41,.2),rgba(240,150,30,.06) 45%,transparent 72%);--xh-acc:#f0b429;--xh-acc2:#ffcf5c;--xh-txt:#f5efe8;--xh-mut:#c2b8ad;--xh-dim:#a0958a;--xh-on:#1b1406;--xh-w:208px;background:var(--xh-lamp),var(--xh-bg)!important;background-attachment:fixed!important;color:var(--xh-txt);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+body.xh.light-theme{--xh-bg:#f7f2ea;--xh-glass:#fffdf9;--xh-glass2:#f3e9da;--xh-line:rgba(90,60,15,.16);--xh-lamp:radial-gradient(1100px 620px at 12% -12%,rgba(240,176,60,.34),rgba(240,176,60,.08) 45%,transparent 72%);--xh-acc:#8f5c00;--xh-acc2:#a86d00;--xh-txt:#221b13;--xh-mut:#54493c;--xh-dim:#6b5f50;--xh-on:#fff}
+html body.xh:is(.xsobre,.xw2k,.xxp,.xcyber,.xrainbow,.xmac9,.xterm,.xsepia,.xregie,.xsoleil,.xgb),html.xct body.xh{--xh-lamp:linear-gradient(transparent,transparent)}body.xh:not(.light-theme):is(.xsobre,.xw2k,.xxp,.xcyber,.xrainbow,.xmac9,.xterm,.xsepia,.xregie,.xsoleil,.xgb){--xh-bg:#141416;--xh-glass:#1b1b1e;--xh-glass2:#242428;--xh-line:rgba(255,255,255,.08);--xh-txt:#ededef;--xh-mut:#b4b4ba;--xh-dim:#94949c}body.xh.light-theme:is(.xsobre,.xw2k,.xxp,.xcyber,.xrainbow,.xmac9,.xterm,.xsepia,.xregie,.xsoleil,.xgb){--xh-bg:#f5f5f4;--xh-glass:#fff;--xh-glass2:#ececea;--xh-line:rgba(20,20,22,.12);--xh-txt:#1c1c1e;--xh-mut:#48484d;--xh-dim:#62626a}/* la lampe est propre au style de base */
 body.xh #top-bar{background:var(--xh-bg)!important;border-bottom:1px solid var(--xh-line)!important;padding-left:226px}
 body.xh #top-bar .brand{display:none}
 @font-face{font-family:'Astoria';src:url(fonts/astoria.woff) format('woff');font-display:swap}
 /* bandeau du haut : la recherche et « Démarrer » ne flottent plus sur le contenu */
-body.xh::before{content:"";position:fixed;top:0;left:var(--xh-w);right:0;height:56px;background:var(--xh-bg);border-bottom:1px solid var(--xh-line);z-index:15}
+body.xh::before{content:"";position:fixed;top:0;left:var(--xh-w);right:0;height:56px;background:var(--xh-lamp),var(--xh-bg);background-attachment:fixed;border-bottom:1px solid var(--xh-line);z-index:15}
 body.xh main{max-width:none!important;width:auto!important;box-sizing:border-box;padding:88px 32px 48px!important;margin:0 0 0 var(--xh-w)!important}
-body.xh main>*{max-width:1200px;margin-inline:auto!important}
+body.xh main{padding-top:80px!important}body.xh main>*{max-width:1200px;margin-inline:auto!important}
 body.xh>footer{margin-left:var(--xh-w);padding:16px 32px;background:transparent!important;border-top:1px solid var(--xh-line)!important}
-/* une rubrique à la fois : chaque entrée du menu est une vraie page */
-body.xh main>[data-xh]:not(.xh-on){display:none!important}
+/* tout sur une seule page qui défile ; le menu suit la rubrique visible */
+body.xh main>section[data-xh]:not(#xh-start):not(#xd-dash):not(#xpin){margin-top:72px;scroll-margin-top:80px}
 /* colonne de gauche */
-#xh-nav{position:fixed;left:0;top:0;bottom:0;width:var(--xh-w,208px);box-sizing:border-box;z-index:20;display:flex;flex-direction:column;gap:2px;padding:12px;background:var(--xh-bg);border-right:1px solid var(--xh-line)}
+#xh-nav{position:fixed;left:0;top:0;bottom:0;width:var(--xh-w,208px);box-sizing:border-box;z-index:20;display:flex;flex-direction:column;gap:2px;padding:12px;background:var(--xh-lamp),var(--xh-bg);background-attachment:fixed;border-right:1px solid var(--xh-line)}
 html.xtab-in #xh-nav .xh-logo{display:none}#xh-nav .xh-logo{display:flex;align-items:center;padding:4px 8px 20px}#xh-nav .xh-logo img{height:52px;width:auto;max-width:150px}
 #xh-nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;cursor:pointer;color:var(--xh-mut);font:500 14px/1 Inter,"Segoe UI",system-ui,sans-serif;transition:background-color .12s,color .12s}
 #xh-nav button .i{width:20px;height:20px;display:grid;place-items:center;font-size:16px;flex:none}#xh-nav button .i svg{width:18px;height:18px}
 #xh-nav button .n{margin-left:auto;color:var(--xh-dim);font-size:12px;font-variant-numeric:tabular-nums}
 #xh-nav button:hover{color:var(--xh-txt);background:var(--xh-glass)}
-#xh-nav button.on{color:var(--xh-txt);background:var(--xh-glass2)}#xh-nav button.on .i{color:var(--xh-acc)}
+#xh-nav button.on{position:relative;color:var(--xh-txt);font-weight:600;background:linear-gradient(90deg,color-mix(in srgb,var(--xh-acc) 24%,transparent),color-mix(in srgb,var(--xh-acc) 5%,transparent))}#xh-nav button.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--xh-acc)}#xh-nav button.on .i{color:var(--xh-acc)}
 #xh-nav button:focus-visible{outline:2px solid var(--xh-acc);outline-offset:-2px}
 #xh-nav .xh-sep{height:1px;background:var(--xh-line);margin:8px 0}#xh-nav .xh-sp{flex:1}
 #xh-ind,#xh-nav .xh-foot{display:none}
 #xh-nav .cur-proj{display:block!important;margin:0 0 8px!important;padding:10px 12px!important;border-radius:8px!important;border:1px solid var(--xh-line)!important;background:var(--xh-glass)!important;font-size:12px!important;line-height:1.5;color:var(--xh-dim)!important;max-width:none!important}#xh-nav .cur-proj[hidden]{display:none!important}#xh-nav .cur-proj .cp-click{display:block;cursor:pointer}#xh-nav .cur-proj .cp-click+span{display:inline}#xh-nav .cur-proj>span:not(.cp-click)+span:not(.cp-click)::before{content:' · '}#xh-nav .cur-proj .cp-click:last-child{margin-top:4px}#xh-nav .cur-proj .cp-k{display:block;font-size:11px!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--xh-dim)!important}#xh-nav .cur-proj .cp-click:last-child .cp-k{display:inline;margin-right:4px}#xh-nav .cur-proj b{color:var(--xh-txt);font-size:13px;font-weight:600}
 /* titres de page */
-body.xh .intro,body.xh #ui-subtitle,body.xh #ui-title .hero-logo{display:none!important}
-body.xh .title-row{display:block;margin:0 auto 24px!important;padding:0!important;min-height:0}body.xh .title-row #ui-title{display:none}body.xh #ui-proj{display:none!important}
-#xh-head h1,body.xh .xh-h,body.xh .phase-name{font:600 24px/32px Inter,"Segoe UI",system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--xh-txt)!important;margin:0;text-shadow:none!important}
+body.xh .intro,body.xh #ui-subtitle{display:none!important}
+body.xh .title-row{display:block;margin:0 auto 24px!important;padding:0!important;min-height:0}body.xh .title-row{display:flex!important;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:20px;flex-wrap:nowrap}body.xh .title-row #ui-title{margin:0 0 0 -10px!important;flex:none}html body.xh #ui-title .hero-logo{display:block;height:88px!important;max-height:88px!important;width:auto!important;margin:0;filter:none}body.xh:not(.light-theme) #ui-title .hero-logo{filter:drop-shadow(0 0 1px rgba(255,232,200,.6))!important}body.xh #ui-proj{display:none!important}
+#xh-head h1{font:600 24px/32px Inter,"Segoe UI",system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--xh-txt)!important;margin:0;text-shadow:none!important}
 #xh-head p,body.xh .xh-sub,body.xh .phase-hint{font:400 14px/20px Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-dim);margin:4px 0 0}
-body.xh .phase-head{display:block;border:0!important;margin:0 0 24px!important;padding:0!important}body.xh .phase-head .phase-num,body.xh .phase-head::after{display:none!important}body.xh .phase-hint{display:block}
-body.xh section.phase,body.xh #xh-set,body.xh #xh-team{margin-top:0;margin-bottom:0}body.xh .xh-sub{margin-bottom:24px}
+body.xh .xh-h,body.xh .phase-name{display:block;font:400 54px/60px Astoria,Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--xh-acc)!important;margin:0;text-shadow:none!important}body.xh .xh-h .ac{font-style:normal;position:relative}body.xh .xh-h .ac::after{content:"";position:absolute;left:52%;top:.1em;width:.05em;height:.17em;border-radius:1em;background:currentColor;transform:rotate(38deg)}
+body.xh .phase-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 20px;border:0!important;margin:0 0 20px!important;padding:0!important}body.xh .phase-head .phase-num{display:none!important}body.xh .phase-hint{margin:0}
+body.xh .phase-head::after,body.xh .xh-sub::after{content:""!important;display:block;flex:0 0 100%;height:8px;margin:12px 0 0;opacity:.55;background:repeating-linear-gradient(90deg,var(--xh-dim) 0 1px,transparent 1px 60px) 0 0/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--xh-dim) 0 1px,transparent 1px 12px) 0 0/100% 4px no-repeat;-webkit-mask:linear-gradient(90deg,#000,transparent 92%);mask:linear-gradient(90deg,#000,transparent 92%)}
+body.xh .xh-sub{margin:0 0 20px}
 /* cartes d'outils */
 body.xh .phase .grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-body.xh a.card,body.xh a.card.final{position:relative;display:flex!important;flex-direction:column;gap:0;min-height:0;padding:16px 20px 14px!important;border-radius:12px!important;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important;overflow:hidden;transition:background-color .12s,border-color .12s!important}
+body.xh a.card,body.xh a.card.final{position:relative;display:flex!important;flex-direction:column;gap:0;min-height:0;padding:16px 20px 14px!important;border-radius:14px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--xh-glass2) 55%,var(--xh-glass)),var(--xh-glass) 55%)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important;overflow:hidden;transition:border-color .18s,box-shadow .18s!important}
 body.xh a.card.wide{grid-column:auto}
-body.xh a.card::before,body.xh a.card::after,body.xh a.card .card-big,body.xh a.card .xh-logo-t,body.xh a.card .card-ver,body.xh a.card .kbd,body.xh a.card .open,body.xh a.card .final-tag{display:none!important}
-body.xh a.card:hover{transform:none;background:var(--xh-glass2)!important;border-color:color-mix(in srgb,var(--xh-txt) 18%,transparent)!important}
+body.xh a.card::after,body.xh a.card .card-big,body.xh a.card .xh-logo-t,body.xh a.card .card-ver,body.xh a.card .kbd,body.xh a.card .open,body.xh a.card .final-tag{display:none!important}
+body.xh a.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0;background:var(--cc,var(--xh-acc));box-shadow:none;opacity:.55;transition:opacity .18s}
+body.xh a.card:hover,body.xh a.card:focus-visible{transform:none;border-color:color-mix(in srgb,var(--cc,var(--xh-acc)) 55%,transparent)!important;box-shadow:0 8px 28px -12px color-mix(in srgb,var(--cc,var(--xh-acc)) 45%,transparent)!important}body.xh a.card:hover::before,body.xh a.card:focus-visible::before{opacity:1}
+body.xh a.card .card-icon.xh-ico{filter:saturate(.85) brightness(.92);transition:filter .18s}body.xh a.card:hover .card-icon.xh-ico,body.xh a.card:focus-visible .card-icon.xh-ico{filter:saturate(1.1) brightness(1.15) drop-shadow(0 0 10px rgba(240,180,41,.4))}body.xh a.card:hover .xh-cat::before,body.xh a.card:focus-visible .xh-cat::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 25%,transparent)}
 body.xh a.card:focus-visible{outline:2px solid var(--xh-acc);outline-offset:2px}
 body.xh .phase a.card[href^="importo"],body.xh .phase a.card[href^="catalogue"]{display:none!important}
 body.xh .phase:not(#xpin) a.card .card-top{display:block}
-body.xh .phase:not(#xpin) a.card .card-icon.xh-ico{width:100%!important;height:48px!important;margin:0 0 12px -4px;padding:0;border:0;border-radius:0!important;box-shadow:none!important;font-size:0!important;background-color:transparent!important;background-repeat:no-repeat!important;background-position:left center!important;background-size:contain!important}
+body.xh .phase:not(#xpin) a.card .card-icon.xh-ico{width:100%!important;height:58px!important;margin:0 0 10px -6px;padding:0;border:0;border-radius:0!important;box-shadow:none!important;font-size:0!important;background-color:transparent!important;background-repeat:no-repeat!important;background-position:left center!important;background-size:contain!important}
 body.xh a.card.xh-haslogo .card-name{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.xh .phase:not(#xpin) a.card .card-role{font:600 14px/20px Inter,"Segoe UI",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--xh-txt);margin:0}
 body.xh a.card .card-desc,body.xh a.card.final .card-desc{font-size:13px!important;line-height:20px!important;color:var(--xh-mut)!important;margin:4px 0 0!important;max-width:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -2097,13 +2103,13 @@ body.xh a.card .card-foot{margin-top:auto;padding-top:14px;display:flex;justify-
 body.xh a.card .xh-cat{order:-1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}body.xh a.card .xh-cat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc)}
 body.xh a.card .xh-live{font-size:12px;color:var(--xh-dim);white-space:nowrap}body.xh a.card .xh-live i.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4caf50;margin-right:6px}body.xh a.card .xh-live .xemo{display:none}
 /* lignes simples : mode tournage, pause, aide aux épingles */
-body.xh a.break{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 20px;border-radius:12px;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important}body.xh a.break:hover{background:var(--xh-glass2)!important}body.xh .break-icon{font-size:18px;color:var(--xh-mut)}body.xh .break-txt{font-size:13px;line-height:20px;color:var(--xh-mut)}body.xh .break-txt b{letter-spacing:0;font-weight:600;font-size:14px;margin-right:8px;color:var(--xh-txt)}body.xh .break-timer{display:none}
+body.xh main>a.break{margin-top:40px}body.xh a.break{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 20px;border-radius:12px;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important}body.xh a.break:hover{background:var(--xh-glass2)!important}body.xh .break-icon{font-size:18px;color:var(--xh-mut)}body.xh .break-txt{font-size:13px;line-height:20px;color:var(--xh-mut)}body.xh .break-txt b{letter-spacing:0;font-weight:600;font-size:14px;margin-right:8px;color:var(--xh-txt)}body.xh .break-timer{display:none}
 .xh-empty{padding:0;border:0;color:var(--xh-dim);font-size:13px;line-height:20px;margin:24px 0 0}.xh-empty b{font-weight:500;color:var(--xh-mut)}
 /* accueil sans projet */
 #xh-start{margin:0 auto 32px!important}
 #xh-start .xs-act{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px}
 #xh-start .xs-act button{all:unset;box-sizing:border-box;cursor:pointer;height:40px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font:500 14px/1 Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-txt);background:var(--xh-glass);border:1px solid var(--xh-line);transition:background-color .12s}
-#xh-start .xs-act button:hover{background:var(--xh-glass2)}#xh-start .xs-act button.pri{background:var(--xh-acc);border-color:var(--xh-acc);color:var(--xh-on);font-weight:600}#xh-start .xs-act button.pri:hover{background:var(--xh-acc2)}
+#xh-start .xs-act button:hover{background:var(--xh-glass2)}#xh-start .xs-act button.pri{background:linear-gradient(180deg,var(--xh-acc2),var(--xh-acc));border-color:var(--xh-acc);color:var(--xh-on);font-weight:600}#xh-start .xs-act button.pri:hover{background:var(--xh-acc2);box-shadow:0 6px 20px -8px var(--xh-acc)}
 #xh-start .xs-act button:focus-visible,#xh-start .xs-row:focus-visible,.xh-panel .xh-t:focus-visible{outline:2px solid var(--xh-acc);outline-offset:2px}
 #xh-start .xs-list{border:1px solid var(--xh-line);border-radius:12px;background:var(--xh-glass);overflow:hidden}
 #xh-start .xs-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:20px 120px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 20px;font:400 14px/20px Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-mut);transition:background-color .12s}
@@ -2133,7 +2139,7 @@ body.xh #xpin,body.xh #xh-pinhint{margin-top:24px!important}
 .xh-panel .xh-t .i{grid-row:1/4;width:20px;height:20px;display:grid;place-items:center;color:var(--xh-mut);font-size:16px}.xh-panel .xh-t .i svg{width:18px;height:18px}.xh-panel .xh-t b{font-size:14px;font-weight:600}.xh-panel .xh-t small,.xh-panel .xh-t em{grid-column:2;font-size:13px;color:var(--xh-dim)}
 /* volet « Démarrer » : surface pleine, ombre seulement quand il est ouvert */
 body.xh #xst{background:var(--xh-glass);border:0;border-left:1px solid var(--xh-line);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}body.xh #xst.on{box-shadow:0 0 48px rgba(0,0,0,.35)}
-body.xh .xrg-open{display:none!important}/* Réglages est déjà une page */
+body.xh .xrg-open{display:none!important}/* Réglages est déjà sur l'accueil */
 body.xh #xst{padding:12px 16px}body.xh #xst .xst-h{padding:0 0 12px;border-color:var(--xh-line)}body.xh #xst .xst-h b{font:600 16px/24px Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
 body.xh #xst nav{gap:4px!important;padding:8px 0}body.xh #xst nav .ind{display:none}body.xh #xst nav button{border-radius:8px;padding:8px 4px!important;font:500 12px/16px Inter,"Segoe UI",system-ui,sans-serif!important;color:var(--xh-dim)}body.xh #xst nav button:hover{color:var(--xh-txt)}body.xh #xst nav button.on{background:var(--xh-glass2);color:var(--xh-txt)}
 body.xh #xst .r,body.xh #xst .ql a{border-radius:8px;background:none;border-color:var(--xh-line)}body.xh #xst a.r:hover,body.xh #xst .ql a:hover{border-color:var(--xh-line);background:var(--xh-glass2)}body.xh #xst h4{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500}
@@ -2161,12 +2167,12 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 
     function appOf(a) { return ((a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() || '').replace(/\.html$/, ''); }
     function tag() {
         const main = document.querySelector('main'); if (!main) return;
-        [...main.children].forEach(e => { if (!e.dataset.xh && !e.matches('section.phase:not(#xpin), .intro')) e.dataset.xh = e.matches('a.break[href^="jour"]') ? (TABS.find(t => t[2] === 'Tourner') || ['dash'])[0] : 'dash'; });
+        [...main.children].forEach(e => { if (!e.dataset.xh && !e.matches('section.phase:not(#xpin), .intro')) e.dataset.xh = 'dash'; if (e.matches('a.break[href^="jour"]')) { const T = [...main.querySelectorAll('section.phase:not(#xpin)')].find(x => /Tourner/.test((x.querySelector('.phase-name') || {}).textContent || '')); if (T) { delete e.dataset.xh; T.appendChild(e); } } });
         document.querySelectorAll('main section.phase:not(#xpin)').forEach((s, i) => { if (!s.dataset.xh) s.dataset.xh = 'p' + i; });
         document.querySelectorAll('main a.card:not(.xh-done)').forEach(a => { a.classList.add('xh-done'); const app = appOf(a); if (!app) return; const ck = catOf(app); if (ck) { a.style.setProperty('--cc', CAT[ck][1]); let ch = a.querySelector('.chips'); if (!ch) { ch = document.createElement('div'); ch.className = 'chips'; (a.querySelector('.card-foot') || a).before(ch); } const t = document.createElement('span'); t.className = 'xh-cat'; t.textContent = CAT[ck][0].replace(/^\S+\s/, ''); void ch; (a.querySelector('.card-foot') || a).prepend(t); } const im = new Image(); im.onload = () => { if (a.querySelector('.xh-logo-t')) return; const ic = a.querySelector('.card-icon'); if (ic) { ic.classList.add('xh-ico'); ic.style.backgroundImage = 'url(logos/' + app + '.png?v=3)'; } const d = document.createElement('div'); d.className = 'xh-logo-t'; d.style.backgroundImage = 'url(logos/' + app + '.png?v=3)'; const top = a.querySelector('.card-top'); (top ? top.parentNode : a).insertBefore(d, top ? top.nextSibling : a.firstChild); a.classList.add('xh-haslogo'); }; im.src = 'logos/' + app + '.png?v=3'; });
         if (!document.getElementById('xpin') && !document.getElementById('xh-pinhint')) { const h = document.createElement('div'); h.id = 'xh-pinhint'; h.className = 'xh-empty'; h.dataset.xh = 'dash'; h.innerHTML = 'Clic droit (ou appui long) sur un outil pour l\'épingler ici'; const d = document.getElementById('xd-dash') || document.getElementById('cur-proj'); if (d) d.after(h); else main.appendChild(h); }
         const ph = document.getElementById('xh-pinhint'); if (ph && document.getElementById('xpin')) ph.remove();
-        document.querySelectorAll('main .phase-name, main .xh-h').forEach(e => { if (e.dataset.na) return; e.dataset.na = 1; if (e.tagName !== 'H2') { e.setAttribute('role', 'heading'); e.setAttribute('aria-level', '1'); } });
+        document.querySelectorAll('main .phase-name, main .xh-h').forEach(e => { if (e.dataset.na) return; e.dataset.na = 1; if (e.tagName !== 'H2') { e.setAttribute('role', 'heading'); e.setAttribute('aria-level', '2'); } const tx = e.textContent; if (/é/.test(tx)) { e.setAttribute('aria-label', tx); e.innerHTML = '<span aria-hidden="true">' + esc(tx).replace(/é/g, '<i class="ac">e</i>') + '</span>'; } /* la police manuscrite n'a pas d'accents : l'accent est dessiné */ });
         live();
         show(cur, true);
     }
@@ -2189,7 +2195,7 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 
             T('🛟', 'Sauvegardes', 'Copie de chaque nuit, restauration en un clic', () => location.href = 'drive.html#bk'),
             T('🤖', 'Intelligence artificielle', typeof XAI !== 'undefined' && XAI.configured() ? '✅ ' + XAI.label() : 'Connecter Claude, Gemini ou ChatGPT', () => typeof XAI !== 'undefined' && XAI.openSettings()),
             T('🔗', 'Automatisations', 'IFTTT : fin d\'émission, rushes, convocations', () => typeof XIFTTT !== 'undefined' && XIFTTT.panel()),
-            T('🎛️', 'Affichage', 'Thème, taille du texte, animations, accueil sur mesure', () => { const g = document.getElementById('xs-gear'); if (g) g.click(); }),
+            T('🎛️', 'Affichage', 'Thème, taille du texte, animations, accueil sur mesure', () => { const g = document.getElementById('xs-gear'); if (g) g.click(); setTimeout(() => { const b = document.querySelector('#xs-panel .xtm-grid,#xs-panel [data-theme]'), d = b && b.closest('details'); if (!d) return; document.querySelectorAll('#xs-panel details[open]').forEach(x => { if (x !== d) x.open = false; }); d.open = true; }, 60); }),
             T('🌓', 'Thème', 'Passer du clair au sombre', () => typeof toggleTheme === 'function' && toggleTheme()),
             T('📲', 'Installer la suite', 'Application sur l\'ordinateur ou le téléphone', () => typeof XPWA !== 'undefined' ? XPWA.panel() : document.getElementById('xs-gear').click())];
         const teamTiles = [T('🎬', 'Projet XIII', 'Fiche du projet : nom, dates, lieux, équipe clé, réglages', () => typeof XPROJET !== 'undefined' && XPROJET.open()),
@@ -2215,7 +2221,8 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 
         document.querySelectorAll('[data-xh]').forEach(e => e.classList.toggle('xh-on', e.dataset.xh === t));
         document.querySelectorAll('#xh-nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
         document.querySelectorAll('#xh-nav [data-t]').forEach(b => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-        if (!quiet) window.scrollTo(0, 0); // chaque rubrique est une page : on arrive en haut
+        const nb = document.querySelector('#xh-nav [data-t="' + t + '"]'), N = nb && nb.parentNode; if (N && N.scrollWidth > N.clientWidth + 4) N.scrollTo({ left: nb.offsetLeft - 60, behavior: 'smooth' }); // téléphone : la bande suit
+        if (!quiet) { const el = t === 'dash' ? null : document.querySelector('main section[data-xh="' + t + '"]'); LOCK = 1; clearTimeout(IDLE); IDLE = setTimeout(() => { LOCK = 0; }, 1500); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
     }
     // en-tête de l'accueil : le projet en cours, ou de quoi commencer quand il n'y en a pas
     const fiche = () => { const S = J('xiii.projets') || {}; return (S.list || []).find(x => x && x.id === S.active) || null; };
@@ -2237,10 +2244,21 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 
         s.querySelector('[data-a=open]').onclick = () => typeof XPROJET !== 'undefined' && XPROJET.open('f');
         s.querySelector('[data-a=ex]').onclick = () => { try { localStorage.setItem('xiii.want.ex.conduco', Date.now()); } catch (e) { } location.href = 'conduco.html#exemple'; };
     }
+    // le menu suit la rubrique visible pendant le défilement
+    let LOCK = 0, IDLE = null;
+    function spy() {
+        if (LOCK) { clearTimeout(IDLE); IDLE = setTimeout(() => { LOCK = 0; }, 200); return; }
+        const y = innerHeight * .35; let best = 'dash';
+        TABS.forEach(x => { if (x[0] === 'dash') return; const el = document.querySelector('main section[data-xh="' + x[0] + '"]'); if (el && el.getBoundingClientRect().top < y) best = x[0]; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) best = TABS[TABS.length - 1][0];
+        if (best !== cur) show(best, true);
+    }
+    // ✨ Glow : l'ancien style (halos, verre, titres lumineux) est un thème au choix ; sa feuille est dans lib/suite-glow.js
+    const glow = () => /\bxglowc?\b/.test(document.body.className);
     function init() {
-        const s = document.createElement('style'); s.id = 'xh-css'; s.textContent = CSS; document.head.appendChild(s);
+        const s = document.createElement('style'); s.id = 'xh-css'; const skin = () => { const g = glow() && window.XGLOWCSS, k = g ? 'glow' : 'base'; if (s.dataset.k !== k) { s.dataset.k = k; s.textContent = g ? XGLOWCSS.home : CSS; } }; skin(); document.head.appendChild(s); new MutationObserver(skin).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('load', skin);
         document.body.classList.add('xh'); document.querySelectorAll('main section.phase:not(#xpin)').forEach((s, i) => { s.dataset.xh = 'p' + i; }); nav(); panels(); cur = 'dash'; tag(); const go = (location.hash.match(/^#tab=([\w-]+)/) || [])[1]; if (go) setTimeout(() => show(go), 300);
-        setInterval(live, 30000); head(); setInterval(head, 3000); addEventListener('storage', e => { if (e.key === 'xiii.projets') head(); }); addEventListener('storage', e => { if (e.key === 'xiii.encodo.job') live(); });
+        setInterval(live, 30000); addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true }); head(); setInterval(head, 3000); addEventListener('storage', e => { if (e.key === 'xiii.projets') head(); }); addEventListener('storage', e => { if (e.key === 'xiii.encodo.job') live(); });
         let t = null; new MutationObserver(() => { clearTimeout(t); t = setTimeout(tag, 120); }).observe(document.querySelector('main'), { childList: true, subtree: false });
         addEventListener('storage', e => { if (e.key === 'xiii.drive') { nav(); panels(); tag(); } });
     }
@@ -2596,7 +2614,7 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
-<script src="lib/suite-a11y2.js?v=8cbe63b6fa"></script>
+<script src="lib/suite-a11y2.js?v=42c49a6a4b"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
@@ -2645,11 +2663,12 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
-<script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
+<script src="lib/suite-quiet.js?v=9aa0589aea"></script>
 <script src="lib/suite-statbar.js?v=4eaec39dad"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
+<script src="lib/suite-glow.js?v=b1449bfe5f"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

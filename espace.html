@@ -3,8 +3,8 @@
 <title>SUITE XIII — Espace onglets</title>
 <style>
 @font-face{font-family:Astoria;src:url(fonts/astoria.woff) format("woff");font-display:swap}
-:root{--tabon:#141416;--bg:#141416;--glass:#1f1f23;--line:rgba(255,255,255,.09);--txt:#ededef;--dim:#a2a2aa;--acc:#f0b429;--acc2:#ff8a3d}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--tabon:#f5f5f4;--bg:#f5f5f4;--glass:#e6e6e4;--line:rgba(20,20,22,.12);--txt:#1c1c1e;--dim:#5a5a62;--acc:#8f5c00}}
+:root{--tabon:#2b1f10;--bg:#171310;--glass:#1c1916;--line:rgba(255,232,200,.1);--txt:#f5efe8;--dim:#ada297;--acc:#f0b429;--acc2:#ff8a3d}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--tabon:#fae7c4;--bg:#f7f2ea;--glass:#eee6d9;--line:rgba(90,60,15,.16);--txt:#221b13;--dim:#625644;--acc:#8f5c00}}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px "Segoe UI",system-ui,sans-serif;overflow:hidden}
 #bar{position:relative;z-index:5;display:flex;align-items:flex-end;gap:2px;height:46px;padding:0 8px;background:var(--glass)}
 #home{all:unset;cursor:pointer;display:flex;align-items:center;align-self:center;padding:0 10px 0 4px;height:34px}#home img{height:28px}
@@ -61,8 +61,8 @@ body.nocrumb #empty{inset:46px 0 0}#empty{position:absolute;inset:72px 0 0;displ
 .ld img{width:96px;height:96px;object-fit:contain}
 .ld b{position:relative;font:600 20px/28px Inter,"Segoe UI",system-ui,sans-serif;color:var(--txt)}
 .ld small{color:var(--dim);font-size:13px}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--tabon:#f5f5f4;--bg:#f5f5f4;--glass:#e6e6e4;--line:rgba(20,20,22,.12);--txt:#1c1c1e;--dim:#5a5a62;--acc:#8f5c00}}
-:root[data-theme=light]{--tabon:#f5f5f4;--bg:#f5f5f4;--glass:#e6e6e4;--line:rgba(20,20,22,.12);--txt:#1c1c1e;--dim:#5a5a62;--acc:#8f5c00}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--tabon:#fae7c4;--bg:#f7f2ea;--glass:#eee6d9;--line:rgba(90,60,15,.16);--txt:#221b13;--dim:#625644;--acc:#8f5c00}}
+:root[data-theme=light]{--tabon:#fae7c4;--bg:#f7f2ea;--glass:#eee6d9;--line:rgba(90,60,15,.16);--txt:#221b13;--dim:#625644;--acc:#8f5c00}
 /* ---- téléphone : onglets en barre du bas glissable ---- */
 @media (max-width:700px){
 #bar{position:fixed;left:0;right:0;bottom:0;top:auto;height:58px;align-items:center;padding:0 6px env(safe-area-inset-bottom);border-top:1px solid var(--line)}
@@ -130,7 +130,7 @@ body.nocrumb #empty{inset:46px 0 0}#empty{position:absolute;inset:72px 0 0;displ
 :root[data-skin^=w11] #sdiv{background:linear-gradient(90deg,transparent 5px,var(--line) 5px,var(--line) 6px,transparent 6px)!important}
 </style><link rel="icon" type="image/png" href="xiii-icon-192.png">
 <script>// thème de la suite (⚙️ › Thème) repris par la barre d'onglets : clair / sombre / Sobre…, mis à jour dès qu'il change dans un outil
-(function(){var SK={w2k:'light',xp:'light',cyber:'dark',rainbow:'dark',mac9:'light',term:'dark',sepia:'light',regie:'dark',soleil:'light',gb:'light',sobre:'dark',sobrec:'light',w11c:'light',w11:'dark',w11a:'dark'},R=document.documentElement;
+(function(){var SK={w2k:'light',xp:'light',cyber:'dark',rainbow:'dark',mac9:'light',term:'dark',sepia:'light',regie:'dark',soleil:'light',gb:'light',sobre:'dark',sobrec:'light',w11c:'light',w11:'dark',w11a:'dark',glow:'dark',glowc:'light'},R=document.documentElement;
 function ap(){var m='';try{m=localStorage.getItem('xiii.theme.mode')||'';if(!m){var h=JSON.parse(localStorage.getItem('hubXIII.prefs')||'{}');m=h.theme==='light'?'light':'dark';}}catch(e){m='dark';}var b=m==='auto'?'':(SK[m]||m);if(b==='light'||b==='dark')R.setAttribute('data-theme',b);else R.removeAttribute('data-theme');if(SK[m])R.setAttribute('data-skin',m);else R.removeAttribute('data-skin');}
 ap();addEventListener('storage',function(e){if(!e.key||e.key==='xiii.theme.mode'||e.key==='hubXIII.prefs')ap();});})();</script>
 <style>/* XIII:MOB44 saison 7 : cibles tactiles de la barre du bas sur téléphone */@media (max-width:700px),(pointer:coarse){#home,#proj,#add{min-width:44px!important;min-height:44px!important}#add{font-size:22px}}</style>
@@ -343,4 +343,4 @@ const q = new URLSearchParams(location.search).get('open');
 S.ws = reg().cur || 'main'; if (!reg().list.some(w => w.id === S.ws)) S.ws = 'main'; S.list = S.list.filter(t => !t.pin); S.list.forEach(t => { if (!t.ws || !reg().list.some(w => w.id === t.ws)) t.ws = 'main'; }); S.list.unshift({ id: 'home', url: 'index.html', pin: 1 });
 S.split = S.split || null; S.sw = S.sw || .5;
 if (q && /^[\w-]+\.html([?#].*)?$/.test(q)) { history.replaceState(null, '', location.pathname); open(q); } else show((S.list.find(x => x.id === S.act) || S.list[0]).id);
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "espace";</script><script src="lib/suite-color.js?v=abfbae0698"></script><script src="lib/suite-ctheme.js?v=021d94f6c7"></script><script src="lib/suite-toolcfg.js?v=fd32e11e59"></script><script src="lib/suite-anim.js?v=ef4d6e163a"></script><script src="lib/suite-pident.js?v=5b3081c164"></script><script src="lib/suite-notif.js?v=ac0dc3fd2e"></script><script src="lib/suite-a11y3.js?v=cf542bcc3b"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-wins.js?v=1aaaafabb1"></script><script src="lib/suite-legible.js?v=be709ab9ee"></script><script src="lib/suite-fluent.js?v=8ca507a7d6"></script><script src="lib/suite-quiet.js?v=0d13e17fbd"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:XEXTRA:END --></body></html>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "espace";</script><script src="lib/suite-color.js?v=abfbae0698"></script><script src="lib/suite-ctheme.js?v=021d94f6c7"></script><script src="lib/suite-toolcfg.js?v=fd32e11e59"></script><script src="lib/suite-anim.js?v=ef4d6e163a"></script><script src="lib/suite-pident.js?v=5b3081c164"></script><script src="lib/suite-notif.js?v=ac0dc3fd2e"></script><script src="lib/suite-a11y3.js?v=cf542bcc3b"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-wins.js?v=1aaaafabb1"></script><script src="lib/suite-legible.js?v=be709ab9ee"></script><script src="lib/suite-fluent.js?v=8ca507a7d6"></script><script src="lib/suite-quiet.js?v=9aa0589aea"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><script src="lib/suite-glow.js?v=b1449bfe5f"></script><!-- SUITE XIII:XEXTRA:END --></body></html>
