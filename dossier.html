@@ -4957,7 +4957,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "dossier"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=b9560f88c8"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=622e34521c"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -5614,7 +5614,7 @@ var XRED = (function () {
     // ---------- paramètres ----------
     const cvf = (k, label, ph, hint) => ({ k: 'cv_' + k, label, hint, type: 'text', def: '', placeholder: ph });
     XSET.init({
-        app: 'dossier', title: 'DOSSIER', version: 'v72',
+        app: 'dossier', title: 'DOSSIER', version: 'v74',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         // écran peu haut : l'aperçu collant de la page de garde (≈ 500 px) dépassait sous le badge Netlify et cachait « Générer »
         css: '@media (max-height: 900px) { .cover-prev { position: static; } }',
@@ -5765,7 +5765,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('dossier'), 600) : setTimeout(() => XUNDO.init('dossier'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=35ad74dddb"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=f9fe29d4c8"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -6520,7 +6520,7 @@ XSLIDES.hook();
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=fc73eb4e18"></script>
+<script src="lib/suite-empty.js?v=00d42abaee"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -6550,7 +6550,7 @@ XSLIDES.hook();
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
-<script src="lib/suite-statbar.js?v=1645d0a6ec"></script>
+<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>

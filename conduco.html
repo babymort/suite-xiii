@@ -1021,8 +1021,10 @@ function compute(t) {
         if (it.kind === 'header') { curSec = it.id; out.sections[it.id] = { dur: 0, count: 0, start: cur }; out.rows[it.id] = { start: cur }; return; }
         const row = { gap: null };
         if (it.hard) {
-            const h = parseClock(it.hard);
-            if (h != null) { row.gap = h - cur; cur = h; row.hardOk = true; }
+            let h = parseClock(it.hard);
+            if (h != null) {
+                // l'heure la plus proche du déroulé : 00:05 après 23:55 est le lendemain, pas la veille
+                h += Math.round((cur - h) / 86400) * 86400; row.gap = h - cur; cur = h; row.hardOk = true; }
         }
         row.start = cur;
         const c = counted(it);
@@ -4451,7 +4453,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "conduco"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=b9560f88c8"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=622e34521c"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -5061,7 +5063,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'conduco', title: 'CONDUCO', version: 'v80',
+        app: 'conduco', title: 'CONDUCO', version: 'v82',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; zoom/horloge alignés à gauche du nouveau ⚙️ (hors badge Netlify) ; panneau de propriétés raccourci ; ⚙️ absent du Direct
@@ -5205,7 +5207,7 @@ const XNDI = (() => {
     return { probe, sender, stream, ptz, ZIP: 'ndi-xiii.zip', base: BASE };
 })();
 
-</script><script src="lib/core-03.js?v=35ad74dddb"></script><script>// =====================================================================
+</script><script src="lib/core-03.js?v=f9fe29d4c8"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -6100,7 +6102,7 @@ XLIVEED.init();
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=fc73eb4e18"></script>
+<script src="lib/suite-empty.js?v=00d42abaee"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-insp.js?v=f58c56e7c0"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
@@ -6131,7 +6133,7 @@ XLIVEED.init();
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
-<script src="lib/suite-statbar.js?v=1645d0a6ec"></script>
+<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>

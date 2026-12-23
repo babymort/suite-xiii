@@ -781,7 +781,7 @@ async function refreshWx() {
     render();
 }
 function computeAlerts(d) {
-    const out = [], w = d.weather && d.weather.date === d.date ? d.weather.daily : null, s = sunInfo(d), R = d.safety.risks, e = tmin(d.times.wrap);
+    const out = [], w = d.weather && d.weather.date === d.date ? d.weather.daily : null, s = sunInfo(d), R = d.safety.risks, g0 = tmin(d.times.general), e0 = tmin(d.times.wrap), e = e0 != null && g0 != null && e0 <= g0 ? e0 + 1440 : e0; /* fin après minuit */
     if (w) {
         if (w.pp != null && w.pp >= 60) out.push(['red', `🌧️ Pluie probable (${w.pp} %) : bâches, parapluies, housses matériel, plan de repli intérieur.`]);
         else if (w.pp != null && w.pp >= 35) out.push(['', `🌦️ Risque d'averses (${w.pp} %) : protections pluie à portée de main.`]);

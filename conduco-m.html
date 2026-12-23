@@ -716,7 +716,7 @@ function compute(t) {
     t.items.forEach(it => {
         if (it.kind === 'header') { curSec = it.id; out.sections[it.id] = { dur: 0, count: 0, start: cur }; out.rows[it.id] = { start: cur }; return; }
         const row = { gap: null };
-        if (it.hard) { const h = parseClock(it.hard); if (h != null) { row.gap = h - cur; cur = h; row.hardOk = true; } }
+        if (it.hard) { let h = parseClock(it.hard); if (h != null) { h += Math.round((cur - h) / 86400) * 86400; /* top fixe de l'autre côté de minuit */ row.gap = h - cur; cur = h; row.hardOk = true; } }
         row.start = cur; const c = counted(it);
         if (it.reserve) { r++; row.num = 'R' + r; } else { n++; row.num = String(n); }
         if (c) { cur += (+it.dur || 0); if (curSec) { out.sections[curSec].dur += (+it.dur || 0); out.sections[curSec].count++; } }

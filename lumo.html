@@ -1011,8 +1011,10 @@ function bind() {
     const sv = (id, k) => { const e = $(id); if (e) e.onchange = () => { P.set[k] = e.type === 'number' ? +e.value : e.value; dirty(); render(); }; }; sv('s-sup', 'supply'); sv('s-circ', 'circ'); sv('s-volt', 'volt');
 }
 function nextCode() { let n = 1; const used = new Set(P.fx.map(f => f.code)); while (used.has('P' + n)) n++; return 'P' + n; }
-function addFx(o) { const f = Object.assign({ id: uid(), code: nextCode(), name: '', qty: 1, use: '', pos: '', gel: '', w: '', ch: '', univ: '1', addr: '', circ: '', phase: 'L1' }, o || {}); P.fx.push(f); dirty(); if (prefs.view !== 'fx') setView('fx'); else render(); return f; }
-function kit() { [['Fresnel 2 kW', 'Face', 'Face plateau jardin'], ['Fresnel 2 kW', 'Face', 'Face plateau cour'], ['ARRI SkyPanel S60-C', 'Face', 'Remplissage'], ['Fresnel 1 kW', 'Contre', 'Contre jardin'], ['Fresnel 1 kW', 'Contre', 'Contre cour'], ['Découpe 750 W (Source Four)', 'Perche 1', 'Découpe logo / décor'], ['PAR LED RGBW 7×10 W', 'Fond / cyclo', 'Cyclo', 6], ['Robe LEDBeam 150', 'Pont', 'Effets', 4], ['Machine à brouillard (hazer)', 'Effets', 'Hazer']].forEach(([n, pos, use, q]) => { const m = FX.find(x => x[0] === n); P.fx.push({ id: uid(), code: nextCode(), name: n, qty: q || 1, use, pos, gel: '', w: m[1], ch: m[2], univ: '1', addr: '', circ: '', phase: 'L1' }); }); autoDmx(); }
+// un nouveau projecteur va sur la phase la moins chargée (avant : toujours L1, qui finissait surchargée)
+function lightPhase() { const q = power(); return q.ph.slice().sort((x, y) => q.byPh[x] - q.byPh[y])[0]; }
+function addFx(o) { const f = Object.assign({ id: uid(), code: nextCode(), name: '', qty: 1, use: '', pos: '', gel: '', w: '', ch: '', univ: '1', addr: '', circ: '', phase: lightPhase() }, o || {}); P.fx.push(f); dirty(); if (prefs.view !== 'fx') setView('fx'); else render(); return f; }
+function kit() { [['Fresnel 2 kW', 'Face', 'Face plateau jardin'], ['Fresnel 2 kW', 'Face', 'Face plateau cour'], ['ARRI SkyPanel S60-C', 'Face', 'Remplissage'], ['Fresnel 1 kW', 'Contre', 'Contre jardin'], ['Fresnel 1 kW', 'Contre', 'Contre cour'], ['Découpe 750 W (Source Four)', 'Perche 1', 'Découpe logo / décor'], ['PAR LED RGBW 7×10 W', 'Fond / cyclo', 'Cyclo', 6], ['Robe LEDBeam 150', 'Pont', 'Effets', 4], ['Machine à brouillard (hazer)', 'Effets', 'Hazer']].forEach(([n, pos, use, q]) => { const m = FX.find(x => x[0] === n); P.fx.push({ id: uid(), code: nextCode(), name: n, qty: q || 1, use, pos, gel: '', w: m[1], ch: m[2], univ: '1', addr: '', circ: '', phase: lightPhase() }); }); autoDmx(); }
 // ---------- lien PLANO ----------
 function importPlano() {
     const pl = J('planoXIII.project'); const tabs = pl && Array.isArray(pl.tabs) ? pl.tabs : []; const L = []; tabs.forEach((t, ti) => (t.items || []).forEach(i => { if (i.kind === 'light') L.push({ ti, t, i }); }));
@@ -1022,7 +1024,7 @@ function importPlano() {
     $('pl-ok').onclick = () => { let n = 0, u = 0; o.querySelectorAll('[data-i]:checked').forEach(c => { const { ti, t, i } = L[+c.dataset.i], m = FX.find(x => fold(i.name || '') === fold(x[0])) || FX.find(x => fold(i.name || '') && (fold(i.name).includes(fold(x[0])) || fold(x[0]).includes(fold(i.name))));
         let f = P.fx.find(x => x.src && x.src.id === i.id); const pos = (i.label || '').match(/face|contre|douche|sol|cyclo|fond|perche|pont|lat/i);
         const d = { name: i.name || 'Projecteur', use: i.label || '', w: +i.L.power || (m ? m[1] : ''), gel: i.L.gel ? (f && f.gel) || '' : (f && f.gel) || '', src: { tab: ti, id: i.id } };
-        if (f) { Object.assign(f, d); u++; } else { f = { id: uid(), code: (i.L.code || '').trim() || nextCode(), qty: 1, pos: pos ? (POSITIONS.find(p => fold(p).startsWith(fold(pos[0]))) || '') : '', ch: m ? m[2] : (/led|sky|panel|tube|par led/i.test(i.name || '') ? 8 : 1), univ: i.L.univ || '1', addr: +i.L.dmx || '', circ: '', phase: 'L1' }; Object.assign(f, d); P.fx.push(f); n++; } });
+        if (f) { Object.assign(f, d); u++; } else { f = { id: uid(), code: (i.L.code || '').trim() || nextCode(), qty: 1, pos: pos ? (POSITIONS.find(p => fold(p).startsWith(fold(pos[0]))) || '') : '', ch: m ? m[2] : (/led|sky|panel|tube|par led/i.test(i.name || '') ? 8 : 1), univ: i.L.univ || '1', addr: +i.L.dmx || '', circ: '', phase: lightPhase() }; Object.assign(f, d); P.fx.push(f); n++; } });
         o.remove(); dirty(); setView('fx'); toast('📐 ' + n + ' ajouté(s), ' + u + ' mis à jour'); };
 }
 function pushPlano() {
@@ -1475,8 +1477,8 @@ sono: { app: 'sono', title: 'SONO', icon: '🎚️', deskPage: 'sono.html', sub:
   sample: uid => ({ name: 'Plateau TV (exemple)', cols: { ch: [['Présentatrice', 'HF main SKM 9000', 'HF1'], ['Invité 1', 'Cravate MKE2', 'HF2'], ['Guitare', 'DI active', ''], ['Ambiance public', 'KM184', '']].map(([s, m, h], i) => ({ id: uid(), src: s, mic: m, stand: '', sb: String(i + 1), ph: /KM|DI/.test(m), hf: h, grp: i < 2 ? 'Voix' : 'Plateau', note: '' })), hf: [{ id: uid(), name: 'HF1', model: 'SKM 9000', f: '606.250', grp: 'Voix' }, { id: uid(), name: 'HF2', model: 'SK 6212', f: '611.500', grp: 'Voix' }] } }) },
 lumo: { app: 'lumo', title: 'LUMO', icon: '💡', deskPage: 'lumo.html', sub: 'Plan de feu', pitch: 'Le patch lumière sur le plateau : adresses DMX, gélatines, positions, à vérifier et corriger.',
   cols: [{ key: 'fx', label: 'Projecteurs', icon: '💡', title: f => (f.code ? f.code + ' · ' : '') + f.name, sub: (f, H) => H.esc([f.use, f.pos, f.univ && f.addr ? 'U' + f.univ + '/' + f.addr : '', f.gel, f.circ ? 'Circ. ' + f.circ : ''].filter(Boolean).join(' · ')), group: f => f.pos || 'Sans position',
-    fields: [{ k: 'name', l: 'Projecteur' }, { k: 'qty', l: 'Quantité', t: 'num' }, { k: 'use', l: 'Usage' }, { k: 'pos', l: 'Position' }, { k: 'gel', l: 'Gélatine' }, { k: 'univ', l: 'Univers DMX' }, { k: 'addr', l: 'Adresse DMX' }, { k: 'circ', l: 'Circuit' }, { k: 'phase', l: 'Phase', t: 'select', opts: [['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3']] }], add: () => ({ code: '', name: 'Projecteur', qty: 1, use: '', pos: '', gel: '', w: 0, ch: 1, univ: '1', addr: '', circ: '', phase: 'L1' }) }],
-  sample: uid => ({ name: 'Plateau TV (exemple)', cols: { fx: [['F1', 'Fresnel LED 200 W', 'Face', 'Perche 1', '1', '1'], ['F2', 'Fresnel LED 200 W', 'Face', 'Perche 1', '1', '9'], ['C1', 'Découpe 750', 'Contre', 'Perche 3', '1', '17'], ['A1', 'Lyre wash', 'Ambiance', 'Sol', '2', '1']].map(([c, n, u, p, un, a]) => ({ id: uid(), code: c, name: n, qty: 1, use: u, pos: p, gel: '', univ: un, addr: a, circ: '', phase: 'L1' })) } }) },
+    fields: [{ k: 'name', l: 'Projecteur' }, { k: 'qty', l: 'Quantité', t: 'num' }, { k: 'use', l: 'Usage' }, { k: 'pos', l: 'Position' }, { k: 'gel', l: 'Gélatine' }, { k: 'univ', l: 'Univers DMX' }, { k: 'addr', l: 'Adresse DMX' }, { k: 'circ', l: 'Circuit' }, { k: 'phase', l: 'Phase', t: 'select', opts: [['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3']] }], add: () => ({ code: '', name: 'Projecteur', qty: 1, use: '', pos: '', gel: '', w: 0, ch: 1, univ: '1', addr: '', circ: '', phase: lightPhase() }) }],
+  sample: uid => ({ name: 'Plateau TV (exemple)', cols: { fx: [['F1', 'Fresnel LED 200 W', 'Face', 'Perche 1', '1', '1'], ['F2', 'Fresnel LED 200 W', 'Face', 'Perche 1', '1', '9'], ['C1', 'Découpe 750', 'Contre', 'Perche 3', '1', '17'], ['A1', 'Lyre wash', 'Ambiance', 'Sol', '2', '1']].map(([c, n, u, p, un, a]) => ({ id: uid(), code: c, name: n, qty: 1, use: u, pos: p, gel: '', univ: un, addr: a, circ: '', phase: lightPhase() })) } }) },
 transporto: { app: 'transporto', title: 'TRANSPORTO', icon: '🚐', deskPage: 'transporto.html', sub: 'Logistique', pitch: 'Navettes, voyageurs et besoins dans la poche du régisseur : appelez, cochez, ajustez les horaires.',
   cols: [{ key: 'trips', label: 'Navettes', icon: '🚐', title: (t, H) => (t.time || '--:--') + ' · ' + (t.from || '?') + ' → ' + (t.to || '?'), sub: (t, H) => H.esc([H.frD(t.date), t.note].filter(Boolean).join(' · ')), group: (t, H) => H.frD(t.date) || 'Sans date', sort: (a, b) => String(a.date + a.time).localeCompare(String(b.date + b.time)),
     fields: [{ k: 'date', l: 'Date', t: 'date' }, { k: 'time', l: 'Heure', t: 'time' }, { k: 'dur', l: 'Durée (min)', t: 'num' }, { k: 'from', l: 'Départ' }, { k: 'to', l: 'Arrivée' }, { k: 'note', l: 'Note', t: 'area' }], add: () => ({ date: new Date().toISOString().slice(0, 10), time: '', dur: 30, from: '', to: '', veh: '', driver: '', pax: [], note: '' }) },
@@ -1540,7 +1542,7 @@ GMD(GMCFG.lumo);})();
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "lumo"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=b9560f88c8"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=622e34521c"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -2050,7 +2052,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof FX === 'undefined') return;
     function apply(S) { try { render(); } catch (e) { } }
     XSET.init({
-        app: 'lumo', title: 'LUMO', version: 'v1.56',
+        app: 'lumo', title: 'LUMO', version: 'v1.58',
         sections: [{ id: 'aff', icon: '💡', title: 'Plan de feu', open: true, desc: 'Alimentation, calibre des circuits et tension se règlent dans ⚡ Puissance. Puissances et canaux du catalogue : valeurs indicatives.', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'fx', options: [['fx', 'Projecteurs'], ['dmx', 'Univers DMX'], ['pow', 'Puissance']] }] }],
         apply
     });
@@ -2128,7 +2130,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('lumo'), 600) : setTimeout(() => XUNDO.init('lumo'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=35ad74dddb"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=f9fe29d4c8"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -4013,7 +4015,7 @@ XCAT.initTool('lumo');
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=fc73eb4e18"></script>
+<script src="lib/suite-empty.js?v=00d42abaee"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -4045,7 +4047,7 @@ XCAT.initTool('lumo');
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
 <script src="lib/suite-print.js?v=59dcabbc63"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
-<script src="lib/suite-statbar.js?v=1645d0a6ec"></script>
+<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-rowinsp.js?v=6aae493bde"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>

@@ -659,6 +659,10 @@ function fmtDateShort(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-
 const tmin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
 const browserTZ = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return undefined; } };
 function fmtT(date, tz) { if (!date || isNaN(date)) return '--:--'; try { return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: tz || undefined }).format(date); } catch (e) { return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(date); } }
+// Tournage de nuit (18:00 → 04:00) : la fin est le lendemain. Renvoie [début, fin] en minutes, fin au-delà de 1440 si besoin.
+function spanOf(d) { const g = tmin(d.times.general); let e = tmin(d.times.wrap); if (g != null && e != null && e <= g) e += 1440; return [g, e]; }
+// heures de météo utiles : la journée, plus la nuit suivante (h = 24 à 47) quand le tournage passe minuit
+function wxHours(d, w) { const [g, e] = spanOf(d); return e != null && e > 1440 ? w.hours.concat(w.next || []) : w.hours; }
 function localH(date, tz) { const s = fmtT(date, tz); const [h, m] = s.split(':').map(Number); return h + m / 60; }
 const fmtDur = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)} h ${pad2(m % 60)}`; };
 
@@ -1185,14 +1189,14 @@ async function fetchWeatherFor(d) {
     const archive = diff < -60;
     const hv = archive ? 'temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,cloud_cover' : 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,cloud_cover';
     const dv = archive ? 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max' : 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max';
-    const url = `https://${archive ? 'archive-api' : 'api'}.open-meteo.com/v1/${archive ? 'archive' : 'forecast'}?latitude=${l.lat}&longitude=${l.lon}&timezone=auto&start_date=${d.date}&end_date=${d.date}&hourly=${hv}&daily=${dv}&wind_speed_unit=kmh`;
+    const url = `https://${archive ? 'archive-api' : 'api'}.open-meteo.com/v1/${archive ? 'archive' : 'forecast'}?latitude=${l.lat}&longitude=${l.lon}&timezone=auto&start_date=${d.date}&end_date=${diff < 15 ? addDays(d.date, 1) : d.date}&hourly=${hv}&daily=${dv}&wind_speed_unit=kmh`;
     const r = await fetch(url); const j = await r.json(); if (j.error) throw new Error(j.reason);
     const H = j.hourly, Dy = j.daily;
-    const hours = H.time.map((t, k) => ({ h: +t.slice(11, 13), temp: H.temperature_2m[k], app: H.apparent_temperature[k], pp: H.precipitation_probability ? H.precipitation_probability[k] : null, pr: H.precipitation[k], code: H.weather_code[k], wind: H.wind_speed_10m[k], gust: H.wind_gusts_10m[k], cloud: H.cloud_cover[k] }));
+    const all = H.time.map((t, k) => ({ h: +t.slice(11, 13) + (t.slice(0, 10) > d.date ? 24 : 0), temp: H.temperature_2m[k], app: H.apparent_temperature[k], pp: H.precipitation_probability ? H.precipitation_probability[k] : null, pr: H.precipitation[k], code: H.weather_code[k], wind: H.wind_speed_10m[k], gust: H.wind_gusts_10m[k], cloud: H.cloud_cover[k] })), hours = all.filter(x => x.h < 24), next = all.filter(x => x.h >= 24);
     if (!l.tz && j.timezone) l.tz = j.timezone;
     return { lat: l.lat, lon: l.lon, date: d.date, fetchedAt: Date.now(), tz: j.timezone, src: archive ? 'archive' : 'forecast',
         daily: { code: Dy.weather_code[0], tmax: Dy.temperature_2m_max[0], tmin: Dy.temperature_2m_min[0], psum: Dy.precipitation_sum[0], pp: Dy.precipitation_probability_max ? Dy.precipitation_probability_max[0] : null, wind: Dy.wind_speed_10m_max[0], gust: Dy.wind_gusts_10m_max[0], uv: Dy.uv_index_max ? Dy.uv_index_max[0] : null },
-        hours };
+        hours, next };
 }
 async function refreshWeather(explicit) {
     const d = D(); if (wxBusy) return; wxBusy = true; wxMsg = 'loading'; renderWx();
@@ -1218,14 +1222,14 @@ function wxStatusHTML(d) {
 function weatherHTML(d) {
     const w = d.weather && d.weather.date === d.date ? d.weather : null; if (!w) return '';
     const dy = w.daily, [lbl, ico] = wmo(dy.code);
-    const g = tmin(d.times.general), e = tmin(d.times.wrap);
-    const h0 = Math.max(0, Math.floor(((g ?? 480) - 60) / 60)), h1 = Math.min(23, Math.ceil(((e ?? 1140) + 60) / 60));
+    const [g, e] = spanOf(d);
+    const h0 = Math.max(0, Math.floor(((g ?? 480) - 60) / 60)), h1 = Math.min(e > 1440 ? 47 : 23, Math.ceil(((e ?? 1140) + 60) / 60));
     const s = sunInfo(d); const rH = s && s.rise ? localH(s.rise, s.tz) : 7, sH = s && s.set ? localH(s.set, s.tz) : 20;
-    const hours = w.hours.filter(x => x.h >= h0 && x.h <= h1);
+    const hours = wxHours(d, w).filter(x => x.h >= h0 && x.h <= h1);
     const inside = h => g != null && e != null ? (h * 60 + 59 >= g && h * 60 <= e) : false;
     return `<div class="wx-main"><div class="wx-ico">${ico}</div><div><div class="wx-temp">${Math.round(dy.tmax)}°<small> / ${Math.round(dy.tmin)}°</small></div><div class="wx-lbl">${lbl}</div></div>
         <div class="wx-kv"><span>💧 Pluie <b>${dy.pp != null ? dy.pp + ' %' : '—'}</b> · ${dy.psum != null ? dy.psum.toFixed(1).replace('.', ',') : 0} mm</span><span>💨 Vent <b>${Math.round(dy.wind)} km/h</b> · rafales ${Math.round(dy.gust)}</span>${dy.uv != null ? `<span>🕶️ UV <b>${Math.round(dy.uv)}</b></span>` : ''}</div></div>
-      <div class="hours">${hours.map(x => { const night = x.h + .5 < rH || x.h + .5 > sH; let ic = wmo(x.code)[1]; if (night && x.code <= 1) ic = '🌙'; return `<div class="hr ${inside(x.h) ? 'in' : ''}" title="${esc(wmo(x.code)[0])} · ressenti ${Math.round(x.app)}° · nuages ${x.cloud}%"><div class="h">${pad2(x.h)}h</div><div class="e">${ic}</div><div class="t">${Math.round(x.temp)}°</div><div class="p">${x.pp != null ? x.pp + '%' : (x.pr ? x.pr + 'mm' : '0%')}</div><div class="w">${Math.round(x.wind)}<small>km/h</small></div></div>`; }).join('')}</div>`;
+      <div class="hours">${hours.map(x => { const hd = x.h % 24, night = hd + .5 < rH || hd + .5 > sH; let ic = wmo(x.code)[1]; if (night && x.code <= 1) ic = '🌙'; return `<div class="hr ${inside(x.h) ? 'in' : ''}" title="${esc(wmo(x.code)[0])} · ressenti ${Math.round(x.app)}° · nuages ${x.cloud}%"><div class="h">${pad2(x.h % 24)}h</div><div class="e">${ic}</div><div class="t">${Math.round(x.temp)}°</div><div class="p">${x.pp != null ? x.pp + '%' : (x.pr ? x.pr + 'mm' : '0%')}</div><div class="w">${Math.round(x.wind)}<small>km/h</small></div></div>`; }).join('')}</div>`;
 }
 function sunHTML(d) {
     const s = sunInfo(d); if (!s) return '';
@@ -1256,16 +1260,17 @@ function sunBarHTML(d, s) {
 }
 function computeAlerts(d) {
     const out = [], w = d.weather && d.weather.date === d.date ? d.weather : null, s = sunInfo(d);
-    const g = tmin(d.times.general), e = tmin(d.times.wrap), R = d.safety.risks;
+    const [g, e] = spanOf(d), R = d.safety.risks;
     if (w) {
-        const hs = w.hours.filter(x => g == null || e == null || (x.h * 60 + 59 >= g && x.h * 60 <= e));
+        if (e != null && e > 1440 && !(w.next || []).length) out.push(['red', '🌙 Tournage de nuit : la météo après minuit n\'est pas chargée. Actualisez la météo.']);
+        const hs = wxHours(d, w).filter(x => g == null || e == null || (x.h * 60 + 59 >= g && x.h * 60 <= e));
         const maxBy = k => hs.reduce((a, b) => (b[k] ?? -1) > (a ? a[k] ?? -1 : -1) ? b : a, null);
         const pp = maxBy('pp'), gu = maxBy('gust'), tx = maxBy('temp'), tn = hs.reduce((a, b) => b.temp < (a ? a.temp : 99) ? b : a, null), pr = maxBy('pr');
-        if (pp && pp.pp >= 60) out.push(['red', `🌧️ Pluie probable (${pp.pp} % vers ${pad2(pp.h)}h) : bâches, parapluies, housses matériel, prévoir un plan de repli intérieur.`]);
-        else if (pp && pp.pp >= 35) out.push(['', `🌦️ Risque d'averses (${pp.pp} % vers ${pad2(pp.h)}h) : protections pluie à portée de main.`]);
-        else if (!pp || pp.pp == null) { if (pr && pr.pr >= 0.5) out.push(['', `🌧️ Précipitations relevées (${pr.pr} mm vers ${pad2(pr.h)}h).`]); }
-        if (gu && gu.gust >= 60) out.push(['red', `💨 Rafales jusqu'à ${Math.round(gu.gust)} km/h vers ${pad2(gu.h)}h : lester pieds et cadres, pas de nacelle ni de ballon éclairant, drone interdit.`]);
-        else if (gu && gu.gust >= 40) out.push(['', `💨 Vent soutenu (rafales ${Math.round(gu.gust)} km/h vers ${pad2(gu.h)}h) : lester pieds, butterflies et cadres${R.includes('drone') ? ', vol drone à valider par le télépilote' : ''}.`]);
+        if (pp && pp.pp >= 60) out.push(['red', `🌧️ Pluie probable (${pp.pp} % vers ${pad2(pp.h % 24)}h) : bâches, parapluies, housses matériel, prévoir un plan de repli intérieur.`]);
+        else if (pp && pp.pp >= 35) out.push(['', `🌦️ Risque d'averses (${pp.pp} % vers ${pad2(pp.h % 24)}h) : protections pluie à portée de main.`]);
+        else if (!pp || pp.pp == null) { if (pr && pr.pr >= 0.5) out.push(['', `🌧️ Précipitations relevées (${pr.pr} mm vers ${pad2(pr.h % 24)}h).`]); }
+        if (gu && gu.gust >= 60) out.push(['red', `💨 Rafales jusqu'à ${Math.round(gu.gust)} km/h vers ${pad2(gu.h % 24)}h : lester pieds et cadres, pas de nacelle ni de ballon éclairant, drone interdit.`]);
+        else if (gu && gu.gust >= 40) out.push(['', `💨 Vent soutenu (rafales ${Math.round(gu.gust)} km/h vers ${pad2(gu.h % 24)}h) : lester pieds, butterflies et cadres${R.includes('drone') ? ', vol drone à valider par le télépilote' : ''}.`]);
         else if (gu && gu.gust >= 30 && R.includes('drone')) out.push(['', `🚁 Rafales ${Math.round(gu.gust)} km/h : conditions de vol drone à valider par le télépilote.`]);
         if (hs.some(x => x.code >= 95)) out.push(['red', "⛈️ Orage prévu : arrêt des travaux en hauteur et en extérieur à l'approche, mise à l'abri, matériel électrique protégé."]);
         if (tx && tx.temp >= 30) out.push(['red', `🌡️ Forte chaleur (${Math.round(tx.temp)}°) : eau en continu, zones d'ombre, pauses, protection solaire.`]);
@@ -1516,9 +1521,9 @@ async function pdfDay(doc, meta, d, shareUrl) {
         doc.setFontSize(10); doc.setTextColor(120, 120, 120); doc.text(`/ ${Math.round(dy.tmin)}°`, M + 17, y + 14);
         doc.setFontSize(9); doc.setTextColor(30, 30, 30); doc.text(pdfSafe(wmo(dy.code)[0]), M + 32, y + 11);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.text(pdfSafe(`Pluie ${dy.pp != null ? dy.pp + ' %' : '-'} (${(dy.psum || 0).toFixed(1)} mm)  -  Vent ${Math.round(dy.wind)} km/h, rafales ${Math.round(dy.gust)}${dy.uv != null ? '  -  UV ' + Math.round(dy.uv) : ''}`), M + 32, y + 15);
-        const g = tmin(d.times.general) ?? 480, e = tmin(d.times.wrap) ?? 1140; const hs = w.hours.filter(x => x.h >= Math.floor(g / 60) && x.h <= Math.ceil(e / 60));
+        const sp = spanOf(d), g = sp[0] ?? 480, e = sp[1] ?? 1140; const hs = wxHours(d, w).filter(x => x.h >= Math.floor(g / 60) && x.h <= Math.ceil(e / 60));
         const step = Math.max(1, Math.ceil(hs.length / 9)), pick = hs.filter((x, k) => k % step === 0).slice(0, 9), cw = (colW - 6) / Math.max(pick.length, 1);
-        pick.forEach((x, k) => { const xx = M + 3 + k * cw + cw / 2; doc.setFontSize(6.5); doc.setTextColor(120, 120, 120); doc.text(pad2(x.h) + 'h', xx, y + 22, { align: 'center' }); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(30, 30, 30); doc.text(Math.round(x.temp) + '°', xx, y + 27, { align: 'center' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(2, 119, 189); doc.text(x.pp != null ? x.pp + '%' : (x.pr || 0) + 'mm', xx, y + 31, { align: 'center' }); doc.setTextColor(110, 110, 110); doc.text(Math.round(x.wind) + 'km/h', xx, y + 35, { align: 'center' }); doc.text(pdfSafe(wmo(x.code)[0]).split(' ')[0].slice(0, 9), xx, y + 38.5, { align: 'center' }); });
+        pick.forEach((x, k) => { const xx = M + 3 + k * cw + cw / 2; doc.setFontSize(6.5); doc.setTextColor(120, 120, 120); doc.text(pad2(x.h % 24) + 'h', xx, y + 22, { align: 'center' }); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(30, 30, 30); doc.text(Math.round(x.temp) + '°', xx, y + 27, { align: 'center' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(2, 119, 189); doc.text(x.pp != null ? x.pp + '%' : (x.pr || 0) + 'mm', xx, y + 31, { align: 'center' }); doc.setTextColor(110, 110, 110); doc.text(Math.round(x.wind) + 'km/h', xx, y + 35, { align: 'center' }); doc.text(pdfSafe(wmo(x.code)[0]).split(' ')[0].slice(0, 9), xx, y + 38.5, { align: 'center' }); });
     } else { doc.setFontSize(7.5); doc.setTextColor(120, 120, 120); doc.text(doc.splitTextToSize(pdfSafe(!l ? 'Lieu non localisé.' : 'Prévision non disponible (disponible 15 jours avant la date de tournage).'), colW - 6), M + 3, y + 12); }
     if (s) {
         const F = t => fmtT(t, s.tz), x0 = M + colW + 7; const rows = [['Lever', F(s.rise) + (s.azRise != null ? `  (az. ${Math.round(s.azRise)}° ${compass(s.azRise)})` : '')], ['Coucher', F(s.set) + (s.azSet != null ? `  (az. ${Math.round(s.azSet)}° ${compass(s.azSet)})` : '')], ['Heure doree matin', F(s.b4m) + ' - ' + F(s.g6m)], ['Heure doree soir', F(s.g6e) + ' - ' + F(s.b4e)], ['Heure bleue', F(s.dawn) + ' - ' + F(s.b4m) + '  /  ' + F(s.b4e) + ' - ' + F(s.dusk)], ['Midi solaire', F(s.noon) + `  (hauteur ${Math.round(s.maxEl)}°)  -  jour ${s.len ? fmtDur(s.len) : '-'}`]];
@@ -3181,7 +3186,7 @@ if (typeof VIEW === 'undefined' || !VIEW) {
             d.times = Object.assign({}, d.times, opt.crew && tpl ? tpl.times : {}, opt.t); d.title = [...new Set(sd.scenes.map(s => s.decor))].join(' · ').slice(0, 120);
             if (opt.crew && tpl) d.crew = tpl.crew.filter(c => c.dept !== 'cast').map(c => Object.assign({}, c, { id: uid() }));
             const locOf = name => { let l = d.locations.find(x => fold(x.name) === fold(name)); if (l) return l.id; const ex = allLocs.find(x => fold(x.name) === fold(name)); l = Object.assign({ type: 'autre', address: '', lat: null, lon: null, tz: '', access: '', contact: '', phone: '', code: '' }, ex || {}, { id: uid(), name }); l.type = d.locations.some(x => x.type === 'decor') ? 'autre' : 'decor'; d.locations.push(l); return l.id; };
-            const s0 = mn(d.times.pat) || 540, w0 = mn(d.times.wrap) || 1140, l0 = mn(d.times.lunch), tot = sd.scenes.reduce((a, s) => a + (+s.eighths || 1), 0) || 1, avail = Math.max(60, w0 - s0 - (l0 != null ? 60 : 0));
+            const after = m => m != null && m < s0 ? m + 1440 : m, s0 = mn(d.times.pat) || 540, w0 = after(mn(d.times.wrap) || 1140), l0 = after(mn(d.times.lunch)), /* de nuit, repas et fin sont le lendemain */ tot = sd.scenes.reduce((a, s) => a + (+s.eighths || 1), 0) || 1, avail = Math.max(60, w0 - s0 - (l0 != null ? 60 : 0));
             let t = s0, lunchDone = l0 == null;
             sd.scenes.forEach(s => {
                 if (!lunchDone && t >= l0) { d.schedule.push({ id: uid(), ev: true, time: hm(l0), desc: 'REPAS' }); t = Math.max(t, l0 + 60); lunchDone = true; }
@@ -3310,10 +3315,10 @@ if (typeof VIEW === 'undefined' || !VIEW) {
     function ics(items, who, link) {
         const eve = S().eveHour || '18:00', out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SUITE XIII//CALL SHEETO//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc((P && P.name) || (VIEW && VIEW.meta.name) || 'Tournage')];
         items.forEach(({ d, c }) => {
-            if (!d.date) return; const L = decor(d), call = c.call || d.times.general || '08:00', wrap = d.times.wrap && d.times.wrap > call ? d.times.wrap : null;
+            if (!d.date) return; const L = decor(d), call = c.call || d.times.general || '08:00', wrap = d.times.wrap && d.times.wrap !== call ? d.times.wrap : null, wDay = wrap && wrap < call ? addDays(d.date, 1) : d.date; /* fin après minuit : le lendemain */
             const [eh, em] = eve.split(':').map(Number), ev = new Date(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10) - 1, eh || 18, em || 0);
             const proj = (VIEW ? VIEW.meta.name : P.name) || 'Tournage', u = link ? link(d) : '';
-            out.push('BEGIN:VEVENT', 'UID:cs-' + d.id + '-' + F(c.name || c.role).replace(/\W+/g, '') + '@suite-xiii', 'DTSTAMP:' + icsUtc(new Date()), 'DTSTART:' + icsLocal(d.date, call), wrap ? 'DTEND:' + icsLocal(d.date, wrap) : 'DURATION:PT10H',
+            out.push('BEGIN:VEVENT', 'UID:cs-' + d.id + '-' + F(c.name || c.role).replace(/\W+/g, '') + '@suite-xiii', 'DTSTAMP:' + icsUtc(new Date()), 'DTSTART:' + icsLocal(d.date, call), wrap ? 'DTEND:' + icsLocal(wDay, wrap) : 'DURATION:PT10H',
                 'SUMMARY:' + icsEsc('🎬 ' + proj + ' — ' + (d.name || 'Tournage') + ' (convoc. ' + call + ')'),
                 'LOCATION:' + icsEsc(L ? [L.name, L.address].filter(Boolean).join(', ') : ''),
                 'DESCRIPTION:' + icsEsc((c.role ? 'Poste : ' + c.role + '\n' : '') + 'Convocation : ' + call + (c.hmc ? '\nHMC : ' + c.hmc : '') + (d.times.pat ? '\nPAT : ' + d.times.pat : '') + (c.note ? '\n' + c.note : '') + (u ? '\nFeuille de service : ' + u : '')),
@@ -3922,7 +3927,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "callsheeto"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=b9560f88c8"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=622e34521c"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -4545,7 +4550,7 @@ var XRED = (function () {
 
     const isView = viewing();
     const CFG = {
-        app: 'callsheeto', title: 'CALL SHEETO', version: 'v87',
+        app: 'callsheeto', title: 'CALL SHEETO', version: 'v89',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // fin de la feuille dégagée du ⚙️ et du badge Netlify quand on fait défiler jusqu'en bas
@@ -4716,7 +4721,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('callsheeto'), 600) : setTimeout(() => XUNDO.init('callsheeto'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=35ad74dddb"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=f9fe29d4c8"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -5741,7 +5746,7 @@ XWXS.init('callsheeto');
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=fc73eb4e18"></script>
+<script src="lib/suite-empty.js?v=00d42abaee"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -5771,7 +5776,7 @@ XWXS.init('callsheeto');
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
-<script src="lib/suite-statbar.js?v=1645d0a6ec"></script>
+<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>

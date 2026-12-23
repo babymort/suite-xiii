@@ -319,7 +319,11 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
 @media (prefers-reduced-motion: reduce) { .rec::before { animation: none; } .card, .open .arr { transition: none; } }
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<style>/* XIII:MOBHOME saison 7 : accueil sur téléphone, colonne unique (la marge de 224 px du menu latéral repoussait les widgets hors écran) */@media (max-width:700px){body.xh main,body.xh #xa-main{margin:0!important;padding:16px 16px 120px!important;flex:1 1 auto;min-width:0}.xd-g{grid-template-columns:1fr!important}html.xtab-in #xh-nav{display:none!important}}</style>
+<style>/* XIII:MOBHOME saison 7 : accueil sur téléphone. Dans les onglets, la barre du bas est prise : les rubriques passent en bande défilante sous la recherche */@media (max-width:700px){body.xh main,body.xh #xa-main{margin:0!important;padding:72px 16px 120px!important;flex:1 1 auto;min-width:0}.xd-g{grid-template-columns:1fr!important}body.xh::before{display:block!important;left:0}
+html.xtab-in body.xh main,html.xtab-in body.xh #xa-main{padding-top:128px!important}
+html.xtab-in body #xh-nav{top:56px!important;bottom:auto!important;height:48px!important;padding:4px 12px!important;gap:4px;border-top:0;border-bottom:1px solid var(--xh-line);background:var(--xh-bg);scrollbar-width:none}
+html.xtab-in body #xh-nav button{flex:none!important;flex-direction:row!important;height:40px!important;padding:0 12px!important;font-size:14px!important;min-width:0}html.xtab-in body #xh-nav button .i,html.xtab-in body #xh-nav #xnf-btn{display:none!important}
+#xh-start .xs-list,body.xh>footer{display:none}}</style>
 </head>
 <body>
 
@@ -343,7 +347,7 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
     <div id="cur-proj" class="cur-proj" hidden></div>
 
     <section class="phase">
-        <div class="phase-head"><span class="phase-num">01</span><span class="phase-name">Concevoir</span><span class="phase-hint">Imaginer, repérer, penser le dispositif technique</span></div>
+        <div class="phase-head"><span class="phase-num">01</span><span class="phase-name">Concevoir</span><span class="phase-hint">De l'idée au dispositif technique</span></div>
         <div class="grid g3">
             <a class="card" href="moodo.html" style="--dc:#ce93d8" data-key="m">
                 <div class="card-top">
@@ -351,17 +355,17 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">MOODO <span>XIII</span></div><div class="card-role">Moodboards</div></div>
                     <span class="card-ver">v1.3</span>
                 </div>
-                <p class="card-desc">Structurez toutes les idées en planches : personnages (traits, coiffure, vêtements), lieux, direction artistique, costumes, lumière — avec fiches, palettes et sources d'inspiration.</p>
+                <p class="card-desc">Planches d'inspiration : personnages, lieux, costumes, lumière et palettes</p>
                 <div class="chips"><span class="chip">🖼️ Glisser-déposer</span><span class="chip">🎨 Palettes</span><span class="chip">🔎 ShotDeck, FILMGRAB, Flim…</span><span class="chip">▶️ Présentation</span><span class="chip">📚 → DOSSIER</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>M</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="storyboardo.html" style="--dc:#ff8a65" data-key="b">
                 <div class="card-top">
                     <div class="card-icon">🎬</div>
-                    <div><div class="card-name">STORYBOARDO <span>XIII</span></div><div class="card-role">Storyboard & animatique</div></div>
+                    <div><div class="card-name">STORYBOARDO <span>XIII</span></div><div class="card-role">Storyboard et animatique</div></div>
                     <span class="card-ver">v4.1</span>
                 </div>
-                <p class="card-desc">Dessinez chaque plan avec des personnages articulés en style illustration (profil, trois-quarts, face, dos, tête orientable), une base de mobilier et de décor, des flèches de caméra et des bulles, puis enchaînez les plans avec leurs transitions dans l'animatique.</p>
+                <p class="card-desc">Plans dessinés avec personnages articulés et décor, puis enchaînés en animatique</p>
                 <div class="chips"><span class="chip">🧍 Personnages articulés</span><span class="chip">🧑‍🎨 Vos personnages à 360°</span><span class="chip">🪑 Mobilier</span><span class="chip">↪ Transitions</span><span class="chip">▶️ Animatique</span><span class="chip">📚 → DOSSIER</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>B</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
@@ -371,39 +375,29 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">DECOUP TECHNICO <span>XIII</span></div><div class="card-role">Découpage technique</div></div>
                     <span class="card-ver">v1.5</span>
                 </div>
-                <p class="card-desc">Le découpage plan par plan, minuté au TC : valeur, angle, mouvement, focale, transition, action, dialogue et son, séquence par séquence — sur la base de CONDUCO.</p>
+                <p class="card-desc">Plan par plan, minuté : valeur, angle, mouvement, focale, action, dialogue et son</p>
                 <div class="chips"><span class="chip">🎞️ Valeurs & transitions</span><span class="chip">⏱️ TC & durée cible</span><span class="chip">🎬 → STORYBOARDO</span><span class="chip">📝 → SCRIPTO</span><span class="chip">📚 → DOSSIER</span><span class="chip">📜 Dépouillement du scénario</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>T</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="repero.html" style="--dc:#66bb6a" data-key="r">
                 <div class="card-top">
                     <div class="card-icon">📍</div>
-                    <div><div class="card-name">REPERO <span>XIII</span></div><div class="card-role">Repérage de lieux sur carte</div></div>
+                    <div><div class="card-name">REPERO <span>XIII</span></div><div class="card-role">Repérage de lieux</div></div>
                     <span class="card-ver">v3.7</span>
                 </div>
-                <p class="card-desc">Projetez-vous sur le lieu avant d'y aller : lever et coucher du soleil, bruit alentour, hôpitaux et supérettes, couloirs aériens, zones de drones, fréquences radio et sensibilité du droit à l'image.</p>
+                <p class="card-desc">Soleil, bruit, secours, zones de drones et fréquences radio, avant d'aller sur place</p>
                 <div class="chips"><span class="chip">☀️ Soleil &amp; ombres</span><span class="chip">🔊 Bruit</span><span class="chip">🏥 Secours</span><span class="chip">🚁 Drones</span><span class="chip">⚖️ Droit à l'image</span><span class="chip">🎬 Envoie à CALL SHEETO</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>R</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="cadro.html" style="--dc:#ffd54f" data-key="c">
                 <div class="card-top">
                     <div class="card-icon">🎯</div>
-                    <div><div class="card-name">CADRO <span>XIII</span></div><div class="card-role">Cadre, focale &amp; moiré</div></div>
+                    <div><div class="card-name">CADRO <span>XIII</span></div><div class="card-role">Cadre, focale et moiré</div></div>
                     <span class="card-ver">v1.3</span>
                 </div>
-                <p class="card-desc">Anticipez le cadre avant le tournage : focale selon le capteur, la monture et l'adaptateur, champ, profondeur de champ, risque de moiré sur un écran — avec un schéma dynamique et le calcul expliqué pas à pas. Sur mobile : viseur optique et lecture du capteur par photo.</p>
+                <p class="card-desc">Focale, champ, profondeur de champ et risque de moiré selon votre capteur</p>
                 <div class="chips"><span class="chip">🔭 Focale &amp; champ</span><span class="chip">🔬 Moiré écran</span><span class="chip">📷 Importer un capteur</span><span class="chip">📱 Viseur optique</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>C</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="syno.html" style="--dc:#4fc3f7" data-key="1">
-                <div class="card-top">
-                    <div class="card-icon">🔀</div>
-                    <div><div class="card-name">SYNO <span>XIII</span></div><div class="card-role">Générateur de synoptique</div></div>
-                    <span class="card-ver">V111</span>
-                </div>
-                <p class="card-desc">Dessinez le synoptique complet de votre régie : sources, mélangeurs, enregistreurs, liaisons et formats de signal.</p>
-                <div class="chips"><span class="chip">Câblage</span><span class="chip">🗄️ Base de ~450 équipements</span><span class="chip">📷 Croquis → synoptique</span><span class="chip">Modèles de projets</span><span class="chip">📐 ↔ PLANO</span></div>
-                <div class="card-foot"><span class="kbd"><kbd>1</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="plano.html" style="--dc:#81c784" data-key="2">
                 <div class="card-top">
@@ -411,94 +405,44 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">PLANO <span>XIII</span></div><div class="card-role">Plan d'implantation</div></div>
                     <span class="card-ver">v41</span>
                 </div>
-                <p class="card-desc">Placez caméras, personnes, mobilier et projecteurs sur le plan du lieu — puissance, température de couleur et faisceau compris.</p>
+                <p class="card-desc">Caméras, personnes, mobilier et projecteurs placés à l'échelle sur le plan du lieu</p>
                 <div class="chips"><span class="chip">📺 Multicam</span><span class="chip">🎚️ Filtres</span><span class="chip">Caméras</span><span class="chip">Lumière</span><span class="chip">Plateau</span><span class="chip">🧳 Liste de colisage</span><span class="chip">🔀 ↔ SYNO</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>2</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
+            <a class="card" href="syno.html" style="--dc:#4fc3f7" data-key="1">
+                <div class="card-top">
+                    <div class="card-icon">🔀</div>
+                    <div><div class="card-name">SYNO <span>XIII</span></div><div class="card-role">Synoptique technique</div></div>
+                    <span class="card-ver">V111</span>
+                </div>
+                <p class="card-desc">Le schéma de votre régie : sources, mélangeurs, enregistreurs et liaisons</p>
+                <div class="chips"><span class="chip">Câblage</span><span class="chip">🗄️ Base de ~450 équipements</span><span class="chip">📷 Croquis → synoptique</span><span class="chip">Modèles de projets</span><span class="chip">📐 ↔ PLANO</span></div>
+                <div class="card-foot"><span class="kbd"><kbd>1</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
         </div>
     </section>
 
     <section class="phase">
-        <div class="phase-head"><span class="phase-num">02</span><span class="phase-name">Organiser</span><span class="phase-hint">Équipe, matériel, logistique</span></div>
+        <div class="phase-head"><span class="phase-num">02</span><span class="phase-name">Organiser</span><span class="phase-hint">Équipe, matériel, planning et budget</span></div>
         <div class="grid g3">
+            <a class="card" href="calendrier.html" style="--dc:#64b5f6">
+                <div class="card-top">
+                    <div class="card-icon">🗓️</div>
+                    <div><div class="card-name">PLANNO <span>XIII</span></div><div class="card-role">Planning et calendrier</div></div>
+                    <span class="card-ver">v1</span>
+                </div>
+                <p class="card-desc">Tournages, repérages, livraisons, factures et dates limites dans un seul calendrier</p>
+                <div class="chips"><span class="chip">Frise de production (ex-PLANNO)</span><span class="chip">Mois / liste</span><span class="chip">Abonnement .ics</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
             <a class="card" href="planno.html" style="--dc:#7986cb;display:none" data-merged="calendrier">
                 <div class="card-top">
                     <div class="card-icon">📅</div>
                     <div><div class="card-name">PLANNO <span>XIII</span></div><div class="card-role">Planning de production</div></div>
                     <span class="card-ver">v1.0</span>
                 </div>
-                <p class="card-desc">De la préparation à la livraison sur une frise : tâches, jalons, qui fait quoi et quand. Les conflits de disponibilité de l'équipe sont signalés.</p>
+                <p class="card-desc">Tâches, jalons et disponibilités de l'équipe sur une frise</p>
                 <div class="chips"><span class="chip">✨ Planning type</span><span class="chip">📥 CALL SHEETO / DECOUP</span><span class="chip">👥 Conflits</span><span class="chip">📅 Agenda .ics</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="casto.html" style="--dc:#ba68c8">
-                <div class="card-top">
-                    <div class="card-icon">🎭</div>
-                    <div><div class="card-name">CASTO <span>XIII</span></div><div class="card-role">Casting & talents</div></div>
-                    <span class="card-ver">v1.0</span>
-                </div>
-                <p class="card-desc">Comédiens, invités, figurants : fiches avec photo, rôles à pourvoir, disponibilités sur les jours de tournage, cachets, agents, droits à l'image.</p>
-                <div class="chips"><span class="chip">📅 Disponibilités</span><span class="chip">→ CALL SHEETO</span><span class="chip">→ RESSOURCO</span><span class="chip">→ DEVISO</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="posto.html" style="--dc:#4fc3f7">
-                <div class="card-top">
-                    <div class="card-icon">🎞️</div>
-                    <div><div class="card-name">POSTO <span>XIII</span></div><div class="card-role">Suivi de post-production</div></div>
-                    <span class="card-ver">v1.1</span>
-                </div>
-                <p class="card-desc">Versions de montage et retours notés au timecode sur la vidéo, étapes (montage, son, étalo…), livrables PAD / Web / DCP avec contrôle qualité.</p>
-                <div class="chips"><span class="chip">✉️ Retours client</span><span class="chip">⏱️ Retours au TC</span><span class="chip">🎞️ Marqueurs EDL</span><span class="chip">📦 Livrables −23 LUFS</span><span class="chip">→ PLANNO</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="sono.html" style="--dc:#26a69a">
-                <div class="card-top">
-                    <div class="card-icon">🎚️</div>
-                    <div><div class="card-name">SONO <span>XIII</span></div><div class="card-role">Fiche son</div></div>
-                    <span class="card-ver">v1.0</span>
-                </div>
-                <p class="card-desc">Patch des entrées, plan de fréquences HF avec écarts, intermodulations et bandes autorisées, retours et ears : la fiche technique son du plateau.</p>
-                <div class="chips"><span class="chip">📡 Fréquences libres</span><span class="chip">⚠️ Intermod.</span><span class="chip">🎧 Matrice retours</span><span class="chip">🔀 Depuis SYNO</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="lumo.html" style="--dc:#ffca28">
-                <div class="card-top">
-                    <div class="card-icon">💡</div>
-                    <div><div class="card-name">LUMO <span>XIII</span></div><div class="card-role">Plan de feu</div></div>
-                    <span class="card-ver">v1.0</span>
-                </div>
-                <p class="card-desc">Projecteurs par position, adresses DMX calculées, gélatines, puissance par circuit et par phase, équilibrage automatique.</p>
-                <div class="chips"><span class="chip">🎛️ Univers DMX</span><span class="chip">⚖️ Phases</span><span class="chip">🎨 Gélatines</span><span class="chip">⇄ PLANO</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="runo.html" style="--dc:#9146ff">
-                <div class="card-top">
-                    <div class="card-icon">🔴</div>
-                    <div><div class="card-name">RUNO <span>XIII</span></div><div class="card-role">Direct stream</div></div>
-                    <span class="card-ver">v1.1</span>
-                </div>
-                <p class="card-desc">Déroulé minuté du stream, chat Twitch et alertes (abonnements, bits, raids, dons), objectifs affichés par GRAPHICO, chat à l'écran pour OBS.</p>
-                <div class="chips"><span class="chip">💬 Chat Twitch</span><span class="chip">🎯 Objectifs</span><span class="chip">→ GRAPHICO</span><span class="chip">🔗 Streamlabs / StreamElements</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="transporto.html" style="--dc:#78909c">
-                <div class="card-top">
-                    <div class="card-icon">🚐</div>
-                    <div><div class="card-name">TRANSPORTO <span>XIII</span></div><div class="card-role">Logistique</div></div>
-                    <span class="card-ver">v1.0</span>
-                </div>
-                <p class="card-desc">Arrivées et départs, trains et avions, véhicules, chauffeurs et navettes, hôtels et rooming list : qui va où, quand, et dort où.</p>
-                <div class="chips"><span class="chip">🚐 Navettes</span><span class="chip">🏨 Rooming list</span><span class="chip">🚆 Voyages</span><span class="chip">→ MODE TOURNAGE</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
-            </a>
-            <a class="card" href="soustitro.html" style="--dc:#f0b378">
-                <div class="card-top">
-                    <div class="card-icon">💬</div>
-                    <div><div class="card-name">SOUSTITRO <span>XIII</span></div><div class="card-role">Sous-titres</div></div>
-                    <span class="card-ver">v1.0</span>
-                </div>
-                <p class="card-desc">Sous-titres calés sur la vidéo : forme d'onde, calage au clavier, contrôle des normes (caractères, lecture, durées), SRT / VTT, transcription automatique et sous-titrage en direct.</p>
-                <div class="chips"><span class="chip">🎬 SRT / VTT</span><span class="chip">⌨️ Calage</span><span class="chip">🤖 Whisper</span><span class="chip">→ GRAPHICO</span></div>
                 <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="callsheeto.html" style="--dc:#ffb74d" data-key="3">
@@ -507,47 +451,57 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">CALL SHEETO <span>XIII</span></div><div class="card-role">Feuille de service</div></div>
                     <span class="card-ver">v25</span>
                 </div>
-                <p class="card-desc">Générez et diffusez la feuille de service par lien ou PDF : horaires, contacts, plans d'accès, météo et lever/coucher du soleil.</p>
+                <p class="card-desc">Horaires, contacts, accès, météo et soleil, envoyés par lien ou en PDF</p>
                 <div class="chips"><span class="chip">Météo auto</span><span class="chip">📇 Annuaire commun</span><span class="chip">PDF</span><span class="chip">📥 Conducteur CONDUCO</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>3</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
-            <a class="card" href="importo.html" style="--dc:#4db6ac;display:none" data-merged="projet">
+            <a class="card" href="casto.html" style="--dc:#ba68c8">
                 <div class="card-top">
-                    <div class="card-icon">📥</div>
-                    <div><div class="card-name">IMPORT <span>XIII</span></div><div class="card-role">Depuis les logiciels du métier</div></div>
-                    <span class="card-ver">v1</span>
+                    <div class="card-icon">🎭</div>
+                    <div><div class="card-name">CASTO <span>XIII</span></div><div class="card-role">Casting et talents</div></div>
+                    <span class="card-ver">v1.0</span>
                 </div>
-                <p class="card-desc">Excel, CSV, copier-coller Google Sheets, exports StudioBinder et Movie Magic, PDF de feuilles de service et de devis loueurs : reconnus et envoyés vers l'annuaire, CASTO, PACKINGO, DEVISO, le CATALOGUE ou PLANNO.</p>
-                <div class="chips"><span class="chip">Excel / CSV</span><span class="chip">PDF</span><span class="chip">StudioBinder</span><span class="chip">Movie Magic</span></div>
+                <p class="card-desc">Comédiens, invités et figurants : rôles, disponibilités, cachets et droits à l'image</p>
+                <div class="chips"><span class="chip">📅 Disponibilités</span><span class="chip">→ CALL SHEETO</span><span class="chip">→ RESSOURCO</span><span class="chip">→ DEVISO</span></div>
                 <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
-            <a class="card" href="calendrier.html" style="--dc:#64b5f6">
+            <a class="card" href="deviso.html" style="--dc:#aed581" data-key="5">
                 <div class="card-top">
-                    <div class="card-icon">🗓️</div>
-                    <div><div class="card-name">PLANNO <span>XIII</span></div><div class="card-role">Planning de production et calendrier</div></div>
-                    <span class="card-ver">v1</span>
+                    <div class="card-icon">💶</div>
+                    <div><div class="card-name">DEVISO <span>XIII</span></div><div class="card-role">Devis estimatif</div></div>
+                    <span class="card-ver">v10</span>
                 </div>
-                <p class="card-desc">Planning, tournages, directs, repérages, réservations, livraisons, factures, contrats, expirations de droits et dates limites de candidature dans un seul calendrier. Export vers votre agenda (.ics).</p>
-                <div class="chips"><span class="chip">Frise de production (ex-PLANNO)</span><span class="chip">Mois / liste</span><span class="chip">Abonnement .ics</span></div>
-                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
+                <p class="card-desc">Matériel aux tarifs des loueurs, équipe aux grilles de salaires, fourchette de prix</p>
+                <div class="chips"><span class="chip">Tarifs loueurs</span><span class="chip">Grilles de salaires</span><span class="chip">Fourchette</span><span class="chip">💶 ← tous les outils</span></div>
+                <div class="card-foot"><span class="kbd"><kbd>5</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
-            <a class="card" href="controle.html" style="--dc:#66bb6a">
+            <a class="card" href="ressourco.html" style="--dc:#ffd54f" data-key="6">
                 <div class="card-top">
-                    <div class="card-icon">✅</div>
-                    <div><div class="card-name">CONTRÔLE <span>XIII</span></div><div class="card-role">Vérification avant tournage</div></div>
-                    <span class="card-ver">v1</span>
+                    <div class="card-icon">📝</div>
+                    <div><div class="card-name">RESSOURCO <span>XIII</span></div><div class="card-role">Contrats et autorisations</div></div>
+                    <span class="card-ver">v8</span>
                 </div>
-                <p class="card-desc">Interroge tous les outils : équipe convoquée, feuille diffusée, contrats et DPAE, droits, lieux, météo et plan B, matériel réservé et colisé, sécurité, rushes, sauvegarde. Ce qui manque, en un coup d'œil.</p>
-                <div class="chips"><span class="chip">Tous les outils</span><span class="chip">Bloquants</span><span class="chip">PDF</span></div>
+                <p class="card-desc">Contrats, autorisations et droits à l'image générés pour toute l'équipe</p>
+                <div class="chips"><span class="chip">Génération en masse</span><span class="chip">Modèles modifiables</span><span class="chip">PDF · Word</span><span class="chip">📚 → DOSSIER</span></div>
+                <div class="card-foot"><span class="kbd"><kbd>6</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
+            <a class="card" href="transporto.html" style="--dc:#78909c">
+                <div class="card-top">
+                    <div class="card-icon">🚐</div>
+                    <div><div class="card-name">TRANSPORTO <span>XIII</span></div><div class="card-role">Voyages et logistique</div></div>
+                    <span class="card-ver">v1.0</span>
+                </div>
+                <p class="card-desc">Voyages, véhicules, navettes et hôtels : qui va où, et quand</p>
+                <div class="chips"><span class="chip">🚐 Navettes</span><span class="chip">🏨 Rooming list</span><span class="chip">🚆 Voyages</span><span class="chip">→ MODE TOURNAGE</span></div>
                 <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="matos.html" style="--dc:#8d6e63">
                 <div class="card-top">
                     <div class="card-icon">📦</div>
-                    <div><div class="card-name">MATOS <span>XIII</span></div><div class="card-role">Catalogue, parc &amp; réservations</div></div>
+                    <div><div class="card-name">MATOS <span>XIII</span></div><div class="card-role">Parc matériel et réservations</div></div>
                     <span class="card-ver">v1</span>
                 </div>
-                <p class="card-desc">Inventaire du parc (n° de série, état, révisions), réservations par projet avec détection des conflits, planning, sorties et retours par scan QR, envoi vers PACKINGO et DEVISO.</p>
+                <p class="card-desc">Inventaire, réservations sans conflit, sorties et retours par QR code</p>
                 <div class="chips"><span class="chip">Réservations</span><span class="chip">Conflits</span><span class="chip">Scan QR</span><span class="chip">🗃️ Catalogue</span></div>
                 <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
@@ -557,39 +511,59 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">CATALOGUE <span>XIII</span></div><div class="card-role">Base de données matériel</div></div>
                     <span class="card-ver">v1</span>
                 </div>
-                <p class="card-desc">Un seul catalogue d'équipements pour toute la suite : marque, modèle, poids, consommation, connectique, prix de location. Disponible dans SYNO, PLANO, LUMO, SONO, PACKINGO et DEVISO.</p>
+                <p class="card-desc">Marque, modèle, poids, consommation et prix de location de chaque équipement</p>
                 <div class="chips"><span class="chip">🗃️ Commun à la suite</span><span class="chip">CSV</span><span class="chip">☁️ Drive</span></div>
                 <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="packingo.html" style="--dc:#ba68c8" data-key="4">
                 <div class="card-top">
                     <div class="card-icon">🧳</div>
-                    <div><div class="card-name">PACKINGO <span>XIII</span></div><div class="card-role">Colisage &amp; chargement</div></div>
+                    <div><div class="card-name">PACKINGO <span>XIII</span></div><div class="card-role">Colisage et chargement</div></div>
                     <span class="card-ver">v18</span>
                 </div>
-                <p class="card-desc">Flight cases virtuels, contrôles du matériel avant et après tournage, poids total transporté et organisation du véhicule.</p>
+                <p class="card-desc">Flight cases, contrôle au départ et au retour, poids et chargement du véhicule</p>
                 <div class="chips"><span class="chip">Flight cases</span><span class="chip">Check-list</span><span class="chip">Poids</span><span class="chip">📥 Listes SYNO &amp; PLANO</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>4</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
-            <a class="card" href="deviso.html" style="--dc:#aed581" data-key="5">
+            <a class="card" href="lumo.html" style="--dc:#ffca28">
                 <div class="card-top">
-                    <div class="card-icon">💶</div>
-                    <div><div class="card-name">DEVISO <span>XIII</span></div><div class="card-role">Devis estimatif</div></div>
-                    <span class="card-ver">v10</span>
+                    <div class="card-icon">💡</div>
+                    <div><div class="card-name">LUMO <span>XIII</span></div><div class="card-role">Plan de feu</div></div>
+                    <span class="card-ver">v1.0</span>
                 </div>
-                <p class="card-desc">Chiffrez un tournage : le matériel est comparé aux tarifs des loueurs, l'équipe est estimée d'après les grilles de salaires du métier, et le devis donne une fourchette basse, retenue et haute.</p>
-                <div class="chips"><span class="chip">Tarifs loueurs</span><span class="chip">Grilles de salaires</span><span class="chip">Fourchette</span><span class="chip">💶 ← tous les outils</span></div>
-                <div class="card-foot"><span class="kbd"><kbd>5</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
+                <p class="card-desc">Projecteurs, adresses DMX, gélatines et puissance par phase</p>
+                <div class="chips"><span class="chip">🎛️ Univers DMX</span><span class="chip">⚖️ Phases</span><span class="chip">🎨 Gélatines</span><span class="chip">⇄ PLANO</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
-            <a class="card" href="ressourco.html" style="--dc:#ffd54f" data-key="6">
+            <a class="card" href="sono.html" style="--dc:#26a69a">
                 <div class="card-top">
-                    <div class="card-icon">📝</div>
-                    <div><div class="card-name">RESSOURCO <span>XIII</span></div><div class="card-role">Documents du dossier en lot</div></div>
-                    <span class="card-ver">v8</span>
+                    <div class="card-icon">🎚️</div>
+                    <div><div class="card-name">SONO <span>XIII</span></div><div class="card-role">Fiche son</div></div>
+                    <span class="card-ver">v1.0</span>
                 </div>
-                <p class="card-desc">Droits à l'image, contrats, fiches de renseignements, autorisations de tournage : un modèle modifiable avec des champs « À définir », puis tous les documents générés d'un coup, une ligne par personne.</p>
-                <div class="chips"><span class="chip">Génération en masse</span><span class="chip">Modèles modifiables</span><span class="chip">PDF · Word</span><span class="chip">📚 → DOSSIER</span></div>
-                <div class="card-foot"><span class="kbd"><kbd>6</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
+                <p class="card-desc">Patch des entrées, fréquences HF, intermodulations et retours</p>
+                <div class="chips"><span class="chip">📡 Fréquences libres</span><span class="chip">⚠️ Intermod.</span><span class="chip">🎧 Matrice retours</span><span class="chip">🔀 Depuis SYNO</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
+            <a class="card" href="controle.html" style="--dc:#66bb6a">
+                <div class="card-top">
+                    <div class="card-icon">✅</div>
+                    <div><div class="card-name">CONTRÔLE <span>XIII</span></div><div class="card-role">Vérification avant tournage</div></div>
+                    <span class="card-ver">v1</span>
+                </div>
+                <p class="card-desc">Équipe, contrats, droits, météo, matériel et sécurité : ce qui manque avant de tourner</p>
+                <div class="chips"><span class="chip">Tous les outils</span><span class="chip">Bloquants</span><span class="chip">PDF</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
+            <a class="card" href="importo.html" style="--dc:#4db6ac;display:none" data-merged="projet">
+                <div class="card-top">
+                    <div class="card-icon">📥</div>
+                    <div><div class="card-name">IMPORT <span>XIII</span></div><div class="card-role">Depuis les logiciels du métier</div></div>
+                    <span class="card-ver">v1</span>
+                </div>
+                <p class="card-desc">Excel, Google Sheets, StudioBinder et Movie Magic repris dans les outils</p>
+                <div class="chips"><span class="chip">Excel / CSV</span><span class="chip">PDF</span><span class="chip">StudioBinder</span><span class="chip">Movie Magic</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
         </div>
     </section>
@@ -603,7 +577,7 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">SCRIPTO <span>XIII</span></div><div class="card-role">Script de tournage</div></div>
                     <span class="card-ver">v1.4</span>
                 </div>
-                <p class="card-desc">Le script plan par plan sur le plateau : nom du plan, indications image et son, prises cerclées, photos de raccord — saisi sur tablette, rapport de scripte en fin de journée.</p>
+                <p class="card-desc">Prises, indications image et son et raccords photo, saisis sur tablette</p>
                 <div class="chips"><span class="chip">🎬 CLAP !</span><span class="chip">🎞️ Prises</span><span class="chip">📷 Raccords photo</span><span class="chip">📱 Tablette</span><span class="chip">📚 → DOSSIER</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>S</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
@@ -613,29 +587,39 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">CONDUCO <span>XIII</span></div><div class="card-role">Conducteur</div></div>
                     <span class="card-ver">v20</span>
                 </div>
-                <p class="card-desc">Construisez le conducteur de vos émissions live multicam et captations de concerts, séquence par séquence.</p>
+                <p class="card-desc">Le déroulé minuté de vos directs et captations, séquence par séquence</p>
                 <div class="chips"><span class="chip">Live</span><span class="chip">Multicam</span><span class="chip">Concerts</span><span class="chip">🗓️ → Feuille de service</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>7</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="graphico.html" style="--dc:#42a5f5" data-key="g">
                 <div class="card-top">
                     <div class="card-icon">🎞️</div>
-                    <div><div class="card-name">GRAPHICO <span>XIII</span></div><div class="card-role">Habillage TV & overlays live</div></div>
+                    <div><div class="card-name">GRAPHICO <span>XIII</span></div><div class="card-role">Habillage antenne</div></div>
                     <span class="card-ver">v2.0</span>
                 </div>
-                <p class="card-desc">Créez vos graphiques d'antenne (synthés, bugs, chronos, marie-louise, scores, alertes Twitch) à partir d'une centaine de modèles, animez-les comme dans un After Effects simplifié, puis pilotez-les depuis un pupitre de truquiste / op mag vers OBS, vMix ou TriCaster.</p>
+                <p class="card-desc">Synthés, scores et chronos animés, pilotés vers OBS, vMix ou TriCaster</p>
                 <div class="chips"><span class="chip">🎬 ≈ 110 modèles</span><span class="chip">✨ Animations & images clés</span><span class="chip">🎞️ Vos animations (IN / OUT, fond vert)</span><span class="chip">🎛️ Pupitre truquiste</span><span class="chip">🎚️ Graphico+ (studio façon OBS)</span><span class="chip">⚡ Macros &amp; raccourcis</span><span class="chip">🔗 URL &amp; 🟣 NDI pour OBS / vMix / TriCaster</span><span class="chip">🖼️ PNG &amp; séquence alpha</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>G</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="melango.html" style="--dc:#ef5350" data-key="x">
                 <div class="card-top">
                     <div class="card-icon">🎚️</div>
-                    <div><div class="card-name">MELANGO <span>XIII</span></div><div class="card-role">Mélangeur vidéo live</div></div>
+                    <div><div class="card-name">MELANGO <span>XIII</span></div><div class="card-role">Mélangeur vidéo</div></div>
                     <span class="card-ver">v1.0</span>
                 </div>
-                <p class="card-desc">Un mélangeur multicaméra dans le navigateur, à la façon d'un TriCaster : 8 entrées (caméras USB, cartes de capture SDI / HDMI, NDI), 4 DDR façon médias vMix, compositions à calques, transitions, T-bar, DSK, audio, enregistrement et sortie plein écran.</p>
+                <p class="card-desc">Huit entrées, transitions, incrustations, audio et enregistrement dans le navigateur</p>
                 <div class="chips"><span class="chip">🎥 8 entrées · NDI · SDI</span><span class="chip">📼 4 DDR</span><span class="chip">🧩 Compositions</span><span class="chip">🎚️ Audio AFV</span><span class="chip">⏺ REC</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>X</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
+            <a class="card" href="runo.html" style="--dc:#9146ff">
+                <div class="card-top">
+                    <div class="card-icon">🔴</div>
+                    <div><div class="card-name">RUNO <span>XIII</span></div><div class="card-role">Direct stream</div></div>
+                    <span class="card-ver">v1.1</span>
+                </div>
+                <p class="card-desc">Déroulé minuté, chat Twitch, alertes et objectifs affichés à l'antenne</p>
+                <div class="chips"><span class="chip">💬 Chat Twitch</span><span class="chip">🎯 Objectifs</span><span class="chip">→ GRAPHICO</span><span class="chip">🔗 Streamlabs / StreamElements</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card" href="backupo.html" style="--dc:#4db6ac" data-key="8">
                 <div class="card-top">
@@ -643,7 +627,7 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
                     <div><div class="card-name">BACKUPO <span>XIII</span></div><div class="card-role">Sauvegarde des rushes</div></div>
                     <span class="card-ver">v19</span>
                 </div>
-                <p class="card-desc">Estimez l'espace disque par codec et résolution, puis tracez chaque déchargement de carte : checksums, caméras, dossiers.</p>
+                <p class="card-desc">Espace disque à prévoir, puis suivi de chaque carte déchargée et vérifiée</p>
                 <div class="chips"><span class="chip">Espace disque</span><span class="chip">Checksums</span><span class="chip">Journal</span><span class="chip">📥 Sources SYNO</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>8</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
@@ -651,25 +635,45 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
     </section>
 
     <section class="phase final-phase">
-        <div class="phase-head"><span class="phase-num">04</span><span class="phase-name">Livrer</span><span class="phase-hint">Tout le projet, rassemblé en un seul dossier</span></div>
+        <div class="phase-head"><span class="phase-num">04</span><span class="phase-name">Livrer</span><span class="phase-hint">Post-production, conversions et dossier final</span></div>
         <div class="grid">
+            <a class="card" href="posto.html" style="--dc:#4fc3f7">
+                <div class="card-top">
+                    <div class="card-icon">🎞️</div>
+                    <div><div class="card-name">POSTO <span>XIII</span></div><div class="card-role">Suivi de post-production</div></div>
+                    <span class="card-ver">v1.1</span>
+                </div>
+                <p class="card-desc">Versions de montage, retours au timecode et livrables avec contrôle qualité</p>
+                <div class="chips"><span class="chip">✉️ Retours client</span><span class="chip">⏱️ Retours au TC</span><span class="chip">🎞️ Marqueurs EDL</span><span class="chip">📦 Livrables −23 LUFS</span><span class="chip">→ PLANNO</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
+            <a class="card" href="soustitro.html" style="--dc:#f0b378">
+                <div class="card-top">
+                    <div class="card-icon">💬</div>
+                    <div><div class="card-name">SOUSTITRO <span>XIII</span></div><div class="card-role">Sous-titres</div></div>
+                    <span class="card-ver">v1.0</span>
+                </div>
+                <p class="card-desc">Sous-titres calés sur l'image, contrôle des normes, export SRT et VTT</p>
+                <div class="chips"><span class="chip">🎬 SRT / VTT</span><span class="chip">⌨️ Calage</span><span class="chip">🤖 Whisper</span><span class="chip">→ GRAPHICO</span></div>
+                <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
+            </a>
             <a class="card" href="encodo.html" style="--dc:#9575cd">
                 <div class="card-top">
                     <div class="card-icon">🔄</div>
                     <div><div class="card-name">ENCODO <span>XIII</span></div><div class="card-role">Convertisseur de fichiers</div></div>
                     <span class="card-ver">v1.0</span>
                 </div>
-                <p class="card-desc">Convertissez vidéos, sons, images et PDF sans rien installer : codec, conteneur, débit, taille maximale, résolution, coupe, normalisation du son.</p>
+                <p class="card-desc">Vidéos, sons, images et PDF convertis sur votre machine, sans rien installer</p>
                 <div class="chips"><span class="chip">H.264 · H.265 · ProRes · DNxHR</span><span class="chip">Taille max</span><span class="chip">Audio EBU R128</span><span class="chip">PDF ↔ images</span></div>
                 <div class="card-foot"><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
             <a class="card wide final" href="dossier.html" style="--dc:#f06292" data-key="9">
                 <div class="card-top">
                     <div class="card-icon">📚</div>
-                    <div><div class="card-name">DOSSIER <span>XIII</span></div><div class="card-role">Dossier de production & dossier technique</div></div>
+                    <div><div class="card-name">DOSSIER <span>XIII</span></div><div class="card-role">Dossier de production</div></div>
                     <span class="final-tag">ÉTAPE FINALE · tout converge ici</span><span class="card-ver">v13</span>
                 </div>
-                <p class="card-desc">Déposez tous vos documents en vrac : ils sont classés automatiquement, puis assemblés en un seul PDF mis en page — couverture, sommaire cliquable, intercalaires, équipe, documents salarié par salarié. Production TV, fiction, dossier artistique ou technique.</p>
+                <p class="card-desc">Vos documents classés, puis réunis en un seul PDF avec couverture et sommaire</p>
                 <div class="chips"><span class="chip">Classement auto</span><span class="chip">PDF final</span><span class="chip">Sommaire cliquable</span><span class="chip">📚 Reçoit les rendus des outils</span><span class="chip">Brouillon IA</span><span class="chip">🏛️ Candidatures CNC / régions</span></div>
                 <div class="card-foot"><span class="kbd"><kbd>9</kbd></span><span class="open">Ouvrir <span class="arr">→</span></span></div>
             </a>
@@ -678,12 +682,12 @@ footer { border-top: 1px solid var(--border-soft); background: var(--bg-topbar);
 
     <a class="break" href="jour.html" title="MODE TOURNAGE XIII — la journée de tournage en un écran" style="margin-bottom:10px">
         <span class="break-icon">🎬</span>
-        <span class="break-txt"><b>MODE TOURNAGE XIII</b>Le jour J en un écran, sur le téléphone : planning et compte à rebours, lieux et itinéraires, équipe à appeler, sécurité, plans, rushes, matériel.</span>
+        <span class="break-txt"><b>Mode tournage</b>La journée sur un écran de téléphone : planning, lieux, équipe à appeler, sécurité, plans et rushes</span>
         <span class="break-timer">v1.0</span>
     </a>
     <a class="break" href="ludo.html" data-key="0" title="LUDO XIII — la pause">
         <span class="break-icon">☕</span>
-        <span class="break-txt"><b>LUDO XIII</b>Besoin d'une pause ? Pong, Space Invaders, Flappy Caméra… La partie s'arrête toute seule au bout de 15 minutes.</span>
+        <span class="break-txt"><b>Ludo</b>Une pause de 15 minutes : la partie s'arrête toute seule</span>
         <span class="break-timer">15:00</span>
     </a>
 </main>
@@ -765,7 +769,7 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "index"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=b9560f88c8"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=622e34521c"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -1383,7 +1387,7 @@ var XRED = (function () {
     });
 })();
 
-</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=35ad74dddb"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=213e651f4c"></script><script src="lib/core-03.js?v=f9fe29d4c8"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -2042,71 +2046,127 @@ const XHOME = (() => {
     let TABS = [], cur = '';
     const member = () => { const c = J('xiii.drive'); return !!(c && c.url && c.tok && !c.code); };
     const CSS = `
-body.xh{--xh-bg:#0b0a09;--xh-glass:rgba(255,255,255,.045);--xh-glass2:rgba(255,255,255,.07);--xh-line:rgba(255,255,255,.09);--xh-acc:#f0b429;--xh-acc2:#ffcf5c;--xh-txt:#f3ede6;--xh-dim:#a8a097;
- background:radial-gradient(1000px 700px at 0% 0%,rgba(240,170,41,.24),rgba(240,150,30,.08) 40%,transparent 68%),radial-gradient(1000px 750px at 100% 100%,rgba(240,150,30,.2),rgba(240,130,30,.06) 42%,transparent 68%),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/40px 40px,var(--xh-bg)!important;background-attachment:fixed!important;color:var(--xh-txt)}
-body.xh.light-theme{background-image:radial-gradient(900px 600px at 12% -10%,rgba(240,180,41,.16),transparent 60%),linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px)!important;background-size:auto,40px 40px,40px 40px!important;--xh-bg:#f1ece4;--xh-glass:rgba(255,255,255,.55);--xh-glass2:rgba(255,255,255,.75);--xh-line:rgba(60,40,10,.12);--xh-acc:#c98500;--xh-acc2:#e39b05;--xh-txt:#1d1a17;--xh-dim:#6b635a}
-body.xh #top-bar{background:rgba(12,11,10,.55)!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-bottom:1px solid var(--xh-line)!important;padding-left:226px}
-body.xh.light-theme #top-bar{background:rgba(255,255,255,.6)!important}
+/* Accueil, saison 7. Règles : fond neutre, 3 niveaux de texte, 1 accent ; ni halo, ni flou, ni dégradé.
+   Seule touche vive : les logos des outils. Signature : le voyant de couleur par métier. Pas de 4 px. */
+body.xh{--xh-bg:#141416;--xh-glass:#1b1b1e;--xh-glass2:#242428;--xh-line:rgba(255,255,255,.08);--xh-acc:#f0b429;--xh-acc2:#ffcf5c;--xh-txt:#ededef;--xh-mut:#b4b4ba;--xh-dim:#94949c;--xh-on:#1b1406;--xh-w:208px;background:var(--xh-bg)!important;color:var(--xh-txt);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+body.xh.light-theme{--xh-bg:#f5f5f4;--xh-glass:#fff;--xh-glass2:#ececea;--xh-line:rgba(20,20,22,.12);--xh-acc:#8f5c00;--xh-acc2:#a86d00;--xh-txt:#1c1c1e;--xh-mut:#48484d;--xh-dim:#62626a;--xh-on:#fff}
+body.xh #top-bar{background:var(--xh-bg)!important;border-bottom:1px solid var(--xh-line)!important;padding-left:226px}
 body.xh #top-bar .brand{display:none}
-body.xh main{max-width:none!important;width:auto!important;box-sizing:border-box;padding:28px 28px 40px;margin:0 0 0 224px!important}body.xh main>*{max-width:1240px;margin-inline:auto!important}body.xh>footer{margin-left:222px;background:transparent!important;border-top:1px solid var(--xh-line)!important}
-#xh-nav{position:fixed;left:0;top:0;bottom:0;width:200px;border-radius:0 26px 26px 0!important;overflow:visible;z-index:20;display:flex;flex-direction:column;gap:6px;padding:16px 12px;border-radius:22px;background:var(--xh-glass);border:1px solid var(--xh-line);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 0 0 1px rgba(240,180,41,.06) inset,0 20px 60px rgba(0,0,0,.45),0 0 40px rgba(240,180,41,.07)}
-#xh-nav .xh-logo{display:flex;align-items:center;justify-content:center;padding:4px 0 14px;border-bottom:1px solid var(--xh-line);margin-bottom:8px}#xh-nav .xh-logo img{max-width:150px;max-height:74px;filter:drop-shadow(0 0 12px rgba(240,180,41,.35))}
-#xh-nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;cursor:pointer;color:var(--xh-dim);font:600 14px/1.2 "Segoe UI",system-ui,sans-serif;transition:background .18s,color .18s,box-shadow .18s;position:relative}
-#xh-nav button .i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--xh-glass2);font-size:15px;flex:none;transition:background .18s,box-shadow .18s}
-#xh-nav button:hover{color:var(--xh-txt);background:var(--xh-glass2)}
-#xh-nav button.on{width:212px;border-radius:999px;color:var(--xh-txt);background:linear-gradient(135deg,rgba(240,180,41,.22),rgba(240,180,41,.06)),#1b1610;z-index:1;}body.xh.light-theme #xh-nav button.on{background:linear-gradient(135deg,rgba(240,180,41,.3),rgba(240,180,41,.1)),#fbf4e8}#xh-nav button.on{box-shadow:0 0 0 1px rgba(240,180,41,.35) inset,0 0 24px rgba(240,180,41,.16)}
-#xh-nav button.on .i{background:var(--xh-acc);color:#1b1406;box-shadow:0 0 16px rgba(240,180,41,.6)}
-#xh-nav .xh-sep{height:1px;background:var(--xh-line);margin:8px 6px}#xh-nav .xh-sp{flex:1}
-#xh-nav .cur-proj{display:block!important;margin:0 0 4px!important;padding:10px 12px!important;border-radius:16px!important;border:1px solid rgba(240,180,41,.3)!important;background:rgba(240,180,41,.06)!important;font-size:12px!important;line-height:1.5;color:var(--xh-dim)!important;max-width:none!important}#xh-nav .cur-proj[hidden]{display:none!important}#xh-nav .cur-proj .cp-click{display:block;cursor:pointer}#xh-nav .cur-proj .cp-click+span{display:inline}#xh-nav .cur-proj>span:not(.cp-click)+span:not(.cp-click)::before{content:' · '}#xh-nav .cur-proj .cp-click:last-child{margin-top:4px}#xh-nav .cur-proj .cp-k{display:block;font-size:9.5px!important}#xh-nav .cur-proj .cp-click:last-child .cp-k{display:inline;margin-right:4px}#xh-nav .cur-proj b{color:var(--xh-txt);font-size:13px}
-#xh-nav .xh-foot{font:11px/1.3 "Segoe UI",sans-serif;color:var(--xh-dim);text-align:center;opacity:.8}
-body.xh section.phase,body.xh #xh-set,body.xh #xh-team{scroll-margin-top:70px;margin-top:34px}
-body.xh .intro{display:none!important}body.xh #ui-subtitle{display:none!important}body.xh a.break,body.xh .xh-empty{background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;border-radius:20px!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.22)}body.xh a.break:hover{border-color:rgba(240,180,41,.45)!important;box-shadow:0 0 28px rgba(240,180,41,.16)}body.xh #xd-dash .xd-hd{margin:0 2px 10px}
-@font-face{font-family:'Astoria';src:url(fonts/astoria.woff) format('woff');font-display:swap}body.xh .xh-h{font-family:'Astoria','Archivo','Segoe UI',sans-serif!important;font-weight:400!important;font-size:58px!important;color:var(--xh-acc)!important;text-shadow:0 0 18px rgba(240,180,41,.45);line-height:1.15!important}body.xh .phase-name{font-family:'Astoria','Archivo','Segoe UI',sans-serif!important;font-weight:400!important;text-transform:none!important;font-size:58px!important;letter-spacing:0!important;color:var(--xh-acc)!important;text-shadow:0 0 18px rgba(240,180,41,.45);line-height:1.15!important;padding:4px 0}body.xh .phase-head{border:0!important;margin:4px 0 16px!important}body.xh .phase-head .phase-num{display:none}
-body.xh .phase .grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
-body.xh a.card{position:relative;display:flex!important;flex-direction:column;align-items:stretch;text-align:left;gap:10px;min-height:250px;padding:22px 20px 18px 24px!important;border-radius:20px!important;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.25)!important;transition:transform .18s,box-shadow .18s,border-color .18s!important;overflow:hidden}
-body.xh a.card::after{content:"";position:absolute;inset:-40% -40% auto auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,var(--cc,var(--dc,#f0b429)),transparent 70%);opacity:.12;transition:opacity .2s;pointer-events:none}body.xh a.card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:0 4px 4px 0;background:var(--cc,var(--dc));box-shadow:0 0 12px var(--cc,var(--dc))}
-body.xh a.card:hover{transform:translateY(-3px);border-color:rgba(240,180,41,.45)!important;box-shadow:0 0 0 1px rgba(240,180,41,.2) inset,0 16px 40px rgba(0,0,0,.35),0 0 30px rgba(240,180,41,.18)!important}body.xh a.card:hover::after{opacity:.28}
-body.xh a.card .card-foot .kbd,body.xh a.card .card-ver{display:none!important}body.xh .phase a.card[href^="importo"],body.xh .phase a.card[href^="catalogue"]{display:none!important}body.xh a.card .chips{display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:6px;transition:opacity .2s}body.xh a.card .chip{font-size:11px!important;padding:3px 9px!important;border-radius:99px!important;background:var(--xh-glass2)!important;border:1px solid var(--xh-line)!important;color:var(--xh-dim)!important}body.xh a.card .chip.xh-cat{color:#16120c!important;background:var(--cc)!important;border-color:transparent!important;font-weight:700}body.xh a.card.xh-haslogo:hover .chips{opacity:0}body.xh a.card .card-desc{font-size:13px!important;line-height:1.45!important;color:var(--xh-dim)!important;margin:0!important;transition:opacity .2s}
-body.xh a.card .card-top{display:flex;flex-direction:row;align-items:center;gap:12px}body.xh a.card .card-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--xh-glass2);font-size:21px;flex:none}
-body.xh a.card .xh-logo-t{position:absolute;left:16px;right:16px;top:40px;bottom:46px;background:center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(240,180,41,.35));opacity:0;transform:scale(.92);transition:opacity .22s,transform .22s;pointer-events:none}body.xh a.card:hover .xh-logo-t{opacity:1;transform:none}body.xh a.card.xh-haslogo:hover .card-desc{opacity:0}body.xh a.card .card-icon.xh-ico{font-size:0!important;background-color:#14110d!important;background-position:center!important;background-size:contain!important;width:150px!important;height:58px!important;border-radius:12px!important;background-origin:content-box;padding:2px 6px;box-sizing:border-box;background-repeat:no-repeat!important;box-shadow:0 0 0 1px rgba(240,180,41,.25) inset}
-body.xh.light-theme a.card .xh-logo-t{background-color:#17130e;background-origin:content-box;padding:6px 10px;border-radius:12px;box-sizing:content-box;max-width:calc(100% - 20px)}body.xh a.card.xh-haslogo .card-name{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}body.xh a.card .card-role{font-size:11px!important;letter-spacing:.06em}
-body.xh a.card .card-foot{margin-top:auto;display:flex;justify-content:flex-end;align-items:center}body.xh a.card .xh-live{margin-right:auto;font-size:11.5px;color:var(--xh-dim)}body.xh a.card .xh-live i.on{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4caf50;margin-right:6px;box-shadow:0 0 8px #4caf50;animation:xhpul 1.4s infinite}@keyframes xhpul{50%{opacity:.35}}body.xh a.card .open{font-size:12px;color:var(--xh-acc)}
-body.xh #xd-dash{max-width:1240px!important;margin:0 auto 22px!important;min-height:var(--xh-dh,0px)}body.xh #xpin,body.xh #xh-pinhint{margin-top:34px!important}body.xh #xd-dash .xd-c{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.01))!important;border:1px solid rgba(255,255,255,.07)!important;border-top-color:rgba(255,255,255,.12)!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 0 0 1px rgba(240,180,41,.04) inset,0 8px 24px rgba(0,0,0,.18),0 0 26px rgba(240,180,41,.05)!important;padding:12px 16px!important;transition:border-color .2s,box-shadow .2s}body.xh #xd-dash .xd-c:hover{border-color:rgba(240,180,41,.3)!important;box-shadow:0 0 22px rgba(240,180,41,.12)!important}body.xh #xd-dash .xd-c h4{font-size:11px!important;opacity:.75;margin-bottom:6px!important}body.xh #xd-dash .xd-g{gap:10px!important}body.xh.light-theme #xd-dash .xd-c{background:rgba(255,255,255,.35)!important;border-color:rgba(60,40,10,.1)!important}
-body.xh #xd-dash .xd-c,body.xh #xd-dash>div>div{border-radius:20px}
-.xh-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.xh-panel .xh-t{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:20px;background:var(--xh-glass);border:1px solid var(--xh-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .18s,border-color .18s,box-shadow .18s;color:var(--xh-txt);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
-.xh-panel .xh-t:hover{transform:translateY(-3px);border-color:rgba(240,180,41,.45);box-shadow:0 0 28px rgba(240,180,41,.16)}
-.xh-panel .xh-t .i{font-size:24px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--xh-glass2)}.xh-panel .xh-t b{font-size:15px}.xh-panel .xh-t small{color:var(--xh-dim)}
-.xh-h{margin:4px 0 6px}.xh-sub{color:var(--xh-dim);margin:0 0 18px}
-.xh-empty{padding:18px;border-radius:18px;border:1px dashed var(--xh-line);color:var(--xh-dim);margin:0 0 18px}
-body.xh .title-row{margin-bottom:6px}body.xh #ui-title .hero-logo{width:clamp(220px,30vw,380px);height:auto;max-height:none}
-body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:232px}
-#xh-ind{position:absolute;left:12px;width:212px;top:0;height:0;border-radius:999px;pointer-events:none;z-index:0;background:linear-gradient(135deg,rgba(240,180,41,.22),rgba(240,180,41,.06)),#1b1610;box-shadow:0 0 0 1px rgba(240,180,41,.35) inset,0 0 24px rgba(240,180,41,.16);transition:top .45s cubic-bezier(.65,0,.25,1.15),height .45s cubic-bezier(.65,0,.25,1.15),opacity .2s}body.xh.light-theme #xh-ind{background:linear-gradient(135deg,rgba(240,180,41,.3),rgba(240,180,41,.1)),#fbf4e8}
-#xh-nav.xh-ind button.on{background:transparent!important;box-shadow:none!important}#xh-nav button{z-index:1}
-@media (max-width:1100px){body.xh .phase .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media (max-width:860px){#xh-ind{display:none}#xh-nav.xh-ind button.on{background:linear-gradient(135deg,rgba(240,180,41,.22),rgba(240,180,41,.06)),#1b1610!important}
-
- body.xh>footer{margin:0 0 90px}body.xh #top-bar{padding-left:16px}body.xh #top-bar .brand{display:flex}body.xh main{padding:18px 14px 110px;margin:0}
- #xh-nav{left:10px;right:10px;top:auto;bottom:10px;width:auto;height:66px;flex-direction:row;padding:8px;gap:2px;overflow-x:auto;border-radius:20px}
- #xh-nav .cur-proj{display:none!important}#xh-nav .xh-logo,#xh-nav .xh-sep,#xh-nav .xh-sp,#xh-nav .cur-proj{display:block!important;margin:0 0 4px!important;padding:10px 12px!important;border-radius:16px!important;border:1px solid rgba(240,180,41,.3)!important;background:rgba(240,180,41,.06)!important;font-size:12px!important;line-height:1.5;color:var(--xh-dim)!important;max-width:none!important}#xh-nav .cur-proj[hidden]{display:none!important}#xh-nav .cur-proj .cp-click{display:block;cursor:pointer}#xh-nav .cur-proj .cp-click+span{display:inline}#xh-nav .cur-proj>span:not(.cp-click)+span:not(.cp-click)::before{content:' · '}#xh-nav .cur-proj .cp-click:last-child{margin-top:4px}#xh-nav .cur-proj .cp-k{display:block;font-size:9.5px!important}#xh-nav .cur-proj .cp-click:last-child .cp-k{display:inline;margin-right:4px}#xh-nav .cur-proj b{color:var(--xh-txt);font-size:13px}
-#xh-nav .xh-foot{display:none}
- #xh-nav button{flex:1 1 0;flex-direction:column;gap:3px;padding:6px 2px;font-size:9.5px;min-width:0;justify-content:center;text-align:center;border-radius:12px}#xh-nav button>span:last-child{display:none}#xh-nav button.on{width:auto;flex:2.4 1 0;flex-direction:row;gap:6px;font-size:12px}#xh-nav button.on>span:last-child{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xh-nav{background:rgba(16,14,12,.78)}body.xh.light-theme #xh-nav{background:rgba(255,255,255,.82)}#xh-nav button .i{width:28px;height:28px}
- body.xh #xs-gear{bottom:92px!important}body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{bottom:88px!important;left:12px!important}body.xh a.card .card-ver{display:none!important}
- .xh-panel{grid-template-columns:repeat(2,1fr);gap:10px}.xh-panel .xh-t{padding:14px;font-size:13px}.xh-panel .xh-t small{font-size:11.5px}.xh-h{font-size:22px}
- body.xh .phase .grid{grid-template-columns:repeat(2,1fr)!important}body.xh a.card{min-height:200px;padding:16px 12px 14px 16px!important}body.xh a.card .card-icon.xh-ico{width:120px!important;height:46px!important}
+@font-face{font-family:'Astoria';src:url(fonts/astoria.woff) format('woff');font-display:swap}
+/* bandeau du haut : la recherche et « Démarrer » ne flottent plus sur le contenu */
+body.xh::before{content:"";position:fixed;top:0;left:var(--xh-w);right:0;height:56px;background:var(--xh-bg);border-bottom:1px solid var(--xh-line);z-index:15}
+body.xh main{max-width:none!important;width:auto!important;box-sizing:border-box;padding:88px 32px 48px!important;margin:0 0 0 var(--xh-w)!important}
+body.xh main>*{max-width:1200px;margin-inline:auto!important}
+body.xh>footer{margin-left:var(--xh-w);padding:16px 32px;background:transparent!important;border-top:1px solid var(--xh-line)!important}
+/* une rubrique à la fois : chaque entrée du menu est une vraie page */
+body.xh main>[data-xh]:not(.xh-on){display:none!important}
+/* colonne de gauche */
+#xh-nav{position:fixed;left:0;top:0;bottom:0;width:var(--xh-w,208px);box-sizing:border-box;z-index:20;display:flex;flex-direction:column;gap:2px;padding:12px;background:var(--xh-bg);border-right:1px solid var(--xh-line)}
+html.xtab-in #xh-nav .xh-logo{display:none}#xh-nav .xh-logo{display:flex;align-items:center;padding:4px 8px 20px}#xh-nav .xh-logo img{height:52px;width:auto;max-width:150px}
+#xh-nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;cursor:pointer;color:var(--xh-mut);font:500 14px/1 Inter,"Segoe UI",system-ui,sans-serif;transition:background-color .12s,color .12s}
+#xh-nav button .i{width:20px;height:20px;display:grid;place-items:center;font-size:16px;flex:none}#xh-nav button .i svg{width:18px;height:18px}
+#xh-nav button .n{margin-left:auto;color:var(--xh-dim);font-size:12px;font-variant-numeric:tabular-nums}
+#xh-nav button:hover{color:var(--xh-txt);background:var(--xh-glass)}
+#xh-nav button.on{color:var(--xh-txt);background:var(--xh-glass2)}#xh-nav button.on .i{color:var(--xh-acc)}
+#xh-nav button:focus-visible{outline:2px solid var(--xh-acc);outline-offset:-2px}
+#xh-nav .xh-sep{height:1px;background:var(--xh-line);margin:8px 0}#xh-nav .xh-sp{flex:1}
+#xh-ind,#xh-nav .xh-foot{display:none}
+#xh-nav .cur-proj{display:block!important;margin:0 0 8px!important;padding:10px 12px!important;border-radius:8px!important;border:1px solid var(--xh-line)!important;background:var(--xh-glass)!important;font-size:12px!important;line-height:1.5;color:var(--xh-dim)!important;max-width:none!important}#xh-nav .cur-proj[hidden]{display:none!important}#xh-nav .cur-proj .cp-click{display:block;cursor:pointer}#xh-nav .cur-proj .cp-click+span{display:inline}#xh-nav .cur-proj>span:not(.cp-click)+span:not(.cp-click)::before{content:' · '}#xh-nav .cur-proj .cp-click:last-child{margin-top:4px}#xh-nav .cur-proj .cp-k{display:block;font-size:11px!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--xh-dim)!important}#xh-nav .cur-proj .cp-click:last-child .cp-k{display:inline;margin-right:4px}#xh-nav .cur-proj b{color:var(--xh-txt);font-size:13px;font-weight:600}
+/* titres de page */
+body.xh .intro,body.xh #ui-subtitle,body.xh #ui-title .hero-logo{display:none!important}
+body.xh .title-row{display:block;margin:0 auto 24px!important;padding:0!important;min-height:0}body.xh .title-row #ui-title{display:none}body.xh #ui-proj{display:none!important}
+#xh-head h1,body.xh .xh-h,body.xh .phase-name{font:600 24px/32px Inter,"Segoe UI",system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--xh-txt)!important;margin:0;text-shadow:none!important}
+#xh-head p,body.xh .xh-sub,body.xh .phase-hint{font:400 14px/20px Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-dim);margin:4px 0 0}
+body.xh .phase-head{display:block;border:0!important;margin:0 0 24px!important;padding:0!important}body.xh .phase-head .phase-num,body.xh .phase-head::after{display:none!important}body.xh .phase-hint{display:block}
+body.xh section.phase,body.xh #xh-set,body.xh #xh-team{margin-top:0;margin-bottom:0}body.xh .xh-sub{margin-bottom:24px}
+/* cartes d'outils */
+body.xh .phase .grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+body.xh a.card,body.xh a.card.final{position:relative;display:flex!important;flex-direction:column;gap:0;min-height:0;padding:16px 20px 14px!important;border-radius:12px!important;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important;overflow:hidden;transition:background-color .12s,border-color .12s!important}
+body.xh a.card.wide{grid-column:auto}
+body.xh a.card::before,body.xh a.card::after,body.xh a.card .card-big,body.xh a.card .xh-logo-t,body.xh a.card .card-ver,body.xh a.card .kbd,body.xh a.card .open,body.xh a.card .final-tag{display:none!important}
+body.xh a.card:hover{transform:none;background:var(--xh-glass2)!important;border-color:color-mix(in srgb,var(--xh-txt) 18%,transparent)!important}
+body.xh a.card:focus-visible{outline:2px solid var(--xh-acc);outline-offset:2px}
+body.xh .phase a.card[href^="importo"],body.xh .phase a.card[href^="catalogue"]{display:none!important}
+body.xh .phase:not(#xpin) a.card .card-top{display:block}
+body.xh .phase:not(#xpin) a.card .card-icon.xh-ico{width:100%!important;height:48px!important;margin:0 0 12px -4px;padding:0;border:0;border-radius:0!important;box-shadow:none!important;font-size:0!important;background-color:transparent!important;background-repeat:no-repeat!important;background-position:left center!important;background-size:contain!important}
+body.xh a.card.xh-haslogo .card-name{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.xh .phase:not(#xpin) a.card .card-role{font:600 14px/20px Inter,"Segoe UI",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--xh-txt);margin:0}
+body.xh a.card .card-desc,body.xh a.card.final .card-desc{font-size:13px!important;line-height:20px!important;color:var(--xh-mut)!important;margin:4px 0 0!important;max-width:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+body.xh a.card .chips{display:none!important}
+body.xh a.card .card-foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--xh-dim)}
+body.xh a.card .xh-cat{order:-1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}body.xh a.card .xh-cat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc)}
+body.xh a.card .xh-live{font-size:12px;color:var(--xh-dim);white-space:nowrap}body.xh a.card .xh-live i.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4caf50;margin-right:6px}body.xh a.card .xh-live .xemo{display:none}
+/* lignes simples : mode tournage, pause, aide aux épingles */
+body.xh a.break{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 20px;border-radius:12px;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important}body.xh a.break:hover{background:var(--xh-glass2)!important}body.xh .break-icon{font-size:18px;color:var(--xh-mut)}body.xh .break-txt{font-size:13px;line-height:20px;color:var(--xh-mut)}body.xh .break-txt b{letter-spacing:0;font-weight:600;font-size:14px;margin-right:8px;color:var(--xh-txt)}body.xh .break-timer{display:none}
+.xh-empty{padding:0;border:0;color:var(--xh-dim);font-size:13px;line-height:20px;margin:24px 0 0}.xh-empty b{font-weight:500;color:var(--xh-mut)}
+/* accueil sans projet */
+#xh-start{margin:0 auto 32px!important}
+#xh-start .xs-act{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px}
+#xh-start .xs-act button{all:unset;box-sizing:border-box;cursor:pointer;height:40px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font:500 14px/1 Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-txt);background:var(--xh-glass);border:1px solid var(--xh-line);transition:background-color .12s}
+#xh-start .xs-act button:hover{background:var(--xh-glass2)}#xh-start .xs-act button.pri{background:var(--xh-acc);border-color:var(--xh-acc);color:var(--xh-on);font-weight:600}#xh-start .xs-act button.pri:hover{background:var(--xh-acc2)}
+#xh-start .xs-act button:focus-visible,#xh-start .xs-row:focus-visible,.xh-panel .xh-t:focus-visible{outline:2px solid var(--xh-acc);outline-offset:2px}
+#xh-start .xs-list{border:1px solid var(--xh-line);border-radius:12px;background:var(--xh-glass);overflow:hidden}
+#xh-start .xs-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:20px 120px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 20px;font:400 14px/20px Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-mut);transition:background-color .12s}
+#xh-start .xs-row+.xs-row{border-top:1px solid var(--xh-line)}#xh-start .xs-row:hover{background:var(--xh-glass2)}#xh-start .xs-row b{font-weight:600;color:var(--xh-txt)}#xh-start .xs-row .i{color:var(--xh-dim);display:grid;place-items:center}#xh-start .xs-row .i svg{width:18px;height:18px}#xh-start .xs-row span:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xh-start .xs-row small{font-size:12px;color:var(--xh-dim);font-variant-numeric:tabular-nums}
+html.xh-noproj #xd-dash{display:none!important}
+/* widgets : ceux qui n'ont rien à dire se cachent, sauf pendant le réglage */
+body.xh #xd-dash{max-width:1200px!important;margin:0 auto!important}
+body.xh #xd-dash .xd-hd{margin:0 0 12px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--xh-dim)}body.xh #xd-dash .xd-hd b{font-weight:500}body.xh #xd-dash #xd-plus{border-radius:8px;border-color:var(--xh-line);background:var(--xh-glass);color:var(--xh-mut);box-shadow:none}
+body.xh #xd-dash .xd-g{gap:12px!important}
+body.xh #xd-dash .xd-c{background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;border-radius:12px;box-shadow:none!important;padding:16px 20px!important}
+body.xh #xd-dash .xd-c h4{font-size:13px!important;font-weight:500!important;color:var(--xh-dim)!important;opacity:1;margin-bottom:8px!important}
+html:not(:has(#xd-gal)) body.xh #xd-dash .xd-c:has(>h4+.xd-e):not(:has(>.xd-e~:not(.xd-rs):not(.xd-gear):not(:empty))){display:none!important}
+body.xh #xd-dash .xd-g{align-items:stretch!important}body.xh{--accent-text:var(--xh-acc)}
+body.xh #xd-dash .xd-proj{border-color:var(--xh-line)!important}body.xh #xd-dash .xd-t{font-size:16px;line-height:24px;font-weight:600;color:var(--xh-txt)}body.xh #xd-dash .xd-cd b{font-size:28px;line-height:36px;font-weight:600;color:var(--xh-txt);font-variant-numeric:tabular-nums}
+body.xh #xd-dash .xd-l{color:var(--xh-mut);font-weight:500}body.xh #xd-dash .xd-l:hover{color:var(--xh-txt)}
+body.xh #xd-dash .xd-tools a{border-color:var(--xh-line);border-radius:8px;background:none}body.xh #xd-dash .xd-tools a:hover{border-color:var(--xh-line);background:var(--xh-glass2)}body.xh #xd-dash .xd-r:hover{background:var(--xh-glass2)}
+/* listes : une ligne par point, le rouge seulement sur ce qui date */
+body.xh #xd-dash .xck-n{display:block;color:var(--xh-txt)!important;font-size:13px;line-height:20px;padding:4px 0}body.xh #xd-dash .xck-n .xemo{display:none}body.xh #xd-dash .xck-n small{white-space:nowrap;font-size:12px;color:var(--xh-dim)}body.xh #xd-dash .xck-n.ko small{color:#ef9a9a}body.xh.light-theme #xd-dash .xck-n.ko small{color:#b3261e}
+body.xh #xd-dash [data-card=need] .xd-r{flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px;line-height:20px}body.xh #xd-dash [data-card=need] .xd-ic,body.xh #xd-dash [data-card=need] .xemo{display:none}body.xh #xd-dash [data-card=need] small{font-size:12px;color:var(--xh-dim)!important}
+body.xh #xd-dash [data-card=dead] .xd-r{padding:4px 0;font-size:13px;line-height:20px}
+html.xtab-in #xh-nav .cur-proj{display:none!important}
+body.xh #xpin,body.xh #xh-pinhint{margin-top:24px!important}
+/* réglages et projet : lignes, pas de grandes tuiles */
+.xh-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;row-gap:8px}
+.xh-panel .xh-t{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 16px;align-items:start;padding:14px 20px;border-radius:12px;background:var(--xh-glass);border:1px solid var(--xh-line);color:var(--xh-txt);font:400 13px/20px Inter,"Segoe UI",system-ui,sans-serif;transition:background-color .12s}
+.xh-panel .xh-t:hover{background:var(--xh-glass2)}
+.xh-panel .xh-t .i{grid-row:1/4;width:20px;height:20px;display:grid;place-items:center;color:var(--xh-mut);font-size:16px}.xh-panel .xh-t .i svg{width:18px;height:18px}.xh-panel .xh-t b{font-size:14px;font-weight:600}.xh-panel .xh-t small,.xh-panel .xh-t em{grid-column:2;font-size:13px;color:var(--xh-dim)}
+/* volet « Démarrer » : surface pleine, ombre seulement quand il est ouvert */
+body.xh #xst{background:var(--xh-glass);border:0;border-left:1px solid var(--xh-line);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}body.xh #xst.on{box-shadow:0 0 48px rgba(0,0,0,.35)}
+body.xh .xrg-open{display:none!important}/* Réglages est déjà une page */
+body.xh #xst{padding:12px 16px}body.xh #xst .xst-h{padding:0 0 12px;border-color:var(--xh-line)}body.xh #xst .xst-h b{font:600 16px/24px Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+body.xh #xst nav{gap:4px!important;padding:8px 0}body.xh #xst nav .ind{display:none}body.xh #xst nav button{border-radius:8px;padding:8px 4px!important;font:500 12px/16px Inter,"Segoe UI",system-ui,sans-serif!important;color:var(--xh-dim)}body.xh #xst nav button:hover{color:var(--xh-txt)}body.xh #xst nav button.on{background:var(--xh-glass2);color:var(--xh-txt)}
+body.xh #xst .r,body.xh #xst .ql a{border-radius:8px;background:none;border-color:var(--xh-line)}body.xh #xst a.r:hover,body.xh #xst .ql a:hover{border-color:var(--xh-line);background:var(--xh-glass2)}body.xh #xst h4{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500}
+body.xh #xst .xst-c button:not(nav button){border-radius:8px!important;background:var(--xh-glass2)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important}
+/* boutons du haut */
+body.xh #xh-find{position:fixed!important;top:10px!important;left:calc(var(--xh-w) + 32px)!important;width:280px!important;height:36px!important;border-radius:8px!important;background:var(--xh-glass)!important;border:1px solid var(--xh-line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--xh-dim)}
+body.xh #xst-b{top:10px;right:32px;height:36px;box-sizing:border-box;padding:0 14px;border-radius:8px;font:500 14px/1 Inter,"Segoe UI",system-ui,sans-serif;background:var(--xh-glass);border:1px solid var(--xh-line);color:var(--xh-txt);box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}body.xh #xst-b{background:var(--xh-glass)!important;border-color:var(--xh-line)!important}body.xh #xst-b:hover{background:var(--xh-glass2)!important;border-color:var(--xh-line)}
+body.xh #xs-gear,body.xh #xbug-btn{display:none!important}/* dans le menu : Réglages et Signaler un bug */
+body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 24px)}
+@media (max-width:1180px){body.xh .phase .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:860px){
+ body.xh{--xh-w:0px}body.xh::before{display:none}
+ body.xh>footer{margin:0 0 90px}body.xh #top-bar{padding-left:16px}body.xh #top-bar .brand{display:flex}body.xh main{padding:64px 16px 110px!important}
+ #xh-nav{left:0;right:0;top:auto;bottom:0;width:auto;height:64px;flex-direction:row;padding:6px 8px;gap:2px;overflow-x:auto;border-right:0;border-top:1px solid var(--xh-line)}
+ #xh-nav .cur-proj,#xh-nav .xh-logo,#xh-nav .xh-sep,#xh-nav .xh-sp,#xh-nav .n,#xh-nav .xh-help{display:none!important}
+ #xh-nav button{flex:1 1 0;height:52px;flex-direction:column;justify-content:center;gap:4px;padding:0 2px;font-size:11px;min-width:48px;text-align:center}
+ body.xh #xh-find{left:16px!important;width:calc(100% - 150px)!important}body.xh #xst-b{right:16px}
+ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{bottom:72px!important;left:12px!important}
+ body.xh .phase .grid,.xh-panel{grid-template-columns:minmax(0,1fr)!important}
+ #xh-start .xs-row{grid-template-columns:20px minmax(0,1fr) auto}#xh-start .xs-row span:nth-child(3){grid-column:2/4;grid-row:2;white-space:normal}
 }
-@media print{#xh-nav{display:none}body.xh main{padding:0}}`;
+@media print{#xh-nav{display:none}body.xh main{padding:0!important;margin:0!important}}`;
     const CAT = { art: ['🎨 Artistique', '#ba68c8', 'moodo storyboardo decoup scripto casto'], prod: ['📋 Production', '#ffb74d', 'planno calendrier callsheeto transporto deviso ressourco controle importo dossier repero'], mono: ['🎥 Monocam', '#4fc3f7', 'cadro'], multi: ['📡 Multicam & direct', '#ef5350', 'syno plano conduco graphico melango runo'], tech: ['🔧 Technique', '#81c784', 'sono lumo matos catalogue packingo'], post: ['✂️ Montage & post', '#9575cd', 'posto soustitro backupo encodo'] };
     const catOf = app => Object.keys(CAT).find(k => CAT[k][2].split(' ').indexOf(app) > -1);
     function appOf(a) { return ((a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() || '').replace(/\.html$/, ''); }
     function tag() {
         const main = document.querySelector('main'); if (!main) return;
-        [...main.children].forEach(e => { if (!e.dataset.xh && !e.matches('section.phase:not(#xpin), .intro')) e.dataset.xh = 'dash'; });
+        [...main.children].forEach(e => { if (!e.dataset.xh && !e.matches('section.phase:not(#xpin), .intro')) e.dataset.xh = e.matches('a.break[href^="jour"]') ? (TABS.find(t => t[2] === 'Tourner') || ['dash'])[0] : 'dash'; });
         document.querySelectorAll('main section.phase:not(#xpin)').forEach((s, i) => { if (!s.dataset.xh) s.dataset.xh = 'p' + i; });
-        document.querySelectorAll('main a.card:not(.xh-done)').forEach(a => { a.classList.add('xh-done'); const app = appOf(a); if (!app) return; const ck = catOf(app); if (ck) { a.style.setProperty('--cc', CAT[ck][1]); let ch = a.querySelector('.chips'); if (!ch) { ch = document.createElement('div'); ch.className = 'chips'; (a.querySelector('.card-foot') || a).before(ch); } const t = document.createElement('span'); t.className = 'chip xh-cat'; t.textContent = CAT[ck][0]; ch.prepend(t); } const im = new Image(); im.onload = () => { if (a.querySelector('.xh-logo-t')) return; const ic = a.querySelector('.card-icon'); if (ic) { ic.classList.add('xh-ico'); ic.style.backgroundImage = 'url(logos/' + app + '.png?v=3)'; } const d = document.createElement('div'); d.className = 'xh-logo-t'; d.style.backgroundImage = 'url(logos/' + app + '.png?v=3)'; const top = a.querySelector('.card-top'); (top ? top.parentNode : a).insertBefore(d, top ? top.nextSibling : a.firstChild); a.classList.add('xh-haslogo'); }; im.src = 'logos/' + app + '.png?v=3'; });
-        if (!document.getElementById('xpin') && !document.getElementById('xh-pinhint')) { const h = document.createElement('div'); h.id = 'xh-pinhint'; h.className = 'xh-empty'; h.dataset.xh = 'dash'; h.innerHTML = '📌 <b>Vos outils en raccourci</b> — faites un clic droit (ou un appui long) sur une tuile d\'outil pour l\'épingler ici.'; const d = document.getElementById('xd-dash') || document.getElementById('cur-proj'); if (d) d.after(h); else main.appendChild(h); }
+        document.querySelectorAll('main a.card:not(.xh-done)').forEach(a => { a.classList.add('xh-done'); const app = appOf(a); if (!app) return; const ck = catOf(app); if (ck) { a.style.setProperty('--cc', CAT[ck][1]); let ch = a.querySelector('.chips'); if (!ch) { ch = document.createElement('div'); ch.className = 'chips'; (a.querySelector('.card-foot') || a).before(ch); } const t = document.createElement('span'); t.className = 'xh-cat'; t.textContent = CAT[ck][0].replace(/^\S+\s/, ''); void ch; (a.querySelector('.card-foot') || a).prepend(t); } const im = new Image(); im.onload = () => { if (a.querySelector('.xh-logo-t')) return; const ic = a.querySelector('.card-icon'); if (ic) { ic.classList.add('xh-ico'); ic.style.backgroundImage = 'url(logos/' + app + '.png?v=3)'; } const d = document.createElement('div'); d.className = 'xh-logo-t'; d.style.backgroundImage = 'url(logos/' + app + '.png?v=3)'; const top = a.querySelector('.card-top'); (top ? top.parentNode : a).insertBefore(d, top ? top.nextSibling : a.firstChild); a.classList.add('xh-haslogo'); }; im.src = 'logos/' + app + '.png?v=3'; });
+        if (!document.getElementById('xpin') && !document.getElementById('xh-pinhint')) { const h = document.createElement('div'); h.id = 'xh-pinhint'; h.className = 'xh-empty'; h.dataset.xh = 'dash'; h.innerHTML = 'Clic droit (ou appui long) sur un outil pour l\'épingler ici'; const d = document.getElementById('xd-dash') || document.getElementById('cur-proj'); if (d) d.after(h); else main.appendChild(h); }
         const ph = document.getElementById('xh-pinhint'); if (ph && document.getElementById('xpin')) ph.remove();
-        document.querySelectorAll('main .phase-name, main .xh-h').forEach(e => { if (e.dataset.na) return; e.dataset.na = 1; e.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }); });
+        document.querySelectorAll('main .phase-name, main .xh-h').forEach(e => { if (e.dataset.na) return; e.dataset.na = 1; if (e.tagName !== 'H2') { e.setAttribute('role', 'heading'); e.setAttribute('aria-level', '1'); } });
         live();
         show(cur, true);
     }
@@ -2114,7 +2174,7 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:232px}
     function live() {
         const R = J('xiii.recent') || {}, enc = J('xiii.encodo.job'), ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : m < 10080 ? 'il y a ' + Math.round(m / 1440) + ' j' : ''; };
         document.querySelectorAll('main a.card').forEach(a => { const app = appOf(a), f = a.querySelector('.card-foot'); if (!f) return; let b = f.querySelector('.xh-live'); if (!b) { b = document.createElement('span'); b.className = 'xh-live'; f.prepend(b); }
-            let t = ''; if (app === 'encodo' && enc && enc.run && Date.now() - enc.at < 15000) t = '<i class="on"></i>conversion ' + Math.round((enc.cur && enc.cur.pct) || 0) + ' %'; else if (R[app] && ago(R[app])) t = '🕘 ' + ago(R[app]); b.innerHTML = t; });
+            let t = ''; if (app === 'encodo' && enc && enc.run && Date.now() - enc.at < 15000) t = '<i class="on"></i>conversion ' + Math.round((enc.cur && enc.cur.pct) || 0) + ' %'; else if (R[app] && ago(R[app])) t = 'Ouvert ' + ago(R[app]); b.innerHTML = t; });
     }
     function panels() {
         const main = document.querySelector('main');
@@ -2129,7 +2189,8 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:232px}
             T('🛟', 'Sauvegardes', 'Copie de chaque nuit, restauration en un clic', () => location.href = 'drive.html#bk'),
             T('🤖', 'Intelligence artificielle', typeof XAI !== 'undefined' && XAI.configured() ? '✅ ' + XAI.label() : 'Connecter Claude, Gemini ou ChatGPT', () => typeof XAI !== 'undefined' && XAI.openSettings()),
             T('🔗', 'Automatisations', 'IFTTT : fin d\'émission, rushes, convocations', () => typeof XIFTTT !== 'undefined' && XIFTTT.panel()),
-            T('🌓', 'Thème', 'Clair / sombre', () => typeof toggleTheme === 'function' && toggleTheme()),
+            T('🎛️', 'Affichage', 'Thème, taille du texte, animations, accueil sur mesure', () => { const g = document.getElementById('xs-gear'); if (g) g.click(); }),
+            T('🌓', 'Thème', 'Passer du clair au sombre', () => typeof toggleTheme === 'function' && toggleTheme()),
             T('📲', 'Installer la suite', 'Application sur l\'ordinateur ou le téléphone', () => typeof XPWA !== 'undefined' ? XPWA.panel() : document.getElementById('xs-gear').click())];
         const teamTiles = [T('🎬', 'Projet XIII', 'Fiche du projet : nom, dates, lieux, équipe clé, réglages', () => typeof XPROJET !== 'undefined' && XPROJET.open()),
             T('☁️', 'Drive', 'Données partagées avec l\'équipe, sauvegardes, liens', () => location.href = 'drive.html'),
@@ -2139,37 +2200,47 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:232px}
             T('📣', 'Annonces', 'Messages à toute l\'équipe, demandes, chat', () => location.href = 'annonces.html'),
             T('✅', 'Arrivées du jour', 'Pointage QR et « Je suis arrivé »', () => location.href = 'jour.html')];
         const mk = (id, h, sub, tiles) => { let s = document.getElementById(id); if (s) s.remove(); s = document.createElement('section'); s.id = id; s.dataset.xh = id; s.innerHTML = '<h2 class="xh-h">' + h + '</h2><p class="xh-sub">' + sub + '</p><div class="xh-panel">' + tiles.map((t, k) => '<button class="xh-t" data-k="' + k + '"><span class="i">' + t.i + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.s) + '</small>' + (t.w ? '<em style="display:block;font-style:normal;font-size:11.5px;line-height:1.35;color:#ef9a9a" title="' + esc(t.wt || t.w) + '">' + esc(t.w) + '</em>' : '') + '</button>').join('') + '</div>'; main.appendChild(s); s.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { try { tiles[+b.dataset.k].fn(); } catch (e) { } }); };
-        mk('xh-set', 'Reglages du projet', 'Tout ce qui concerne le projet en cours, au même endroit.', setTiles);
-        if (!member()) mk('xh-team', 'Projet XIII', 'Le projet, son Drive et son équipe — réservé au Master.', teamTiles);
+        mk('xh-set', 'Réglages', 'Le projet en cours, les connexions et l\'affichage', setTiles);
+        if (!member()) mk('xh-team', 'Projet XIII', 'La fiche, le Drive et l\'équipe · visible par le Master seulement', teamTiles);
     }
     function nav() {
         const phases = [...document.querySelectorAll('main section.phase:not(#xpin)')].map((s, i) => { const n = (s.querySelector('.phase-name') || {}).textContent || ('Outils ' + (i + 1)); return ['p' + i, ICO[n.trim()] || '🧰', n.trim()]; });
-        TABS = [['dash', '📊', 'Dashboard']].concat(phases, [['xh-set', '⚙️', 'Réglages']], member() ? [] : [['xh-team', '🎬', 'Projet XIII']]);
+        TABS = [['dash', '🏠', 'Accueil']].concat(phases, [['xh-set', '⚙️', 'Réglages']], member() ? [] : [['xh-team', '🎬', 'Projet XIII']]);
         let n = document.getElementById('xh-nav'); const box = document.getElementById('cur-proj'); if (n) { if (box) document.querySelector('main').prepend(box); n.remove(); } n = document.createElement('nav'); n.id = 'xh-nav'; n.setAttribute('aria-label', 'Sections de l\'accueil');
-        n.innerHTML = '<div class="xh-logo"><img src="logos/index.png" alt="Suite XIII" onerror="this.src=\'xiii-logo-suite.png\'"></div>' + TABS.map((t, i) => (i === TABS.length - (member() ? 1 : 2) ? '<div class="xh-sp"></div><div class="xh-sep"></div>' : '') + '<button data-t="' + t[0] + '"><span class="i">' + t[1] + '</span><span>' + esc(t[2]) + '</span></button>').join('') + '<div class="xh-foot">SUITE XIII</div>';
-        document.body.appendChild(n); const sp = n.querySelector('.xh-sp'); if (box && sp) sp.after(box); n.querySelectorAll('[data-t]').forEach(b => b.onclick = () => show(b.dataset.t));
+        n.innerHTML = '<div class="xh-logo"><img src="logos/index.png" alt="Suite XIII" onerror="this.src=\'xiii-logo-suite.png\'"></div>' + TABS.map((t, i) => (i === TABS.length - (member() ? 1 : 2) ? '<div class="xh-sp"></div><div class="xh-sep"></div>' : '') + '<button data-t="' + t[0] + '"><span class="i">' + t[1] + '</span><span>' + esc(t[2]) + '</span>' + (/^p\d/.test(t[0]) ? '<span class="n">' + document.querySelectorAll('main section[data-xh="' + t[0] + '"] a.card:not([data-merged]):not([href^="importo"]):not([href^="catalogue"])').length + '</span>' : '') + '</button>').join('') + '<button class="xh-help"><span class="i">🐞</span><span>Signaler un bug</span></button>';
+        document.body.appendChild(n); const sp = n.querySelector('.xh-sp'); if (box && sp) sp.after(box); n.querySelectorAll('[data-t]').forEach(b => b.onclick = () => show(b.dataset.t)); n.querySelector('.xh-help').onclick = () => { const b = document.getElementById('xbug-btn'); if (b) b.click(); else location.href = 'bug.html'; };
     }
     function show(t, quiet) {
         if (!TABS.some(x => x[0] === t)) t = 'dash'; cur = t; try { localStorage.setItem(KT, t); } catch (e) { }
         document.querySelectorAll('[data-xh]').forEach(e => e.classList.toggle('xh-on', e.dataset.xh === t));
         document.querySelectorAll('#xh-nav [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-        const N = document.getElementById('xh-nav'), on = N && N.querySelector('button.on'); if (N && on) { let I = document.getElementById('xh-ind'); if (!I) { I = document.createElement('div'); I.id = 'xh-ind'; N.prepend(I); N.classList.add('xh-ind'); } if (on.offsetHeight) { I.style.top = on.offsetTop + 'px'; I.style.height = on.offsetHeight + 'px'; } else requestAnimationFrame(place); }
-        if (!quiet) { const el = t === 'dash' ? null : document.querySelector('[data-xh="' + t + '"]'); LOCK = 1; clearTimeout(IDLE); IDLE = setTimeout(() => { LOCK = 0; }, 1500); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        document.querySelectorAll('#xh-nav [data-t]').forEach(b => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+        if (!quiet) window.scrollTo(0, 0); // chaque rubrique est une page : on arrive en haut
     }
-    // 🧩 zone de widgets à hauteur figée (ne rétrécit plus) : les outils épinglés et la suite ne bougent pas quand un widget se recharge
-    function fixDash() { const d = document.getElementById('xd-dash'); if (!d) return; const h = d.scrollHeight, k = 'xiii.home.dh', prev = +(localStorage.getItem(k) || 0), cur = parseFloat(getComputedStyle(document.body).getPropertyValue('--xh-dh')) || 0, m = Math.max(h, cur, Math.min(prev, h + 400)); if (m > cur) document.body.style.setProperty('--xh-dh', m + 'px'); if (m > prev) try { localStorage.setItem(k, m); } catch (e) { } }
-    let LOCK = 0, IDLE = null;
-    function spy() {
-        if (LOCK) { clearTimeout(IDLE); IDLE = setTimeout(() => { LOCK = 0; }, 200); return; } const y = innerHeight * 0.3; let best = 'dash';
-        TABS.forEach(x => { if (x[0] === 'dash') return; const el = document.querySelector('[data-xh="' + x[0] + '"]'); if (el && el.getBoundingClientRect().top < y) best = x[0]; });
-        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) { const last = TABS[TABS.length - 1]; if (last) best = last[0]; }
-        if (best !== cur) show(best, true);
+    // en-tête de l'accueil : le projet en cours, ou de quoi commencer quand il n'y en a pas
+    const fiche = () => { const S = J('xiii.projets') || {}; return (S.list || []).find(x => x && x.id === S.active) || null; };
+    const used = () => Object.keys(J('xiii.recent') || {}).length > 0;
+    function head() {
+        const main = document.querySelector('main'), row = main && main.querySelector('.title-row'); if (!row) return;
+        const f = fiche(), d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        let h = document.getElementById('xh-head'); if (!h) { h = document.createElement('div'); h.id = 'xh-head'; row.prepend(h); }
+        const html = f ? '<h1>' + esc(f.title || 'Projet sans nom') + '</h1><p>' + esc(d.charAt(0).toUpperCase() + d.slice(1)) + '</p>' : '<h1>Aucun projet ouvert</h1><p>Créez la fiche une fois : chaque outil reprend le nom, les dates, les lieux et l\'équipe</p>';
+        if (h.dataset.h !== html) { h.innerHTML = html; h.dataset.h = html; }
+        document.documentElement.classList.toggle('xh-noproj', !f && !used());
+        let s = document.getElementById('xh-start'); if (f) { if (s) s.remove(); return; } if (s) return;
+        s = document.createElement('section'); s.id = 'xh-start'; s.dataset.xh = 'dash'; if (cur === 'dash') s.className = 'xh-on';
+        const rows = TABS.filter(t => /^p\d/.test(t[0])).map(t => { const c = [...document.querySelectorAll('main section[data-xh="' + t[0] + '"] a.card:not([data-merged]):not([href^="importo"]):not([href^="catalogue"])')]; return '<button class="xs-row" data-go="' + t[0] + '"><span class="i">' + t[1] + '</span><b>' + esc(t[2]) + '</b><span>' + esc(c.map(a => ((a.querySelector('.card-role') || {}).textContent || '').trim()).filter(Boolean).slice(0, 6).map((x, k) => k ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(', ')) + '</span><small>' + c.length + ' outil' + (c.length > 1 ? 's' : '') + '</small></button>'; }).join('');
+        s.innerHTML = '<div class="xs-act"><button class="pri" data-a="new">Créer un projet</button><button data-a="open">Ouvrir un fichier projet</button><button data-a="ex">Voir un exemple</button></div><div class="xs-list">' + rows + '</div>';
+        row.after(s);
+        s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+        s.querySelector('[data-a=new]').onclick = () => typeof XPROJET !== 'undefined' && XPROJET.open();
+        s.querySelector('[data-a=open]').onclick = () => typeof XPROJET !== 'undefined' && XPROJET.open('f');
+        s.querySelector('[data-a=ex]').onclick = () => { try { localStorage.setItem('xiii.want.ex.conduco', Date.now()); } catch (e) { } location.href = 'conduco.html#exemple'; };
     }
-    function place() { const N = document.getElementById('xh-nav'), on = N && N.querySelector('button.on'), I = document.getElementById('xh-ind'); if (on && I && on.offsetHeight) { I.style.top = on.offsetTop + 'px'; I.style.height = on.offsetHeight + 'px'; } }
     function init() {
         const s = document.createElement('style'); s.id = 'xh-css'; s.textContent = CSS; document.head.appendChild(s);
-        document.body.classList.add('xh'); nav(); panels(); cur = 'dash'; tag(); const go = (location.hash.match(/^#tab=([\w-]+)/) || [])[1]; if (go) setTimeout(() => show(go), 300);
-        addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true }); addEventListener('resize', place); setInterval(live, 30000); addEventListener('storage', e => { if (e.key === 'xiii.encodo.job') live(); }); setInterval(fixDash, 1000); if (window.ResizeObserver) { const ro = new ResizeObserver(fixDash); const w = () => { const d = document.getElementById('xd-dash'); if (d) ro.observe(d); else setTimeout(w, 500); }; w(); } addEventListener('load', place); [100, 400, 1200, 2500].forEach(ms => setTimeout(place, ms)); if (window.ResizeObserver) new ResizeObserver(place).observe(document.getElementById('xh-nav'));
+        document.body.classList.add('xh'); document.querySelectorAll('main section.phase:not(#xpin)').forEach((s, i) => { s.dataset.xh = 'p' + i; }); nav(); panels(); cur = 'dash'; tag(); const go = (location.hash.match(/^#tab=([\w-]+)/) || [])[1]; if (go) setTimeout(() => show(go), 300);
+        setInterval(live, 30000); head(); setInterval(head, 3000); addEventListener('storage', e => { if (e.key === 'xiii.projets') head(); }); addEventListener('storage', e => { if (e.key === 'xiii.encodo.job') live(); });
         let t = null; new MutationObserver(() => { clearTimeout(t); t = setTimeout(tag, 120); }).observe(document.querySelector('main'), { childList: true, subtree: false });
         addEventListener('storage', e => { if (e.key === 'xiii.drive') { nav(); panels(); tag(); } });
     }
@@ -2455,7 +2526,7 @@ const XSTART = (() => {
         if (document.getElementById('xst-b')) return;
         const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
         const b = document.createElement('button'); b.id = 'xst-b'; b.innerHTML = '⊞ Démarrer <i></i>'; b.title = 'Notifications, chat, lancement rapide, widgets'; b.onclick = () => toggle(); document.body.appendChild(b);
-        const p = document.createElement('aside'); p.id = 'xst'; p.innerHTML = '<div class="xst-h"><b>Demarrer</b><button class="xst-x" id="xst-close" title="Fermer">✕</button></div><nav><span class="ind"></span>' + TABS.map(t => '<button data-k="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav><div class="xst-c"></div>'; document.body.appendChild(p); { let y0 = null; p.addEventListener('touchstart', e => { const r = p.getBoundingClientRect(), y = e.touches[0].clientY; y0 = innerWidth <= 700 && y - r.top < 48 ? y : null; }, { passive: true }); p.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 60) toggle(false); y0 = null; }, { passive: true }); } const hold = document.createElement('div'); hold.id = 'xst-hold'; hold.style.display = 'none'; document.body.appendChild(hold); park();
+        const p = document.createElement('aside'); p.id = 'xst'; p.innerHTML = '<div class="xst-h"><b>Démarrer</b><button class="xst-x" id="xst-close" title="Fermer">✕</button></div><nav><span class="ind"></span>' + TABS.map(t => '<button data-k="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav><div class="xst-c"></div>'; document.body.appendChild(p); { let y0 = null; p.addEventListener('touchstart', e => { const r = p.getBoundingClientRect(), y = e.touches[0].clientY; y0 = innerWidth <= 700 && y - r.top < 48 ? y : null; }, { passive: true }); p.addEventListener('touchend', e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 60) toggle(false); y0 = null; }, { passive: true }); } const hold = document.createElement('div'); hold.id = 'xst-hold'; hold.style.display = 'none'; document.body.appendChild(hold); park();
         p.querySelector('#xst-close').onclick = () => toggle(false); p.querySelectorAll('nav button').forEach(x => x.onclick = () => show(x.dataset.k));
         addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('on')) toggle(false); });
         document.addEventListener('pointerdown', e => { if (p.classList.contains('on') && !p.contains(e.target) && e.target !== b && !b.contains(e.target)) toggle(false); });
@@ -2491,7 +2562,7 @@ const XADAPT = (() => {
     const openT = (u, bg) => { if (typeof xiiiOpenTab === 'function' && window.parent !== window) xiiiOpenTab(u, bg); else location.href = u; };
     function draw() {
         const ph = phase(), R = (REC[ph.k] || []);
-        document.querySelectorAll('a.card').forEach(c => { const a = (c.getAttribute('href') || '').replace(/\.html.*$/, ''), on = R.indexOf(a) > -1; c.classList.toggle('xad-rec', on); c.style.order = on ? String(-20 + R.indexOf(a)) : ''; c.title = on ? (c.title.replace(/ ★.*$/, '') + ' ★ conseillé en ' + LAB[ph.k][1].toLowerCase()) : c.title.replace(/ ★.*$/, ''); });
+        document.querySelectorAll('a.card').forEach(c => { const a = (c.getAttribute('href') || '').replace(/\.html.*$/, ''), on = R.indexOf(a) > -1; c.classList.toggle('xad-rec', on); c.style.order = ''; /* les cartes gardent toujours la même place ; les conseils sont dans « À faire maintenant » */ c.title = on ? (c.title.replace(/ ★.*$/, '') + ' ★ conseillé en ' + LAB[ph.k][1].toLowerCase()) : c.title.replace(/ ★.*$/, ''); });
         const anchor = document.getElementById('xd-dash') || document.getElementById('xpin'); if (!anchor) return;
         let box = document.getElementById('xad'); if (!box) { box = document.createElement('div'); box.id = 'xad'; } if (box.nextSibling !== anchor) anchor.parentNode.insertBefore(box, anchor);
         const RS = J('xiii.resume', []).filter(x => x && x.app && document.querySelector('a.card[href^="' + x.app + '.html"]')).slice(0, 5);
@@ -2499,16 +2570,14 @@ const XADAPT = (() => {
         const F = ph.f || {}, cv = F.coverB || F.cover || (typeof F.logo === 'string' && /^data:image\//.test(F.logo) ? F.logo : ''), fd = x => x ? new Date(x + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
         const cov = cv && F.title ? '<div class="xad-cov' + (F.coverB ? '' : ' blur') + '"><i style="background-image:url(\'' + cv + '\')"></i>' + (F.logo ? '<img src="' + esc(F.logo) + '" alt="">' : '') + '<div><b>' + esc(String(F.title).normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + '</b><small>' + esc([F.production, F.client, F.debut ? fd(F.debut) + (F.fin && F.fin !== F.debut ? ' → ' + fd(F.fin) : '') : ''].filter(Boolean).join(' · ')) + '</small></div></div>' : '';
         const h = cov + (RS.length ? '<div class="xad-c"><h4>↻ Reprendre là où j\'en étais' + (RS.length > 1 ? '<a data-all>Tout rouvrir</a>' : '') + '</h4><div class="xad-l">' + RS.map(x => tile(x.app, ago(x.at), x.url)).join('') + '</div></div>' : '') +
-            (ph.k !== 'none' ? '<div class="xad-c"><h4>' + LAB[ph.k][0] + ' Phase : ' + LAB[ph.k][1] + ' <small>' + esc(ph.txt || '') + '</small></h4><div class="xad-l">' + R.filter(a => document.querySelector('a.card[href^="' + a + '.html"]')).slice(0, 7).map(a => tile(a)).join('') + '</div></div>' : '');
+            (ph.k !== 'none' ? '<div class="xad-c"><h4>' + LAB[ph.k][1] + ' <small>' + esc(ph.txt || '') + '</small></h4><div class="xad-l">' + R.filter(a => document.querySelector('a.card[href^="' + a + '.html"]')).slice(0, 7).map(a => tile(a)).join('') + '</div></div>' : '');
         if (box.dataset.h === h) return; box.dataset.h = h; box.innerHTML = h; box.style.display = h ? '' : 'none';
         box.querySelectorAll('[data-u]').forEach(b => b.onclick = e => openT(b.dataset.u, e.ctrlKey || e.metaKey));
         const all = box.querySelector('[data-all]'); if (all) all.onclick = () => RS.slice().reverse().forEach((x, i) => openT(x.url, i < RS.length - 1));
     }
-    const CSS = '#xad .xad-cov{grid-column:1/-1;position:relative;overflow:hidden;min-height:150px;border-radius:24px;display:flex;align-items:flex-end;gap:18px;padding:22px 26px;border:1px solid rgba(240,180,41,.3);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 40px rgba(240,180,41,.10);color:#fff;background:#16120e}#xad .xad-cov i{position:absolute;inset:0;background-size:cover;background-position:center}#xad .xad-cov.blur i{inset:-30px;filter:blur(22px) saturate(1.3) brightness(.55)}#xad .xad-cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,8,6,.55)),radial-gradient(80% 120% at 0% 100%,rgba(240,180,41,.22),transparent 60%);pointer-events:none}#xad .xad-cov img{position:relative;z-index:1;max-height:64px;max-width:160px;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}#xad .xad-cov div{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}#xad .xad-cov b{font:400 44px/1.05 Astoria,"Archivo",serif;color:#ffcf5c;text-shadow:0 0 20px rgba(240,180,41,.45)}#xad .xad-cov small{font-size:13px;opacity:.85}@media(max-width:700px){#xad .xad-cov b{font-size:30px}#xad .xad-cov{min-height:110px;padding:16px}}' + '#xad .xad-c{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.01))!important}#xad .xad-l button{all:unset!important;cursor:pointer!important;display:flex!important;align-items:center!important;gap:8px!important;padding:6px 14px 6px 8px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.04)!important;font:12px "Segoe UI",system-ui,sans-serif!important;color:inherit!important;box-shadow:none!important;min-height:0!important}#xad .xad-l button:hover{border-color:rgba(240,180,41,.6)!important;box-shadow:0 0 14px rgba(240,180,41,.2)!important}#xad .xad-l img{width:24px!important;height:24px!important;object-fit:contain}#xad{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:0 auto 18px;max-width:1200px}.xad-c{padding:12px 16px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);border-top-color:rgba(240,180,41,.35);box-shadow:0 0 26px rgba(240,180,41,.05)}' +
-        '.xad-c h4{margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:8px}.xad-c h4 small{text-transform:none;letter-spacing:0;opacity:.7;font-weight:400}.xad-c h4 a{margin-left:auto;cursor:pointer;text-transform:none;letter-spacing:0;color:#f0b429;font-weight:700}' +
-        '.xad-l{display:flex;flex-wrap:wrap;gap:8px}.xad-l button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:12px}.xad-l button:hover{border-color:rgba(240,180,41,.55);box-shadow:0 0 14px rgba(240,180,41,.18)}.xad-l img{width:22px;height:22px;object-fit:contain}.xad-l b{display:block;font-weight:700}.xad-l small{display:block;opacity:.6;font-size:10px}' +
-        'a.card.xad-rec{box-shadow:0 0 0 1px rgba(240,180,41,.45),0 0 22px rgba(240,180,41,.14)!important}a.card.xad-rec::after{content:"★";position:absolute;top:8px;right:10px;color:#f0b429;font-size:13px;text-shadow:0 0 8px rgba(240,180,41,.6)}a.card{position:relative}' +
-        ':root:not([data-theme=dark]) .xad-c{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.08)}';
+    const CSS = '#xad{display:grid;gap:12px;margin-bottom:24px!important}#xad .xad-cov{position:relative;overflow:hidden;min-height:144px;border-radius:12px;display:flex;align-items:flex-end;gap:16px;padding:20px;color:#fff;background:#141416}#xad .xad-cov i{position:absolute;inset:0;background-size:cover;background-position:center}#xad .xad-cov.blur i{inset:-30px;filter:blur(22px) brightness(.55)}#xad .xad-cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.6));pointer-events:none}#xad .xad-cov img{position:relative;z-index:1;max-height:56px;max-width:160px;object-fit:contain}#xad .xad-cov div{position:relative;z-index:1}#xad .xad-cov b{display:block;font:600 20px/28px Inter,"Segoe UI",system-ui,sans-serif}#xad .xad-cov small{font-size:13px;opacity:.85}' +
+        '.xad-c h4{margin:0 0 8px;font:500 13px/20px Inter,"Segoe UI",system-ui,sans-serif;color:var(--xh-txt);display:flex;align-items:baseline;gap:8px}.xad-c h4 small{font-size:13px;font-weight:400;color:var(--xh-dim)}.xad-c h4 a{margin-left:auto;cursor:pointer;color:var(--xh-mut);font-weight:500}.xad-c h4 a:hover{color:var(--xh-txt)}' +
+        '.xad-l{display:flex;flex-wrap:wrap;gap:8px}.xad-l button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--xh-line);background:var(--xh-glass);color:var(--xh-txt);font-size:13px;transition:background-color .12s}.xad-l button:hover{background:var(--xh-glass2)}.xad-l button:focus-visible{outline:2px solid var(--xh-acc);outline-offset:2px}.xad-l img{display:none}.xad-l span{display:flex;align-items:baseline;gap:8px}.xad-l b{font-weight:500}.xad-l small{font-size:12px;color:var(--xh-dim)}';
     function init() { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); [800, 2600].forEach(t => setTimeout(draw, t)); setInterval(draw, 60000); addEventListener('storage', e => { if (/^(xiii\.(projets|resume))$/.test(e.key || '')) draw(); }); }
     return { init, draw, phase };
 })();
@@ -2537,7 +2606,7 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=fc73eb4e18"></script>
+<script src="lib/suite-empty.js?v=00d42abaee"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -2577,7 +2646,7 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-calm.js?v=48a42d8f77"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=0d13e17fbd"></script>
-<script src="lib/suite-statbar.js?v=1645d0a6ec"></script>
+<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
