@@ -278,17 +278,18 @@ body.light-theme #ui-title { color: rgba(0,0,0,0.22); text-shadow: none; }
 body.light-theme #ui-subtitle { color: rgba(0,0,0,0.18); text-shadow: none; }
 #tool-hint { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; background: rgba(20,20,20,0.75); color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 12px; pointer-events: none; border: 1px solid rgba(var(--accent),0.5); backdrop-filter: blur(6px); display: none; white-space: nowrap; }
 
-#fixed-legend { position: absolute; bottom: 0; left: 0; z-index: 100; pointer-events: none; color: #fff; min-width: 360px; padding: 60px 60px 26px 26px; box-sizing: border-box; display: none; flex-direction: column; justify-content: flex-end; max-height: 70%; }
-#fixed-legend::before { content: ''; position: absolute; inset: 0; background: radial-gradient(100% 100% at 0% 100%, rgba(30,30,30,0.85) 0%, transparent 100%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); -webkit-mask-image: radial-gradient(100% 100% at 0% 100%, black 40%, transparent 100%); mask-image: radial-gradient(100% 100% at 0% 100%, black 40%, transparent 100%); z-index: -1; }
+/* légende : une carte compacte en bas à gauche, à côté du plan (voir fitView) */
+#fixed-legend { position: absolute; bottom: 12px; left: 12px; z-index: 100; pointer-events: none; padding: 12px 14px; box-sizing: border-box; display: none; flex-direction: column; justify-content: flex-end; max-height: 70%; background:var(--bg-panel);border:1px solid var(--border-color);border-radius:10px;box-shadow:0 6px 20px -10px rgba(0,0,0,.5);color:var(--text-main);text-shadow:none; }
+body:not(.presentation-mode) #ui-watermark { display: none; } /* le nom est déjà dans l'onglet et la barre : le plan reste libre */
 #fixed-legend.show { display: flex; }
-.leg-title { font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(var(--accent),1); margin-bottom: 8px; }
-.leg-row { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; font-size: 11px; font-weight: bold; font-variant-numeric: tabular-nums; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
-.leg-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
-.leg-code { min-width: 26px; color: #fff; }
-.leg-name { color: #ddd; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
-.leg-val { color: #4fc3f7; font-family: monospace; font-size: 11px; white-space: nowrap; }
-.leg-total { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; gap: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
-.leg-total span:last-child { color: rgba(var(--accent),1); font-family: monospace; }
+.leg-title { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+.leg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.leg-code { min-width: 24px; font-weight: 600; color: var(--text-main); }
+.leg-name { color: var(--text-main); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.leg-val { color: var(--text-dim); font-size: 12px; white-space: nowrap; margin-left: 8px; }
+.leg-total { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border-color); font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.leg-total span:last-child { color: var(--accent-text); }
 #legend-rows { overflow: hidden; }
 
 #zoom-controls { position: absolute; bottom: 0; right: 0; display: flex; align-items: center; gap: 10px; z-index: 100; padding: 50px 30px 30px 80px; justify-content: flex-end; pointer-events: none; }
@@ -386,8 +387,8 @@ body.transparent-mode.light-theme #top-bar::before, body.transparent-mode.light-
 body.transparent-mode #ui-watermark { top: var(--menu-h, 91px); left: 280px; position: fixed; }
 body.transparent-mode.lib-hidden #ui-watermark { left: 0; }
 
-body.light-theme #fixed-legend, body.light-theme #zoom-controls { color: #1a1a1a; }
-body.light-theme #fixed-legend::before { background: radial-gradient(100% 100% at 0% 100%, rgba(255,255,255,0.92) 0%, transparent 100%); }
+body.light-theme #zoom-controls { color: #1a1a1a; }
+
 body.light-theme #zoom-controls::before { background: radial-gradient(100% 100% at 100% 100%, rgba(255,255,255,0.92) 0%, transparent 100%); }
 body.light-theme .leg-row, body.light-theme .leg-total, body.light-theme #zoom-level, body.light-theme #dev-credit, body.light-theme #scale-bar, body.light-theme #cursor-pos { text-shadow: none; }
 body.light-theme .leg-code, body.light-theme #zoom-level, body.light-theme #scale-bar { color: #1a1a1a; }
@@ -953,6 +954,16 @@ function libById(id) { return LIB.find(l => l.id === id) || customLib.find(l => 
 function catInfo(id) { return CATS.find(c => c.id === id) || CATS[CATS.length - 1]; }
 function snapV(v, force) { const s = P.settings; return (s.snap || force) ? Math.round(v / s.snapStep) * s.snapStep : v; }
 function lightColor(it) { return it.L && it.L.gel ? it.L.gelColor : kelvinToHex(it.L ? it.L.kelvin : 3200); }
+// couleur d'un projecteur utilisée pour du texte : assombrie (ou éclaircie) jusqu'à un contraste de 4,5 avec le fond du plan
+const INK = new Map();
+function inkOn(col, bg) {
+    const k = col + bg; if (INK.has(k)) return INK.get(k);
+    const p = h => { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+    if (!/^#[0-9a-f]{3,6}$/i.test(col)) return col;
+    let c = p(col); const B = lum(p(bg)), to = B > .4 ? 0 : 255; for (let i = 0; i < 20; i++) { const a = lum(c); if ((Math.max(a, B) + .05) / (Math.min(a, B) + .05) >= 4.5) break; c = c.map(v => v + (to - v) * .12); }
+    const o = 'rgb(' + c.map(Math.round).join(',') + ')'; INK.set(k, o); return o;
+}
 function lightCodes() { const m = {}; let n = 0; items().forEach(i => { if (i.kind === 'light') { n++; m[i.id] = (i.L.code || '').trim() || ('P' + n); } }); return m; }
 function isPositional(it) { return ['obj', 'light', 'zone', 'text', 'bg'].includes(it.kind); }
 
@@ -1205,8 +1216,10 @@ function textSVG(it, th) {
     const lines = String(it.text || ' ').split('\n').map(t => ({ t }));
     return `<g data-id="${it.id}"${it.locked ? ' class="locked"' : ''} transform="translate(${fx(it.x)} ${fx(it.y)}) rotate(${fx(it.rot || 0)})">` + textEl(0, 0, lines, it.size, it.color || th.text, it.halo === false ? 'none' : th.halo, `font-weight="${it.bold ? 'bold' : 'normal'}"`) + `</g>`;
 }
+let LBZ = 0;
 function labelSVG(it, th, codes) {
-    const S = P.settings.labelSize, st = P.settings;
+    // à l'écran, une étiquette ne descend pas sous 11 px (sans dépasser 1,6 fois sa taille réelle) ; les exports gardent la taille choisie
+    const st = P.settings, S = LBZ ? Math.min(st.labelSize * 1.6, Math.max(st.labelSize, 11 / LBZ)) : st.labelSize;
     let lines = [];
     if (it.kind === 'light') {
         lines.push({ t: codes[it.id] + (it.label ? ' · ' + it.label : ''), b: 1 });
@@ -1214,7 +1227,7 @@ function labelSVG(it, th, codes) {
         if (st.showPower) info.push(fmtPower(it.L.power));
         if (st.showKelvin) info.push(it.L.gel ? 'Gél.' : it.L.kelvin + ' K');
         if (st.showDmx && it.L.dmx) info.push('DMX ' + (it.L.univ ? it.L.univ + '.' : '') + it.L.dmx);
-        if (info.length) lines.push({ t: info.join(' · '), s: S * 0.82, c: lightColor(it) });
+        if (info.length) lines.push({ t: info.join(' · '), s: S * 0.88, c: inkOn(lightColor(it), th.halo) });
     } else if (it.showLabel && (it.label || it.name)) lines.push({ t: it.label || it.name, b: 1 });
     if (!lines.length) return '';
     const [ex, ey] = itemExtent(it);
@@ -1230,6 +1243,7 @@ function labelSVG(it, th, codes) {
 }
 
 function buildContent(th, exportMode) {
+    LBZ = exportMode ? 0 : V().z;
     const Ly = P.layers, arr = items(), codes = lightCodes(); let BSURF = null;
     let bg = '', floors = '', beams = '', fovs = '', walls = '', objs = '', annot = '', labels = '', wdec = '';
     for (const it of arr) {
@@ -1382,10 +1396,9 @@ function resetZoom() { zoomBy(1 / V().z); }
 function fitView() {
     const b = contentBBox(true), v = V(), W = wsc.clientWidth, H = wsc.clientHeight;
     if (!b) { v.z = 0.5; v.x = W / 2; v.y = H / 2; render(); return; }
-    const padL = document.body.classList.contains('lib-hidden') ? 60 : 60, bw = b[2] - b[0] || 100, bh = b[3] - b[1] || 100;
-    const availW = W - padL - (($('props-panel').classList.contains('show')) ? 320 : 230), availH = H - 190;
-    v.z = clamp(Math.min(availW / bw, availH / bh), 0.03, 3);
-    v.x = padL + (availW - bw * v.z) / 2 - b[0] * v.z; v.y = 110 + (availH - bh * v.z) / 2 - b[1] * v.z;
+    const bw = b[2] - b[0] || 100, bh = b[3] - b[1] || 100;
+    const f = XPLACE.best(wsc, bw, bh, [$('fixed-legend'), $('minimap-panel'), $('plv-bar'), $('props-panel').classList.contains('show') ? $('props-panel') : null], { max: 3 });
+    v.z = Math.max(f.z, 0.03); v.x = f.x - b[0] * v.z; v.y = f.y - b[1] * v.z;
     render();
 }
 function viewCenterWorld() { const v = V(); return [(wsc.clientWidth / 2 - v.x) / v.z, (wsc.clientHeight / 2 - v.y) / v.z]; }
@@ -2481,7 +2494,7 @@ function init() {
     try { customLib = JSON.parse(LS.get(KEY_LIB) || '[]') || []; } catch (e) { customLib = []; }
     let loaded = false;
     try { const p = JSON.parse(LS.get(KEY_PROJECT) || 'null'); if (p && p.tabs) { P = sanitizeProject(p); loaded = true; } } catch (e) { }
-    if (!loaded) { P = newProject(); window.XIII_FIRST = () => { P = newProject(); P.name = 'Émission de rentrée'; P.tabs = [demoTab()]; loadProjectUI(); try { setTool('select'); } catch (e) { } try { if (typeof autosave === 'function') autosave(); else if (typeof commit === 'function') commit(); else if (typeof saveProject === 'function') saveProject(false); } catch (e) { } }; } // saison 6 : plan vierge + « Pour commencer »
+    if (!loaded) { P = newProject(); window.XIII_FIRST = () => { P = newProject(); P.name = 'Émission de rentrée'; P.tabs = [demoTab()]; loadProjectUI(); try { setTool('select'); updateLegend(); fitView(); } catch (e) { } try { if (typeof autosave === 'function') autosave(); else if (typeof commit === 'function') commit(); else if (typeof saveProject === 'function') saveProject(false); } catch (e) { } }; } // saison 6 : plan vierge + « Pour commencer »
     applyLibHidden();
     renderCats(); renderLibrary();
     loadProjectUI(); setTool('select');
@@ -6643,7 +6656,7 @@ const CD = (() => {
     window.plvRefresh = refresh; window.plvCables = openCables;
     // redessiner la barre quand on change d'onglet / de projet
     const _rn = renderNow; renderNow = function () { const r = _rn.apply(this, arguments); try { const t = tab(); if (bar.sig !== t.id + '|' + t.lvCur + '|' + (t.levels || []).length) { bar.sig = t.id + '|' + t.lvCur + '|' + (t.levels || []).length; bar(); } } catch (e) { } return r; };
-    const st = document.createElement('style'); st.textContent = '#workspace-container:has(#plv-bar) #fixed-legend{padding-bottom:64px}#plv-bar{position:absolute;left:12px;bottom:12px;top:auto;z-index:110;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 230px);background:rgba(20,20,24,.82);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 7px;font:12.5px Segoe UI,system-ui,sans-serif}#plv-bar button{font:inherit;color:#eee;background:#2a2a2f;border:1px solid #444;border-radius:7px;padding:4px 9px;cursor:pointer}#plv-bar button.on{background:#f0b378;color:#111;border-color:#f0b378;font-weight:700}#plv-bar small{opacity:.6;margin-left:3px}.plv-t1{margin:0 2px}.plv-sep{width:1px;height:18px;background:#555;margin:0 3px}body.light-theme #plv-bar{background:rgba(255,255,255,.9);border-color:#ccc}body.light-theme #plv-bar button{background:#f2f2f2;color:#222;border-color:#ccc}' +
+    const st = document.createElement('style'); st.textContent = '#workspace-container:has(#plv-bar) #fixed-legend{bottom:58px}html.xstat #workspace-container:has(#plv-bar) #fixed-legend{bottom:92px}#plv-bar{position:absolute;left:12px;bottom:12px;top:auto;z-index:110;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 230px);background:rgba(20,20,24,.82);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 7px;font:12.5px Segoe UI,system-ui,sans-serif}#plv-bar button{font:inherit;color:#eee;background:#2a2a2f;border:1px solid #444;border-radius:7px;padding:4px 9px;cursor:pointer}#plv-bar button.on{background:#f0b378;color:#111;border-color:#f0b378;font-weight:700}#plv-bar small{opacity:.6;margin-left:3px}.plv-t1{margin:0 2px}.plv-sep{width:1px;height:18px;background:#555;margin:0 3px}body.light-theme #plv-bar{background:rgba(255,255,255,.9);border-color:#ccc}body.light-theme #plv-bar button{background:#f2f2f2;color:#222;border-color:#ccc}' +
         '.plv-ov{position:fixed;inset:0;z-index:10300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px}.plv-box{background:var(--bg-menu,#26262b);color:var(--text-main,#eee);border:1px solid var(--border-color,#444);border-radius:12px;width:440px;max-width:100%;max-height:92vh;overflow:auto;padding:16px;display:grid;gap:10px;font-size:13.5px}.plv-box>b{font-size:16px}.plv-box label{display:grid;gap:4px;font-size:12.5px;color:var(--text-dim,#aaa)}.plv-box input,.plv-box select{font:inherit;color:inherit;background:var(--bg-input,#17171a);border:1px solid var(--border-color,#555);border-radius:6px;padding:6px 8px}.plv-box input[type=checkbox]{width:auto;padding:0}.plv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.plv-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.plv-act button,.plv-box button{font:inherit;color:inherit;background:var(--bg-panel-alt,#2c2c31);border:1px solid var(--border-color,#4a4a50);border-radius:8px;padding:6px 12px;cursor:pointer}.plv-main{background:rgba(240,179,120,.3)!important;border-color:#f0b378!important;font-weight:700}.plv-dim{color:var(--text-dim,#999);font-size:12.5px;margin:0}.plv-warn{color:#ffb74d}.plv-t{width:100%;border-collapse:collapse;font-size:13px}.plv-t th{text-align:left;font-size:11px;color:var(--text-dim,#999);padding:5px;border-bottom:1px solid var(--border-color,#444)}.plv-t td{padding:4px 5px;border-bottom:1px solid rgba(127,127,127,.15)}.plv-t select{width:100%}.plv-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:3px;margin-top:6px}.plv-chk label{display:flex;gap:6px;align-items:center;color:inherit}.plv-chk small{opacity:.6}@media(max-width:700px){.plv-grid{grid-template-columns:1fr 1fr}#plv-bar{max-width:calc(100% - 24px)}}';
     document.head.appendChild(st);
     setTimeout(() => { try { lv(); bar(); render(); } catch (e) { } }, 300);
@@ -8082,13 +8095,14 @@ var XRED = (function () {
         if (!keys || ['myEl', 'lPower', 'lKelvin', 'lAngle', 'lThrow', 'camAngle', 'camLen'].some(k => keys.includes(k))) syncLib(S);
         if (!keys || ['catColors', 'myEl'].some(k => keys.includes(k))) { try { renderCats(); renderLibrary(); } catch (e) { } }
         if (!keys && XSET.isSet('libStart')) { if (!!prefs.libHidden !== (S.libStart === 'off')) toggleLibrary(); }
-        if (!keys && S.fitStart) setTimeout(() => { try { fitView(); } catch (e) { } }, 300);
         if (!keys || ['unit', 'myEl', 'catColors'].some(k => keys.includes(k))) { redraw(); try { buildPanel(); updateLegend(); } catch (e) { } }
     }
 
     const opt = (a) => a.map(x => [String(x[0]), x[1]]);
+    // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
+    { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) { updateLegend(); fitView(); } } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'plano', title: 'PLANO', version: 'v113',
+        app: 'plano', title: 'PLANO', version: 'v114',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -8113,7 +8127,7 @@ var XRED = (function () {
             { k: 'curPlan', label: 'Plan ouvert', hint: 'Réglages enregistrés dans le projet', type: 'custom', def: null, render: el => curPlan(el) },
             { k: 'unit', label: 'Unité des longueurs', hint: 'Cotes, murs, dimensions affichées', type: 'seg', def: 'm', options: [['m', 'Mètres'], ['cm', 'Centimètres']] },
             { k: 'libStart', label: 'Bibliothèque à l\'ouverture', type: 'seg', def: 'last', options: [['last', 'Dernier état'], ['on', 'Affichée'], ['off', 'Masquée']] },
-            { k: 'fitStart', label: 'Cadrer sur le plan à l\'ouverture', type: 'toggle', def: false }
+            { k: 'fitStart', label: 'Cadrer sur le plan à l\'ouverture', type: 'toggle', def: true }
         ],
         sections: [
             { id: 'proj', icon: '🗺️', title: 'Nouveau projet & nouveau plan', open: true,
@@ -10071,7 +10085,7 @@ XCAT.initTool('plano');
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=00d42abaee"></script>
+<script src="lib/suite-empty.js?v=0f24e6ff64"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-insp.js?v=f58c56e7c0"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
@@ -10103,8 +10117,9 @@ XCAT.initTool('plano');
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
-<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
+<script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
+<script src="lib/suite-fit.js?v=83c39e9108"></script>
 <!-- SUITE XIII:EXTRA:END -->

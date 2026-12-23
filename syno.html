@@ -244,7 +244,6 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             --grid-line: rgba(0,0,0,0.06); --lib-item-bg: #fafafa; --lib-item-border: #ddd; --tab-bg: #e8e8e8;
         }
         /* les cartes d'équipement restent sombres (couleur choisie par équipement) : leurs textes gardent des couleurs claires en thème clair */
-        body.light-theme #fixed-legend > div, body.light-theme #fixed-legend .fixed-legend-item { color: #333 !important; text-shadow: none !important; }
         body.light-theme .node, body.light-theme #legend-box, body.light-theme #ip-box { --text-main: #f2f2f2; --text-muted: #bdbdbd; --text-dim: #9a9a9a; color: #f2f2f2; }
         body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-main); color: var(--text-main); overflow: hidden; display: flex; flex-direction: column; height: 100vh; transition: background-color 0.2s, color 0.2s; }
         
@@ -393,20 +392,17 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         #ui-title { font-size: 40px; font-weight: bold; letter-spacing: 5px; white-space: nowrap; margin-bottom: 5px; color: rgba(255,255,255,0.25); text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
         #ui-subtitle { font-size: 14px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.15); text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
         
+        /* une seule légende lisible : la carte fixe quand celle du schéma est trop petite ou hors de l'écran (voir legendSwap) */
         #fixed-legend { 
-            position: fixed; bottom: 0; left: 280px; z-index: 100; pointer-events: none; display: none; color: white; 
-            transition: left 0.2s; min-width: 350px; min-height: 300px; padding: 0 50px 30px 30px; box-sizing: border-box; 
-            flex-direction: column; justify-content: flex-end; 
+            position: fixed; bottom: 12px; left: 280px; margin-left: 12px; z-index: 100; pointer-events: none; display: none;
+            transition: left 0.2s; padding: 12px 14px; box-sizing: border-box; flex-direction: column; background:var(--bg-panel);border:1px solid var(--border-color);border-radius:10px;box-shadow:0 6px 20px -10px rgba(0,0,0,.5);color:var(--text-main);text-shadow:none;
         }
-        #fixed-legend::before {
-            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(100% 100% at 0% 100%, rgba(30,30,30,0.85) 0%, transparent 100%);
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            -webkit-mask-image: radial-gradient(100% 100% at 0% 100%, black 40%, transparent 100%);
-            mask-image: radial-gradient(100% 100% at 0% 100%, black 40%, transparent 100%);
-            z-index: -1;
-        }
-        .fixed-legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 11px; font-weight: bold; }
+        #fixed-legend.xdup { visibility: hidden; }
+        #legend-box.xghost { opacity: .35; } body.exporting #legend-box.xghost { opacity: 1 !important; } @media print { #legend-box.xghost { opacity: 1 !important; } }
+        .fixed-legend-title { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+        body:not(.presentation-mode) #ui-watermark { display: none; } /* le nom est déjà dans l'onglet : le schéma reste libre */
+        body.light-theme #minimap-panel { background: rgba(255,253,249,.94); }
+        .fixed-legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 12px; line-height: 16px; }
         .fixed-legend-item:last-child { margin-bottom: 0; }
 
         #fixed-ip-list { 
@@ -1559,7 +1555,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         function startMinimapDrag(e) { minimapDragging = true; minimapNavigate(e); }
         document.addEventListener('mousemove', (e) => { if (minimapDragging) minimapNavigate(e); });
         document.addEventListener('mouseup', () => { minimapDragging = false; });
-        wsContainer.addEventListener('scroll', updateMinimap);
+        wsContainer.addEventListener('scroll', updateMinimap); wsContainer.addEventListener('scroll', () => legendSwap(), { passive: true });
 
         function focusNodeById(nodeId) {
             const node = document.getElementById(nodeId); if (!node) return;
@@ -2009,31 +2005,16 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                 return;
             }
 
+            // tout ce qui est dessiné compte : équipements, zones, notes et légende du schéma
             let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-            nodes.forEach(n => {
-                const x = parseFloat(n.style.left) || 0;
-                const y = parseFloat(n.style.top) || 0;
-                const w = n.offsetWidth || 200;
-                const h = n.offsetHeight || 150;
-                if (x < minX) minX = x;
-                if (y < minY) minY = y;
-                if (x + w > maxX) maxX = x + w;
-                if (y + h > maxY) maxY = y + h;
+            [...nodes, ...document.querySelectorAll('#workspace > .zone-box, #workspace > .annotation-box'), legendBox].forEach(n => {
+                if (!n || !n.offsetWidth) return;
+                const x = parseFloat(n.style.left) || 0, y = parseFloat(n.style.top) || 0, w = n.offsetWidth, h = n.offsetHeight;
+                minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h);
             });
-
-            const contentW = Math.max(400, (maxX - minX) + 250);
-            const contentH = Math.max(300, (maxY - minY) + 250);
-            const zoomX = wsContainer.clientWidth / contentW;
-            const zoomY = wsContainer.clientHeight / contentH;
-            
-            currentZoom = Math.max(0.05, Math.min(1, Math.min(zoomX, zoomY)));
-            applyZoom();
-
-            const centerX = (minX + maxX) / 2;
-            const centerY = (minY + maxY) / 2;
-
-            wsContainer.scrollLeft = (centerX * currentZoom) - (wsContainer.clientWidth / 2);
-            wsContainer.scrollTop = (centerY * currentZoom) - (wsContainer.clientHeight / 2);
+            const f = XPLACE.best(wsContainer, Math.max(400, maxX - minX), Math.max(300, maxY - minY), [fixedLegend, document.getElementById('minimap-panel')], { max: 1 });
+            currentZoom = Math.max(0.05, f.z); applyZoom();
+            wsContainer.scrollLeft = minX * currentZoom - f.x; wsContainer.scrollTop = minY * currentZoom - f.y; legendSwap();
         }
 
         function selectAllNodes() {
@@ -4775,6 +4756,13 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         function ipDrag(e) { if(!dragIp) return; const wsRect = workspace.getBoundingClientRect(); let nx = (e.clientX - wsRect.left) / currentZoom - ipOffsetX; let ny = (e.clientY - wsRect.top) / currentZoom - ipOffsetY; ipBox.style.left = snapVal(nx) + 'px'; ipBox.style.top = snapVal(ny) + 'px'; }
         function stopIpDrag() { dragIp = false; document.removeEventListener('mousemove', ipDrag); document.removeEventListener('mouseup', stopIpDrag); saveState(); }
 
+        function legendSwap() {
+            const w = wsContainer.getBoundingClientRect(), b = legendBox.getBoundingClientRect();
+            const ok = legendBox.style.display !== 'none' && currentZoom >= .75 && b.left >= w.left - 4 && b.right <= w.right + 4 && b.top >= w.top - 4 && b.bottom <= w.bottom + 4;
+            fixedLegend.classList.toggle('xdup', ok); legendBox.classList.toggle('xghost', !ok && fixedLegend.style.display !== 'none' && !document.body.classList.contains('exporting'));
+            const sb = document.getElementById('xstat'), floor = sb && sb.offsetHeight ? Math.min(w.bottom, sb.getBoundingClientRect().top) : w.bottom;
+            fixedLegend.style.bottom = Math.max(12, Math.round(innerHeight - floor + 12)) + 'px';
+        }
         function updateFixedLegendOnly() {
             const proj = projectsData.find(p => p.id === activeTabId); if(!proj) return;
             if(!proj.legendData) proj.legendData = {};
@@ -4782,13 +4770,13 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             const keys = Object.keys(uniqueStyles);
             if (keys.length === 0) { fixedLegend.style.display = 'none'; return; }
             fixedLegend.style.display = 'flex';
-            let fixedHtml = '<div style="margin-bottom:10px; font-weight:bold; font-size:12px; color:#ccc; padding-bottom:5px; text-transform:uppercase; letter-spacing:1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">Légendes Actives</div>';
+            let fixedHtml = '<div class="fixed-legend-title">Légende</div>';
             keys.forEach(key => {
                 const st = uniqueStyles[key]; const dash = st.stroke === 'dashed' ? 'stroke-dasharray="8,8"' : (st.stroke === 'dotted' ? 'stroke-dasharray="3,5"' : ''); 
                 const val = proj.legendData[key] || '---';
-                fixedHtml += `<div class="fixed-legend-item" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.8);"><svg width="30" height="10" style="flex-shrink: 0; overflow: visible;"><line x1="0" y1="5" x2="30" y2="5" stroke="${st.color}" stroke-width="${st.weight}" ${dash} /></svg><span style="opacity: 0.9;">${val}</span></div>`;
+                fixedHtml += `<div class="fixed-legend-item"><svg width="30" height="10" style="flex-shrink: 0; overflow: visible;"><line x1="0" y1="5" x2="30" y2="5" stroke="${st.color}" stroke-width="${st.weight}" ${dash} /></svg><span>${val}</span></div>`;
             });
-            fixedLegend.innerHTML = fixedHtml;
+            fixedLegend.innerHTML = fixedHtml; legendSwap();
         }
 
         function updateLegendPanel() {
@@ -10770,7 +10758,6 @@ var XRED = (function () {
         if (has('hlStart') && highlightEnabled !== !!S.hlStart) toggleHighlight();
         if (has('libStart')) { const shown = libPanel.style.width !== '0px'; if (shown !== (S.libStart !== 'off')) toggleLibrary(); }
         if (has('grid')) applyGrid(S.grid);
-        if (!keys && S.fitStart) setTimeout(() => { try { centerViewOnNodes(); } catch (e) { } }, 400);
         // nouvel équipement (champs « Placer » de la barre d'outils)
         if (has('eqName') && $('eq-name')) $('eq-name').value = S.eqName;
         if (has('eqIn') && $('eq-in')) $('eq-in').value = Math.max(0, Math.round(num(S.eqIn, 0)));
@@ -10781,8 +10768,10 @@ var XRED = (function () {
         if (has('myEq')) { try { renderLibrary(); updateHighlightColors(); } catch (e) { } }
     }
 
+    // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
+    { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) { centerViewOnNodes(); } } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V189',
+        app: 'syno', title: 'SYNO', version: 'V190',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -10817,7 +10806,7 @@ var XRED = (function () {
             { k: 'snapStart', label: 'Magnétisme activé à l\'ouverture', hint: 'Bouton 🧲 de la barre d\'outils', type: 'toggle', def: true },
             { k: 'grid', label: 'Pas de la grille magnétique', type: 'seg', def: '15', options: [['15', '15 px'], ['30', '30 px'], ['60', '60 px']] },
             { k: 'hlStart', label: 'Liserés de catégorie à l\'ouverture', hint: 'Bouton 👁️ : couleur de catégorie autour des équipements', type: 'toggle', def: false },
-            { k: 'fitStart', label: 'Cadrer sur le synoptique à l\'ouverture', type: 'toggle', def: false }
+            { k: 'fitStart', label: 'Cadrer sur le synoptique à l\'ouverture', type: 'toggle', def: true }
         ],
         sections: [
             { id: 'new', icon: '🧩', title: 'Nouveaux éléments', open: true,
@@ -12302,7 +12291,7 @@ XCOMPAT.init();
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=00d42abaee"></script>
+<script src="lib/suite-empty.js?v=0f24e6ff64"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -12333,9 +12322,10 @@ XCOMPAT.init();
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
-<script src="lib/suite-statbar.js?v=4eaec39dad"></script>
+<script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
 <script src="lib/suite-labels.js?v=baee12d454"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
+<script src="lib/suite-fit.js?v=83c39e9108"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body></html>
