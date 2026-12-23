@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,'index');const p=await c.newPage();await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(3000);const f=p.frames().find(x=>/index\.html/.test(x.url()));
+console.log(await f.evaluate(()=>document.documentElement.className+'\n'+[...document.querySelectorAll('main section.phase')].map(s=>s.dataset.xh+' '+s.querySelector('.phase-name').textContent+': '+[...s.querySelectorAll('a.card')].map(a=>a.getAttribute('href')+(a.dataset.merged?'(fusion)':'')).join(' ')).join('\n')));await b.close()})();
