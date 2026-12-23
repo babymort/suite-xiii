@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.18';
+const VERSION = '9.19';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -5558,8 +5558,6 @@ STUDIO_TABS.sons = function () { studioData();
 function foeSound(e, slot) { studioData(); const s = e && PERSO.sfx[e.kind] && PERSO.sfx[e.kind][slot]; if (!s) return false; playCustom(s); return true; }
 const _sfxPlayP = SFX.play;
 SFX.play = function (n) { const e = G.sfxEnemy; if (e && (n === 'hit' || n.startsWith('die_')) && foeSound(e, n === 'hit' ? 'hit' : 'die')) return; return _sfxPlayP.call(SFX, n); };
-const _damageEnemyS = damageEnemy;
-damageEnemy = function (e, ...a) { const pv = G.sfxEnemy; G.sfxEnemy = e; try { return _damageEnemyS(e, ...a); } finally { G.sfxEnemy = pv; } };
 // sons propres du monstre pendant sa mort : posé avant, retiré en premier après
 const SFX_ENEMY_STACK = [];
 onHook('killBefore', e => { SFX_ENEMY_STACK.push(G.sfxEnemy); G.sfxEnemy = e; });
@@ -5970,7 +5968,7 @@ function drawCombos(x) {
   const id = L[sel], known = DISCOVERED.has(id), info = synInfo(id), tr = id.startsWith('t:');
   x.fillStyle = '#1d1611'; x.fillRect(122, 34, W - 130, 118);
   drawText(x, known ? info.name.toUpperCase() : 'SYNERGIE INCONNUE', 196, 40, known ? (tr ? '#c77dff' : C.amber) : C.muted, 1, 'center');
-  drawText(x, tr ? 'TRANSFORMATION' : info.kind === 'duo' ? 'SYNERGIE DE FAMILIERS' : 'SYNERGIE', 196, 50, C.copper, 1, 'center');
+  drawText(x, tr ? 'TRANSFORMATION' : info.kind === 'arme' ? 'SYNERGIE D’ARME' : info.kind === 'duo' ? 'SYNERGIE DE FAMILIERS' : 'SYNERGIE', 196, 50, C.copper, 1, 'center');
   if (!known) { wrapPx(talentRank('grimoire') >= 2 ? 'Indice : ' + comboHint(id, info) : 'Combine les bons objets en partie pour la révéler.', W - 142, 1).forEach((l, i) => drawText(x, l, 130, 70 + i * 8, C.muted)); }
   else {
     let y = 66; drawText(x, 'RECETTE', 130, y, C.green); y += 9;
@@ -7527,24 +7525,12 @@ function updateFamiliars(run, p, dt) {
   }
 }
 // Rayon continu (et rayon prisme : trois rayons en éventail)
-function beamAngles(p, dir) { const [dx, dy] = DIRS[dir], a = Math.atan2(dy, dx); return p.fl.prism ? [a, a - 0.32, a + 0.32] : [a]; }
 function beamLen(p, dir, a) {
   const [ddx, ddy] = DIRS[dir], dx = Math.cos(a), dy = Math.sin(a), sx = p.x + ddx * 5, sy = p.y - 7 + ddy * 3;
   const tx = dx > 0.01 ? (IX1 - sx) / dx : dx < -0.01 ? (sx - IX0) / -dx : 1e9, ty = dy > 0.01 ? (IY1 - sy) / dy : dy < -0.01 ? (sy - IY0 + 4) / -dy : 1e9;
   return Math.max(0, Math.min(p.st.range * 1.1, tx, ty));
 }
-function beamHit(p, dir) {
-  const dmg = p.st.dmg * p.st.dmgMul * 0.45 * (p.fl.torch ? 1.6 : 1) * (p.fl.prism ? 0.8 : 1), hit = new Set();
-  for (const a of beamAngles(p, dir)) {
-    const dx = Math.cos(a), dy = Math.sin(a), L = beamLen(p, dir, a);
-    for (const e of [...G.run.ents]) {
-      if (e.untouch || e.spawnT > 0 || hit.has(e)) continue;
-      const rx = e.x - p.x, ry = e.y - (p.y - 6), along = rx * dx + ry * dy, perp = Math.abs(rx * dy - ry * dx);
-      if (along > 0 && along < L && perp < e.r + 4 + (typeof large917 === 'function' ? large917(p) : 0)) { hit.add(e); damageEnemy(e, dmg, { vx: dx, vy: dy, mine: true, burn: p.fl.burn, poison: p.fl.poison, slow: p.fl.slow, fear: p.ef.fear || 0 }); }
-    }
-  }
-}
-function fire(dir, chargeMul = 1, chargeSize = 0) {
+function tirBase(dir, chargeMul = 1, chargeSize = 0) {
   const p = G.p, [dx, dy] = DIRS[dir], base = Math.atan2(dy, dx), px = -dy, py = dx;
   p.eye ^= 1;
   const sx = p.x + dx * 3, sy = p.y + dy * 3;
@@ -7558,7 +7544,7 @@ function fire(dir, chargeMul = 1, chargeSize = 0) {
   if (p.fl.backshot) fireTear(p.x - dx * 3, p.y - dy * 3, base + Math.PI);
   SFX.play(p.fl.wave ? 'shoot_wave' : p.fl.boomerang ? 'shoot_boom' : (p.st.size >= 5 || p.fl.explode) ? 'shoot_heavy' : chargeMul > 1.5 ? 'shoot_charged' : 'shoot');
 }
-function damageEnemy(e, dmg, src) {
+function degatsBase(e, dmg, src) {   // le cœur du calcul ; tout le monde appelle damageEnemy (v919-attaque)
   const p = G.p, ef = p.ef || {};
   if (src && src.mine) {
     if (p.fl.frostLance && e.slowT > 0) dmg *= 1.3;
@@ -8550,11 +8536,6 @@ for (const k in NOUV_MOBS) { SKINS[k] = Array(6).fill(NOUV_MOBS[k]); KIND_NAMES[
 // graines de citrouille, carapace de l'escargot
 {
   onHook('kill', e => { if (e.def && e.def.graines && G.run) { for (let i = 0; i < 3; i++) G.eshoot(e.x, e.y, i / 3 * 6.283 + G.rng.next(), 70, 3); } });
-  const _de = damageEnemy;
-  damageEnemy = function (e, dmg, src) {
-    if (e.def && e.def.carapace && src && (src.vx || src.vy)) { const fx = G.p.x - e.x, fy = G.p.y - e.y; if ((-src.vx * fx - src.vy * fy) > 0 && Math.abs(Math.atan2(-src.vy, -src.vx) - Math.atan2(fy, fx)) < 1.2) { dmg *= 0.15; e.shake = 0.15; SFX.play('deny'); } }
-    return _de.call(this, e, dmg, src);
-  };
 }
 
 // ---------------------------------------------------------------- héros
@@ -12785,7 +12766,6 @@ onHook('play', () => {
     if (e.vk === 'royal' && every(2.5)) anneau(G, e, 12, 75, G.rng.next(), 3);
   }
 });
-{ const _de = damageEnemy; damageEnemy = function (e) { if (e && e.vk === 'miroir') e.hitT = G.t; return _de.apply(this, arguments); }; }
 // le joueur touché : noir (dégâts ×2), doré (perd des pièces), vampire (le boss se soigne)
 { const _h = hurt; hurt = function (n, src) {
   const run = G.run, vs = run && G.state === 'play' ? run.ents.filter(e => e.vk && e.hp > 0) : [];
@@ -13043,18 +13023,6 @@ const WEAPONS = {
   return out;
 }; }
 const DIR_A = { e: 0, s: Math.PI / 2, w: Math.PI, n: -Math.PI / 2 };
-function scythe(p, dir, mul = 1) {
-  const run = G.run, a = DIR_A[dir] != null ? DIR_A[dir] : 0, R = 26 + Math.max(0, (p.st.range - 105) / 6), dmg = p.st.dmg * p.st.dmgMul * 2.2 * mul;
-  const inArc = (ox, oy, rr) => { const dx = ox - p.x, dy = oy - (p.y - 6), d = Math.hypot(dx, dy); if (d > R + rr) return false; let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return Math.abs(da) <= 1.25; };
-  for (const e of [...run.ents]) if (!e.untouch && e.hp > 0 && inArc(e.x, e.y, e.r || 6)) { damageEnemy(e, dmg, null); if (!e.boss) { e.vx += Math.cos(a) * 90; e.vy += Math.sin(a) * 90; } }
-  for (const b of run.ebul) if (inArc(b.x, b.y, b.r || 3)) b.life = 0;   // la faux coupe les tirs
-  for (let i = -4; i <= 4; i++) { const t = a + i * 0.3; particle(p.x + Math.cos(t) * R * 0.8, p.y - 6 + Math.sin(t) * R * 0.8, i % 2 ? '#e8dcc0' : '#facb3e', 1, 30, 0.22); }
-  SFX.play('shoot_heavy');
-}
-{ const _f = fire; fire = function (dir, chargeMul = 1) {
-  if (G.run && G.run.weapon === 'faux' && G.p) return scythe(G.p, dir, chargeMul);
-  return _f.apply(this, arguments);
-}; }
 
 // ====================================================================
 // v5.3 : la roulade (G12) et le combo (G11)
@@ -13252,14 +13220,6 @@ onHook('kill', (e, had) => {
 });
 onHook('floor', () => { const run = G.run; if (!run) return; if (run.faimN) { run.faimN = 0; if (run.player) recalcStats(run.player); } run.faimT = 0; });
 // ---------- mécaniques célestes ----------
-{ const _de = damageEnemy; let deep = false; damageEnemy = function (e, dmg, src) {
-  const p = G.run && G.p;
-  if (!p || deep || !e || e.boss || e.ally) return _de.apply(this, arguments);
-  if (!e.vu && eqMod(p, 'faucheur') > 0) { e.vu = true; const run = G.run; run.fauch = (run.fauch || 0) + 1; if (run.fauch % 13 === 0) { dmg = e.hp + 999; particle(e.x, e.y - 8, '#fdf7ed', 14, 80, 0.5); G.toast = { txt: 'L’ange de la mort frappe', t: 1.2 }; } }
-  const r = _de.call(this, e, dmg, src);
-  if (e.hp > 0 && e.maxHp && e.hp < e.maxHp * 0.1 && eqMod(p, 'misericorde') > 0) { deep = true; try { _de.call(this, e, e.hp + 1, null); particle(e.x, e.y - 8, '#facb3e', 6, 40, 0.3); } finally { deep = false; } }
-  return r;
-}; }
 onHook('play', dt => {
   const run = G.run, p = run && run.player; if (!p) return;
   // prière
@@ -13282,11 +13242,6 @@ onHook('renderAfter', x => {   // rayon céleste : une colonne de lumière
   const f = G.run && G.state === 'play' && G.run.rayFx; if (!f) return;
   const a = f.t / 0.35, y0 = CAMY; inWorld(x, () => { x.globalAlpha = a; x.fillStyle = '#fdf7ed'; x.fillRect(Math.round(f.x) - 2, y0, 4, Math.round(f.y - y0)); x.fillStyle = '#facb3e'; x.fillRect(Math.round(f.x) - 4, y0, 1, Math.round(f.y - y0)); x.fillRect(Math.round(f.x) + 3, y0, 1, Math.round(f.y - y0)); x.globalAlpha = 1; });
 });
-{ const _f = fire; let n = 0, deep = false; fire = function (dir) {
-  const r = _f.apply(this, arguments), p = G.run && G.p;
-  if (!deep && p && eqMod(p, 'croix') > 0 && ++n % 4 === 0) { deep = true; try { for (const d of ['n', 's', 'e', 'w']) if (d !== dir) _f.call(this, d, arguments[1], arguments[2]); } finally { deep = false; } }
-  return r;
-}; }
 // ---------- jauges de corruption et de grâce ----------
 function jaugeSeen(run, id) { run.jSeen = run.jSeen || {}; if (run.jSeen[id]) return false; run.jSeen[id] = 1; return true; }
 function jaugeAdd(kind, n, why) {
@@ -13458,35 +13413,12 @@ Object.assign(WEAPONS, {
   }
   return r;
 }; }
-const ORB = { n: 3, r0: 20, r1: 38, cd: 0.3 };
-function orbPos(p, run) { const o = run.orb, L = []; for (let i = 0; i < ORB.n; i++) { const a = o.a + i * Math.PI * 2 / ORB.n; L.push([p.x + Math.cos(a) * o.r, p.y - 6 + Math.sin(a) * o.r * 0.8]); } return L; }
-onHook('play', dt => {
-  const run = G.run, p = run && run.player; if (!p || run.weapon !== 'orbes') return;
-  const o = run.orb = run.orb || { a: 0, r: ORB.r0 }, tir = !!Input.shoot && !(p.roll);
-  const cad = Math.sqrt(0.3 / Math.max(0.1, p.st.delay)); o.r += ((tir ? ORB.r1 : ORB.r0) - o.r) * Math.min(1, dt * 8); o.a += dt * 3 * cad * (tir ? 1.6 : 1);
-  const P = orbPos(p, run), dmg = p.st.dmg * (p.st.dmgMul || 1) * 0.9;
-  for (const e of run.ents) { if (!(e.hp > 0) || e.ally || e.pet || e.minion || e.untouch) continue; e.orbCd = (e.orbCd || 0) - dt; if (e.orbCd > 0) continue;
-    for (const [x, y] of P) if (Math.hypot(e.x - x, e.y - y) < (e.r || 6) + 4) { damageEnemy(e, dmg, null); e.orbCd = ORB.cd; particle(x, y, '#facb3e', 3, 30, 0.2); break; } }
-  for (const b of run.ebul) for (const [x, y] of P) if (Math.hypot(b.x - x, b.y - y) < (b.r || 3) + 4) b.life = 0;
-});
 onHook('renderAfter', x => {
   const run = G.run, p = run && run.player; if (!p || run.weapon !== 'orbes' || !run.orb || !['play', 'pause'].includes(G.state)) return;
   inWorld(x, () => { for (const [ox, oy] of orbPos(p, run)) { const X = Math.round(ox), Y = Math.round(oy);
     x.fillStyle = 'rgba(250,203,62,0.35)'; x.fillRect(X - 3, Y - 3, 7, 7); x.fillStyle = '#facb3e'; x.fillRect(X - 2, Y - 2, 5, 5); x.fillStyle = '#fdf7ed'; x.fillRect(X - 1, Y - 1, 2, 2); } });
 });
 const DIRV = { e: [1, 0], w: [-1, 0], n: [0, -1], s: [0, 1] };
-function lash(p, dir, mul = 1) {
-  const run = G.run, [dx, dy] = DIRV[dir] || [1, 0], L = 44 + Math.max(0, (p.st.range - 105) / 3), x0 = p.x + dx * 4, y0 = p.y - 6 + dy * 4, x1 = x0 + dx * L, y1 = y0 + dy * L;
-  const near = (ox, oy, rr) => { const t = clamp(((ox - x0) * dx + (oy - y0) * dy) / L, 0, 1), px = x0 + dx * L * t, py = y0 + dy * L * t; return Math.hypot(ox - px, oy - py) < rr + 4; };
-  const dmg = p.st.dmg * (p.st.dmgMul || 1) * 1.6 * mul;
-  for (const e of [...run.ents]) if (e.hp > 0 && !e.ally && !e.pet && !e.minion && !e.untouch && near(e.x, e.y, e.r || 6)) { damageEnemy(e, dmg, null); if (!e.boss) { e.vx = (e.vx || 0) + dx * 80; e.vy = (e.vy || 0) + dy * 80; } }
-  for (const b of run.ebul) if (near(b.x, b.y, b.r || 3)) b.life = 0;
-  run.lash = { x0, y0, x1, y1, t: 0.14 }; SFX.play('shoot_heavy');
-}
-{ const _f = fire; fire = function (dir, chargeMul = 1) {
-  const run = G.run; if (run && G.p) { if (run.weapon === 'orbes') return; if (run.weapon === 'chaine') return lash(G.p, dir, chargeMul); }
-  return _f.apply(this, arguments);
-}; }
 onHook('play', dt => { const run = G.run; if (run && run.lash) { run.lash.t -= dt; if (run.lash.t <= 0) run.lash = null; } });
 onHook('renderAfter', x => {
   const l = G.run && G.run.lash; if (!l || window.CH98 || !['play', 'pause'].includes(G.state)) return;
@@ -13625,13 +13557,6 @@ function graver(k, g = G) {
 }; }
 { const _eq = eqMod; eqMod = function (p, k) { let s = _eq.apply(this, arguments); const S = G.run && G.run.sceau; if (S) for (const sl in p.equip || {}) { const id = p.equip[sl], kk = id && S[id]; if (kk && typeof SCEAUX[kk].mods[k] === 'number') s += SCEAUX[kk].mods[k]; } return s; }; }
 { const _il = itemLines; itemLines = function (id) { const L = _il.apply(this, arguments), S = G.run && G.run.sceau; if (S && S[id] && Array.isArray(L)) L.push('Sceau ' + SCEAUX[S[id]].name.toLowerCase() + ' : ' + modLines(SCEAUX[S[id]].mods).join(', ')); return L; }; }
-{ const _de = damageEnemy; let deep = false; damageEnemy = function (e, dmg, src) {
-  const r = _de.apply(this, arguments), p = G.run && G.p;
-  if (!deep && p && src !== null && FOE(e) && eqMod(p, 'sceauFoudre') > 0 && G.rng.chance(1 / 6)) { deep = true; try {
-    const L = G.run.ents.filter(o => o !== e && FOE(o)).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, 2);
-    for (const o of L) { _de.call(this, o, dmg * 0.6, null); G.run.zaps = (G.run.zaps || []).concat([{ x0: e.x, y0: e.y - 6, x1: o.x, y1: o.y - 6, t: 0.15 }]); } } finally { deep = false; } }
-  return r;
-}; }
 onHook('play', dt => { const run = G.run; if (run && run.zaps) { for (const z of run.zaps) z.t -= dt; run.zaps = run.zaps.filter(z => z.t > 0); } });
 onHook('renderAfter', x => { const run = G.run; if (!run || !run.zaps || !run.zaps.length || G.state !== 'play') return;
   inWorld(x, () => { for (const z of run.zaps) { const n = Math.max(2, Math.round(Math.hypot(z.x1 - z.x0, z.y1 - z.y0) / 5)); x.fillStyle = '#facb3e';
@@ -13868,10 +13793,6 @@ function tourellePose(p, dir) {
   puff(p.x + dx * 14, p.y + dy * 14, 5); SFX.play('item');
 }
 let tirTour = null;
-{ const _f = fire; let deep = false; fire = function (dir) {
-  const run = G.run, p = G.p; if (!deep && run && p && run.weapon === 'tourelle') return tourellePose(p, dir);
-  return _f.apply(this, arguments);
-}; tirTour = (o, dir) => { const p = G.p, run = G.run, x = p.x, y = p.y, w = run.weapon; deep = true; try { p.x = o.x; p.y = o.y; if (['orbes', 'chaine', 'faux', 'bouclier'].includes(w)) run.weapon = 'larmes'; _f.call(null, dir, 0.8); } finally { p.x = x; p.y = y; run.weapon = w; deep = false; } }; }   // v6.1 : tourelles, fantôme et héros secondaire tirent toujours des larmes
 onHook('play', dt => {
   const run = G.run, p = run && run.player; if (!p || !run.tours || !run.tours.length) return;
   for (const o of run.tours) { o.t -= dt; o.cd -= dt; if (o.cd > 0) continue;
@@ -13951,7 +13872,6 @@ const ELITES = {
   }
   return e;
 }; }
-{ const _de = damageEnemy; damageEnemy = function (e, dmg) { if (e && e.elite === 'blinde') { const a = [...arguments]; a[1] = dmg * 0.6; return _de.apply(this, a); } return _de.apply(this, arguments); }; }
 onHook('play', dt => { const run = G.run; if (!run) return; for (const e of run.ents) if (e.elite === 'regen' && e.hp > 0) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.03 * dt); });
 onHook('kill', (e, had) => {
   if (!e || !e.elite) return; const run = G.run;
@@ -14158,14 +14078,6 @@ onHook('renderAfter', x0 => {
     g.addColorStop(0, 'rgba(40,36,34,0)'); g.addColorStop(1, 'rgba(40,36,34,0.62)'); x0.fillStyle = g; x0.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
 });
 // ---------- Némésis II : fuite et poursuite, trophées ----------
-{ const _de = damageEnemy; damageEnemy = function (e) {
-  const r = _de.apply(this, arguments), run = G.run;
-  if (e && e.nemesis && e.hp > 0 && unlocked('nemesis2') && !run.nemFuite && e.hp < e.maxHp * 0.35) {
-    run.nemFuite = true; run.nemHp = e.hp / e.maxHp; particle(e.x, e.y - 8, '#c03058', 16, 90, 0.6); run.ents.splice(run.ents.indexOf(e), 1); run.nemPoursuite = true;
-    G.banner = { title: 'Ta némésis s’enfuit', col: '#c03058', sub: 'Elle te poursuivra à l’étage suivant', t: 2.6 }; SFX.play('secret');
-  }
-  return r;
-}; }
 onHook('floor', () => { const run = G.run; if (run && run.nemPoursuite) { run.nemPoursuite = false; run.nemDone = false; } });
 onHook('play', () => { const run = G.run; if (!run || !run.nemHp) return; const e = run.ents.find(o => o.nemesis && !o.nemBless); if (e) { e.nemBless = true; e.hp = e.maxHp * Math.max(0.35, run.nemHp); run.nemHp = null; } });
 onHook('kill', e => { if (e && e.nemesis && unlocked('nemesis2')) { G.stats.trophees = (G.stats.trophees || 0) + 1; G.toast = { txt: 'Trophée de némésis (' + G.stats.trophees + ') : +1 % de dégâts pour toujours', t: 2.4 }; } });
@@ -14290,15 +14202,6 @@ Object.assign(WEAPONS, {
   if (run.weapon === 'bouclier') out.push(['arme:bouclier', { delayMul: 1.3 }]);
   return out;
 }; }
-function bash(p, dir, mul = 1) {
-  const run = G.run, a = DIR_A[dir] != null ? DIR_A[dir] : 0, R = 22 + clamp((p.st.range - 105) / 8, 0, 14), dmg = p.st.dmg * (p.st.dmgMul || 1) * 1.7 * mul;
-  for (const e of [...run.ents]) { if (!(e.hp > 0) || e.ally || e.pet || e.minion || e.untouch) continue; const dx = e.x - p.x, dy = e.y - (p.y - 6), d = Math.hypot(dx, dy);
-    let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    if (d < R + (e.r || 6) && Math.abs(da) < 0.9) { damageEnemy(e, dmg, null); if (!e.boss) { e.vx = (e.vx || 0) + Math.cos(a) * 160; e.vy = (e.vy || 0) + Math.sin(a) * 160; e.slowT = Math.max(e.slowT || 0, 0.6); } } }
-  for (let i = -2; i <= 2; i++) { const t = a + i * 0.35; particle(p.x + Math.cos(t) * 16, p.y - 6 + Math.sin(t) * 16, '#b6cbcf', 1, 25, 0.18); }
-  SFX.play('hit');
-}
-{ const _f = fire; fire = function (dir, chargeMul = 1) { const run = G.run; if (run && G.p && run.weapon === 'bouclier') return bash(G.p, dir, chargeMul); return _f.apply(this, arguments); }; }
 onHook('play', () => {
   const run = G.run, p = run && run.player; if (!p || run.weapon !== 'bouclier' || !Input.shoot) return;
   const a = DIR_A[Input.shoot] != null ? DIR_A[Input.shoot] : 0;
@@ -14669,14 +14572,6 @@ Object.assign(WEAPONS, {
   }
   return r;
 }; }
-{ const _f = fire; let n = 0; fire = function (dir) {
-  const run = G.run, p = G.p; if (!run || !p) return _f.apply(this, arguments);
-  if (run.rebond) { run.rebond = false; setTimeout(() => { if (G.run && G.run.player === p) recalcStats(p); }, 0); }
-  if (run.weapon === 'essaim') { const a = arguments; _f.apply(this, a); _f.apply(this, a); return _f.apply(this, a); }
-  if (run.weapon === 'pinceau') { const k = ['burn', 'poison', 'slow'][n++ % 3], old = p.fl[k]; p.fl[k] = true; try { return _f.apply(this, arguments); } finally { p.fl[k] = old; } }
-  if (run.weapon === 'musique' && ++n % 4 === 0) { for (const e of [...run.ents]) if (FOE8(e) && Math.hypot(e.x - p.x, e.y - p.y) < 44) damageEnemy(e, p.st.dmg * (p.st.dmgMul || 1), null); run.onde = { x: p.x, y: p.y - 6, t: 0.3 }; }
-  return _f.apply(this, arguments);
-}; }
 onHook('play', dt => { const run = G.run; if (run && run.onde) { run.onde.t -= dt; if (run.onde.t <= 0) run.onde = null; } });
 onHook('renderAfter', x => { const run = G.run, o = run && run.onde; if (!o || G.state !== 'play') return; inWorld(x, () => { x.globalAlpha = o.t / 0.3 * 0.6; pxCircle(x, Math.round(o.x), Math.round(o.y), Math.round(44 * (1 - o.t / 0.3)) + 6, '#a884f3'); x.globalAlpha = 1; }); });
 // ---------- Roulade IV ----------
@@ -14705,7 +14600,6 @@ onHook('renderAfter', x => { const run = G.run; if (!run || !run.traces || !run.
 onHook('floor', () => { if (G.run) G.run.traces = []; });
 { const _er = enterRoom; enterRoom = function () { if (G.run) G.run.traces = []; return _er.apply(this, arguments); }; }
 // ---------- variante Pacifiste ----------
-{ const _f = fire; fire = function () { const run = G.run; if (run && run.variante === 'pacifiste') return; return _f.apply(this, arguments); }; }
 { const _er = enterRoom; enterRoom = function (room) {
   const r = _er.apply(this, arguments), run = G.run;
   if (run && run.variante === 'pacifiste' && room && !room.cleared && room.type !== 'boss') { room.cleared = true; room.pacifiste = true; }
@@ -14850,13 +14744,6 @@ onHook('renderAfter', x => {
   if (eqMod(p, 'malEnnRapides') < 0) e.tempo = (e.tempo || 1) * 1.15;
   return e;
 }; }
-{ const _de = damageEnemy; damageEnemy = function (e, dmg, src) {
-  const p = G.run && G.p; if (p && e && !e.ally && !e.pet && typeof dmg === 'number') {
-    if (eqMod(p, 'execute') > 0 && e.hp < (e.maxHp || e.hp) * 0.25) dmg *= 2;
-    if (eqMod(p, 'premierCoup') > 0 && !e.pc65) { e.pc65 = true; dmg *= 3; }
-  }
-  return _de.call(this, e, dmg, src);
-}; }
 onHook('kill', e => {
   const run = G.run, p = run && run.player; if (!run || !p || !e || e.ally || e.pet) return;
   run.serieN = (run.serieN || 0) + 1;
@@ -14978,16 +14865,6 @@ onHook('play', dt => {
   tick('tourbillon', 10, () => { for (const e of L) if (!e.boss) { const a = Math.atan2(e.y - p.y, e.x - p.x); e.vx = (e.vx || 0) + Math.cos(a) * 160; e.vy = (e.vy || 0) + Math.sin(a) * 160; } run.onde = { x: p.x, y: p.y - 6, t: 0.3 }; });
 });
 // ---------- tirs ----------
-{ const _f = fire; let n = 0, deep = false; fire = function (dir) {
-  const run = G.run, p = run && run.player; if (deep || !p) return _f.apply(this, arguments);
-  n++; const a = arguments; let r;
-  if (eqMod(p, 'dixiemeTir') > 0 && n % 10 === 0) { const d = p.st.dmg; p.st.dmg = d * 4; try { r = _f.apply(this, a); } finally { p.st.dmg = d; } } else r = _f.apply(this, a);
-  deep = true; try {
-    if (eqMod(p, 'tirJumeau') > 0 && n % 3 === 0) _f.call(this, { n: 's', s: 'n', e: 'w', w: 'e' }[dir] || dir, a[1], a[2]);
-    if (eqMod(p, 'salve') > 0 && n % 6 === 0) { _f.apply(this, a); _f.apply(this, a); }
-  } finally { deep = false; }
-  return r;
-}; }
 // ---------- ennemis tués ----------
 onHook('kill', e => {
   const run = G.run, p = P66(); if (!p || !e || e.ally || e.pet) return;
@@ -15023,7 +14900,6 @@ onHook('clear', () => {
   if (eqMod(p, 'entreeSainte') > 0) p.invuln = Math.max(p.invuln || 0, 1.5);
   return r;
 }; }
-{ const _de = damageEnemy; damageEnemy = function (e, dmg) { if (e && e.marque66 && typeof dmg === 'number') arguments[1] = dmg * 2; return _de.apply(this, arguments); }; }
 onHook('renderAfter', x => { const run = G.run; if (!run || G.state !== 'play') return; const L = run.ents.filter(e => e.marque66 && e.hp > 0); if (!L.length) return;
   inWorld(x, () => { x.fillStyle = '#da4e38'; for (const e of L) { const X = Math.round(e.x), Y = Math.round(e.y - (e.r || 6) * 2 - 8); x.fillRect(X - 1, Y, 3, 4); x.fillRect(X - 1, Y + 5, 3, 1); } }); });
 // ---------- coups reçus ----------
@@ -15127,10 +15003,6 @@ onHook('kill', (e, had) => {
   if (eqMod(p, 'rlAffut') > 0) run.affut67 = 3;
   if (eqMod(p, 'rlAimant') > 0) for (const q of run.picks) if (Math.hypot(q.x - p.x, q.y - p.y) < 80) { q.x += (p.x - q.x) * 0.85; q.y += (p.y - q.y) * 0.85; }
 }; }
-{ const _f = fire; fire = function () {
-  const run = G.run, p = run && run.player; if (!p || !(run.affut67 > 0)) return _f.apply(this, arguments);
-  run.affut67--; const d = p.st.dmg; p.st.dmg = d * 1.5; try { return _f.apply(this, arguments); } finally { p.st.dmg = d; }
-}; }
 // ---------- contrats ----------
 { const _cf = contratFin; contratFin = function (ok, o) {
   const run = G.run, c = run && run.contrat, actif = c && c.etat === 'actif', d = contratDef(), p = P67(), r = _cf.apply(this, arguments);
@@ -15154,7 +15026,6 @@ onHook('kill', e => {
   if (eqMod(p, 'rvSoin') > 0) p.hp = p.hpMax;
   run.dirty67 = true;
 });
-{ const _de = damageEnemy; damageEnemy = function (e, dmg) { const p = P67(); if (p && e && e.rival && typeof dmg === 'number' && eqMod(p, 'rvDeg') > 0) arguments[1] = dmg * 1.5; return _de.apply(this, arguments); }; }
 // ---------- familiers à âme ----------
 { const _am = AME_MAX; AME_MAX = function () { const p = P67(); return _am.apply(this, arguments) + (p ? Math.min(2, Math.max(0, eqMod(p, 'amMax'))) : 0); }; }
 { const _mu = ameMul; ameMul = function (p) { return _mu.apply(this, arguments) * (eqMod(p, 'amDeg') > 0 ? 1.5 : 1); }; }
@@ -15268,12 +15139,6 @@ onHook('play', dt => {
   return r;
 }; }
 // ---------- tirs du héros secondaire ----------
-{ const _tt = tirTour; let n = 0; tirTour = function (o, dir) {
-  const run = G.run, s = run && run.second, p = run && run.player;
-  if (!s || !p || !o || Math.abs(o.x - s.x) > 0.5 || Math.abs(o.y - (s.y + 6)) > 0.5) return _tt.apply(this, arguments);
-  const d0 = p.st.dmg; if (eqMod(p, 'seDeg') > 0) p.st.dmg = d0 * 2;
-  try { _tt.apply(this, arguments); if (eqMod(p, 'seTriple') > 0 && ++n % 4 === 0) for (const d of ['n', 's', 'e', 'w']) if (d !== dir) _tt.call(this, o, d); } finally { p.st.dmg = d0; }
-}; }
 // ---------- coups reçus ----------
 { const _h = hurt; hurt = function () {
   const run = G.run, p = run && run.player, hp0 = p ? p.hp + (p.soul || 0) : 0, r = _h.apply(this, arguments);
@@ -15292,14 +15157,6 @@ onHook('play', dt => {
 }; }
 { const _po = priceOf; priceOf = function () { const v = _po.apply(this, arguments), p = P68(); return p && typeof v === 'number' && eqMod(p, 'dtAvare') > 0 ? v * 2 : v; }; }
 // ---------- dégâts ----------
-{ const _de = damageEnemy; damageEnemy = function (e, dmg) {
-  const p = P68(); if (p && e && typeof dmg === 'number' && !e.ally && !e.pet) {
-    if (e.nemesis && eqMod(p, 'neDeg') > 0) dmg *= 1.5;
-    if (eqMod(p, 'dtBoss') > 0) dmg *= e.boss ? 1.5 : 0.85;
-    arguments[1] = dmg;
-  }
-  return _de.apply(this, arguments);
-}; }
 // ---------- ennemis tués ----------
 onHook('kill', e => {
   const run = G.run, p = P68(); if (!p || !e || e.ally || e.pet) return;
@@ -16334,7 +16191,6 @@ function bagGrid(n) {   // la place de 3 rangées de 8 cases (136 × 51) : plus 
 // ---------- 1. salle bloquée ----------
 // cause : un ennemi pouvait prendre une position NaN (invisible, intouchable) et la salle ne se vidait jamais
 const NAN82 = { n: 0 };
-{ const _de = damageEnemy; damageEnemy = function (e) { if (G.run) G.run.hitT82 = G.run.time; return _de.apply(this, arguments); }; }
 onHook('play', dt => {
   if (!dt) return; const run = G.run; if (!run) return;
   const fix = o => {
@@ -16669,7 +16525,6 @@ function impactMort(e) {
   for (let i = 0; i < 4 * big; i++) fx84({ k: 'smoke', x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 4, vx: (Math.random() - 0.5) * 10, vy: -8 - Math.random() * 8, r: 2 + Math.random() * 2, life: 0.6 + Math.random() * 0.3 });
 }
 { const _sp = splash; splash = function (x, y, col) { const r = _sp.apply(this, arguments); try { impactLarme(x, y, col || '#ffc24a'); } catch (e) { logErr('fx larme', e); } return r; }; }
-{ const _de = damageEnemy; damageEnemy = function (e, dmg, t) { const r = _de.apply(this, arguments); try { if (e && t && typeof t === 'object' && 'vx' in t && G.state === 'play') impactCoup(e, t); } catch (er) { logErr('fx coup', er); } return r; }; }
 onHook('kill', e => { try { if (e && G.state === 'play' && Number.isFinite(e.x)) impactMort(e); } catch (er) { logErr('fx mort', er); } });
 onHook('floor', () => { FX84.length = 0; });
 onHook('play', dt => {
@@ -16807,7 +16662,7 @@ function progLivre86(x) {
     } else {
       const known = DISCOVERED.has(k), info = synInfo(k), tr = k.startsWith('t:');
       drawText(x, fitTxt(known ? info.name.toUpperCase() : 'SYNERGIE INCONNUE', R1 - R0), RX86(), 32, known ? (tr ? '#c77dff' : C.amber) : C.muted, 1, 'center');
-      drawText(x, tr ? 'TRANSFORMATION' : info.kind === 'duo' ? 'SYNERGIE DE FAMILIERS' : 'SYNERGIE', RX86(), 40, C.copper, 1, 'center');
+      drawText(x, tr ? 'TRANSFORMATION' : info.kind === 'arme' ? 'SYNERGIE D’ARME' : info.kind === 'duo' ? 'SYNERGIE DE FAMILIERS' : 'SYNERGIE', RX86(), 40, C.copper, 1, 'center');
       if (!known) P(rank >= 2 ? 'Indice : ' + comboHint(k, info) : 'Combine les bons objets en partie pour la révéler.', 56, C.muted);
       else { const rec = tr ? (info.items ? '3 objets parmi : ' + info.items.filter(i => ITEMS[i]).map(i => ITEMS[i].name).join(', ') : '3 familiers équipés') : info.recipe;
         drawText(x, 'RECETTE', R0, 54, C.green); wrapPx(rec, R1 - R0).slice(0, 5).forEach((l, i) => drawText(x, l, R0, 62 + i * 7, C.cream));
@@ -16834,17 +16689,6 @@ function armesNiveau86() { for (const k of PERKS_ARME86) { const i = PERKS.index
 { const _ol = openLevelUp; openLevelUp = function () { armesNiveau86(); return _ol.apply(this, arguments); }; }
 
 // ---------- 3. faux : un trait d'impact visible, de la longueur de la portée ; elle casse les tonneaux ----------
-{ const _sc = scythe; scythe = function (p, dir, mul) {
-  const r = _sc.apply(this, arguments);
-  try {
-    const run = G.run, room = run.room, a = DIR_A[dir] != null ? DIR_A[dir] : 0, R = 26 + Math.max(0, (p.st.range - 105) / 6);
-    fx84({ k: 'slash', x: p.x, y: p.y - 6, a, R, life: 0.2 });
-    // tonneaux dans l'arc
-    for (let k = 0; k < 9; k++) { const t = a + (k - 4) * 0.2; for (const d of [R * 0.5, R * 0.85]) { const ti = tileIdx(p.x + Math.cos(t) * d, p.y - 6 + Math.sin(t) * d);
-      if (ti >= 0 && room.tiles[ti] === T_POOP && !(run._fx86 && run._fx86[ti] === G.t)) { (run._fx86 = run._fx86 || {})[ti] = G.t; room.poopHp[ti]--; SFX.play('tonneau'); if (room.poopHp[ti] <= 0) breakTiles(IX0 + (ti % COLS) * TILE + 8, IY0 + ((ti / COLS) | 0) * TILE + 8, 1); } } }
-  } catch (e) { logErr('faux', e); }
-  return r;
-}; }
 // dessin du trait : un croissant de pixels qui balaie l'arc, du centre jusqu'à la portée
 onHook('renderAfter', x => {
   if (!G.run || G.state !== 'play') return;
@@ -17486,9 +17330,6 @@ function coupTonneaux95(test, cle) {
 }
 // effets de tir du joueur, pour les coups qui n'ont pas de projectile
 const armeSrc95 = p => ({ vx: 0, vy: 0, mine: true, burn: p.fl.burn, poison: p.fl.poison, slow: p.fl.slow, fear: (p.ef && p.ef.fear) || 0 });
-let ARME95 = null;
-const avecArme95 = (p, fn) => { const prev = ARME95; ARME95 = armeSrc95(p); try { return fn(); } finally { ARME95 = prev; } };
-{ const _de = damageEnemy; damageEnemy = function (e, dmg, src) { if (src == null && ARME95) src = ARME95; return _de.call(this, e, dmg, src); }; }
 // ---------- tête chercheuse : vers l'ennemi le plus proche dans un cône de 50° ----------
 function cible95(p, a, cone = 0.9, portee = 160) {
   let best = null, bd = 1e9;
@@ -17499,59 +17340,6 @@ function cible95(p, a, cone = 0.9, portee = 160) {
   return best;
 }
 const dirDe95 = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : (dy > 0 ? 's' : 'n');
-// ---------- faux ----------
-{ const _s = scythe; scythe = function (p, dir, mul) {
-  const run = G.run; let a = DIR_A[dir] != null ? DIR_A[dir] : 0;
-  if (p.fl.homing) { const e = cible95(p, a); if (e) { dir = dirDe95(e.x - p.x, e.y - (p.y - 6)); a = DIR_A[dir]; } }
-  const r = avecArme95(p, () => _s.call(this, p, dir, mul));
-  const R = 26 + Math.max(0, (p.st.range - 105) / 6);
-  coupTonneaux95((x, y) => { const dx = x - p.x, dy = y - (p.y - 6), d = Math.hypot(dx, dy); if (d > R + 8) return false; let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return Math.abs(da) < 1.3; }, 'faux');
-  return r;
-}; }
-// ---------- chaîne : tête chercheuse = elle se courbe vers la cible ----------
-{ const _l = lash; lash = function (p, dir, mul) {
-  const run = G.run, [dx, dy] = DIRV[dir] || [1, 0], L = 44 + Math.max(0, (p.st.range - 105) / 3), x0 = p.x + dx * 4, y0 = p.y - 6 + dy * 4;
-  let cible = p.fl.homing ? cible95(p, Math.atan2(dy, dx), 0.9, L + 20) : null;
-  if (!cible) { const r = avecArme95(p, () => _l.call(this, p, dir, mul)); coupTonneaux95((x, y) => { const t = clamp(((x - x0) * dx + (y - y0) * dy) / L, 0, 1); return Math.hypot(x - (x0 + dx * L * t), y - (y0 + dy * L * t)) < 10; }, 'chaine'); return r; }
-  // courbe de Bézier : part dans la direction du tir, finit sur la cible
-  const cx = x0 + dx * L * 0.5, cy = y0 + dy * L * 0.5, x1 = cible.x, y1 = cible.y - 2, pts = [];
-  for (let i = 0; i <= 12; i++) { const t = i / 12, u = 1 - t; pts.push([u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]); }
-  const pres = (ox, oy, rr) => pts.some(([px, py]) => Math.hypot(ox - px, oy - py) < rr + 4), dmg = p.st.dmg * (p.st.dmgMul || 1) * 1.6 * (mul || 1);
-  avecArme95(p, () => { for (const e of [...run.ents]) if (e.hp > 0 && !e.ally && !e.pet && !e.minion && !e.untouch && pres(e.x, e.y, e.r || 6)) { damageEnemy(e, dmg, null); if (!e.boss) { e.vx = (e.vx || 0) + dx * 80; e.vy = (e.vy || 0) + dy * 80; } } });
-  for (const b of run.ebul) if (pres(b.x, b.y, b.r || 3)) b.life = 0;
-  coupTonneaux95((x, y) => pres(x, y, 6), 'chaine');
-  run.lash = { x0, y0, x1: x0, y1: y0, t: 0.14, pts }; SFX.play('shoot_heavy');
-}; }
-// la chaîne courbée se dessine maillon par maillon le long de sa courbe (le dessin droit d'origine reste pour la chaîne droite)
-onHook('renderAfter', x => {
-  const l = G.run && G.run.lash; if (!l || !l.pts || window.CH98 || !['play', 'pause'].includes(G.state)) return;
-  inWorld(x, () => { for (let i = 0; i < l.pts.length - 1; i++) { const [ax, ay] = l.pts[i], [bx, by] = l.pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 4));
-    for (let k = 0; k < n; k++) { const X = Math.round(ax + (bx - ax) * k / n), Y = Math.round(ay + (by - ay) * k / n); x.fillStyle = (i * n + k) % 2 ? '#5d5d6e' : '#d3bfa9'; x.fillRect(X - 1, Y - 1, 3, 3); } } });
-});
-// ---------- bouclier ----------
-{ const _b = bash; bash = function (p, dir, mul) {
-  if (p.fl.homing) { const e = cible95(p, DIR_A[dir] != null ? DIR_A[dir] : 0, 0.9, 60); if (e) dir = dirDe95(e.x - p.x, e.y - (p.y - 6)); }
-  const a = DIR_A[dir] != null ? DIR_A[dir] : 0, r = avecArme95(p, () => _b.call(this, p, dir, mul));
-  coupTonneaux95((x, y) => { const dx = x - p.x, dy = y - (p.y - 6), d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return d < 36 && Math.abs(da) < 1.1; }, 'bouclier');
-  return r;
-}; }
-// ---------- orbes ----------
-{ const _op = orbPos; orbPos = function (p, run) { const P = _op.apply(this, arguments);
-  if (G.state === 'play' && run.weapon === 'orbes' && run.player === p) { ARME95 = armeSrc95(p); ARME95.orbT = G.t; coupTonneaux95((x, y) => P.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 11), 'orbes'); }
-  return P; }; }
-// les effets des orbes ne valent que pendant leur propre passage : on les retire juste après
-onHook('play', () => { if (ARME95 && ARME95.orbT != null) ARME95 = null; });
-// ---------- rayon : visée chercheuse, casse le tonneau qui l'arrête ----------
-{ const _ba = beamAngles; beamAngles = function (p, dir) {
-  const L = _ba.apply(this, arguments); if (!p.fl.homing || !G.run) return L;
-  const e = cible95(p, L[0], 0.8); if (!e) return L;
-  const d = Math.atan2(e.y - (p.y - 6), e.x - p.x) - L[0]; return L.map(a => a + d); }; }
-{ const _bh = beamHit; beamHit = function (p, dir) {
-  const r = _bh.apply(this, arguments);
-  // le rayon traverse les tonneaux : chacun sur son trajet prend un coup (toutes les 0,22 s)
-  for (const a of beamAngles(p, dir)) { const L = beamLen(p, dir, a), dx = Math.cos(a), dy = Math.sin(a), sx = p.x, sy = p.y - 7;
-    coupTonneaux95((x, y) => { const t = (x - sx) * dx + (y - sy) * dy; return t > 0 && t < L + 8 && Math.abs((x - sx) * dy - (y - sy) * dx) < 9; }, 'rayon'); }
-  return r; }; }
 // ---------- tourelle : sans ennemi à portée, elle tire sur le tonneau le plus proche ----------
 onHook('play', () => {
   const run = G.run, p = run && run.player; if (!p || !run.tours || !run.tours.length || !run.room || !run.room.poopHp) return;
@@ -17680,7 +17468,7 @@ function armeChoisie96(n) { return n.offre && n.offre.length ? n.offre[n.k % n.o
 { const _nq = npcQuestion; npcQuestion = function (n) {
   if (n.id !== 'armuriere') return _nq.apply(this, arguments);
   const w = armeChoisie96(n); if (!w) return null;
-  return 'Prendre ' + WEAPONS[w].name.toLowerCase() + ' (' + WEAPONS[w].desc.toLowerCase() + ') ? (NON : le râtelier suivant)';
+  return 'Prendre ' + WEAPONS[w].name.toLowerCase() + ' (' + WEAPONS[w].desc.toLowerCase() + ') ? ' + (typeof txtSyn919 === 'function' && txtSyn919(w) ? txtSyn919(w) + '. ' : '') + '(NON : le râtelier suivant)';
 }; }
 { const _na = npcAsk; npcAsk = function (n) {
   if (n.id !== 'armuriere') return _na.apply(this, arguments);
@@ -18125,92 +17913,6 @@ onHook('play', dt => { const run = G.run; if (run && run.room) braises916(dt || 
 // 5. « Nouvelle partie » et « Recommencer » demandent confirmation en pause
 // 6. Cartes de montée de niveau et bandeau des succès à la DA du jeu
 // ====================================================================
-// ---------- 1. effets de tir ----------
-const nTirs917 = p => p.fl.spread5 ? 5 : p.fl.quad || (p.fl.triple && p.fl.double) ? 4 : p.fl.triple ? 3 : p.fl.double ? 2 : 1;
-// éventail : le coup principal garde l'axe, les autres s'écartent de part et d'autre
-function eventail917(n, pas) { const L = []; for (let i = 1; i < n; i++) L.push((i % 2 ? 1 : -1) * Math.ceil(i / 2) * pas); return L; }
-// vague, spirale et grosseur des tirs : le coup s'élargit et porte plus loin
-const large917 = p => (p.fl.wave ? 3 : 0) + (p.fl.spiral ? 3 : 0) + clamp(Math.round((p.st.size - 3) * 0.7), 0, 3);
-let coup917 = null, dedans917 = false;   // coup917 : 'melee' | 'rayon' pendant un coup sans projectile
-function touche917(e, dmg, src) {   // effets à l'impact : ce que font les tirs explosifs, divisés et rebondissants
-  const run = G.run, p = run.player; if (e.t917 != null && run.time - e.t917 < 0.3 && run.time >= e.t917) return; e.t917 = run.time;
-  if (p.fl.explode) tearBlast({ x: e.x, y: e.y, dmg });
-  if (p.fl.split) { const a = Math.atan2(e.y - (p.y - 6), e.x - p.x); for (const da of [-0.8, 0.8]) { fireTear(e.x, e.y, a + da, 0.4); const t = run.tears[run.tears.length - 1]; t.split = t.explode = t.boom = false; t.range = 50; t.hit.add(e); t.w98 = null; } }
-  if (p.fl.bounce) { let b = null, bd = 90; for (const o of run.ents) { if (o === e || !(o.hp > 0) || o.ally || o.pet || o.minion || o.untouch || o.spawnT > 0) continue; const d = Math.hypot(o.x - e.x, o.y - e.y); if (d < bd) { bd = d; b = o; } }
-    if (b) { (run.ric917 = run.ric917 || []).push({ x0: e.x, y0: e.y - 5, x1: b.x, y1: b.y - 5, t: 0.14 }); damageEnemy(b, dmg * 0.5, Object.assign({}, src, { vx: b.x - e.x, vy: b.y - e.y })); } }
-}
-{ const _de = damageEnemy; damageEnemy = function (e, dmg, src) {
-  const run = G.run, p = run && run.player, orbe = src == null && ARME95 && ARME95.orbT != null;
-  if (dedans917 || !p || !(orbe || (coup917 === 'melee' && src == null) || (coup917 === 'rayon' && src && src.mine))) return _de.apply(this, arguments);
-  const s = Object.assign({}, src || ARME95), continu = orbe || coup917 === 'rayon';
-  if (G.rng.chance((p.ef && p.ef.crit) || 0)) { dmg *= 2; animFx('spark', e.x, e.y - 6, 0.15); SFX.play('crit'); }
-  if (continu) dmg *= (p.fl.charge ? 1 + 0.6 * clamp((run.tenu917 || 0) / 1.5, 0, 1) : 1) * (p.fl.boomerang ? 1.25 : 1) * (run.affut917 ? 1.5 : 1);
-  if (p.fl.knock && !(continu && e.k917 > run.time)) { s.knock = true; s.vx = e.x - p.x; s.vy = e.y - (p.y - 6); e.k917 = run.time + 0.4; }
-  dedans917 = true;
-  try { const r = _de.call(this, e, dmg, s); touche917(e, dmg, s); return r; } finally { dedans917 = false; }
-}; }
-// corps à corps : coups en éventail (moitié des dégâts), coup dans le dos, retour du boomerang
-function coupMelee917(base, p, dir, mul = 1) {
-  const run = G.run; if (coup917 || p !== run.player) return base(p, dir, mul);
-  const a0 = DIR_A[dir] != null ? DIR_A[dir] : 0, port = p.st.range, extra = [], jouer = (da, m) => {
-    DIR_A.x917 = a0 + da; DIRV.x917 = [Math.cos(a0 + da), Math.sin(a0 + da)]; const l0 = run.lash; base(p, 'x917', m); if (run.lash && run.lash !== l0) { extra.push(run.lash); run.lash = l0; } };
-  coup917 = 'melee'; p.st.range = port + large917(p) * 10;
-  try {
-    base(p, dir, mul); const l = run.lash;
-    for (const da of eventail917(nTirs917(p), 0.5)) jouer(da, mul * 0.5);
-    if (p.fl.backshot) jouer(Math.PI, mul);
-    if (l) { run.lash = l; l.plus = extra; }
-  } finally { coup917 = null; p.st.range = port; }
-  if (p.fl.boomerang) run.retour917 = { t: 0.2, base, dir, mul: mul * 0.5 };
-}
-{ const _s = scythe; scythe = function (p, dir, mul) { return coupMelee917(_s, p, dir, mul); }; }
-{ const _l = lash; lash = function (p, dir, mul) { return coupMelee917(_l, p, dir, mul); }; }
-{ const _b = bash; bash = function (p, dir, mul) { return coupMelee917(_b, p, dir, mul); }; }
-// « Croix de lumière » : la chaîne et le bouclier court-circuitaient la règle (elle vit dans le tir de base)
-{ const _f = fire; let n = 0; fire = function (dir, mul) {
-  const r = _f.apply(this, arguments), run = G.run, p = run && run.player;
-  if (p && (run.weapon === 'chaine' || run.weapon === 'bouclier') && eqMod(p, 'croix') > 0 && ++n % 4 === 0) { const l = run.lash; for (const d of ['n', 's', 'e', 'w']) if (d !== dir) { (run.weapon === 'chaine' ? lash : bash)(p, d, mul); if (l && run.lash !== l) l.plus = (l.plus || []).concat([run.lash], run.lash.plus || []); } if (l) run.lash = l; }
-  return r;
-}; }
-onHook('play', dt => {
-  const run = G.run, p = run && run.player; if (!p) return;
-  if (run.ric917) { for (const z of run.ric917) z.t -= dt; run.ric917 = run.ric917.filter(z => z.t > 0); }
-  const r = run.retour917; if (r && (r.t -= dt) <= 0) { run.retour917 = null; coup917 = 'melee'; try { r.base(p, r.dir, r.mul); } finally { coup917 = null; } }
-  // rayon et orbes frappent en continu : « tir chargé » = plus on tient, plus ça tape ; les effets « un tir sur N » suivent la cadence
-  const continu = p.fl.beam || run.weapon === 'orbes', tir = continu && Input.shoot && !p.hold && !p.noShoot && !p.roll;
-  run.tenu917 = tir ? (run.tenu917 || 0) + dt : 0;
-  if (!tir) { run.affut917 = false; return; }
-  run.cad917 = (run.cad917 || 0) - dt; if (run.cad917 > 0) return; run.cad917 = Math.max(0.1, p.st.delay);
-  const n = run.n917 = (run.n917 || 0) + 1, dir = Input.shoot, o = { x: p.x, y: p.y }, OPP = { n: 's', s: 'n', e: 'w', w: 'e' };
-  run.affut917 = run.affut67 > 0; if (run.affut917) run.affut67--;
-  const larme = d => { const b = p.fl.beam; p.fl.beam = false; try { tirTour(o, d); } finally { p.fl.beam = b; } };
-  if (eqMod(p, 'croix') > 0 && n % 4 === 0) for (const d of ['n', 's', 'e', 'w']) if (d !== dir) larme(d);
-  if (eqMod(p, 'tirJumeau') > 0 && n % 3 === 0) larme(OPP[dir]);
-  if (eqMod(p, 'salve') > 0 && n % 6 === 0) { larme(dir); larme(dir); }
-  if (eqMod(p, 'dixiemeTir') > 0 && n % 10 === 0) { const d = p.st.dmg; p.st.dmg = d * 4; try { larme(dir); } finally { p.st.dmg = d; } }
-});
-// orbes : une orbe de plus par tir en plus (et une pour le tir arrière) ; portée, vague et boomerang écartent l'orbite, la tête chercheuse la cale sur l'ennemi
-{ const _op = orbPos; orbPos = function (p, run) {
-  const o = run.orb, r0 = o.r; if (run.player !== p) return _op.apply(this, arguments);
-  ORB.n = 3 + nTirs917(p) - 1 + (p.fl.backshot ? 1 : 0);
-  let r = r0 + clamp((p.st.range - 105) / 8, 0, 20) + large917(p) * 1.5 + (p.fl.wave ? Math.sin(G.t * 5) * 6 : 0) + (p.fl.boomerang ? 8 + 8 * Math.sin(G.t * 4) : 0);
-  if (p.fl.homing) { const e = nearestEnemy(p.x, p.y, 80); if (e) r = clamp(Math.hypot(e.x - p.x, (e.y - p.y + 6) / 0.8), 14, 80); }
-  o.r = r; try { return _op.apply(this, arguments); } finally { o.r = r0; }
-}; }
-onHook('renderAfter', () => { if (ARME95 && ARME95.orbT != null) ARME95 = null; });   // le dessin des orbes laissait leurs effets aux coups des familiers
-// rayon : un rayon par tir, et un dans le dos
-{ const _ba = beamAngles; beamAngles = function (p) {
-  const L = _ba.apply(this, arguments); if (!G.run || p !== G.run.player) return L;
-  const out = L.concat(eventail917(nTirs917(p), 0.2).map(da => L[0] + da)); if (p.fl.backshot) out.push(L[0] + Math.PI); return out; }; }
-{ const _bh = beamHit; beamHit = function (p) {
-  if (p !== G.run.player) return _bh.apply(this, arguments);
-  const m = p.st.dmgMul; p.st.dmgMul = m * (1 + 0.25 * (nTirs917(p) - 1)); coup917 = 'rayon';
-  try { return _bh.apply(this, arguments); } finally { coup917 = null; p.st.dmgMul = m; } }; }
-onHook('renderAfter', x => {
-  const run = G.run; if (!run || G.state !== 'play') return;
-  if (run.lash && run.lash.plus && run.lash.plus.length) inWorld(x, () => { for (const l of run.lash.plus) chaine98(x, l.pts || [[l.x0, l.y0], [l.x1, l.y1]], matChaine98(run.player)); });
-  if (run.ric917 && run.ric917.length) inWorld(x, () => { for (const z of run.ric917) { const n = Math.max(2, Math.round(Math.hypot(z.x1 - z.x0, z.y1 - z.y0) / 5)); for (let i = 0; i <= n; i++) { x.fillStyle = i % 2 ? '#facb3e' : '#fdf7ed'; x.fillRect(Math.round(z.x0 + (z.x1 - z.x0) * i / n) - 1, Math.round(z.y0 + (z.y1 - z.y0) * i / n) - 1, 2, 2); } } });
-});
 // ---------- 2. fontaine : bassin de pierre et vasque, eau animée en 8 images (rampes 0x72, contour #222222) ----------
 const FONT917 = [];
 function fontaine917(k, vide) {
@@ -18393,6 +18095,325 @@ onHook('play', dt => {
     if (best) { o.x = best[0]; o.y = best[1]; animFx('spark', o.x, o.y - 4, 0.15); } o.ok918 = true;
   }
 });
+
+// ====================================================================
+// v9.19 : LE moteur d'attaque. Tout ce qui frappe passe par ce fichier.
+// Il remplace 39 couches qui se réécrivaient les unes sur les autres depuis la 5.1 (10 sur fire, 15 sur damageEnemy, 3 à 4 par arme).
+//   fire(dir)          un ordre de tir   → coup919 → le STYLE de l'arme
+//   damageEnemy(e, d)  un coup qui porte → contexte de l'arme → multiplicateurs → degatsBase (06-game) → suites
+// Ajouter une arme : une ligne dans STYLES919. Ajouter un effet : effetsImpact919 (à l'impact) ou MULT919 (multiplicateur).
+// Les projectiles (fireTear, 06-game) portent eux-mêmes leurs effets ; docs/EFFETS_ARMES.md donne les équivalences.
+// ====================================================================
+const cible919 = e => e.hp > 0 && !e.ally && !e.pet && !e.minion && !e.untouch;
+const angle919 = dir => typeof dir === 'number' ? dir : DIR_A[dir] != null ? DIR_A[dir] : 0;
+const ecart919 = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return Math.abs(d); };
+const D919 = p => p.st.dmg * (p.st.dmgMul || 1);
+const nTirs917 = p => p.fl.spread5 ? 5 : p.fl.quad || (p.fl.triple && p.fl.double) ? 4 : p.fl.triple ? 3 : p.fl.double ? 2 : 1;
+function eventail917(n, pas) { const L = []; for (let i = 1; i < n; i++) L.push((i % 2 ? 1 : -1) * Math.ceil(i / 2) * pas); return L; }   // coups en plus, de part et d'autre de l'axe
+const large917 = p => (p.fl.wave ? 3 : 0) + (p.fl.spiral ? 3 : 0) + clamp(Math.round((p.st.size - 3) * 0.7), 0, 3);   // vague, spirale, gros tirs
+// état passager du moteur (jamais sauvegardé)
+const ATQ = { arme: null, dedans: false, retour: null, ric: [], n: 0, croix: 0, elt: 0, mus: 0, s68: 0, tenu: 0, cad: 0, affut: false };
+// frappe « au nom d'une arme sans projectile » : ses coups prennent les effets de tir du joueur
+function avecArme919(type, p, fn) { const av = ATQ.arme; ATQ.arme = { type, src: armeSrc95(p) }; try { return fn(); } finally { ATQ.arme = av; } }
+
+// ---------- 1. dégâts ----------
+const MULT919 = [   // multiplicateurs, dans l'ordre ; m = eqMod du joueur
+  (e, d, p, m) => { if (e.nemesis && m('neDeg') > 0) d *= 1.5; if (m('dtBoss') > 0) d *= e.boss ? 1.5 : 0.85; return d; },
+  (e, d, p, m) => e.rival && m('rvDeg') > 0 ? d * 1.5 : d,
+  (e, d) => e.marque66 ? d * 2 : d,
+  (e, d) => { if (!e.marque919) return d; e.marque919 = false; return d * 2; },
+  (e, d, p, m) => { if (m('execute') > 0 && e.hp < (e.maxHp || e.hp) * 0.25) d *= 2; if (m('premierCoup') > 0 && !e.pc65) { e.pc65 = true; d *= 3; } return d; },
+  (e, d) => e.elite === 'blinde' ? d * 0.6 : d,
+];
+function damageEnemy(e, dmg, src) {
+  const run = G.run, p = run && G.p; if (!e) return;
+  if (run) run.hitT82 = run.time;
+  const A = ATQ.arme; let type = null;
+  if (p && !ATQ.dedans) {
+    if (A && src == null) { type = A.type; src = Object.assign({}, A.src); } else if (A && A.type === 'rayon' && src && src.mine) type = 'rayon'; else if (src && src.a919) type = 'tir';
+  } else if (A && src == null) src = A.src;
+  if (!type) return frappe919(e, dmg, src);
+  if (type === 'tir') { const r = frappe919(e, dmg, src); suite919(() => synTouche919(e, dmg)); return r; }
+  // arme sans projectile : critique, charge, recul, puis explosion, division et rebond
+  const continu = type !== 'melee';
+  if (G.rng.chance((p.ef && p.ef.crit) || 0)) { dmg *= 2; animFx('spark', e.x, e.y - 6, 0.15); SFX.play('crit'); }
+  if (continu) dmg *= (p.fl.charge ? 1 + 0.6 * clamp(ATQ.tenu / 1.5, 0, 1) : 1) * (p.fl.boomerang ? 1.25 : 1) * (ATQ.affut ? 1.5 : 1);
+  if (p.fl.knock && !(continu && e.k917 > run.time)) { src.knock = true; src.vx = e.x - p.x; src.vy = e.y - (p.y - 6); e.k917 = run.time + 0.4; }
+  let r; suite919(() => { r = frappe919(e, dmg, src);
+    if (e.t917 != null && run.time - e.t917 < 0.3 && run.time >= e.t917) return; e.t917 = run.time;
+    effetsImpact919(e, dmg, src, p, run); synTouche919(e, dmg); });
+  return r;
+}
+function suite919(fn) { const av = ATQ.dedans; ATQ.dedans = true; try { return fn(); } finally { ATQ.dedans = av; } }   // les coups provoqués par un coup ne relancent pas ses effets
+function effetsImpact919(e, dmg, src, p, run) {
+  if (p.fl.explode) tearBlast({ x: e.x, y: e.y, dmg });
+  if (p.fl.split) { const a = Math.atan2(e.y - (p.y - 6), e.x - p.x); for (const da of [-0.8, 0.8]) eclat919(e.x, e.y, a + da, 0.4, e); }
+  if (p.fl.bounce) { const b = proche919(e.x, e.y, 90, e); if (b) { ATQ.ric.push({ x0: e.x, y0: e.y - 5, x1: b.x, y1: b.y - 5, t: 0.14 }); damageEnemy(b, dmg * 0.5, Object.assign({}, src, { vx: b.x - e.x, vy: b.y - e.y })); } }
+}
+function eclat919(x, y, a, mul, sauf) { fireTear(x, y, a, mul); const t = G.run.tears[G.run.tears.length - 1]; t.split = t.explode = t.boom = false; t.range = 50; t.w98 = null; if (sauf) t.hit.add(sauf); return t; }
+function proche919(x, y, max, sauf) { let b = null, bd = max; for (const o of G.run.ents) { if (o === sauf || !cible919(o) || o.spawnT > 0) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; }
+// un coup : multiplicateurs, règles de l'ennemi, dégâts, suites. `net` : dégâts dérivés (foudre, miséricorde), sans multiplicateur ni nouvelle suite
+function frappe919(e, dmg, src, net) {
+  const run = G.run, p = run && G.p, ami = e.ally || e.pet, m = k => eqMod(p, k);
+  if (p && !net && !ami && typeof dmg === 'number') for (const f of MULT919) dmg = f(e, dmg, p, m);
+  if (p && !net && !e.boss && !e.ally && !e.vu && m('faucheur') > 0) { e.vu = true; run.fauch = (run.fauch || 0) + 1; if (run.fauch % 13 === 0) { dmg = e.hp + 999; particle(e.x, e.y - 8, '#fdf7ed', 14, 80, 0.5); G.toast = { txt: 'L’ange de la mort frappe', t: 1.2 }; } }
+  if (e.vk === 'miroir') e.hitT = G.t;
+  if (e.def && e.def.carapace && src && (src.vx || src.vy)) { const fx = G.p.x - e.x, fy = G.p.y - e.y; if ((-src.vx * fx - src.vy * fy) > 0 && Math.abs(Math.atan2(-src.vy, -src.vx) - Math.atan2(fy, fx)) < 1.2) { dmg *= 0.15; e.shake = 0.15; SFX.play('deny'); } }
+  const pv = G.sfxEnemy; G.sfxEnemy = e; let r; try { r = degatsBase(e, dmg, src); } finally { G.sfxEnemy = pv; }
+  if (!p || net) return r;
+  if (!e.boss && !e.ally && e.hp > 0 && e.maxHp && e.hp < e.maxHp * 0.1 && m('misericorde') > 0) { frappe919(e, e.hp + 1, null, true); particle(e.x, e.y - 8, '#facb3e', 6, 40, 0.3); }
+  if (src !== null && FOE(e) && m('sceauFoudre') > 0 && G.rng.chance(1 / 6)) foudre919(e, dmg * 0.6, 2);
+  if (e.nemesis && e.hp > 0 && unlocked('nemesis2') && !run.nemFuite && e.hp < e.maxHp * 0.35) {
+    run.nemFuite = true; run.nemHp = e.hp / e.maxHp; particle(e.x, e.y - 8, '#c03058', 16, 90, 0.6); run.ents.splice(run.ents.indexOf(e), 1); run.nemPoursuite = true;
+    G.banner = { title: 'Ta némésis s’enfuit', col: '#c03058', sub: 'Elle te poursuivra à l’étage suivant', t: 2.6 }; SFX.play('secret'); }
+  if (src && typeof src === 'object' && 'vx' in src && G.state === 'play') { try { impactCoup(e, src); } catch (er) { logErr('fx coup', er); } }
+  return r;
+}
+function foudre919(e, d, n) { const run = G.run, L = run.ents.filter(o => o !== e && FOE(o)).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, n); for (const o of L) { frappe919(o, d, null, true); run.zaps = (run.zaps || []).concat([{ x0: e.x, y0: e.y - 6, x1: o.x, y1: o.y - 6, t: 0.15 }]); } }
+
+// ---------- 2. tir : un ordre, un style ----------
+const STYLES919 = {   // (p, dir, mul, taille) ; absent = projectile simple (tirBase)
+  faux: (p, d, m) => scythe(p, d, m), chaine: (p, d, m) => lash(p, d, m), bouclier: (p, d, m) => bash(p, d, m), tourelle: (p, d) => tourellePose(p, d),
+  essaim: (p, d, m, t) => { for (let i = 0; i < 3; i++) tirBase(d, m, t); },
+  pinceau: (p, d, m, t) => { const k = ['burn', 'poison', 'slow'][ATQ.elt++ % 3], av = p.fl[k]; p.fl[k] = true; try { tirBase(d, m, t); } finally { p.fl[k] = av; } },
+  musique: (p, d, m, t) => { if (++ATQ.mus % 4 === 0) { for (const e of [...G.run.ents]) if (FOE8(e) && Math.hypot(e.x - p.x, e.y - p.y) < 44) damageEnemy(e, D919(p), null); G.run.onde = { x: p.x, y: p.y - 6, t: 0.3 }; } tirBase(d, m, t); },
+};
+function style919(p, dir, mul, taille) { const run = G.run, n0 = run.tears.length, S = STYLES919[run.weapon]; if (S) S(p, dir, mul, taille); else tirBase(dir, mul, taille); for (let i = n0; i < run.tears.length; i++) run.tears[i].a919 = true; }
+const QUATRE = ['n', 's', 'e', 'w'], DOS = { n: 's', s: 'n', e: 'w', w: 'e' };
+function coup919(p, dir, mul, taille) {
+  const run = G.run;
+  style919(p, dir, mul, taille);
+  if (run.weapon !== 'tourelle' && eqMod(p, 'croix') > 0 && ++ATQ.croix % 4 === 0) { const l = run.lash; for (const d of QUATRE) if (d !== dir) { style919(p, d, mul, taille); if (l && run.lash !== l) l.plus = (l.plus || []).concat([run.lash], run.lash.plus || []); } if (l) run.lash = l; }
+}
+function fire(dir, mul = 1, taille = 0) {
+  const run = G.run, p = G.p; if (!run || !p || run.variante === 'pacifiste' || run.weapon === 'orbes') return;   // les orbes frappent en continu (§5 et §6)
+  if (run.rebond) { run.rebond = false; setTimeout(() => { if (G.run && G.run.player === p) recalcStats(p); }, 0); }
+  const n = ++ATQ.n, d0 = p.st.dmg; if (run.affut67 > 0) { run.affut67--; p.st.dmg = d0 * 1.5; }
+  try {
+    const d1 = p.st.dmg; if (eqMod(p, 'dixiemeTir') > 0 && n % 10 === 0) p.st.dmg = d1 * 4;
+    try { coup919(p, dir, mul, taille); } finally { p.st.dmg = d1; }
+    if (eqMod(p, 'tirJumeau') > 0 && n % 3 === 0) coup919(p, DOS[dir] || dir, mul, taille);
+    if (eqMod(p, 'salve') > 0 && n % 6 === 0) { coup919(p, dir, mul, taille); coup919(p, dir, mul, taille); }
+  } finally { p.st.dmg = d0; }
+  synCoup919(p, dir);
+}
+// tir depuis un autre point : tourelles, héros secondaire, fantôme, représailles… toujours des projectiles
+function tirDepuis919(o, dir, compte) {
+  const p = G.p, run = G.run, x = p.x, y = p.y, w = run.weapon, tour = w === 'tourelle', beam = p.fl.beam, n0 = run.tears.length;
+  if (['orbes', 'chaine', 'faux', 'bouclier'].includes(w)) run.weapon = 'larmes';
+  try { p.x = o.x; p.y = o.y; p.fl.beam = false; tirBase(dir, 0.8, 0); if (compte && tour && eqMod(p, 'croix') > 0 && ++ATQ.croix % 4 === 0) for (const d of QUATRE) if (d !== dir) tirBase(d, 0.8, 0); } finally { p.x = x; p.y = y; run.weapon = w; p.fl.beam = beam; }
+  if (tour) for (let i = n0; i < run.tears.length; i++) run.tears[i].a919 = true;
+}
+tirTour = function (o, dir) {
+  const run = G.run, s = run && run.second, p = run && run.player;
+  if (!s || !p || !o || Math.abs(o.x - s.x) > 0.5 || Math.abs(o.y - (s.y + 6)) > 0.5) return tirDepuis919(o, dir, true);
+  const d0 = p.st.dmg; if (eqMod(p, 'seDeg') > 0) p.st.dmg = d0 * 2;   // héros secondaire
+  try { tirDepuis919(o, dir); if (eqMod(p, 'seTriple') > 0 && ++ATQ.s68 % 4 === 0) for (const d of QUATRE) if (d !== dir) tirDepuis919(o, d); } finally { p.st.dmg = d0; }
+};
+
+// ---------- 3. corps à corps ----------
+// un ordre de frappe : le coup principal, l'éventail (moitié des dégâts), le dos, puis le retour du boomerang
+function melee919(p, dir, mul, coup, portee) {
+  let a = angle919(dir); if (portee && p.fl.homing) { const e = cible95(p, a, 0.9, portee); if (e) a = Math.atan2(e.y - (p.y - 6), e.x - p.x); }
+  const r0 = p.st.range; p.st.range = r0 + large917(p) * 10;
+  const serie = (b, m) => { const l = coup(p, b, m, true), plus = []; for (const da of eventail917(nTirs917(p), 0.5)) plus.push(coup(p, b + da, m * 0.5)); if (p.fl.backshot) plus.push(coup(p, b + Math.PI, m)); if (l) { l.plus = plus; G.run.lash = l; } };
+  try { avecArme919('melee', p, () => serie(a, mul)); } finally { p.st.range = r0; }
+  if (p.fl.boomerang) ATQ.retour = { t: 0.2, coup, a, mul: mul * 0.5 };
+}
+// frappe en arc : faux et bouclier
+function arc919(p, a, S) {
+  const run = G.run, dans = (x, y, r) => { const dx = x - p.x, dy = y - (p.y - 6); return Math.hypot(dx, dy) < S.R + r && ecart919(Math.atan2(dy, dx), a) <= S.demi; };
+  for (const e of [...run.ents]) if (cible919(e) && dans(e.x, e.y, e.r || 6)) { damageEnemy(e, S.dmg, null); if (!e.boss) { e.vx = (e.vx || 0) + Math.cos(a) * S.recul; e.vy = (e.vy || 0) + Math.sin(a) * S.recul; if (S.sonne) e.slowT = Math.max(e.slowT || 0, S.sonne); } }
+  if (S.coupe) for (const b of run.ebul) if (dans(b.x, b.y, b.r || 3)) b.life = 0;
+  coupTonneaux95((x, y) => dans(x, y, S.ton || 8), S.cle);
+}
+function coupFaux(p, a, mul) {
+  const R = 26 + Math.max(0, (p.st.range - 105) / 6); arc919(p, a, { R, demi: 1.25, dmg: D919(p) * 2.2 * mul, recul: 90, coupe: true, cle: 'faux' });
+  for (let i = -4; i <= 4; i++) { const t = a + i * 0.3; particle(p.x + Math.cos(t) * R * 0.8, p.y - 6 + Math.sin(t) * R * 0.8, i % 2 ? '#e8dcc0' : '#facb3e', 1, 30, 0.22); }
+  fx84({ k: 'slash', x: p.x, y: p.y - 6, a, R, life: 0.2 }); SFX.play('shoot_heavy');
+}
+function coupBouclier(p, a, mul) {
+  arc919(p, a, { R: 22 + clamp((p.st.range - 105) / 8, 0, 14), demi: 0.9, dmg: D919(p) * 1.7 * mul, recul: 160, sonne: 0.6, ton: 14, cle: 'bouclier' });
+  for (let i = -2; i <= 2; i++) { const t = a + i * 0.35; particle(p.x + Math.cos(t) * 16, p.y - 6 + Math.sin(t) * 16, '#b6cbcf', 1, 25, 0.18); } SFX.play('hit');
+}
+// chaîne : droite, ou courbée vers sa cible avec la tête chercheuse ; rend le tracé à dessiner
+function coupChaine(p, a, mul, principal) {
+  const run = G.run, dx = Math.cos(a), dy = Math.sin(a), L = 44 + Math.max(0, (p.st.range - 105) / 3), x0 = p.x + dx * 4, y0 = p.y - 6 + dy * 4, x1 = x0 + dx * L, y1 = y0 + dy * L;
+  const but = principal && p.fl.homing ? cible95(p, a, 0.9, L + 20) : null, l = { x0, y0, x1, y1, t: 0.14 }; let pres;
+  if (but) { const cx = x0 + dx * L * 0.5, cy = y0 + dy * L * 0.5, ex = but.x, ey = but.y - 2; l.pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12, u = 1 - t; l.pts.push([u * u * x0 + 2 * u * t * cx + t * t * ex, u * u * y0 + 2 * u * t * cy + t * t * ey]); } pres = (x, y, r) => l.pts.some(([px, py]) => Math.hypot(x - px, y - py) < r + 4); }
+  else pres = (x, y, r) => { const t = clamp(((x - x0) * dx + (y - y0) * dy) / L, 0, 1); return Math.hypot(x - (x0 + dx * L * t), y - (y0 + dy * L * t)) < r + 4; };
+  for (const e of [...run.ents]) if (cible919(e) && pres(e.x, e.y, e.r || 6)) { damageEnemy(e, D919(p) * 1.6 * mul, null); if (!e.boss) { e.vx = (e.vx || 0) + dx * 80; e.vy = (e.vy || 0) + dy * 80; } }
+  for (const b of run.ebul) if (pres(b.x, b.y, b.r || 3)) b.life = 0;
+  coupTonneaux95((x, y) => pres(x, y, 6), 'chaine'); run.lash = l; SFX.play('shoot_heavy'); return l;
+}
+function scythe(p, dir, mul = 1) { melee919(p, dir, mul, coupFaux, 160); }
+function bash(p, dir, mul = 1) { melee919(p, dir, mul, coupBouclier, 60); }
+function lash(p, dir, mul = 1) { melee919(p, dir, mul, coupChaine, 0); }
+
+// ---------- 4. rayon ----------
+function beamAngles(p, dir) {
+  const a0 = angle919(dir), L = p.fl.prism ? [a0, a0 - 0.32, a0 + 0.32] : [a0]; if (!G.run || p !== G.run.player) return L;
+  const e = p.fl.homing && cible95(p, a0, 0.8), d = e ? Math.atan2(e.y - (p.y - 6), e.x - p.x) - a0 : 0, out = L.map(a => a + d);
+  for (const da of eventail917(nTirs917(p), 0.2)) out.push(a0 + d + da); if (p.fl.backshot) out.push(a0 + d + Math.PI); return out;
+}
+function beamHit(p, dir) {
+  const run = G.run, dmg = D919(p) * 0.45 * (p.fl.torch ? 1.6 : 1) * (p.fl.prism ? 0.8 : 1) * (1 + 0.25 * (nTirs917(p) - 1)), hit = new Set(), gros = large917(p);
+  avecArme919('rayon', p, () => { for (const a of beamAngles(p, dir)) {
+    const dx = Math.cos(a), dy = Math.sin(a), L = beamLen(p, dir, a);
+    for (const e of [...run.ents]) { if (e.untouch || e.spawnT > 0 || hit.has(e)) continue; const rx = e.x - p.x, ry = e.y - (p.y - 6), le = rx * dx + ry * dy;
+      if (le > 0 && le < L && Math.abs(rx * dy - ry * dx) < e.r + 4 + gros) { hit.add(e); damageEnemy(e, dmg, Object.assign(armeSrc95(p), { vx: dx, vy: dy })); } }
+    coupTonneaux95((x, y) => { const tx = x - p.x, ty = y - (p.y - 7), t = tx * dx + ty * dy; return t > 0 && t < L + 8 && Math.abs(tx * dy - ty * dx) < 9; }, 'rayon');
+  } });
+}
+
+// ---------- 5. orbes ----------
+const ORB = { n: 3, r0: 20, r1: 38, cd: 0.3 };
+function orbPos(p, run) {
+  const o = run.orb, n = ORB.n = 3 + nTirs917(p) - 1 + (p.fl.backshot ? 1 : 0), L = [];   // une orbe par tir en plus, une pour le dos
+  let r = o.r + clamp((p.st.range - 105) / 8, 0, 20) + large917(p) * 1.5 + (p.fl.wave ? Math.sin(G.t * 5) * 6 : 0) + (p.fl.boomerang ? 8 + 8 * Math.sin(G.t * 4) : 0);
+  const e = nearestEnemy(p.x, p.y, 80), de = e ? Math.hypot(e.x - p.x, (e.y - p.y + 6) / 0.8) : 0;
+  if (e && !p.fl.homing) { o.serre = (o.serre == null ? 1 : o.serre) + ((de < r - 10 ? Math.max(12, de) / r : 1) - (o.serre == null ? 1 : o.serre)) * 0.12; r *= o.serre; } else o.serre = 1;   // un ennemi collé au héros passait sous l'anneau : les orbes se resserrent sur lui
+  if (p.fl.homing) { if (e) r = clamp(de, 14, 80); }
+  for (let i = 0; i < n; i++) { const a = o.a + i * Math.PI * 2 / n; L.push([p.x + Math.cos(a) * r, p.y - 6 + Math.sin(a) * r * 0.8]); } return L;
+}
+onHook('play', dt => {
+  const run = G.run, p = run && run.player; if (!p || run.weapon !== 'orbes') return;
+  const o = run.orb = run.orb || { a: 0, r: ORB.r0 }, tir = !!Input.shoot && !p.roll, cad = Math.sqrt(0.3 / Math.max(0.1, p.st.delay));
+  o.r += ((tir ? ORB.r1 : ORB.r0) - o.r) * Math.min(1, dt * 8); o.a += dt * 3 * cad * (tir ? 1.6 : 1);
+  const P = orbPos(p, run), dmg = D919(p) * 0.9;
+  avecArme919('orbes', p, () => { for (const e of [...run.ents]) { if (!cible919(e)) continue; e.orbCd = (e.orbCd || 0) - dt; if (e.orbCd > 0) continue;
+    for (const [x, y] of P) if (Math.hypot(e.x - x, e.y - y) < (e.r || 6) + 4) { damageEnemy(e, dmg, null); e.orbCd = ORB.cd; particle(x, y, '#facb3e', 3, 30, 0.2); break; } } });
+  for (const b of run.ebul) for (const [x, y] of P) if (Math.hypot(b.x - x, b.y - y) < (b.r || 3) + 4) b.life = 0;
+  coupTonneaux95((x, y) => P.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 11), 'orbes');
+});
+
+// ---------- 6. à chaque image : retour du boomerang, ricochets, règles « un tir sur N » du rayon et des orbes ----------
+onHook('play', dt => {
+  const run = G.run, p = run && run.player; if (!p) return;
+  if (ATQ.ric.length) { for (const z of ATQ.ric) z.t -= dt; ATQ.ric = ATQ.ric.filter(z => z.t > 0); }
+  const r = ATQ.retour; if (r && (r.t -= dt) <= 0) { ATQ.retour = null; avecArme919('melee', p, () => r.coup(p, r.a, r.mul, true)); }
+  const tir = (p.fl.beam || run.weapon === 'orbes') && Input.shoot && !p.hold && !p.noShoot && !p.roll;
+  ATQ.tenu = tir ? ATQ.tenu + dt : 0; if (!tir) { ATQ.affut = false; return; }
+  ATQ.cad -= dt; if (ATQ.cad > 0) return; ATQ.cad = Math.max(0.1, p.st.delay);
+  const n = ++ATQ.n, dir = Input.shoot, o = { x: p.x, y: p.y }, larme = d => tirDepuis919(o, d);
+  ATQ.affut = run.affut67 > 0; if (ATQ.affut) run.affut67--;
+  if (eqMod(p, 'croix') > 0 && n % 4 === 0) for (const d of QUATRE) if (d !== dir) larme(d);
+  if (eqMod(p, 'tirJumeau') > 0 && n % 3 === 0) larme(DOS[dir]);
+  if (eqMod(p, 'salve') > 0 && n % 6 === 0) { larme(dir); larme(dir); }
+  if (eqMod(p, 'dixiemeTir') > 0 && n % 10 === 0) { const d = p.st.dmg; p.st.dmg = d * 4; try { larme(dir); } finally { p.st.dmg = d; } }
+  synCoup919(p, dir);
+});
+onHook('renderAfter', x => {
+  const run = G.run; if (!run || G.state !== 'play') return;
+  if (run.lash && run.lash.plus && run.lash.plus.length) inWorld(x, () => { for (const l of run.lash.plus) if (l) chaine98(x, l.pts || [[l.x0, l.y0], [l.x1, l.y1]], matChaine98(run.player)); });
+  if (ATQ.ric.length) inWorld(x, () => { for (const z of ATQ.ric) { const n = Math.max(2, Math.round(Math.hypot(z.x1 - z.x0, z.y1 - z.y0) / 5)); for (let i = 0; i <= n; i++) { x.fillStyle = i % 2 ? '#facb3e' : '#fdf7ed'; x.fillRect(Math.round(z.x0 + (z.x1 - z.x0) * i / n) - 1, Math.round(z.y0 + (z.y1 - z.y0) * i / n) - 1, 2, 2); } } });
+});
+onHook('floor', () => { ATQ.retour = null; ATQ.ric = []; ATQ.arme = null; ATQ.dedans = false; });
+{ const _nr = newRun; newRun = function () { Object.assign(ATQ, { arme: null, dedans: false, retour: null, ric: [], n: 0, croix: 0, elt: 0, mus: 0, s68: 0, tenu: 0, cad: 0, affut: false }); return _nr.apply(this, arguments); }; }
+
+// ====================================================================
+// v9.19 : synergies d'arme. Chaque style d'arme réagit à sa façon à 12 effets de tir : 192 synergies, plus une maîtrise par arme.
+// Une ligne = effet, nom, quand, quoi. La description du grimoire est fabriquée à partir de « quand » et « quoi » : elle dit toujours vrai.
+//   quand : tN = une touche sur N · cN = un coup sur N · mN = un ennemi tué sur N
+// ====================================================================
+const EFFET919 = {
+  feu: ['Feu', p => p.fl.burn], poison: ['Poison', p => p.fl.poison], glace: ['Glace', p => p.fl.slow], peur: ['Peur', p => p.ef.fear], multi: ['Tirs multiples', p => p.fl.double || p.fl.triple || p.fl.quad || p.fl.spread5],
+  arriere: ['Tir arrière', p => p.fl.backshot], rebond: ['Rebond', p => p.fl.bounce], explosif: ['Explosif', p => p.fl.explode], chercheur: ['Tête chercheuse', p => p.fl.homing], critique: ['Critique', p => p.ef.crit],
+  sang: ['Vol de vie', p => p.ef.lifesteal], recul: ['Recul', p => p.fl.knock], vague: ['Vague', p => p.fl.wave],
+};
+const autour919 = (o, R, fn) => { for (const e of [...G.run.ents]) if (cible919(e) && Math.hypot(e.x - o.x, e.y - o.y) < R + (e.r || 6)) fn(e); };
+const SYN919 = { lames: 0, lamesA: 0, hate: 0, echos: [], salle: null, soins: 0, pieces: 0, cpt: {}, ref: null, actives: [] };
+// o = où, D = dégâts du joueur, e = l'ennemi touché (s'il y en a un)
+const ACTION919 = {
+  eclair: ['la foudre saute sur 2 ennemis', (p, o, D, e) => foudre919(e || o, D * 0.6, 2)],
+  nova: ['une onde frappe tout autour', (p, o, D) => { G.run.onde = { x: o.x, y: o.y - 6, t: 0.3 }; autour919(o, 40, q => frappe919(q, D * 0.6, null, true)); }],
+  eclats: ['6 éclats partent en étoile', (p, o, D, e) => { for (let i = 0; i < 6; i++) eclat919(o.x, o.y, i / 6 * 6.283, 0.35, e); }],
+  brasier: ['le sol s’enflamme 3 s', (p, o) => { const T = G.run.traces = G.run.traces || []; for (const [a, b] of [[0, 0], [-9, 3], [9, 3], [0, -7]]) T.push({ x: o.x + a, y: o.y + b, t: 3, feu: true }); }],
+  nuage: ['un nuage toxique se répand', (p, o) => plagueCloud(o.x, o.y)],
+  givre: ['le froid saisit les ennemis proches 2,5 s', (p, o) => { particle(o.x, o.y - 6, '#cae6f5', 12, 60, 0.5); autour919(o, 44, q => { q.slowT = Math.max(q.slowT || 0, 2.5); }); }],
+  effroi: ['les ennemis proches s’enfuient 2 s', (p, o) => { particle(o.x, o.y - 8, '#6a4a8a', 12, 60, 0.5); autour919(o, 44, q => { if (!q.boss) q.fearT = Math.max(q.fearT || 0, 2); }); }],
+  aspire: ['les ennemis proches sont attirés au même point', (p, o, D, e) => { G.run.onde = { x: o.x, y: o.y - 6, t: 0.3 }; autour919(o, 70, q => { if (q === e || q.boss) return; const a = Math.atan2(o.y - q.y, o.x - q.x); q.vx = (q.vx || 0) + Math.cos(a) * 190; q.vy = (q.vy || 0) + Math.sin(a) * 190; }); }],
+  souffle: ['un souffle repousse les ennemis et efface les tirs autour de toi', p => { const run = G.run; run.onde = { x: p.x, y: p.y - 6, t: 0.3 }; autour919(p, 50, q => { if (q.boss) return; const a = Math.atan2(q.y - p.y, q.x - p.x); q.vx = (q.vx || 0) + Math.cos(a) * 170; q.vy = (q.vy || 0) + Math.sin(a) * 170; }); for (const b of run.ebul) if (Math.hypot(b.x - p.x, b.y - p.y) < 50) b.life = 0; }],
+  echo: ['le coup se répète une fraction de seconde plus tard', (p, o, D, e) => { if (e) SYN919.echos.push({ e, t: 0.3, d: D * 0.6 }); }],
+  colonne: ['une colonne de lumière s’abat sur un ennemi proche', (p, o, D) => { const q = proche919(o.x, o.y, 120); if (!q) return; frappe919(q, D * 1.2, null, true); G.run.rayFx = { x: q.x, y: q.y, t: 0.35 }; SFX.play('shoot_heavy'); }],
+  marque: ['la cible est marquée : son prochain coup reçu est doublé', (p, o, D, e) => { if (e && e.hp > 0) { e.marque919 = true; particle(e.x, e.y - 12, '#da4e38', 4, 30, 0.4); } }],
+  boum: ['une explosion éclate sur place', (p, o, D) => tearBlast({ x: o.x, y: o.y, dmg: D * 1.2 })],
+  lames: ['3 lames tournent autour de toi pendant 3 s', () => { SYN919.lames = 3; }],
+  tour: ['une petite tourelle se pose pour 4 s', (p, o) => { const T = G.run.tours = G.run.tours || []; if (T.length < 3) { T.push({ x: clamp(p.x + 12, IX0 + 8, IX1 - 8), y: clamp(p.y, IY0 + 10, IY1 - 4), t: 4, cd: 0.2 }); puff(p.x + 12, p.y, 4); } }],
+  hate: ['tu frappes 40 % plus vite pendant 2,5 s', p => { SYN919.hate = 2.5; particle(p.x, p.y - 8, '#facb3e', 6, 40, 0.3); }],
+  garde: ['tu es invincible 0,6 s', p => { p.invuln = Math.max(p.invuln || 0, 0.6); particle(p.x, p.y - 10, '#b6cbcf', 8, 40, 0.3); }],
+  soin: ['tu récupères un demi-cœur (une fois par salle)', p => { if (SYN919.soins || p.hp >= p.hpMax) return; SYN919.soins++; p.hp++; particle(p.x, p.y - 12, '#da4e38', 8, 40, 0.5); SFX.play('heal'); }],
+  piece: ['une pièce tombe (3 par salle)', (p, o) => { if (SYN919.pieces++ < 3) G.run.picks.push(newPick('coin', o.x, o.y)); }],
+  fin: ['un ennemi sous 15 % de vie est achevé (hors boss)', (p, o, D, e) => { if (e && !e.boss && e.hp > 0 && e.hp < (e.maxHp || 0) * 0.15) { particle(e.x, e.y - 8, '#fdf7ed', 8, 60, 0.4); frappe919(e, e.hp + 1, null, true); } }],
+};
+const DEF919 = {
+  larmes: 'feu:Larmes ardentes:t6:brasier|poison:Pleurs acides:t6:nuage|glace:Larmes gelées:t5:givre|peur:Sanglots:t6:effroi|multi:Déluge:c6:hate|arriere:Double peine:c5:eclats|rebond:Ricochet triste:t5:eclair|explosif:Bulles instables:m2:boum|chercheur:Larmes jalouses:t5:marque|critique:Perle parfaite:t7:colonne|sang:Larmes de sang:m4:soin|recul:Grosse averse:c8:souffle',
+  faux: 'feu:Moisson ardente:t3:brasier|poison:Faux du charnier:m2:nuage|glace:Fauche d’hiver:t3:givre|peur:La Faucheuse:m1:effroi|multi:Danse des lames:c4:lames|arriere:Demi-tour mortel:c4:souffle|rebond:Croissant volant:c4:eclats|explosif:Gerbe explosive:m1:boum|chercheur:Appel des âmes:t4:aspire|critique:Coup de grâce:t1:fin|sang:Récolte sanglante:m3:soin|recul:Grand balayage:c5:garde',
+  rayon: 'feu:Rayon solaire:t5:brasier|poison:Rayon gamma:m2:nuage|glace:Aurore boréale:t5:givre|peur:Regard noir:t6:effroi|multi:Vitrail:t6:eclats|arriere:Axe du monde:t6:souffle|rebond:Galerie des glaces:t5:eclair|explosif:Point de fusion:t7:boum|chercheur:Laser de guidage:t4:marque|critique:Foyer parfait:t7:colonne|sang:Rayon vampire:m4:soin|recul:Pression de lumière:t6:nova',
+  orbes: 'feu:Petits soleils:t5:brasier|poison:Lunes malades:t6:nuage|glace:Anneaux de Saturne:t5:givre|peur:Éclipse:t6:effroi|multi:Système solaire:t7:nova|arriere:Contre-orbite:t6:souffle|rebond:Billard céleste:t5:eclair|explosif:Supernova:m2:boum|chercheur:Gravité:t5:aspire|critique:Pluie d’étoiles:t6:colonne|sang:Lune rouge:m4:soin|recul:Ceinture d’astéroïdes:m3:garde',
+  chaine: 'feu:Chaîne de forge:t3:brasier|poison:Fer rouillé:t3:nuage|glace:Chaîne de givre:t3:givre|peur:Bruit de chaînes:m2:effroi|multi:Hydre de fer:c4:nova|arriere:Fouet double:c5:lames|rebond:Maillon fou:t3:eclair|explosif:Boulet au pied:m2:boum|chercheur:Grappin:t2:aspire|critique:Maillon faible:t3:marque|sang:Fers du bourreau:m3:soin|recul:Coup de fouet:c5:souffle',
+  tourelle: 'feu:Lance-flammes:t5:brasier|poison:Alambic:t6:nuage|glace:Canon à neige:t5:givre|peur:Épouvantail:t6:effroi|multi:Orgue de guerre:t8:eclats|arriere:Défense tous azimuts:c2:souffle|rebond:Bobine de cuivre:t4:eclair|explosif:Poudrière:m2:boum|chercheur:Vigie:t4:marque|critique:Tir de barrage:t7:colonne|sang:Machine vorace:m4:soin|recul:Renforts:c2:tour',
+  arc: 'feu:Flèches enflammées:t3:brasier|poison:Pointe au curare:t3:nuage|glace:Flèche de gel:t3:givre|peur:Sifflement:c4:effroi|multi:Volée:c4:hate|arriere:Tir du Parthe:c4:garde|rebond:Flèche zigzag:t3:eclair|explosif:Flèche-pétard:t4:boum|chercheur:Œil de faucon:t2:marque|critique:En plein cœur:t4:echo|sang:Chasse royale:m3:soin|recul:Trait de baliste:t4:nova',
+  boomerang: 'feu:Roue de feu:t5:brasier|poison:Aile vénéneuse:t5:nuage|glace:Croissant de lune:t5:givre|peur:Aile de corbeau:t6:effroi|multi:Jonglage:c5:lames|arriere:Aller sans retour:c4:echo2|rebond:Trajectoire folle:t4:eclair|explosif:Retour de flamme:m2:boum|chercheur:Chien fidèle:m3:piece|critique:Angle parfait:t5:marque|sang:Aile de chauve-souris:m4:soin|recul:Vent tournant:c4:souffle',
+  lancebombes: 'feu:Napalm:t2:brasier|poison:Obus toxique:t2:nuage|glace:Bombe à neige:t2:givre|peur:Panique:t3:effroi|multi:Tapis de bombes:c3:eclats|arriere:Terre brûlée:c4:souffle|rebond:Mèche électrique:t3:eclair|vague:Onde de choc:t3:nova|chercheur:Bombe aimantée:t2:aspire|critique:Coup au but:t4:colonne|sang:Poudre et sang:m4:soin|recul:Démolition:m2:boum',
+  dagues: 'feu:Lames au rouge:t8:brasier|poison:Assassin:t8:nuage|glace:Éclats de glace:t8:givre|peur:Dans l’ombre:m2:effroi|multi:Éventail d’acier:c10:lames|arriere:Coup dans le dos:t8:marque|rebond:Dague folle:t7:eclair|explosif:Lames piégées:m2:boum|chercheur:Dague fidèle:m2:hate|critique:Point vital:t1:fin|sang:Mille coupures:m4:soin|recul:Pas de côté:m3:garde',
+  bouclier: 'feu:Égide solaire:t2:brasier|poison:Pointes empoisonnées:t2:nuage|glace:Mur de glace:t2:givre|peur:Tête de Méduse:t2:effroi|multi:Formation tortue:c3:garde|arriere:Rempart:c3:souffle|rebond:Bouclier lancé:t2:eclair|explosif:Charge creuse:t3:boum|chercheur:Provocation:c3:aspire|critique:Contre parfait:t3:echo|sang:Croisade:m3:soin|recul:Bélier:t2:nova',
+  canon: 'feu:Boulet rouge:t2:brasier|poison:Boulet pestiféré:t2:nuage|glace:Boulet de glace:t2:givre|peur:Tonnerre:c2:effroi|multi:Bordée:c3:eclats|arriere:Recul du canon:c3:garde|rebond:Boulet ramé:t2:eclair|explosif:Mortier:t2:boum|chercheur:Artilleur:t2:marque|critique:Coup de semonce:t3:colonne|sang:Canon affamé:m3:soin|vague:Bang supersonique:t2:nova',
+  essaim: 'feu:Lucioles:t12:brasier|poison:Guêpes:t10:nuage|glace:Flocons vivants:t10:givre|peur:Nuée noire:t12:effroi|multi:Ruche:c5:hate|arriere:Essaim de garde:c5:souffle|rebond:Abeilles électriques:t9:eclair|explosif:Kamikazes:m2:boum|vague:Phéromones:t8:aspire|critique:Dard royal:t12:marque|sang:Moustiques:m4:soin|recul:Reine mère:c6:tour',
+  pinceau: 'feu:Rouge vif:t4:brasier|poison:Vert-de-gris:t4:nuage|glace:Bleu de Prusse:t4:givre|peur:Noir d’encre:t5:effroi|multi:Pointillisme:c5:eclats|arriere:Trompe-l’œil:c5:garde|rebond:Trait de génie:t4:eclair|explosif:Art moderne:m2:boum|chercheur:Point de fuite:t5:aspire|critique:Chef-d’œuvre:t6:colonne|sang:Sanguine:m4:soin|recul:Coup de brosse:c6:souffle',
+  cartes: 'feu:Dame de cœur:t5:brasier|poison:Valet de pique:t5:nuage|glace:Reine de carreau:t5:givre|peur:As de pique:m2:effroi|multi:Quinte flush:c5:eclats|arriere:Carte dans la manche:c5:lames|rebond:Double mise:t4:eclair|explosif:Château de cartes:m2:boum|chercheur:Cartes marquées:t4:marque|critique:Jackpot:m2:piece|sang:Roi de cœur:m4:soin|recul:Tapis:c6:nova',
+  musique: 'feu:Metal:t5:brasier|poison:Fausse note:t5:nuage|glace:Requiem:t5:givre|peur:Orgue sinistre:c5:effroi|multi:Accord parfait:c4:nova|arriere:Chœur:c5:echo2|rebond:Larsen:t4:eclair|explosif:Grosse caisse:m2:boum|chercheur:Chant des sirènes:t5:aspire|critique:Contre-ut:t6:colonne|sang:Ballade:m4:soin|recul:Mur du son:c6:souffle',
+};
+const MAITRE919 = { larmes: 'Fontaine de chagrin', faux: 'Avatar de la Mort', rayon: 'Soleil intérieur', orbes: 'Maître du cosmos', chaine: 'Geôlier suprême', tourelle: 'Ingénieur en chef', arc: 'Archer légendaire', boomerang: 'Éternel retour', lancebombes: 'Fin du monde', dagues: 'Maître assassin', bouclier: 'Forteresse', canon: 'Amiral', essaim: 'Reine des abeilles', pinceau: 'Grand maître', cartes: 'Maître du jeu', musique: 'Virtuose' };
+// « echo2 » : pour les armes dont le coup part sans cible, le tir entier est rejoué
+ACTION919.echo2 = ['un tir de plus part aussitôt', (p, o, D, e, dir) => { if (dir) tirDepuis919({ x: p.x, y: p.y }, dir); }];
+const quand919 = q => { const n = +q.slice(1); return q[0] === 't' ? (n === 1 ? 'À chaque touche' : 'Une touche sur ' + n) : q[0] === 'c' ? 'Un coup sur ' + n : n === 1 ? 'À chaque ennemi tué' : 'Un ennemi tué sur ' + n; };
+const SYN_ARMES919 = [], SA919 = {};
+const tient919 = (p, w) => G.run && G.run.player === p && G.run.weapon === w;
+const nEffets919 = p => Object.values(EFFET919).filter(([, t]) => t(p)).length;
+for (const w in DEF919) {
+  for (const l of DEF919[w].split('|')) { const [ef, name, q, act] = l.split(':'), id = 'a_' + w + '_' + ef;
+    SYN_ARMES919.push({ id, kind: 'arme', arme: w, effet: ef, name, recipe: WEAPONS[w].name + ' + ' + EFFET919[ef][0].toLowerCase(), desc: quand919(q) + ' : ' + ACTION919[act][0], test: p => tient919(p, w) && !!EFFET919[ef][1](p), mods: {}, q: q[0], n: +q.slice(1), act }); }
+  SYN_ARMES919.push({ id: 'a_' + w + '_maitre', kind: 'arme', arme: w, effet: 'maitre', name: MAITRE919[w], recipe: WEAPONS[w].name + ' + 5 effets de tir différents', desc: 'Dégâts ×1,15 et, un coup sur 8, une onde frappe tout autour de toi', test: p => tient919(p, w) && nEffets919(p) >= 5, mods: { dmgMul: 1.15 }, q: 'c', n: 8, act: 'nova' });
+}
+for (const s of SYN_ARMES919) SA919[s.id] = s;
+SYNERGIES.push(...SYN_ARMES919); SYN_ALL.push(...SYN_ARMES919.map(s => s.id));
+
+// ---------- déclencheurs : appelés par le moteur d'attaque ----------
+function synActives919(p) { if (SYN919.ref !== p.syn) { SYN919.ref = p.syn; SYN919.actives = (p.syn || []).map(id => SA919[id]).filter(Boolean); } return SYN919.actives; }
+let synProf919 = 0;   // une synergie peut en déclencher une autre en tuant, jamais plus loin
+function synJoue919(q, o, e, dir) {
+  const p = G.p; if (!p || synProf919 > 1 || G.state !== 'play') return; const L = synActives919(p); if (!L.length) return;
+  synProf919++; try { suite919(() => { for (const s of L) { if (s.q !== q) continue; const c = SYN919.cpt[s.id] = (SYN919.cpt[s.id] || 0) + 1; if (c % s.n) continue; ACTION919[s.act][1](p, o, D919(p), e, dir); SYN919.dernier = s.id; } }); } catch (er) { logErr('synergie', er); } finally { synProf919--; }
+}
+function synTouche919(e) { if (synProf919 || !cibleMorte919(e)) return; synJoue919('t', { x: e.x, y: e.y }, e); }
+const cibleMorte919 = e => !e.ally && !e.pet && !e.minion;
+function synCoup919(p, dir) { if (!G.run.ents.some(cible919)) return; synJoue919('c', { x: p.x, y: p.y }, null, dir); }
+onHook('kill', (e, had) => { if (!had || !e || e.ally || e.pet || !G.run || !G.p) return; synJoue919('m', { x: clamp(e.x, IX0 + 4, IX1 - 4), y: clamp(e.y, IY0 + 4, IY1 - 4) }, null); });
+onHook('play', dt => {
+  const run = G.run, p = run && run.player; if (!p || !dt) return;
+  if (SYN919.salle !== run.room) { SYN919.salle = run.room; SYN919.soins = 0; SYN919.pieces = 0; SYN919.echos = []; }
+  if (SYN919.echos.length) { const L = SYN919.echos; SYN919.echos = []; for (const z of L) { z.t -= dt; if (z.t > 0) SYN919.echos.push(z); else if (z.e.hp > 0 && run.ents.includes(z.e)) { frappe919(z.e, z.d, null, true); animFx('spark', z.e.x, z.e.y - 6, 0.15); } } }
+  if (SYN919.hate > 0) { SYN919.hate -= dt; p.fireCd -= dt * 0.4; if (p.beamCd > 0) p.beamCd -= dt * 0.4; if (run.weapon === 'orbes') for (const e of run.ents) if (e.orbCd > 0) e.orbCd -= dt * 0.4; }
+  if (SYN919.lames > 0) { SYN919.lames -= dt; SYN919.lamesA += dt * 6; for (const [x, y] of lames919(p)) for (const e of [...run.ents]) if (cible919(e) && !(e.lame919 > run.time) && Math.hypot(e.x - x, e.y - y) < (e.r || 6) + 5) { e.lame919 = run.time + 0.3; frappe919(e, D919(p) * 0.4, null, true); } }
+});
+const lames919 = p => [0, 1, 2].map(i => { const a = SYN919.lamesA + i * 2.094; return [p.x + Math.cos(a) * 26, p.y - 6 + Math.sin(a) * 21, a]; });
+onHook('renderAfter', x => {
+  const run = G.run; if (!run || G.state !== 'play') return;
+  if (SYN919.lames > 0) inWorld(x, () => { for (const [X, Y, a] of lames919(run.player)) { const s = projTourne98('dague', null, a + Math.PI / 2); x.drawImage(s, Math.round(X - s.width / 2), Math.round(Y - s.height / 2)); } });
+  if (run.ents.some(e => e.marque919)) inWorld(x, () => { for (const e of run.ents) if (e.marque919) { const X = Math.round(e.x), Y = Math.round(e.y - (e.r || 6) * 2 - 7); x.fillStyle = '#222222'; x.fillRect(X - 3, Y - 1, 7, 5); x.fillStyle = '#da4e38'; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X - 1, Y + 1, 3, 1); x.fillRect(X, Y + 2, 1, 1); } });
+});
+{ const _nr = newRun; newRun = function () { Object.assign(SYN919, { lames: 0, hate: 0, echos: [], cpt: {}, ref: null, salle: null }); return _nr.apply(this, arguments); }; }
+
+// ---------- là où on choisit : fiche d'objet, carte de niveau, armurerie, grimoire ----------
+// effets apportés par un objet
+const effetsObjet919 = id => { const m = (ITEMS[id] && ITEMS[id].mods) || {}, q = { fl: m.fl || {}, ef: m }; return Object.keys(EFFET919).filter(k => EFFET919[k][1](q)); };
+{ const _il = itemLinks; itemLinks = function (id) { const r = _il.apply(this, arguments), w = G.run && G.run.weapon, E = effetsObjet919(id); r.syn = SYN_ARMES919.filter(s => s.arme === w && E.includes(s.effet)).concat(r.syn.filter(s => s.kind !== 'arme')); return r; }; }
+const nSyn919 = w => { const p = G.p; return p && synUnlocked() ? SYN_ARMES919.filter(s => s.arme === w && s.effet !== 'maitre' && EFFET919[s.effet][1](p)).length : 0; };
+const txtSyn919 = w => { const n = nSyn919(w); return n ? n + ' synergie' + (n > 1 ? 's' : '') + ' avec ton équipement' : ''; };
+{ const _nt = nivTexte917; nivTexte917 = function (k) { const t = _nt.apply(this, arguments), s = k.w && txtSyn919(k.w); return s ? s + '. ' + t : t; }; }
+{ const _ch = comboHint; comboHint = function (id, info) { return info.kind === 'arme' ? info.recipe.split(' + ')[0] + ' + ' + (info.effet === 'maitre' ? 'beaucoup d’effets' : '…') : _ch.apply(this, arguments); }; }
+TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0, { title: 'Synergies d’arme', text: ['Chaque style d’arme réagit à sa façon à 12 effets : feu, poison, glace, peur, tirs multiples, tir arrière, rebond, explosif, tête chercheuse, critique, vol de vie, recul.', 'Porter un de ces effets avec ton arme éveille une synergie : 192 à découvrir.', 'Avec 5 effets différents, tu deviens maître de ton arme.'] });
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle

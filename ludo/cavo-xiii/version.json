@@ -1,7 +1,14 @@
 {
- "version": "9.18",
- "date": "2026-12-23",
+ "version": "9.19",
+ "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.19",
+   "lignes": [
+    "208 synergies d’arme : chaque style réagit à sa façon à 12 effets de tir",
+    "Moteur d’attaque réécrit ; les orbes se resserrent sur un ennemi collé à toi"
+   ]
+  },
   {
    "version": "9.18",
    "lignes": [
@@ -29,13 +36,6 @@
    "lignes": [
     "Les jauges et le contrat ne cachent plus le compteur de clés",
     "Boss des étages 5 à 9 plus progressifs ; salles des étages 6 et 7 adoucies"
-   ]
-  },
-  {
-   "version": "9.14",
-   "lignes": [
-    "Une icône par biome : carte, trappes de route, arrivée ; chaque trappe fait entendre son biome",
-    "Jamais plus de 12 cœurs, cœurs d’âme compris"
    ]
   }
  ]
