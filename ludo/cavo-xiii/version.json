@@ -1,7 +1,15 @@
 {
- "version": "9.16",
- "date": "2026-12-19",
+ "version": "9.17",
+ "date": "2026-12-23",
  "nouveautes": [
+  {
+   "version": "9.17",
+   "lignes": [
+    "Tous les effets de tir marchent avec les 16 styles d’arme",
+    "Cartes de niveau en parchemin, fontaine redessinée, sapeur installé dans l’armurerie",
+    "« Nouvelle partie » demande confirmation en pause"
+   ]
+  },
   {
    "version": "9.16",
    "lignes": [
@@ -28,13 +36,6 @@
    "lignes": [
     "L’Échelle : 10 paliers de difficulté ouverts par tes victoires (écran des pactes, ← →)",
     "+8 % d’XP de compte par palier ; le pacte « Fragile » retire bien un cœur"
-   ]
-  },
-  {
-   "version": "9.12",
-   "lignes": [
-    "Les Cavernes de lave redessinées : basalte, braises, lave qui bouillonne",
-    "La Bibliothèque infinie : nouvelles étagères et planchers secs"
    ]
   }
  ]

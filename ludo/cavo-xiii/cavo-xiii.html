@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.16';
+const VERSION = '9.17';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -7540,7 +7540,7 @@ function beamHit(p, dir) {
     for (const e of [...G.run.ents]) {
       if (e.untouch || e.spawnT > 0 || hit.has(e)) continue;
       const rx = e.x - p.x, ry = e.y - (p.y - 6), along = rx * dx + ry * dy, perp = Math.abs(rx * dy - ry * dx);
-      if (along > 0 && along < L && perp < e.r + 4) { hit.add(e); damageEnemy(e, dmg, { vx: dx, vy: dy, mine: true, burn: p.fl.burn, poison: p.fl.poison, slow: p.fl.slow, fear: p.ef.fear || 0 }); }
+      if (along > 0 && along < L && perp < e.r + 4 + (typeof large917 === 'function' ? large917(p) : 0)) { hit.add(e); damageEnemy(e, dmg, { vx: dx, vy: dy, mine: true, burn: p.fl.burn, poison: p.fl.poison, slow: p.fl.slow, fear: p.ef.fear || 0 }); }
     }
   }
 }
@@ -9629,7 +9629,8 @@ function drawRoom(x) {
     const [ddx, ddy] = DIRS[run.beam.dir], sx = p.x + ddx * 5, sy = p.y - 7 + ddy * 3, fl = Math.floor(G.t * 30) % 2;
     for (const an of beamAngles(p, run.beam.dir)) {
       const L = beamLen(p, run.beam.dir, an);
-      x.save(); x.translate(Math.round(sx), Math.round(sy)); x.rotate(an);
+      const dos = Math.cos(an) * ddx + Math.sin(an) * ddy < -0.5;   // v9.17 : le rayon arrière part du dos
+      x.save(); x.translate(Math.round(dos ? p.x - ddx * 5 : sx), Math.round(dos ? p.y - 7 - ddy * 3 : sy)); x.rotate(an);
       if (window.drawBeam98) drawBeam98(x, p, an, L, an !== beamAngles(p, run.beam.dir)[0]); else {
       x.fillStyle = p.fl.torch ? 'rgba(218,78,56,0.6)' : 'rgba(238,142,46,0.55)'; x.fillRect(0, -3 - fl, L, 6 + fl * 2); x.fillStyle = p.fl.prism && an !== beamAngles(p, run.beam.dir)[0] ? '#72d6ce' : '#facb3e'; x.fillRect(0, -2, L, 4); x.fillStyle = '#fdf7ed'; x.fillRect(0, -1, L, 2); }
       x.restore();
@@ -9886,8 +9887,8 @@ function drawLevelUp(x) {
 function drawAch(ctx) {
   if (!G.achQueue || !G.achQueue.length) return; const S = TS(), lh = LH(S), ls = wrapPx(G.achQueue[0].txt, W - 20, S), w = Math.min(W - 8, Math.max(...ls.map(l => textWidth(l, S))) + 16), hh = 9 + ls.length * lh - (lh - 5 * S);
   const y4 = G.state === 'play' ? 22 : 4;   // v8.9 : sous la ligne du HUD en jeu
-  ctx.fillStyle = 'rgba(31,24,51,0.92)'; ctx.fillRect(CX - w / 2, y4, w, hh); ctx.fillStyle = '#cae6f5'; ctx.fillRect(CX - w / 2, y4, w, 1); ctx.fillRect(CX - w / 2, y4 - 1 + hh, w, 1);
-  ls.forEach((l, i) => drawText(ctx, l, CX, y4 + 4 + i * lh, '#cae6f5', S, 'center'));
+  ctx.fillStyle = 'rgba(28,18,11,0.95)'; ctx.fillRect(CX - w / 2, y4, w, hh); ctx.fillStyle = C.amber; ctx.fillRect(CX - w / 2, y4, w, 1); ctx.fillRect(CX - w / 2, y4 - 1 + hh, w, 1);
+  ls.forEach((l, i) => drawText(ctx, l, CX, y4 + 4 + i * lh, C.cream, S, 'center'));
 }
 
 // ---------- menus ----------
@@ -12065,13 +12066,14 @@ onHook('play', askUpdate);
 { const _ui = updateInv; updateInv = function () { if (G.npcAsk) { askUpdate(); return; } return _ui.apply(this, arguments); }; }
 { const _up = updatePlay; updatePlay = function () { if (G.npcAsk) { runHooks('play'); return; } return _up.apply(this, arguments); }; }   // le jeu attend la réponse
 onHook('renderAfter', x => {
-  const a = G.npcAsk; if (!a || (G.state !== 'play' && G.state !== 'inv')) return;
-  const b = npcAskBox();
+  const a = G.npcAsk; if (!a || !['play', 'inv', 'pause'].includes(G.state)) return;
+  const b = npcAskBox(), raw = BOOK.raw; BOOK.raw = true; try {   // v9.17 : sur fond sombre, jamais les couleurs d'encre du livre
   x.fillStyle = 'rgba(10,6,4,0.45)'; x.fillRect(0, 0, W, H);
   if (!skinPanel(x, b.x, b.y, b.w, b.h)) { x.fillStyle = 'rgba(15,10,6,0.95)'; x.fillRect(b.x, b.y, b.w, b.h); x.fillStyle = C.amber; x.fillRect(b.x, b.y, b.w, 1); x.fillRect(b.x, b.y + b.h - 1, b.w, 1); x.fillRect(b.x, b.y, 1, b.h); x.fillRect(b.x + b.w - 1, b.y, 1, b.h); }
   drawText(x, a.title.toUpperCase(), CX, b.y + 7, C.amber, b.S, 'center');
   b.lines.forEach((l, i) => drawText(x, l, CX, b.y + 7 + (i + 1) * b.lh + 2, C.cream, b.S, 'center'));
   [['OUI', CX - 54, 0], ['NON', CX + 6, 1]].forEach(([t, bx, i]) => { const on = a.sel === i; x.fillStyle = on ? 'rgba(240,180,41,0.3)' : '#2a1f17'; x.fillRect(bx, b.by, b.bw, 13); x.fillStyle = on ? C.amber : '#4a3a2c'; x.fillRect(bx, b.by, b.bw, 1); x.fillRect(bx, b.by + 12, b.bw, 1); x.fillRect(bx, b.by, 1, 13); x.fillRect(bx + b.bw - 1, b.by, 1, 13); drawText(x, t, bx + b.bw / 2, b.by + 4, on ? C.amber : C.cream, 1, 'center'); });
+  } finally { BOOK.raw = raw; }
 });
 // ---------- téléportation : arrivée sûre ----------
 function tpArrive(room) {
@@ -14286,7 +14288,7 @@ Object.assign(WEAPONS, {
   return out;
 }; }
 function bash(p, dir, mul = 1) {
-  const run = G.run, a = DIR_A[dir] != null ? DIR_A[dir] : 0, R = 22, dmg = p.st.dmg * (p.st.dmgMul || 1) * 1.7 * mul;
+  const run = G.run, a = DIR_A[dir] != null ? DIR_A[dir] : 0, R = 22 + clamp((p.st.range - 105) / 8, 0, 14), dmg = p.st.dmg * (p.st.dmgMul || 1) * 1.7 * mul;
   for (const e of [...run.ents]) { if (!(e.hp > 0) || e.ally || e.pet || e.minion || e.untouch) continue; const dx = e.x - p.x, dy = e.y - (p.y - 6), d = Math.hypot(dx, dy);
     let da = Math.atan2(dy, dx) - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     if (d < R + (e.r || 6) && Math.abs(da) < 0.9) { damageEnemy(e, dmg, null); if (!e.boss) { e.vx = (e.vx || 0) + Math.cos(a) * 160; e.vy = (e.vy || 0) + Math.sin(a) * 160; e.slowT = Math.max(e.slowT || 0, 0.6); } } }
@@ -17694,7 +17696,7 @@ function armeChoisie96(n) { return n.offre && n.offre.length ? n.offre[n.k % n.o
 }; }
 // les trois râteliers : l'arme proposée brille
 onHook('renderAfter', x => {
-  const run = G.run, r = run && run.room, n = r && r.npc; if (!r || r.type !== 'armurerie' || !n || !n.offre || !['play', 'pause'].includes(G.state)) return;
+  const run = G.run, r = run && run.room, n = r && r.npc; if (window.SOL917 || !r || r.type !== 'armurerie' || !n || !n.offre || !['play', 'pause'].includes(G.state)) return;
   inWorld(x, () => n.offre.forEach((w, i) => {
     const X = CX - 40 + i * 40, Y = CY + 22, on = i === n.k % n.offre.length;
     x.fillStyle = '#3a2420'; x.fillRect(X - 9, Y - 2, 18, 4); x.fillStyle = '#5d3a2a'; x.fillRect(X - 8, Y - 1, 16, 2);
@@ -17800,18 +17802,18 @@ onHook('renderAfter', x => {
 });
 // ---------- rayon : cœur blanc, bord coloré, pointe en flèche ----------
 const RAY98 = { ambre: ['#f0b429', '#ee8e2e'], feu: ['#da4e38', '#8f4029'], poison: ['#97da3f', '#4ba747'], glace: ['#72d6ce', '#417089'], sang: ['#9f294e', '#62232f'], ombre: ['#6a4a8a', '#3a2a52'] };
-function rayon98(x, L, col, t) {   // dans un repère déjà tourné : le rayon part de (0,0) vers +x
+function rayon98(x, L, col, t, gros = 0) {   // dans un repère déjà tourné : le rayon part de (0,0) vers +x
   const [c1, c2] = RAY98[col] || RAY98.ambre; L = Math.max(4, Math.round(L) - 6);
   for (let s = 0; s < L; s += 9) {   // tronçons de 9 px : les 2 premiers pixels de chacun s'élargissent et défilent (scintillement)
     const n = Math.min(9, L - s), o = ((s - t) % 9 + 9) % 9;
     const band = (w, a, b) => { x.fillStyle = OUT98; x.fillRect(a, -w - 2, b, 2 * w + 5); x.fillStyle = c2; x.fillRect(a, -w - 1, b, 2 * w + 3); x.fillStyle = c1; x.fillRect(a, -w + 1, b, 2 * w - 1); x.fillStyle = '#fdf7ed'; x.fillRect(a, -1, b, 3); };
-    band(3, s, n); const e = Math.min(2, n - o); if (o < n && e > 0) band(4, s + o, e);
+    band(3 + gros, s, n); const e = Math.min(2, n - o); if (o < n && e > 0) band(4 + gros, s + o, e);
   }
-  for (let k = 0; k < 6; k++) { const h = 5 - k; x.fillStyle = OUT98; x.fillRect(L + k, -h - 1, 1, 2 * h + 3); x.fillStyle = c1; x.fillRect(L + k, -h, 1, 2 * h + 1); const cw = Math.max(0, 1 - (k >> 1)); x.fillStyle = '#fdf7ed'; x.fillRect(L + k, -cw, 1, 2 * cw + 1); }
+  for (let k = 0; k < 6; k++) { const h = 5 + gros - k; x.fillStyle = OUT98; x.fillRect(L + k, -h - 1, 1, 2 * h + 3); x.fillStyle = c1; x.fillRect(L + k, -h, 1, 2 * h + 1); const cw = Math.max(0, 1 - (k >> 1)); x.fillStyle = '#fdf7ed'; x.fillRect(L + k, -cw, 1, 2 * cw + 1); }
 }
 window.drawBeam98 = function (x, p, an, L, second) {
   const col = second && p.fl.prism ? 'glace' : effetJoueur98(p) || 'ambre';
-  rayon98(x, L, col, Math.floor(G.t * 30));
+  rayon98(x, L, col, Math.floor(G.t * 30), typeof large917 === 'function' ? large917(p) : 0);
 };
 // ---------- chaîne : anneaux (face) et barres (profil) alternés, 2 tons + reflet ----------
 const CH98 = { fer: ['#d3bfa9', '#5d5d6e', '#fdf7ed'], or: ['#facb3e', '#ee8e2e', '#fdf7ed'], rouille: ['#8f4029', '#62232f', '#da4e38'] };
@@ -18109,6 +18111,244 @@ onHook('play', dt => { const run = G.run; if (run && run.room) braises916(dt || 
   }
   x.restore();
 }; }
+
+// ====================================================================
+// v9.17 : retours du 20 décembre
+// 1. Tous les effets de tir marchent avec tous les styles d'arme (faux, chaîne, bouclier, orbes et rayon n'ont pas
+//    de projectile : ils en ignoraient la plupart). Table des équivalences dans docs/EFFETS_ARMES.md.
+// 2. Fontaine redessinée (charte 0x72)
+// 3. Les dessins du monde ne passent plus par-dessus les menus
+// 4. Sapeur et armurerie : une seule salle
+// 5. « Nouvelle partie » et « Recommencer » demandent confirmation en pause
+// 6. Cartes de montée de niveau et bandeau des succès à la DA du jeu
+// ====================================================================
+// ---------- 1. effets de tir ----------
+const nTirs917 = p => p.fl.spread5 ? 5 : p.fl.quad || (p.fl.triple && p.fl.double) ? 4 : p.fl.triple ? 3 : p.fl.double ? 2 : 1;
+// éventail : le coup principal garde l'axe, les autres s'écartent de part et d'autre
+function eventail917(n, pas) { const L = []; for (let i = 1; i < n; i++) L.push((i % 2 ? 1 : -1) * Math.ceil(i / 2) * pas); return L; }
+// vague, spirale et grosseur des tirs : le coup s'élargit et porte plus loin
+const large917 = p => (p.fl.wave ? 3 : 0) + (p.fl.spiral ? 3 : 0) + clamp(Math.round((p.st.size - 3) * 0.7), 0, 3);
+let coup917 = null, dedans917 = false;   // coup917 : 'melee' | 'rayon' pendant un coup sans projectile
+function touche917(e, dmg, src) {   // effets à l'impact : ce que font les tirs explosifs, divisés et rebondissants
+  const run = G.run, p = run.player; if (e.t917 != null && run.time - e.t917 < 0.3 && run.time >= e.t917) return; e.t917 = run.time;
+  if (p.fl.explode) tearBlast({ x: e.x, y: e.y, dmg });
+  if (p.fl.split) { const a = Math.atan2(e.y - (p.y - 6), e.x - p.x); for (const da of [-0.8, 0.8]) { fireTear(e.x, e.y, a + da, 0.4); const t = run.tears[run.tears.length - 1]; t.split = t.explode = t.boom = false; t.range = 50; t.hit.add(e); t.w98 = null; } }
+  if (p.fl.bounce) { let b = null, bd = 90; for (const o of run.ents) { if (o === e || !(o.hp > 0) || o.ally || o.pet || o.minion || o.untouch || o.spawnT > 0) continue; const d = Math.hypot(o.x - e.x, o.y - e.y); if (d < bd) { bd = d; b = o; } }
+    if (b) { (run.ric917 = run.ric917 || []).push({ x0: e.x, y0: e.y - 5, x1: b.x, y1: b.y - 5, t: 0.14 }); damageEnemy(b, dmg * 0.5, Object.assign({}, src, { vx: b.x - e.x, vy: b.y - e.y })); } }
+}
+{ const _de = damageEnemy; damageEnemy = function (e, dmg, src) {
+  const run = G.run, p = run && run.player, orbe = src == null && ARME95 && ARME95.orbT != null;
+  if (dedans917 || !p || !(orbe || (coup917 === 'melee' && src == null) || (coup917 === 'rayon' && src && src.mine))) return _de.apply(this, arguments);
+  const s = Object.assign({}, src || ARME95), continu = orbe || coup917 === 'rayon';
+  if (G.rng.chance((p.ef && p.ef.crit) || 0)) { dmg *= 2; animFx('spark', e.x, e.y - 6, 0.15); SFX.play('crit'); }
+  if (continu) dmg *= (p.fl.charge ? 1 + 0.6 * clamp((run.tenu917 || 0) / 1.5, 0, 1) : 1) * (p.fl.boomerang ? 1.25 : 1) * (run.affut917 ? 1.5 : 1);
+  if (p.fl.knock && !(continu && e.k917 > run.time)) { s.knock = true; s.vx = e.x - p.x; s.vy = e.y - (p.y - 6); e.k917 = run.time + 0.4; }
+  dedans917 = true;
+  try { const r = _de.call(this, e, dmg, s); touche917(e, dmg, s); return r; } finally { dedans917 = false; }
+}; }
+// corps à corps : coups en éventail (moitié des dégâts), coup dans le dos, retour du boomerang
+function coupMelee917(base, p, dir, mul = 1) {
+  const run = G.run; if (coup917 || p !== run.player) return base(p, dir, mul);
+  const a0 = DIR_A[dir] != null ? DIR_A[dir] : 0, port = p.st.range, extra = [], jouer = (da, m) => {
+    DIR_A.x917 = a0 + da; DIRV.x917 = [Math.cos(a0 + da), Math.sin(a0 + da)]; const l0 = run.lash; base(p, 'x917', m); if (run.lash && run.lash !== l0) { extra.push(run.lash); run.lash = l0; } };
+  coup917 = 'melee'; p.st.range = port + large917(p) * 10;
+  try {
+    base(p, dir, mul); const l = run.lash;
+    for (const da of eventail917(nTirs917(p), 0.5)) jouer(da, mul * 0.5);
+    if (p.fl.backshot) jouer(Math.PI, mul);
+    if (l) { run.lash = l; l.plus = extra; }
+  } finally { coup917 = null; p.st.range = port; }
+  if (p.fl.boomerang) run.retour917 = { t: 0.2, base, dir, mul: mul * 0.5 };
+}
+{ const _s = scythe; scythe = function (p, dir, mul) { return coupMelee917(_s, p, dir, mul); }; }
+{ const _l = lash; lash = function (p, dir, mul) { return coupMelee917(_l, p, dir, mul); }; }
+{ const _b = bash; bash = function (p, dir, mul) { return coupMelee917(_b, p, dir, mul); }; }
+// « Croix de lumière » : la chaîne et le bouclier court-circuitaient la règle (elle vit dans le tir de base)
+{ const _f = fire; let n = 0; fire = function (dir, mul) {
+  const r = _f.apply(this, arguments), run = G.run, p = run && run.player;
+  if (p && (run.weapon === 'chaine' || run.weapon === 'bouclier') && eqMod(p, 'croix') > 0 && ++n % 4 === 0) { const l = run.lash; for (const d of ['n', 's', 'e', 'w']) if (d !== dir) { (run.weapon === 'chaine' ? lash : bash)(p, d, mul); if (l && run.lash !== l) l.plus = (l.plus || []).concat([run.lash], run.lash.plus || []); } if (l) run.lash = l; }
+  return r;
+}; }
+onHook('play', dt => {
+  const run = G.run, p = run && run.player; if (!p) return;
+  if (run.ric917) { for (const z of run.ric917) z.t -= dt; run.ric917 = run.ric917.filter(z => z.t > 0); }
+  const r = run.retour917; if (r && (r.t -= dt) <= 0) { run.retour917 = null; coup917 = 'melee'; try { r.base(p, r.dir, r.mul); } finally { coup917 = null; } }
+  // rayon et orbes frappent en continu : « tir chargé » = plus on tient, plus ça tape ; les effets « un tir sur N » suivent la cadence
+  const continu = p.fl.beam || run.weapon === 'orbes', tir = continu && Input.shoot && !p.hold && !p.noShoot && !p.roll;
+  run.tenu917 = tir ? (run.tenu917 || 0) + dt : 0;
+  if (!tir) { run.affut917 = false; return; }
+  run.cad917 = (run.cad917 || 0) - dt; if (run.cad917 > 0) return; run.cad917 = Math.max(0.1, p.st.delay);
+  const n = run.n917 = (run.n917 || 0) + 1, dir = Input.shoot, o = { x: p.x, y: p.y }, OPP = { n: 's', s: 'n', e: 'w', w: 'e' };
+  run.affut917 = run.affut67 > 0; if (run.affut917) run.affut67--;
+  const larme = d => { const b = p.fl.beam; p.fl.beam = false; try { tirTour(o, d); } finally { p.fl.beam = b; } };
+  if (eqMod(p, 'croix') > 0 && n % 4 === 0) for (const d of ['n', 's', 'e', 'w']) if (d !== dir) larme(d);
+  if (eqMod(p, 'tirJumeau') > 0 && n % 3 === 0) larme(OPP[dir]);
+  if (eqMod(p, 'salve') > 0 && n % 6 === 0) { larme(dir); larme(dir); }
+  if (eqMod(p, 'dixiemeTir') > 0 && n % 10 === 0) { const d = p.st.dmg; p.st.dmg = d * 4; try { larme(dir); } finally { p.st.dmg = d; } }
+});
+// orbes : une orbe de plus par tir en plus (et une pour le tir arrière) ; portée, vague et boomerang écartent l'orbite, la tête chercheuse la cale sur l'ennemi
+{ const _op = orbPos; orbPos = function (p, run) {
+  const o = run.orb, r0 = o.r; if (run.player !== p) return _op.apply(this, arguments);
+  ORB.n = 3 + nTirs917(p) - 1 + (p.fl.backshot ? 1 : 0);
+  let r = r0 + clamp((p.st.range - 105) / 8, 0, 20) + large917(p) * 1.5 + (p.fl.wave ? Math.sin(G.t * 5) * 6 : 0) + (p.fl.boomerang ? 8 + 8 * Math.sin(G.t * 4) : 0);
+  if (p.fl.homing) { const e = nearestEnemy(p.x, p.y, 80); if (e) r = clamp(Math.hypot(e.x - p.x, (e.y - p.y + 6) / 0.8), 14, 80); }
+  o.r = r; try { return _op.apply(this, arguments); } finally { o.r = r0; }
+}; }
+onHook('renderAfter', () => { if (ARME95 && ARME95.orbT != null) ARME95 = null; });   // le dessin des orbes laissait leurs effets aux coups des familiers
+// rayon : un rayon par tir, et un dans le dos
+{ const _ba = beamAngles; beamAngles = function (p) {
+  const L = _ba.apply(this, arguments); if (!G.run || p !== G.run.player) return L;
+  const out = L.concat(eventail917(nTirs917(p), 0.2).map(da => L[0] + da)); if (p.fl.backshot) out.push(L[0] + Math.PI); return out; }; }
+{ const _bh = beamHit; beamHit = function (p) {
+  if (p !== G.run.player) return _bh.apply(this, arguments);
+  const m = p.st.dmgMul; p.st.dmgMul = m * (1 + 0.25 * (nTirs917(p) - 1)); coup917 = 'rayon';
+  try { return _bh.apply(this, arguments); } finally { coup917 = null; p.st.dmgMul = m; } }; }
+onHook('renderAfter', x => {
+  const run = G.run; if (!run || G.state !== 'play') return;
+  if (run.lash && run.lash.plus && run.lash.plus.length) inWorld(x, () => { for (const l of run.lash.plus) chaine98(x, l.pts || [[l.x0, l.y0], [l.x1, l.y1]], matChaine98(run.player)); });
+  if (run.ric917 && run.ric917.length) inWorld(x, () => { for (const z of run.ric917) { const n = Math.max(2, Math.round(Math.hypot(z.x1 - z.x0, z.y1 - z.y0) / 5)); for (let i = 0; i <= n; i++) { x.fillStyle = i % 2 ? '#facb3e' : '#fdf7ed'; x.fillRect(Math.round(z.x0 + (z.x1 - z.x0) * i / n) - 1, Math.round(z.y0 + (z.y1 - z.y0) * i / n) - 1, 2, 2); } } });
+});
+// ---------- 2. fontaine : bassin de pierre et vasque, eau animée en 8 images (rampes 0x72, contour #222222) ----------
+const FONT917 = [];
+function fontaine917(k, vide) {
+  const i = vide ? 8 : k % 8; if (FONT917[i]) return FONT917[i];
+  const c = mk(36, 38), x = c.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  const el = (cx, cy, rx, ry, col) => { x.fillStyle = col; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y * y) / ((ry + 0.5) * (ry + 0.5)))); x.fillRect(cx - w, cy + y, w * 2, 1); } };
+  const S1 = '#483b3a', S2 = '#775c55', S3 = '#aa8d7a', S4 = '#d3bfa9', E1 = '#314152', E2 = '#417089', E3 = '#72d6ce', B = '#fdf7ed';
+  el(18, 30, 15, 6, S1); el(18, 27, 15, 6, S2); P(3, 27, 30, 3, S2); el(18, 26, 15, 6, S3); el(18, 25, 14, 5, S4); el(18, 26, 12, 4, E1); el(18, 27, 11, 3, E2);
+  for (const a of [6, 12, 23, 29]) P(a, 31, 1, 3, S1);                       // joints du bassin
+  P(15, 14, 6, 13, S2); P(16, 14, 2, 13, S3); P(16, 14, 1, 13, S4);          // colonne
+  el(18, 14, 8, 3, S2); el(18, 13, 8, 2, S3); el(18, 12, 7, 2, S4); el(18, 12, 5, 1, vide ? E1 : E2);
+  if (!vide) {
+    const t = i / 8, h = [0, 1, 1, 0][i % 4];
+    P(17, 5 - h, 2, 7 + h, E3); P(17, 4 - h, 2, 2, B);                       // jet
+    for (const s of [-1, 1]) { for (let q = 0; q < 4; q++) { const y = 13 + ((q * 3 + i) % 12); P(18 + s * 8 - (s > 0 ? 1 : 0), y, 1, 2, q % 2 ? E3 : B); } P(18 + s * (3 + (i % 3)) - 1, 6 + (i % 4), 1, 1, E3); }   // filets et gouttes
+    for (let q = 0; q < 3; q++) { const a = (t + q / 3) % 1; P(Math.round(9 + a * 16), 26 + (q % 2) * 2, 2, 1, a < 0.5 ? E3 : B); }   // reflets
+    P(8, 26, 3, 1, E3); P(25, 26, 3, 1, E3);
+  }
+  contour98(c); return (FONT917[i] = c);
+}
+{ const _dp = drawPick; drawPick = function (x, o) {
+  if (o.kind !== 'fountain') return _dp.apply(this, arguments);
+  x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(Math.round(o.x) - 15, Math.round(o.y) + 5, 30, 2);
+  x.drawImage(fontaine917(Math.floor(G.t * 8), !!o.used), Math.round(o.x) - 18, Math.round(o.y) - 30);
+}; }
+// ---------- 3. les dessins posés après coup dans le monde restent sous les menus ----------
+{ const _iw = inWorld; inWorld = function () { if ((G.state !== 'play' && G.state !== 'dying') || G.bossIntro) return; return _iw.apply(this, arguments); }; }
+// ---------- 4. l'armurerie accueille le sapeur ----------
+ROOM_BANNERS.armurerie = { title: 'L’armurerie', col: '#b6cbcf', sub: 'Styles d’arme et bombes du sapeur' };
+window.SOL917 = true;
+const SAP917 = [48, 66, 84];
+function armurerie917(r, rng) {
+  const run = G.run, armes = unlocked('armes1') && run.mode === 'normal';
+  r.type = 'armurerie'; r.init.picks = (r.init.picks || []).filter(o => o.kind !== 'sapper');
+  SAP917.forEach((dx, i) => r.init.picks.push({ kind: 'sapper', bt: i, x: CX + dx, y: CY - 24 }));
+  if (armes && !(r.npc && r.npc.id === 'armuriere')) r.npc = { id: 'armuriere', x: CX, y: CY - 14, cd: 0, bang: true, offre: rng.shuffle(armesDispo96().filter(w => w !== run.weapon)).slice(0, 3), k: 0 };
+}
+onHook('floor', () => {
+  const run = G.run; if (!run) return; const L = [...run.rooms.values()], sap = L.filter(r => r.type === 'sapeur'), arm = L.filter(r => r.type === 'armurerie'), rng = subRng(run.seed, 'armurerie917', run.floor);
+  for (const r of arm) armurerie917(r, rng);
+  // jamais deux ateliers au même étage : le sapeur rejoint l'armurerie, son ancienne salle redevient une armurerie seulement s'il n'y en a pas
+  sap.forEach((r, i) => { if (!arm.length && !i) armurerie917(r, rng); else { r.type = 'normal'; r.init.picks = (r.init.picks || []).filter(o => o.kind !== 'sapper'); r.cleared = true; r.spawns = []; } });
+});
+// râteliers et établi : dessinés au sol, sous le héros et sous la lumière
+onHook('sol', x => {
+  const r = G.run && G.run.room; if (!r || r.type !== 'armurerie') return;
+  const n = r.npc, T = (X, Y, w) => { x.fillStyle = '#222222'; x.fillRect(X - 1, Y - 1, w + 2, 9); x.fillStyle = '#8f6a48'; x.fillRect(X, Y, w, 3); x.fillStyle = '#6b4a32'; x.fillRect(X, Y + 3, w, 4); x.fillStyle = '#4a3222'; for (let i = 6; i < w; i += 9) x.fillRect(X + i, Y + 3, 1, 4); };
+  T(CX + 38, CY - 24, 56); drawText(x, 'BOMBES', CX + 66, CY - 46, '#e8d9b8', 1, 'center');
+  if (n && n.offre) n.offre.forEach((w, i) => {
+    const X = CX - 44 + i * 44, Y = CY + 26, on = i === n.k % n.offre.length;
+    x.fillStyle = '#222222'; x.fillRect(X - 13, Y - 28, 26, 27); x.fillStyle = on ? '#5d3a2a' : '#3a2420'; x.fillRect(X - 12, Y - 27, 24, 25);
+    x.fillStyle = on ? '#f0b429' : '#6b4a32'; x.fillRect(X - 12, Y - 27, 24, 1); T(X - 14, Y - 4, 28);
+    const s = armeVis98(w) || uiSpr(ARME_ICONE96[w] || 'w_knife'); if (s) { if (!on) x.globalAlpha = 0.85; x.drawImage(s, Math.round(X - s.width / 2), Math.round(Y - 5 - Math.min(22, s.height))); x.globalAlpha = 1; }
+    drawText(x, WEAPONS[w].name.toUpperCase(), X, Y + 7 + (i % 2) * 7, on ? C.amber : '#e8d9b8', 1, 'center');
+  });
+});
+// marchandises éclairées : une lanterne sur l'établi, une au-dessus des râteliers ; lueur bleue de la fontaine
+{ const _lg = lumGather; lumGather = function (run) {
+  const g = _lg.apply(this, arguments), t = run.room.type, add = (x, y, r, col, k) => { const c = hex90(col); g.lights.push([x, y, r, 18, c[0] * k, c[1] * k, c[2] * k, false]); }, v = 0.95 + 0.05 * Math.sin(Math.floor(LUM.t * 10) * 1.9);
+  if (t === 'armurerie') { for (const dx of [50, 82]) add(CX + dx, CY - 26, 64, '#ffc37a', 0.9 * v); for (const dx of [-44, 0, 44]) add(CX + dx, CY + 20, 62, '#ffc37a', 0.9 * v); }
+  for (const o of run.picks || []) if (o.kind === 'fountain' && !o.gone) add(o.x, o.y - 14, 56, '#7ad8e8', 0.7 * v);
+  return g; }; }
+{ const T = TUTO_PAGES.find(t => t.title === 'L’armurerie'); if (T) { T.text = ['Dès l’étage 2 : l’armurerie, où le sapeur tient aussi son établi.', 'L’armurière propose trois styles d’arme : OUI pour prendre, NON pour le suivant. Ton ancienne arme reste au râtelier.', 'À l’établi, 8 pièces les 3 bombes : collantes, glaçantes ou fumigènes.']; delete T.lock; } }
+// ---------- 5. confirmation avant de perdre la partie ----------
+{ const _up = updatePause; updatePause = function () {
+  if (G.npcAsk) { askUpdate(); return; }
+  const nr = newRun; let args = null; newRun = function () { args = arguments; };
+  try { _up.apply(this, arguments); } finally { newRun = nr; }
+  if (!args) return;
+  const seed = args[0], meme = seed === G.run.seedStr;
+  askConfirm(meme ? 'Recommencer' : 'Nouvelle partie', 'Ta partie en cours (étage ' + G.run.floor + ') sera perdue. Continuer ?', () => newRun(seed)); G.npcAsk.sel = 1;   // NON par défaut
+}; }
+{ const _ti = touchItems; touchItems = function () { if (G.npcAsk && G.state === 'pause') { const f = s => () => { G.npcAsk.sel = s; (Input.virt = Input.virt || new Set()).add('confirm'); }; return [['NON, GARDER MA PARTIE', f(1)], ['OUI, LA PERDRE', f(0)]]; } return _ti.apply(this, arguments); }; }
+// ---------- 6. montée de niveau : cartes en parchemin, cadre du jeu, icône et effet chiffré ----------
+const NIV_ICO917 = {
+  epee: ['.........##', '........###', '.......###.', '......###..', '.....###...', '.#..###....', '.##.##.....', '..###......', '..###......', '.##.##.....', '##.........'],
+  eclair: ['.....###...', '....###....', '...###.....', '..###......', '.########..', '.....###...', '....###....', '...###.....', '..###......', '..##.......', '..#........'],
+  botte: ['..####.....', '..####.....', '..####.....', '..####.....', '..####.....', '..#####....', '..#######..', '.#########.', '.#########.', '.#########.', '...........'],
+  cible: ['...#####...', '..#.....#..', '.#..###..#.', '#..#...#..#', '#.#..#..#.#', '#.#.###.#.#', '#.#..#..#.#', '#..#...#..#', '.#..###..#.', '..#.....#..', '...#####...'],
+  trefle: ['...##.##...', '..#######..', '..#######..', '.##.###.##.', '#####.#####', '#####.#####', '.##.###.##.', '....###....', '.....##....', '......##...', '.......#...'],
+  coeur: ['...........', '.###...###.', '#####.#####', '###########', '###########', '###########', '.#########.', '..#######..', '...#####...', '....###....', '.....#.....'],
+  flamme: ['.....#.....', '....##.....', '....###....', '...####.#..', '..#####.##.', '..########.', '.#########.', '.####.####.', '.###...###.', '..###.###..', '...#####...'],
+  goutte: ['.....#.....', '....###....', '....###....', '...#####...', '..#######..', '..#######..', '.#########.', '.#########.', '.#########.', '..#######..', '...#####...'],
+  flocon: ['.....#.....', '..#..#..#..', '...#.#.#...', '....###....', '.##.###.##.', '###########', '.##.###.##.', '....###....', '...#.#.#...', '..#..#..#..', '.....#.....'],
+  crane: ['..#######..', '.#########.', '###########', '##..###..##', '##..###..##', '###########', '.####.####.', '..#######..', '..#.#.#.#..', '..#######..', '...........'],
+  piece: ['...#####...', '..#######..', '.###...###.', '.##..#..##.', '.##.#...##.', '.##..#..##.', '.##...#.##.', '.##..#..##.', '.###...###.', '..#######..', '...#####...'],
+  bombe: ['.......##..', '......#..#.', '.....#.....', '...#####...', '..#######..', '.##..#####.', '.#.#######.', '.#########.', '.#########.', '..#######..', '...#####...'],
+  bouclier: ['###########', '##...#...##', '##...#...##', '##...#...##', '###########', '##...#...##', '.##..#..##.', '.##..#..##.', '..##.#.##..', '...#####...', '.....#.....'],
+  oeil: ['...........', '...#####...', '..#######..', '.##.....##.', '##..###..##', '#..##.##..#', '##..###..##', '.##.....##.', '..#######..', '...#####...', '...........'],
+  ame: ['...#####...', '..#######..', '.#########.', '.##.###.##.', '.##.###.##.', '.#########.', '.#########.', '.#########.', '.#########.', '.##.###.##.', '.#...#...#.'],
+  parchemin: ['.#########.', '###########', '.#.......#.', '.#.#####.#.', '.#.......#.', '.#.####..#.', '.#.......#.', '.#.#####.#.', '.#.......#.', '###########', '.#########.'],
+  etoile: ['.....#.....', '.....#.....', '....###....', '....###....', '###########', '..#######..', '...#####...', '...#####...', '..###.###..', '..##...##..', '.#.......#.'],
+};
+const NIV_COL917 = { epee: ['#8f4029', '#c9702e'], eclair: ['#b8741a', '#ee8e2e'], botte: ['#6b4a32', '#8f6a48'], cible: ['#62232f', '#9f294e'], trefle: ['#2f6b3a', '#4ba747'], coeur: ['#9f294e', '#da4e38'], flamme: ['#da4e38', '#ee8e2e'], goutte: ['#2f7a3a', '#4ba747'], flocon: ['#314152', '#417089'], crane: ['#483b3a', '#775c55'], piece: ['#b8741a', '#ee8e2e'], bombe: ['#222222', '#483b3a'], bouclier: ['#417089', '#5698cc'], oeil: ['#62232f', '#9f294e'], ame: ['#417089', '#5698cc'], parchemin: ['#6b4a32', '#8f6a48'], etoile: ['#b8741a', '#ee8e2e'] };
+function nivIcone917(k) {
+  const m = k.mods || {}, f = m.fl || {}, id = k.id;
+  if (f.burn) return 'flamme'; if (f.poison) return 'goutte'; if (f.slow) return 'flocon'; if (f.homing || f.pierce) return 'cible'; if (f.double) return 'etoile';
+  if (id === 'ame' || id === 'pe2' || /^syn_am/.test(id)) return 'ame'; if (id === 'bom' || m.bombDmg) return 'bombe'; if (id === 'or') return 'piece';
+  if (/^syn_rl/.test(id)) return 'botte'; if (/^syn_ct/.test(id)) return 'parchemin'; if (/^syn_(ne|he)/.test(id)) return 'crane'; if (/^syn_cb/.test(id)) return 'eclair'; if (/^syn_se/.test(id)) return 'coeur'; if (/^syn_rv/.test(id)) return 'epee'; if (/^syn_/.test(id)) return 'etoile';
+  if (m.mantle || m.block || m.thorns || m.invuln) return 'bouclier'; if (m.hp || m.lifesteal) return 'coeur'; if (m.crit) return 'oeil'; if (m.dmg || m.bossDmg) return 'epee'; if (m.speed) return 'botte'; if (m.range || m.size) return 'cible'; if (m.luck) return 'trefle'; if (m.delay || m.shot) return 'eclair'; if (m.fam) return 'ame';
+  return 'etoile';
+}
+// ce que la carte change, en clair : « 3,5 > 4 » pour les stats, sinon la règle complète
+function nivGain917(k) {
+  const p = G.p, m = k.mods || {}, v = n => String(Math.round(n * 100) / 100).replace('.', ',');
+  if (m.dmg) return v(p.st.dmg * p.st.dmgMul) + ' > ' + v((p.st.dmg + m.dmg) * p.st.dmgMul); if (m.speed) return v(p.st.speed) + ' > ' + v(p.st.speed + m.speed); if (m.range) return v(p.st.range / 16) + ' > ' + v((p.st.range + m.range) / 16);
+  if (m.luck) return v(p.st.luck) + ' > ' + v(p.st.luck + m.luck); if (m.shot) return v(p.st.shot) + ' > ' + v(p.st.shot + m.shot); if (m.delay) return v(1 / Math.max(0.1, p.st.delay)) + ' > ' + v(1 / Math.max(0.1, p.st.delay + m.delay));
+  return '';
+}
+function nivTexte917(k) {
+  if (k.w && WEAPONS[k.w]) return WEAPONS[k.w].desc; const m = k.mods || {}, c = Object.keys(m).find(q => MEC_TXT[q]); if (c) return MEC_TXT[c]; const f = m.fl && Object.keys(m.fl).find(q => FLAG_TXT[q]); if (f) return FLAG_TXT[f];
+  if (m.mantle) return 'Le premier coup reçu dans chaque salle ne fait rien'; if (m.magnet) return 'Pièces, cœurs et clés viennent à toi'; if (m.fam) return 'Un compagnon tourne autour de toi et blesse au contact'; if (m.delay) return 'Tu tires plus vite'; return '';
+}
+const NIV917 = { x: i => 31 + i * 70, y: 42, w: 64, h: 88 };
+function nivPicto917(x, k, cx, cy) {
+  if (k.w) { const s = armeVis98(k.w) || uiSpr(ARME_ICONE96[k.w] || 'w_knife'); if (s) { x.drawImage(s, Math.round(cx - s.width / 2), Math.round(cy - s.height / 2)); return; } }
+  const n = nivIcone917(k), R = NIV_ICO917[n], [a, b] = NIV_COL917[n];
+  R.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') { x.fillStyle = j < 5 ? b : a; x.fillRect(Math.round(cx) - 11 + i * 2, Math.round(cy) - 11 + j * 2, 2, 2); } }));
+}
+drawLevelUp = function (x) {
+  const run = G.run, L = run.perkChoice || [], S = TS(); x.fillStyle = 'rgba(15,10,6,0.9)'; x.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H);
+  // bannière de bois
+  const tw = Math.max(110, textWidth('NIVEAU ' + run.lvl, 2) + 34); if (!skinPanel(x, CX - tw / 2, 6, tw, 24)) { x.fillStyle = '#3a2420'; x.fillRect(CX - tw / 2, 6, tw, 24); }
+  drawText(x, 'NIVEAU ' + run.lvl, CX, 13, C.amber, 2, 'center'); drawText(x, 'CHOISIS UN BONUS', CX, 33, C.copper, 1, 'center');
+  L.forEach((k, i) => {
+    const sel = i === G.perkSel, bx = NIV917.x(i), by = NIV917.y - (sel ? 2 : 0), w = NIV917.w, h = NIV917.h, cx = bx + w / 2, band = k.hero ? ['HÉROS', '#2f6b3a'] : k.rare ? ['RARE', '#9f294e'] : k.w ? ['ARME', '#6b4a32'] : null;
+    x.fillStyle = 'rgba(0,0,0,0.45)'; x.fillRect(bx + 2, by + 3, w, h);
+    x.fillStyle = '#222222'; x.fillRect(bx, by, w, h); x.fillStyle = sel ? '#f0b429' : '#6b4a32'; x.fillRect(bx + 1, by + 1, w - 2, h - 2); x.fillStyle = sel ? '#8f4029' : '#3a2420'; x.fillRect(bx + 2, by + 2, w - 4, h - 4);
+    x.fillStyle = sel ? '#f1e3c4' : '#c9b48c'; x.fillRect(bx + 3, by + 3, w - 6, h - 6); x.fillStyle = sel ? '#dcc79c' : '#b39c74'; x.fillRect(bx + 3, by + h - 5, w - 6, 2); x.fillRect(bx + w - 5, by + 3, 2, h - 6);
+    for (const [a, b] of [[1, 1], [w - 4, 1], [1, h - 4], [w - 4, h - 4]]) { x.fillStyle = '#222222'; x.fillRect(bx + a, by + b, 3, 3); x.fillStyle = sel ? '#facb3e' : '#8f6a48'; x.fillRect(bx + a + 1, by + b + 1, 1, 1); }   // clous
+    if (band) { x.fillStyle = band[1]; x.fillRect(bx + 3, by + 6, w - 6, 9); drawText(x, band[0], cx, by + 8, '#fdf7ed', 1, 'center'); }
+    nivPicto917(x, k, cx, by + 30);
+    const nom = (k.w ? WEAPONS[k.w].name : k.name).toUpperCase(), g = nivGain917(k), ls = wrapPx(nom, w - 10, 1).slice(0, g ? 3 : 4);
+    ls.forEach((l, j) => drawText(x, l, cx, by + 46 + j * 8, sel ? '#4a2a12' : '#4a3222', 1, 'center', null)); if (g) drawText(x, g, cx, by + h - 13, sel ? '#8f4029' : '#62331c', 1, 'center', null);
+  });
+  const k = L[G.perkSel]; if (k) { const t = S > 1 ? k.name.toUpperCase() : nivTexte917(k); if (t && (S > 1 || t.toLowerCase() !== (k.name || '').toLowerCase())) wrapPx(t, W - 24, S).slice(0, 2).forEach((l, j) => drawText(x, l, CX, 137 + j * (S > 1 ? 12 : 9), C.cream, S, 'center')); }
+  drawText(x, '← → : CHOISIR    ENTRÉE : PRENDRE', CX, H - 9, C.amber, 1, 'center');
+};
+{ const _ul = updateLevelUp; updateLevelUp = function () {   // zones de clic aux dimensions des nouvelles cartes
+  if (G.click) { const c = G.click; G.click = null; if (c.y < NIV917.y || c.y > NIV917.y + NIV917.h) return; const i = [0, 1, 2].find(j => c.x >= NIV917.x(j) && c.x < NIV917.x(j) + NIV917.w); if (i != null && G.run.perkChoice[i]) { if (i === G.perkSel) pickPerk(i); else G.perkSel = i; } return; }
+  return _ul.apply(this, arguments); }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
