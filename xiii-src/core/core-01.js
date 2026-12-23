@@ -8,18 +8,38 @@
 const XBOOT = (() => {
     const Q = []; let done = false, shown = false;
     const H = document.documentElement;
+    // saison 7 : tant que le rideau est fermé, les petites attentes des modules (50 à 1200 ms) sont divisées par 4, dans le même ordre.
+    // Elles servaient à laisser l'interface se poser ; rien n'est visible, inutile de les attendre en entier.
+    // Jamais touchées : les attentes longues et les délais d'annulation réseau (abort). Retour à la normale dès l'apparition.
+    // Le rideau attend aussi que ces attentes raccourcies soient toutes passées (compteur wait) : aucun bouton n'arrive après l'apparition.
+    const ST = window.setTimeout, SI = window.setInterval, CI = window.clearInterval, CT = window.clearTimeout; let quick = null; const wait = new Set();
+    const small = (f, d) => { const n = +d || 0; return n >= 50 && n <= 1200 && typeof f === 'function' && !/abort|reject/i.test(Function.prototype.toString.call(f)); };
+    const seen = new Set(), first = f => { const k = Function.prototype.toString.call(f); if (seen.has(k)) return false; seen.add(k); return true; }; // une boucle qui se relance ne retient le rideau qu'une fois
+    if (H.classList.contains('xb0')) {
+        quick = function (f, d, ...r) {
+            if (!small(f, d)) return ST.call(window, f, d, ...r);
+            const id = ST.call(window, () => { wait.delete(id); f(...r); }, d / 4); if (first(f)) wait.add(id); return id;
+        };
+        window.setTimeout = quick;
+        window.clearTimeout = id => { wait.delete(id); CT.call(window, id); };
+        // une boucle « toutes les 600 ms jusqu'à trouver sa place » fait un premier essai tôt, puis garde son rythme normal
+        const dead = new Set();
+        window.setInterval = (f, d, ...r) => { const id = SI.call(window, f, d, ...r); if (small(f, d) && d >= 200) { const e = ST.call(window, () => { wait.delete(e); if (!shown && !dead.has(id)) f(...r); }, d / 4); wait.add(e); } return id; };
+        window.clearInterval = id => { dead.add(id); CI.call(window, id); };
+    }
     function reveal() {
         if (shown) return; shown = true;
+        if (quick && window.setTimeout === quick) { window.setTimeout = ST; window.setInterval = SI; window.clearInterval = CI; window.clearTimeout = CT; }
         try { const bg = getComputedStyle(document.body).backgroundColor; if (bg && bg !== 'rgba(0, 0, 0, 0)') localStorage.setItem('xiii.boot.bg', bg); } catch (e) { }
         H.classList.add('xb1'); H.classList.remove('xb0'); H.style.background = ''; setTimeout(() => H.classList.remove('xb1'), 260);
     }
     function settle() { // attend que l'interface ne bouge plus (≈ 2 images sans changement de structure), 350 ms au plus
-        // saison 6 : tout d'un seul coup — attend que boutons, barres, thème, polices et modules ajoutés aient fini (≈ 200 ms sans changement), 1,2 s au plus
+        // saison 6 : tout d'un seul coup — attend que boutons, barres, thème, polices et modules ajoutés aient fini (≈ 100 ms sans changement), 1,2 s au plus
         // ZZ « Pages légères et rapides » : un attribut réécrit à l'identique (ex. classe « xfit » remise) ne compte plus comme un changement
         let last = performance.now(); const end = last + 1200, mo = new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || (/^(class|style|hidden)$/.test(m.attributeName || '') && m.oldValue !== m.target.getAttribute(m.attributeName)))) last = performance.now(); });
         try { mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'], attributeOldValue: true }); } catch (e) { }
         let fonts = false; try { document.fonts.ready.then(() => { fonts = true; }); setTimeout(() => { fonts = true; }, 800); } catch (e) { fonts = true; }
-        const chk = () => { const n = performance.now(); if ((n - last > 200 && fonts) || n > end) { mo.disconnect(); try { if (typeof XFIT !== 'undefined') XFIT.fit(); } catch (e) { } requestAnimationFrame(reveal); } else requestAnimationFrame(chk); };
+        const chk = () => { const n = performance.now(); if ((n - last > 100 && fonts && (!wait.size || n > end - 500)) || n > end) { mo.disconnect(); try { if (typeof XFIT !== 'undefined') XFIT.fit(); } catch (e) { } requestAnimationFrame(reveal); } else requestAnimationFrame(chk); };
         requestAnimationFrame(chk);
     }
     function run() {

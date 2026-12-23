@@ -25,7 +25,7 @@
         '.sv table.pt tr.xri-sel>td{background:rgba(240,180,41,.07)}.sv table.pt tr.xri-sel>td:first-child{box-shadow:inset 2px 0 0 var(--accent,#f0b429)}' +
         // panneau Propriétés
         '#xri{position:fixed;right:0;width:' + W + 'px;z-index:60;display:none;flex-direction:column;background:var(--bg-panel,#232325);border-left:1px solid var(--border,rgba(255,255,255,.1));color:var(--text-main,#eee);font:12.5px/1.35 Inter,system-ui,sans-serif}' +
-        'html.xri-on #xri{display:flex}html.xri-on #xt-tab{right:' + W + 'px!important}html.xri-on .sv{margin-right:' + W + 'px!important}' +
+        'html.xri-on #xri{display:flex}html.xri-on #xt-tab{left:auto!important;right:' + W + 'px!important}html.xri-on .sv{margin-right:' + W + 'px!important}' +
         '#xri-h{display:flex;align-items:center;gap:8px;padding:10px 12px 9px 14px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}' +
         '#xri-h b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xri-h small{display:block;font-weight:600;font-size:10.5px;color:var(--text-dim,#999);letter-spacing:.06em}' +
         '#xri-x{width:26px;height:26px;border-radius:6px;border:1px solid transparent;background:none;color:inherit;cursor:pointer;font-size:15px}#xri-x:hover{border-color:var(--border,rgba(255,255,255,.18))}' +
@@ -51,7 +51,7 @@
     }
     function panel() {
         let p = $('xri'); if (p) return p;
-        p = document.createElement('aside'); p.id = 'xri'; p.dataset.xnodock = '1'; p.setAttribute('aria-label', 'Propriétés de la ligne');
+        p = document.createElement('aside'); p.id = 'xri'; p.dataset.xnodock = '1'; p.dataset.xsb = '1'; p.setAttribute('aria-label', 'Propriétés de la ligne');
         p.innerHTML = '<div id="xri-h"><b><small>PROPRIÉTÉS</small><span id="xri-t">—</span></b><button id="xri-x" title="Fermer (I)" aria-label="Fermer">✕</button></div><div id="xri-b"></div>';
         document.body.appendChild(p);
         $('xri-x').onclick = () => toggle(false);

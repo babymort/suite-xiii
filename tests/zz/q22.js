@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});await X.route(c);await X.prep(c,'cadro-m');const p=await c.newPage();await p.goto('http://localhost:8765/cadro-m.html');await p.waitForTimeout(2000);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('span,small,.m-hint')].filter(e=>/Largeur|Capteur :|mm|Mobile/.test(e.textContent)||e.tagName==='SMALL').slice(0,6).map(e=>e.textContent.trim().slice(0,20)+' '+getComputedStyle(e).color+' op '+getComputedStyle(e).opacity).join('\n')+'\n'+getComputedStyle(document.body).backgroundColor));await b.close()})();

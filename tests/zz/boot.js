@@ -1,18 +1,15 @@
-// Ce qui change dans les barres APRÈS l'affichage (classe xb1 / fin de xb0) : boutons ajoutés, retirés, déplacés
-const { chromium } = require('playwright'); const fs = require('fs'); const [out, ...pages] = process.argv.slice(2);
-(async () => { const b = await chromium.launch(); const R = {};
-  const one = async (ctx, p) => { const pg = await ctx.newPage(); const app = p.replace('.html', '');
-    await pg.addInitScript(([a, ALL]) => { localStorage.setItem('xiii.tips.off', 'true'); if (ALL) localStorage.setItem('__all', '1'); localStorage.setItem('xiii.tour2.' + a + '.hide', '1');
-      const sig = () => { const L = []; document.querySelectorAll('#top-bar button,#top-bar select,#top-bar input,#toolbar button,#toolbar select,#toolbar input').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(e).visibility !== 'hidden') L.push((e.id || (e.title || e.textContent).trim().slice(0, 18)) + '@' + Math.round(r.left / 4) + ',' + Math.round(r.top / 4)); }); return L; };
-      window.__log = []; var process_all = localStorage.getItem('__all') === '1'; let prev = null, shownAt = null;
-      const tick = () => { const H = document.documentElement; const shown = !H.classList.contains('xb0') && document.body; const bars = !H.classList.contains('xzzb0'); if (bars && shown && window.__bars == null) window.__bars = performance.now(); if (shown && shownAt == null) { shownAt = performance.now(); window.__shown = shownAt; }
-        if (shownAt != null) { const s = sig(), j = s.join('|'); if (prev != null && j !== prev && (process_all || !H.classList.contains('xzzb0'))) { const P = new Set(prev.split('|')), S = new Set(s); window.__log.push([Math.round(performance.now() - shownAt), s.filter(x => !P.has(x)).slice(0, 6), [...P].filter(x => !S.has(x)).slice(0, 6), s.length]); } prev = j; }
-        if (performance.now() < 12000) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick); }, [app, !!process.env.ALL]);
-    try { await pg.goto('http://localhost:8765/' + p + '?desktop=1', { waitUntil: 'load', timeout: 20000 }); await pg.waitForTimeout(9000);
-      R[p] = await pg.evaluate(() => ({ shown: Math.round(window.__shown || -1), bars: Math.round((window.__bars || -1) - (window.__shown || 0)), log: window.__log })); } catch (e) { R[p] = { err: e.message.slice(0, 80) }; }
-    await pg.close(); };
-  const ctxs = await Promise.all([0, 1, 2, 3].map(() => b.newContext({ viewport: { width: 1440, height: 900 } })));
-  for (const c of ctxs) await c.route('**/*', r => r.request().url().startsWith('http://localhost') ? r.continue() : r.abort());
-  const Q = pages.slice(); await Promise.all(ctxs.map(async c => { while (Q.length) await one(c, Q.shift()); }));
-  fs.writeFileSync(out, JSON.stringify(R)); await b.close(); })();
+// Démarrage : quand settle commence, quand la page apparaît, quels changements retardent, et ce qui bouge APRÈS l'apparition (saut visible)
+const {chromium}=require('playwright');const X=require('./xenv');const V=process.env.V;
+(async()=>{const b=await chromium.launch();
+for(const pg of process.argv.slice(2)){const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,pg);
+for(let k=0;k<2;k++){const p=await c.newPage();
+await p.addInitScript(()=>{window.__T=[];window.__cls=0;try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(window.__rv&&e.startTime>window.__rv-20)window.__cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch(e){}
+addEventListener('DOMContentLoaded',()=>{window.__dcl=performance.now();
+const snap=()=>[...document.querySelectorAll('#top-bar button,#toolbar button,#toolbar input,#xstat *,#top-bar img')].map(e=>{const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)}).join('|');
+new MutationObserver(ms=>{const t=Math.round(performance.now());for(const m of ms){if(m.type==='attributes'&&m.oldValue===m.target.getAttribute(m.attributeName))continue;const e=m.target;window.__T.push([t,m.type[0]+':'+(e.id||e.tagName+'.'+(e.className+'').split(' ')[0])+(m.attributeName?'@'+m.attributeName:'')])}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden'],attributeOldValue:true});
+new MutationObserver(()=>{if(!document.documentElement.classList.contains('xb0')&&!window.__rv){window.__rv=performance.now();window.__s0=snap();setTimeout(()=>{window.__s1=snap()},1800)}}).observe(document.documentElement,{attributes:true})})});
+await p.goto('http://localhost:8765/'+pg+'.html');await p.waitForTimeout(3800);
+const r=await p.evaluate(()=>{const a=(window.__s0||'').split('|'),z=(window.__s1||'').split('|');return {dcl:Math.round(window.__dcl),rv:Math.round(window.__rv||-1),moved:a.length!==z.length?'n'+a.length+'>'+z.length:a.filter((x,i)=>x!==z[i]).length,cls:+window.__cls.toFixed(3),T:window.__T}});
+console.log(pg,k?'chaud':'froid','dcl',r.dcl,'apparition',r.rv,'boutons déplacés après',r.moved,'cls',r.cls);
+if(V&&k){const g={};for(const [t,n] of r.T)if(t<r.rv+100){const q=Math.floor(t/50)*50;(g[q]=g[q]||{})[n]=(g[q][n]||0)+1}for(const q in g)console.log('  ',q,Object.entries(g[q]).sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x.join('×')).join('  '))}
+await p.close()}await c.close()}await b.close()})();

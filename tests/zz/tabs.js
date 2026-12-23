@@ -1,6 +1,3 @@
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
-for(const app of process.argv.slice(2)){const pg=await b.newPage({viewport:{width:1500,height:900}});
-await pg.addInitScript(a=>{try{localStorage.setItem('xiii.tour2.'+a+'.hide','1')}catch(e){}},app);
-try{await pg.goto('http://localhost:8765/'+app+'.html');await pg.waitForTimeout(3500);}catch(e){console.log(app,'fail');continue}
-console.log(app,await pg.evaluate(()=>{const c=document.getElementById('tabs-container');if(!c)return 'NO CONTAINER';const k=[...c.children];return k.length+' enfants | P.tabs='+(typeof P!=='undefined'&&P&&Array.isArray(P.tabs)?P.tabs.length:'-')+' | '+(k[0]?k[0].outerHTML.replace(/\s+/g,' ').slice(0,260):'')}));await pg.close()}
-await b.close()})();
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,'plano','light');const p=await c.newPage();await p.goto('http://localhost:8765/plano.html');await p.waitForTimeout(3500);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.cat-tab')].slice(0,5).map(e=>{let x=e,bg='';while(x){const k=getComputedStyle(x).backgroundColor;if(!/, 0\)$/.test(k)){bg=k;break}x=x.parentElement}return e.textContent.trim()+' '+getComputedStyle(e).color+' op'+getComputedStyle(e).opacity+' sur '+bg+' vis'+!!e.offsetParent+' '+(e.dataset.xa2c||'')}).join('\n')));await p.screenshot({path:'/tmp/zz/big/plano-light.png'});await b.close()})();

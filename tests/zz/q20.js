@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();for(const [pg,th] of [['plano','light'],['lumo','light'],['lumo','dark']]){const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,pg,th);const p=await c.newPage();await p.goto('http://localhost:8765/'+pg+'.html');await p.waitForTimeout(3500);
+console.log(pg,th,await p.evaluate(()=>{const t=document.getElementById('xt-tab');const s=t.querySelector('svg');return t.outerHTML.slice(0,420)+' | '+getComputedStyle(t).color+' '+getComputedStyle(t).backgroundColor+(s?' svg '+getComputedStyle(s).stroke+' op'+getComputedStyle(s).opacity+' '+getComputedStyle(s).color:'')}));await c.close()}await b.close()})();
