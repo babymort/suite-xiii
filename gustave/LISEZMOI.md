@@ -7,7 +7,7 @@ L'assistant d'OS XIII, préparé pour tourner aussi hors d'OS XIII et se mettre 
 - `poste/miseajour.py`, `poste/signature.py` : recherche, contrôle et installation d'une version.
 - `lanceur.py` : démarre la version installée et revient à la précédente si la nouvelle tombe. Jamais remplacé par une mise à jour.
 - `version.json` : numéro et nouveautés. `manifeste.json` : liste exacte des fichiers, avec leur empreinte. `manifeste.json.sig` : sa signature.
-- `outils/essais.py` : essais, joués sur Windows, macOS et Linux avant chaque signature.
+- `outils/essais.py` : essais, joués sur Windows et Linux avant chaque signature, et sur macOS à part.
 
 Canaux : `beta` pour les machines d'essai, `main` pour le public.
 Le modèle de langage (plusieurs Go) n'est pas dans le dépôt.

@@ -1,4 +1,5 @@
-# GUSTAVE : suit OS XIII, essaie sur Windows, macOS et Linux, puis signe. Une version qui échoue quelque part n'est jamais signée, donc jamais installée.
+# GUSTAVE : suit OS XIII, essaie sur Windows et Linux, puis signe. Une version qui y échoue n'est jamais signée, donc jamais installée.
+# macOS est essayé à part, sans bloquer : pas encore distribué, et GitHub n'a pas toujours un Mac libre.
 # La clé qui signe est le secret GUSTAVE_CLE du dépôt. Sans elle, tout le reste fonctionne et rien n'est signé.
 name: GUSTAVE
 on:
@@ -37,8 +38,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: gustave, path: gustave }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: python -I -B gustave/poste/demarrer.py --controle
+      - run: python -I -B gustave/outils/essais.py
+  mac:
+    needs: suivre
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@v4
