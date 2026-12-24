@@ -1,7 +1,14 @@
 {
- "version": "9.28",
+ "version": "9.29",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.29",
+   "lignes": [
+    "Sept boss refaits : Colosse d’os, Succube, Archange déchu, Roi gobelin, Chaman orc, Bourreau et Auteur",
+    "Chaque boss montre son élan puis son coup, et plus aucune grande salle ne reste bloquée"
+   ]
+  },
   {
    "version": "9.28",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "Trois biomes refaits : Oubliettes, Geôles et Bourbier (murs, sols, lumières, détails animés)",
     "Les trous ont un bord de pierre claire, on ne les confond plus avec le sol"
-   ]
-  },
-  {
-   "version": "9.24",
-   "lignes": [
-    "Bannières de biome dans la salle de départ de chaque étage : 22 emblèmes, animées par le vent",
-    "Le même emblème sur les trappes et la mini-carte"
    ]
   }
  ]
