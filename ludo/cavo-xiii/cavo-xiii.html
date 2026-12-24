@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.26';
+const VERSION = '9.27';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -9442,7 +9442,7 @@ function composeGear(base, key, p, dir, treize) {
   const sh = col('defense');
   if (sh && (sh[0] === 'shield' || sh[0] === 'roundshield')) { const sx = cx - dir * 6 - 3; P(bc, sx, A.hand - 4, 6, 5, sh[1]); P(bc, sx + 1, A.hand + 1, 4, 1, sh[1]); P(bc, sx + 2, A.hand + 2, 2, 1, sh[1]); P(bc, sx + 2, A.hand - 3, 2, 3, sh[2]); }
   const wp = col('arme');
-  if (wp) { const bw = typeof bigWeapon === 'function' && bigWeapon(p.equip.arme); if (bw) fc.drawImage(dir < 0 ? bw.l : bw.r, Math.round(hx - bw.w / 2 + dir * 2), Math.max(0, Math.round(A.hand + 3 - bw.h))); else { const m = miniWeapon(p.equip.arme); fc.drawImage(dir < 0 ? m.l : m.r, Math.round(hx - 4 + dir * 2), Math.round(A.hand - 9)); } }
+  if (wp) { const bw = typeof bigWeapon === 'function' && bigWeapon(p.equip.arme); if (bw && bw.p) fc.drawImage(dir < 0 ? bw.l : bw.r, Math.round(hx + dir * 2 - (dir < 0 ? bw.w - 1 - bw.p[0] : bw.p[0])), Math.max(1, Math.round(A.hand + 1 - bw.p[1]))); else if (bw) fc.drawImage(dir < 0 ? bw.l : bw.r, Math.round(hx - bw.w / 2 + dir * 2), Math.max(0, Math.round(A.hand + 3 - bw.h))); else { const m = miniWeapon(p.equip.arme); fc.drawImage(dir < 0 ? m.l : m.r, Math.round(hx - 4 + dir * 2), Math.round(A.hand - 9)); } }
   out = mk(w + 2, h + 2); const oc = out.getContext('2d');
   oc.drawImage(outline(back, '#222222'), 0, 0); oc.drawImage(base, PAD + 1, PAD + 1); oc.drawImage(outline(front, '#222222'), 0, 0);
   GEAR_CACHE.set(sig, out); return out;
@@ -18152,7 +18152,7 @@ function frappe919(e, dmg, src, net) {
   if (p && !net && !ami && typeof dmg === 'number') for (const f of MULT919) dmg = f(e, dmg, p, m);
   if (p && !net && !e.boss && !e.ally && !e.vu && m('faucheur') > 0) { e.vu = true; run.fauch = (run.fauch || 0) + 1; if (run.fauch % 13 === 0) { dmg = e.hp + 999; particle(e.x, e.y - 8, '#fdf7ed', 14, 80, 0.5); G.toast = { txt: 'L’ange de la mort frappe', t: 1.2 }; } }
   if (e.vk === 'miroir') e.hitT = G.t;
-  if (e.def && e.def.carapace && src && (src.vx || src.vy)) { const fx = G.p.x - e.x, fy = G.p.y - e.y; if ((-src.vx * fx - src.vy * fy) > 0 && Math.abs(Math.atan2(-src.vy, -src.vx) - Math.atan2(fy, fx)) < 1.2) { dmg *= 0.15; e.shake = 0.15; SFX.play('deny'); } }
+  if (e.def && e.def.carapace && src && (src.vx || src.vy)) dmg *= carapace927(e, src);   // v9.27
   const pv = G.sfxEnemy; G.sfxEnemy = e; let r; try { r = degatsBase(e, dmg, src); } finally { G.sfxEnemy = pv; }
   if (!p || net) return r;
   if (!e.boss && !e.ally && e.hp > 0 && e.maxHp && e.hp < e.maxHp * 0.1 && m('misericorde') > 0) { frappe919(e, e.hp + 1, null, true); particle(e.x, e.y - 8, '#facb3e', 6, 40, 0.3); }
@@ -19071,6 +19071,129 @@ onHook('renderAfter', x => {
   const n = room.tiles.length; for (let i = 0; i < n; i++) { if (room.tiles[i] !== T_TINT) continue; const q = (G.t * 0.4 + i * 0.31) % 3.2; if (q > 0.3) continue; const X = IX0 + (i % COLS) * TILE + 7 - CAMX, Y = IY0 + ((i / COLS) | 0) * TILE + 9 - CAMY, k = Math.sin(q / 0.3 * Math.PI); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 0.75 * k; x.fillStyle = '#ffe9a8'; x.fillRect(X, Y, 1, 1); if (k > 0.6) { x.fillRect(X - 1, Y, 3, 1); x.fillRect(X, Y - 1, 1, 3); } x.restore(); }
   return r;
 }; }
+
+// ====================================================================
+// v9.27 : les armes refaites. Icônes en vrais tons de matière (6 tons, contour teinté) au lieu d'aplats, et l'arme tenue en main dessinée dans le même style.
+//  - chaque famille a sa forme ; certaines armes ont enfin la leur (faux, masse, os, hallebarde, trident, boomerang, sabre, espadon, sceptre)
+//  - les couleurs viennent toujours de l'objet (ITEMS[id].icon) : une arme de bois reste en bois, une arme d'ambre reste en ambre
+// Lettres : 1-6 matière principale (sombre → clair), A-F seconde matière, g h i gemme, r s t u bois, w corde, 0 creux
+// ====================================================================
+const ARMES927 = {
+  epee: ['...........455', '..........4562', '.........45632', '........45632.', '.......45632..', '......45632...', '.....45632....', 'CE..45632.....', '.DE45632......', '..DE532.......', '...DED........', '..BC.DE.......', '.CB...DC......', 'hB............'],
+  espadon: ['..........4556', '.........45663', '........456632', '.......4566321', '......4566321.', '.....4566321..', '....4566321...', 'CE.4566321....', '.DE566321.....', '..DE6321......', '..CDE21.......', '.CB.DED.......', '.B....CE......', 'hg............'],
+  sabre: ['...........65.', '..........4652', '..........4552', '.........45632', '.........45632', '........45632.', '.......456321.', '......456321..', 'C...4456321...', 'DE.4566321....', '.DE55321......', '..DE21........', '.CB.DC........', 'hB............'],
+  dague: ['..............', '...........65.', '..........4652', '.........4562.', '........4563..', '.......4563...', '..C...4563....', '..DE.4563.....', '...DE563......', '....DE3.......', '...tsDE.......', '..ts..DC......', '.hr...........', '.ig...........'],
+  kris: ['............6.', '..........456.', '.........4562.', '.........453..', '.......4562...', '......4562....', '..C...453.....', '..DE4562......', '...DE52.......', '....DE........', '...tsDE.......', '..ts..DC......', '.hr...........', '.ig...........'],
+  faux: ['...344444332..', '.345666655443.', '35665443344DE3', '56432....utD..', '642.....ut....', '53.....ut.....', '3.....ut......', '.....DE.......', '....ut........', '...ut.........', '..DE..........', '.ut...........', 'ut............', 's.............'],
+  masse: ['........5..5..', '......5.46.56.', '.......456654.', '......45666545', '.....566665432', '......45554325', '.......4443243', '......DE3332.5', '.....CD..5.4..', '....ut........', '...ut.........', '..DE..........', '.ut...........', 'hr............'],
+  os: ['.........45...', '........4665..', '........466565', '.........46665', '........456653', '.......456345.', '......4DE3....', '.....CDEC.....', '....4DC3......', '.554563.......', '4666563.......', '466654........', '.345665.......', '...3554.......'],
+  hache: ['......ut......', '..3...st..23..', '.345..ut.2344.', '3456543t334564', '455654DE455643', '456554EF455543', '455543DE345543', '345433st334432', '.344..ut.2332.', '..3...st..2...', '......ut......', '......DE......', '......st......', '......rt......'],
+  hallebarde: ['......5.......', '......64......', '......64......', '.34...CD...43.', '.356..ut.2443.', '.3566EFE45543.', '.3556EDE5554..', '.345..ut..43..', '.23...ut......', '......st......', '......ut......', '......DE......', '......ut......', '......st......'],
+  marteau: ['..2344444432..', '.345666655443.', '.344555554432.', '.3g4555444g32.', '.344444444332.', '.223333332221.', '......CD......', '......CD......', '......BD......', '......CD......', '......FE......', '......BC......', '......FE......', '......BC......'],
+  lance: ['.........34566', '........345662', '........456621', '........56632.', '.......C6632..', '.......DE32...', '......utDC....', '.....ut.......', '....ut........', '...DE.........', '..ut..........', '.ut...........', 'ut............', 's.............'],
+  trident: ['..5...65...5..', '.45...65...54.', '.45...65...54.', '.45..4653..54.', '.445..54..543.', '..4455455443..', '...34455443...', '.....DEDC.....', '......ts......', '......us......', '......ts......', '......us......', '......ts......', '......DC......'],
+  baton: ['....D..ii..D..', '...D..hiih..D.', '...D..hhig..D.', '...CD..gg..DC.', '....CDDEDDDC..', '......CEDB....', '.......DC.....', '.......EC.....', '.......DC.....', '.......DB.....', '.......EC.....', '.......DC.....', '.......DB.....', '.......CB.....'],
+  sceptre: ['........CDDC..', '.......DghhgC.', '......DghiihgC', '......DhiwihhD', '......DhiiihgC', '......CghhhgC.', '.......DCggDB.', '......EDDCCB..', '.....DE.......', '....DC........', '...DE.........', '..EC..........', '.DE...........', '.C............'],
+  baguette: ['.........i....', '.........h....', '......g.hih.g.', '.......hhihh..', '.....ihhiiihhi', '.......hhihh..', '......gDhih.g.', '......DC.h....', '.....DE..i....', '....DC........', '...DE.........', '..FE..........', '.EDC..........', '.CB...........'],
+  arc: ['.....DEC......', '....w..CDC....', '...w.....CD...', '..w.......CD..', '.w........CDE.', '.w.........CD.', '65.5tuttttttt6', '55.4rsrssrssr5', '.w.........CD.', '.w........CDE.', '..w.......CD..', '...w.....CD...', '....w..CDC....', '.....DEC......'],
+  arc3: ['.....DEC......', '....w..CDC....', '5..w.....CD.5.', '.ttttttttttt56', '5.w.......CD5.', '.w.........CD.', '65uuuuuuuuuu56', '54ssssssssss45', '.w.........CD.', '5.w.......CD5.', '.ttttttttttt56', '5..w.....CD.5.', '....w..CDC....', '.....DEC......'],
+  arbalete: ['......65......', '......54......', '..344.CD.443..', '.3455ECDE5543.', '345w.DEDC.w543', '44w...DC...w43', '3w....DC....w3', '.wwwwwEDwwwww.', '......DC......', '......EC......', '.....CDCB.....', '.....D.DC.....', '.....CDDB.....', '......CB......'],
+  fronde: ['.CD........DC.', '.DE4......4DC.', '.DE.4....4.DC.', '.CDE.4554.DCB.', '..DE.4664.DC..', '..CDE.55.DCB..', '...DEE..DDC...', '....DEEDDC....', '.....DEDC.....', '......DC......', '......EF......', '......DC......', '......EF......', '......CB......'],
+  boomerang: ['..............', '..CD55........', '.CDE665.......', '.CDE56655.....', '..2344566554..', '....2344566654', '......23445665', '........234565', '.........34565', '.........34564', '.........2CED.', '.........2CED.', '..........CD..', '..............'],
+  canon: ['..............', '..............', '...........DED', '..3444DE444DFE', '.34566EF666DFE', '.35665EF655DE0', '.34555DE555D00', '.23444DE444D00', '..2333CD333CD0', '..stC...rr.BCD', '.tusCC........', '.tus.C........', 'tus...........', 'ss............'],
+};
+// arme tenue : p = prise (colonne, ligne)
+const MAIN927 = {
+  epee: { p: [2, 9], r: ['..5..', '.563.', '.563.', '.563.', '.563.', '.563.', '.563.', 'CEFDB', '..D..', '..C..', '..h..'] },
+  espadon: { p: [2, 10], r: ['..56..', '.4563.', '.4563.', '.4563.', '.4563.', '.4563.', '.4563.', '.4563.', 'CDEFDB', '..DC..', '..CB..', '..hg..'] },
+  sabre: { p: [1, 9], r: ['...56', '..563', '.4563', '.563.', '.563.', '.563.', '.563.', 'CEFDB', '.DC..', '.CB..', '.h...'] },
+  dague: { p: [2, 6], r: ['..5..', '.563.', '.563.', '.563.', 'CEFDB', '..t..', '..s..', '..h..'] },
+  kris: { p: [2, 6], r: ['...6.', '..56.', '.563.', '.56..', '.563.', 'CEFDB', '..t..', '..h..'] },
+  faux: { p: [1, 9], r: ['..34443..', 'D4566654.', '.E34..654', '..t....55', '..s.....4', '..t......', '..s......', '..E......', '..t......', '..s......', '..t......', '..s......'] },
+  masse: { p: [3, 9], r: ['...5...', '.44554.', '5456643', '.455543', '5344432', '.33432.', '...E...', '...t...', '...s...', '...t...', '...h...'] },
+  os: { p: [3, 9], r: ['.45.54.', '4566654', '.45654.', '..563..', '..563..', '..563..', '..DEC..', '..CDB..', '..563..', '..553..', '.45654.', '.44.43.'] },
+  hache: { p: [3, 9], r: ['...t...', '455t543', '566E664', '455E543', '34.t.43', '...s...', '...t...', '...s...', '...E...', '...t...', '...s...', '...r...'] },
+  hallebarde: { p: [3, 11], r: ['...5...', '...6...', '...5...', '34.t.42', '566E654', '455E543', '34.t...', '...s...', '...t...', '...s...', '...E...', '...t...', '...s...', '...r...'] },
+  marteau: { p: [3, 9], r: ['3445443', '4566654', '3455543', '2334332', '...E...', '...D...', '...C...', '...D...', '...E...', '...C...', '...B...'] },
+  lance: { p: [2, 10], r: ['..5..', '.563.', '.563.', '.563.', '.DEC.', '..t..', '..s..', '..t..', '..s..', '..E..', '..t..', '..s..', '..t..', '..s..'] },
+  trident: { p: [2, 10], r: ['5.5.5', '5.6.4', '5.6.4', '45654', '.454.', '..E..', '..t..', '..s..', '..t..', '..s..', '..E..', '..t..', '..s..'] },
+  baton: { p: [2, 9], r: ['D.h.D', 'DhihD', 'DhhgD', '.CEC.', '..D..', '..C..', '..D..', '..C..', '..E..', '..D..', '..C..', '..D..', '..C..'] },
+  sceptre: { p: [2, 9], r: ['.CDC.', 'DhihC', 'DiihD', 'ChhgC', '.CEC.', '..D..', '..C..', '..D..', '..E..', '..C..', '..D..', '..C..'] },
+  baguette: { p: [2, 7], r: ['..i..', '.hih.', 'ihwhi', '.hih.', '..D..', '..C..', '..D..', '..E..', '..C..'] },
+  arc: { p: [4, 5], r: ['DE...', 'wCD..', 'w..D.', 'w..CE', 'w...D', 'w...F', 'w...D', 'w..CE', 'w..D.', 'wCD..', 'DE...'] },
+  arc3: { p: [4, 5], r: ['DE.....', 'wCD....', 'w..D...', 'wtstt56', 'w...D..', 'wtstt56', 'w...D..', 'wtstt56', 'w..D...', 'wCD....', 'DE.....'] },
+  arbalete: { p: [2, 4], r: ['......34.', '.....w.5.', '....w..5.', 'DEEEDDE56', 'CDCCCCD4.', 'DC..w..4.', 'CB...w.3.', '......32.'] },
+  fronde: { p: [2, 7], r: ['D...C', 'D4.4C', 'DE4DC', '.DEC.', '..D..', '..C..', '..E..', '..D..', '..B..'] },
+  boomerang: { p: [3, 4], r: ['DE54..', '.45665', '...456', '...356', '...345', '....DE'] },
+  canon: { p: [1, 4], r: ['........DE', '3444E444DE', '4566E665D0', '3455D554D0', 'tsC3C333CD', 'st.C......', 's.........'] },
+};
+const FORMES927 = { sword: 'epee', dagger: 'dague', axe: 'hache', hammer: 'marteau', spear: 'lance', staff: 'baton', wand: 'baguette', bow: 'arc', bow3: 'arc3', crossbow: 'arbalete', sling: 'fronde', cannon: 'canon' };
+// le nom décide de la forme quand il la dit : une faux n'est pas une épée
+const NOMS927 = [[/^Faux |^Faucille /, 'faux'], [/^Masse /, 'masse'], [/^Os /, 'os'], [/^Hallebarde/, 'hallebarde'], [/^Trident/, 'trident'], [/^Boomerang/, 'boomerang'], [/^Sceptre /, 'sceptre'],
+  [/^Dague (de la vipère|voleuse)|^Lame du rituel/, 'kris'], [/^Dague /, 'dague'], [/^Lame /, 'sabre'], [/^Épée (de l’Ogre|de justice|de la lignée|du mercenaire|de braise)/, 'espadon']];
+function forme927(it) { const f = it && it.icon && FORMES927[it.icon[0]]; if (!f) return null; for (const [re, k] of NOMS927) if (re.test(it.name || '')) return k; return f; }
+// --- matières ---
+const mix927 = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
+function rampe927(col) {
+  const b = hexRgb(col), gris = Math.max(...b) - Math.min(...b) < 50, o = hexRgb(gris ? '#1c1a2e' : '#241433'), l = hexRgb(gris ? '#ffffff' : '#fff0c8'), clair = (b[0] * 0.3 + b[1] * 0.59 + b[2] * 0.11) > 215;
+  const c = clair ? mix927(b, o, 0.16) : b;   // une couleur presque blanche garde ses ombres
+  return [mix927(c, o, 0.72), mix927(c, o, 0.48), mix927(c, o, 0.22), c, clair ? mix927(b, l, 0.2) : mix927(c, l, 0.42), clair ? [255, 253, 246] : mix927(c, l, 0.78)];
+}
+const BOIS927 = '#9a5c34', CORDE927 = [236, 224, 200];
+const LAME927 = { bow: 1, bow3: 1, crossbow: 1, sling: 1, staff: 1, wand: 1 };   // chez elles, la première couleur est celle du manche ou du fût
+function matiere927(it, k) {
+  const [f, a, b, g] = it.icon, inv = LAME927[f] && k !== 'boomerang', bb = b === a ? shade(b, -0.35) : b;
+  return { P: rampe927(inv ? bb : a), S: rampe927(inv ? a : bb), G: rampe927(g || bb), B: rampe927(BOIS927) };
+}
+function ton927(ch, m) {
+  if (ch === '.') return null; let i = '123456'.indexOf(ch); if (i >= 0) return m.P[i]; i = 'ABCDEF'.indexOf(ch); if (i >= 0) return m.S[i];
+  i = 'ghi'.indexOf(ch); if (i >= 0) return m.G[[1, 3, 5][i]]; i = 'rstu'.indexOf(ch); if (i >= 0) return m.B[i + 1]; return ch === 'w' ? CORDE927 : [14, 10, 18];
+}
+function dessine927(rows, m) {
+  const w = rows[0].length, c = mk(w, rows.length), x = c.getContext('2d'), id = x.createImageData(w, rows.length);
+  rows.forEach((r, y) => { for (let i = 0; i < w; i++) { const t = ton927(r[i], m); if (t) id.data.set([t[0], t[1], t[2], 255], (y * w + i) * 4); } });
+  x.putImageData(id, 0, 0); return c;
+}
+// contour teinté : la couleur voisine très assombrie, pas un noir plat
+function cerne927(src) {
+  const w = src.width + 2, h = src.height + 2, c = mk(w, h), x = c.getContext('2d'); x.drawImage(src, 1, 1);
+  const id = x.getImageData(0, 0, w, h), s = id.data.slice(), d = id.data;
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+    const p = (y * w + i) * 4; if (s[p + 3]) continue;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = i + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = (Y * w + X) * 4; if (!s[q + 3]) continue; const t = mix927([s[q], s[q + 1], s[q + 2]], [20, 14, 22], 0.86); d.set([t[0], t[1], t[2], 255], p); break; }
+  }
+  x.putImageData(id, 0, 0); return c;
+}
+function icone927(it) { const k = forme927(it); return k ? cerne927(dessine927(ARMES927[k], matiere927(it, k))) : null; }
+function icones927() { for (const id in ITEMS) { const it = ITEMS[id]; if (it.slot !== 'arme' || !it.icon) continue; const c = icone927(it); if (c) ICON[id] = c; } if (typeof ATL !== 'undefined' && ATL.img) ATL.img.clear(); }
+// après le passage à la palette 0x72, avant les éclats des objets éveillés
+{ const _mc = makeCurseGfx; makeCurseGfx = function () { icones927(); return _mc.apply(this, arguments); }; }
+// l'atelier (objets créés par le joueur) et ses formes d'armes
+function atelier927() { for (const f in FORMES927) if (ITEM_SHAPES && ITEM_SHAPES[f]) { const k = FORMES927[f]; ITEM_SHAPES[f] = (P, O, x, a, b, g) => x.drawImage(dessine927(ARMES927[k], matiere927({ icon: [f, a, b || a, g] }, k)), 0, 0); } }
+{ const _mi = makeItemIcons; makeItemIcons = function () { const r = _mi.apply(this, arguments); atelier927(); return r; }; }
+// --- l'arme dans la main ---
+bigWeapon = function (id) {
+  let m = BIG_W.get(id); if (m) return m; const it = ITEMS[id], k = forme927(it); if (!k) return null;
+  const M = MAIN927[k], c = dessine927(M.r, matiere927(it, k)); m = { r: c, l: flipH(c), w: c.width, h: c.height, p: M.p }; BIG_W.set(id, m); return m;
+};
+// ====================================================================
+// v9.27 : l'escargot cuirassé. Sa carapace regardait toujours le joueur : ses tirs étaient tous réduits de 85 %, il devenait presque intuable.
+// Elle tourne maintenant lentement (on peut le contourner) et se fend après 6 coups arrêtés.
+// ====================================================================
+const CARAPACE927 = { angle: 1.2, reste: 0.15, tourne: 1.1, coups: 6 };
+const ecart927 = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+function carapace927(e, src) {
+  if (e.fendue) return 1;
+  const face = e.capA === undefined ? Math.atan2(G.p.y - e.y, G.p.x - e.x) : e.capA;
+  if (Math.abs(ecart927(Math.atan2(-src.vy, -src.vx), face)) >= CARAPACE927.angle) return 1;
+  e.capN = (e.capN || 0) + 1; e.shake = 0.15; SFX.play('deny');
+  if (e.capN >= CARAPACE927.coups) { e.fendue = true; particle(e.x, e.y - 6, '#fdf7ed', 10, 70, 0.5); particle(e.x, e.y - 6, '#aa8d7a', 8, 50, 0.5); SFX.play('tonneauCasse'); }
+  return CARAPACE927.reste;
+}
+onHook('play', dt => {
+  if (!dt || !G.run || !G.p) return;
+  for (const e of G.run.ents) { if (!e.def || !e.def.carapace) continue; const but = Math.atan2(G.p.y - e.y, G.p.x - e.x); if (e.capA === undefined) e.capA = but; const d = ecart927(but, e.capA), m = CARAPACE927.tourne * dt; e.capA += clamp(d, -m, m); }
+});
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
