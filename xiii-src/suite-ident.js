@@ -40,7 +40,10 @@
     function onEnter(e) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.removeEventListener('keydown', onEnter); close(); try { chip.focus(); } catch (x) { } } }
     function mount() {
         inp = document.getElementById('author-name'); if (!inp || document.getElementById('xid-chip')) return !!inp;
-        wrap = inp.closest('.xn-auth') || inp.parentElement; if (!wrap) return false; css();
+        if (!inp.parentElement) return false; css();
+        // champ encore sans enveloppe (selon l'ordre d'arrivée des modules) : on la crée autour de lui et de sa seule étiquette ;
+        // avant, tous les voisins étaient masqués, donc aussi Enregistrer et Exporter (CADRO)
+        wrap = inp.closest('.xn-auth'); if (!wrap) { wrap = document.createElement('span'); wrap.className = 'xn-auth'; const et = inp.previousElementSibling; inp.before(wrap); if (et && et.tagName === 'SPAN' && !et.id && !et.querySelector('button,select,input')) wrap.appendChild(et); wrap.appendChild(inp); }
         extras = [...wrap.children].filter(x => x !== inp && x.tagName === 'SPAN');
         chip = document.createElement('button'); chip.type = 'button'; chip.id = 'xid-chip'; chip.innerHTML = '<i></i><span></span>'; chip.onclick = e => { e.stopPropagation(); open(); };
         home = document.createElement('span'); home.id = 'xid-home'; home.hidden = true;
