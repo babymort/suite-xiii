@@ -15,7 +15,7 @@
     const W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
     const ico = b => ((b.querySelector('.btn-icon') || b).textContent || '').trim().slice(0, 3);
     // même libellé que la liste des commandes (Ctrl K) et les raccourcis personnels (XUX)
-    const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | — | \(/)[0]).trim().slice(0, 60); };
+    const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | [—·] | \(/)[0]).trim().slice(0, 60); };
     const clean = s => String(s || '').replace(/\s*▾\s*$/, '');
     const KH = 'xiii.ctx.hide.' + APPX, KL = k => 'xiii.ctx.last.' + APPX + '.' + k;
     const lastOf = k => { try { return localStorage.getItem(KL(k)) || ''; } catch (e) { return ''; } };
@@ -32,7 +32,7 @@
         if (r.right > innerWidth - 8) m.style.left = Math.max(8, innerWidth - r.width - 8) + 'px';
     }
     // « ⚡ refaire » le dernier choix d'une liste
-    const again = (k, list, verb) => { const l = lastOf(k), hit = l && list.find(x => x[1] === l || x[3] === l); return hit ? [['⚡', verb + ' : ' + clean(hit[1]).split(/ : | — /)[0], hit[2]]] : []; };
+    const again = (k, list, verb) => { const l = lastOf(k), hit = l && list.find(x => x[1] === l || x[3] === l); return hit ? [['⚡', verb + ' : ' + clean(hit[1]).split(/ : | [—·] /)[0], hit[2]]] : []; };
     // ---------- touches du clavier ----------
     const RESERVED = /^(Ctrl\+[KSOEZYDP]|Ctrl\+Maj\+P|[FIN?1-9]|Escape|Delete|Backspace|Enter|Tab|Espace)$/;
     function bindKey(b) {
@@ -59,7 +59,7 @@
         if (H.length) tb.querySelectorAll('button').forEach(b => { if (!b.dataset.xctxh && H.indexOf(keyOf(b)) > -1) { b.dataset.xctxh = 1; b.style.setProperty('display', 'none', 'important'); ch = true; } });
         if (ch) try { if (window.XSECT) XSECT.arrange(); } catch (e) { }
     }
-    function hide(b) { const H = J(KH, []), k = keyOf(b); if (H.indexOf(k) < 0) H.push(k); W(KH, H); applyHidden(); say('🙈 « ' + labOf(b) + ' » masqué — clic droit sur la barre pour le réafficher'); }
+    function hide(b) { const H = J(KH, []), k = keyOf(b); if (H.indexOf(k) < 0) H.push(k); W(KH, H); applyHidden(); say('🙈 « ' + labOf(b) + ' » masqué : clic droit sur la barre pour le réafficher'); }
     function unhide(k) { W(KH, J(KH, []).filter(x => k !== '*' && x !== k)); applyHidden(); }
     function hiddenLabel(k) { const tb = $('toolbar'), b = tb && [...tb.querySelectorAll('button[data-xctxh]')].find(x => keyOf(x) === k); return b ? [ico(b), labOf(b)] : ['•', k.replace(/^l:|^#/, '')]; }
     // ---------- menus ----------
@@ -122,7 +122,7 @@
         const g = $('xgt-btn'); if (g && g.offsetWidth) it.push(['📤', 'Envoyer vers un autre outil…', () => setTimeout(() => forButton(e, g), 0)]);
         if (window.XFOCUS && $('xfocus-btn')) it.push(['⛶', (XFOCUS.on() ? 'Quitter le mode focus' : 'Mode focus') + ' (F)', () => XFOCUS.toggle()]);
         const s = $('xf-btn'); if (s) it.push(['🔎', 'Rechercher (Ctrl K)', () => s.click()]);
-        if (it.length) show(e, '🧰 ' + (document.title || '').split(/ [—-] /)[0].slice(0, 30), 'Maj + clic droit : menu du navigateur.', it);
+        if (it.length) show(e, '🧰 ' + (document.title || '').split(/ [—·:-] /)[0].slice(0, 30), 'Maj + clic droit : menu du navigateur.', it);
     }
     document.addEventListener('contextmenu', e => {
         if (e.shiftKey || e.defaultPrevented || OWNCTX.test(APPX)) return;

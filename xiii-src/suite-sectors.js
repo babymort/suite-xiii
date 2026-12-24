@@ -19,7 +19,7 @@
     // barres à la carte (phase P) : ordre des secteurs choisi par l'utilisateur (le même dans tous les outils) et ★ Favoris en tête
     const JS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null || (d != null && typeof d === 'object' && (typeof v !== 'object' || Array.isArray(v) !== Array.isArray(d))) ? d : v; } catch (e) { return d; } };
     const KO = 'xiii.ux.bar.order', KF = 'xiii.ux.bar.fav.' + APPX;
-    const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | — | \(/)[0]).trim().slice(0, 60); };
+    const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | [—·] | \(/)[0]).trim().slice(0, 60); };
     const keyOf = b => b.id ? '#' + b.id : 'l:' + labOf(b);
     const SECT = [];
     function order() { const o = JS(KO, []); SECT.length = 0; SECT.push(['fav', '★ Favoris']); SECT0.slice().sort((a, b) => { const i = o.indexOf(a[0]), j = o.indexOf(b[0]); return (i < 0 ? 99 + SECT0.indexOf(a) : i) - (j < 0 ? 99 + SECT0.indexOf(b) : j); }).forEach(x => SECT.push(x)); SECT.push(['plus', 'Plus']); /* menu « Plus » (suite-more) : toujours en dernier */ }

@@ -41,7 +41,7 @@
         const tb = $('toolbar'); if (!tb || $('xfocus-btn')) return;
         css();
         const b = document.createElement('button'); b.type = 'button'; b.id = 'xfocus-btn'; b.dataset.xsec = 'aff';
-        b.title = 'Mode focus (F) — masque les barres pour ne garder que la zone de travail'; b.setAttribute('aria-pressed', 'false');
+        b.title = 'Mode focus (F) : masque les barres pour ne garder que la zone de travail'; b.setAttribute('aria-pressed', 'false');
         b.innerHTML = '<span class="btn-icon">⛶</span><span class="btn-label">Focus</span>'; b.onclick = () => set(!on());
         const aff = tb.querySelector(':scope > .xsec[data-sec="aff"]'); (aff || tb).appendChild(b);
         const o = document.createElement('button'); o.type = 'button'; o.id = 'xfocus-out'; o.innerHTML = '⛶ Quitter le focus <kbd>F</kbd>'; o.onclick = () => set(false); document.body.appendChild(o);

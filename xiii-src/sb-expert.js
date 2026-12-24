@@ -62,7 +62,7 @@ var XEXPERT = window.XEXPERT || (() => {
             const ph = box.querySelector('.sb-ph'); if (ph) ph.insertAdjacentHTML('beforeend', '<span class="xexp-pill">' + (on(el) ? '🎛️ expert' : '🙂 normal') + '</span>');
             if (on(el)) return;
             box.querySelectorAll('button').forEach(b => { const o = b.getAttribute('onclick') || ''; if (/setLibTab\('pup'\)|mirrorPose|savePose|restPose|pose=\{\}/.test(o)) b.remove(); });
-            box.querySelectorAll('.hint').forEach(h => { if (/Tirez les ronds|Tout s’articule|seules les jambes/.test(h.textContent)) h.textContent = '🙂 Mode normal : silhouette sans articulations — clic droit sur le personnage pour le passer en pantin (mode expert).'; });
+            box.querySelectorAll('.hint').forEach(h => { if (/Tirez les ronds|Tout s’articule|seules les jambes/.test(h.textContent)) h.textContent = '🙂 Mode normal : silhouette sans articulations : clic droit sur le personnage pour le passer en pantin (mode expert).'; });
         };
         setTimeout(mountSwitch, 0); addEventListener('load', mountSwitch);
     }

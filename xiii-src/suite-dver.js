@@ -15,7 +15,7 @@ var XDVER = window.XDVER || (() => {
     const ERR = { action: 'Mettez à jour le script Drive (version 22, page Drive) pour les versions datées.', droit: 'Réservé aux personnes qui peuvent modifier cet outil.', forbidden: 'Cet outil ne vous est pas ouvert.', off: 'Drive non relié.', net: 'Drive injoignable.' };
     function open(app) {
         css(); const old = document.getElementById('xdv'); if (old) old.remove(); const nm = typeof XLINKS !== 'undefined' && XLINKS.T[app] ? XLINKS.T[app][1] : app.toUpperCase();
-        document.body.insertAdjacentHTML('beforeend', '<div id="xdv" role="dialog" aria-modal="true" aria-label="Versions datées"><div class="xdv-b"><div class="xdv-h"><b>🕰️ Versions datées — ' + esc(nm) + '</b><button class="xdv-x" aria-label="Fermer">✕</button></div><div class="xdv-c"><p class="xdv-n">⏳ Lecture du Drive…</p></div></div></div>');
+        document.body.insertAdjacentHTML('beforeend', '<div id="xdv" role="dialog" aria-modal="true" aria-label="Versions datées"><div class="xdv-b"><div class="xdv-h"><b>🕰️ Versions datées · ' + esc(nm) + '</b><button class="xdv-x" aria-label="Fermer">✕</button></div><div class="xdv-c"><p class="xdv-n">⏳ Lecture du Drive…</p></div></div></div>');
         const o = document.getElementById('xdv'), close = () => o.remove(); o.querySelector('.xdv-x').onclick = close; o.addEventListener('click', e => { if (e.target === o) close(); }); o.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         draw(app);
     }
@@ -23,7 +23,7 @@ var XDVER = window.XDVER || (() => {
         const c = document.querySelector('#xdv .xdv-c'); if (!c) return; const r = await api('ver_list', { app }); if (!document.getElementById('xdv')) return;
         if (!r.ok) { c.innerHTML = '<p class="xdv-n">⚠️ ' + esc(ERR[r.err] || r.err) + '</p>'; return; }
         const L = (r.list || []).map(x => { let d = {}; try { d = JSON.parse(x.desc || '{}'); } catch (e) { } return Object.assign({}, x, d, { ts: d.ts || x.ts }); });
-        c.innerHTML = '<p class="xdv-n">Le Drive garde une copie de l’outil avant chaque série de modifications (au plus toutes les 20 min) : 40 versions récentes, puis une par jour pendant 60 jours, dans le dossier « SUITE XIII — versions » du Drive du Master. Restaurer remplace l’outil pour toute l’équipe ; l’état actuel reste récupérable dans 🕘 Historique.</p>' +
+        c.innerHTML = '<p class="xdv-n">Le Drive garde une copie de l’outil avant chaque série de modifications (au plus toutes les 20 min) : 40 versions récentes, puis une par jour pendant 60 jours, dans le dossier « SUITE XIII : versions » du Drive du Master. Restaurer remplace l’outil pour toute l’équipe ; l’état actuel reste récupérable dans 🕘 Historique.</p>' +
             '<div class="xdv-a"><input id="xdv-lab" placeholder="Nom du point (ex. Version envoyée au client)" maxlength="60"><button id="xdv-now">📌 Créer un point de restauration</button></div>' +
             (L.length ? '<div class="xdv-l">' + L.map(x => '<div class="xdv-i"><div><b>' + esc(fmt(x.ts)) + '</b>' + (x.label ? ' <span class="pt">📌 ' + esc(x.label) + '</span>' : x.point ? ' <span class="pt">📌 point</span>' : '') + '<small>n° ' + esc(x.rev) + ' · ' + esc(x.by || '—') + ' · ' + kb(x.size) + '</small></div><button data-r="' + esc(x.id) + '" data-t="' + esc(fmt(x.ts)) + '">↺ Restaurer</button></div>').join('') + '</div>' : '<p class="xdv-n">Pas encore de version : la première sera créée à la prochaine modification de l’outil (ou créez un point maintenant).</p>');
         c.querySelector('#xdv-now').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = '⏳…'; const r2 = await api('ver_now', { app, label: c.querySelector('#xdv-lab').value.trim() }); b.disabled = false; b.textContent = '📌 Créer un point de restauration'; if (!r2.ok) { say('⚠️ ' + (ERR[r2.err] || r2.err)); return; } say('📌 Point de restauration créé'); draw(app); };
@@ -33,7 +33,7 @@ var XDVER = window.XDVER || (() => {
             let data = g.v.data; try { if (typeof XFILES !== 'undefined' && JSON.stringify(data).indexOf('xiiif:') > -1) data = await XFILES.unpack(data); } catch (e) { }
             try { if (typeof XHIST !== 'undefined' && XHIST.add) await XHIST.add('Avant restauration de la version Drive du ' + b.dataset.t, 'drive', false); } catch (e) { }
             document.getElementById('xdv').remove();
-            if (typeof XDELEG !== 'undefined' && XDELEG.put) XDELEG.put(data, { m: '🕰️ Version du Drive du ' + b.dataset.t + ' restaurée — elle part au Drive pour toute l’équipe' });
+            if (typeof XDELEG !== 'undefined' && XDELEG.put) XDELEG.put(data, { m: '🕰️ Version du Drive du ' + b.dataset.t + ' restaurée : elle part au Drive pour toute l’équipe' });
             else { Object.keys(data).forEach(k => { try { localStorage.setItem(k, data[k]); } catch (e) { } }); location.reload(); }
         });
     }

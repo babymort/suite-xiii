@@ -64,7 +64,7 @@ const XBAR = (() => {
         m.innerHTML = '<b>👥 Travailler en équipe</b><p>Ces fonctions restent masquées tant que vous travaillez seul.</p>' +
             (((J('xiii.drive', null) || {}).url) ? '<button data-a="drive"><span>☁️</span><span><b>Drive du projet</b><small>Synchronisation, membres, fichiers : état et réglages.</small></span></button>' : '<button data-a="drive"><span>☁️</span><span><b>Relier le Drive du projet</b><small>Toute l\'équipe travaille dans votre Google Drive : synchronisation, droits, journal, mots, avis.</small></span></button>') +
             '<button data-a="deleg"><span>🤝</span><span><b>Déléguer par un lien</b><small>Sans Drive : un membre remplit cet outil et vous le renvoie.</small></span></button>' +
-            '<button data-a="show"><span>👁</span><span><b>Afficher les boutons d\'équipe</b><small>Déléguer, Avis, Mots, Drive — sur ce poste.</small></span></button>';
+            '<button data-a="show"><span>👁</span><span><b>Afficher les boutons d\'équipe</b><small>Déléguer, Avis, Mots, Drive : sur ce poste.</small></span></button>';
         if (!$('xdl-btn')) m.querySelector('[data-a=deleg]').remove(); if (!TEAM.some(id => $(id))) { m.querySelector('[data-a=show]').remove(); m.querySelector('p').textContent = 'Reliez le Drive du projet pour que toute l\'équipe partage la suite (les autres outils du projet suivent).'; }
         document.body.appendChild(m);
         m.querySelector('[data-a=drive]').onclick = () => { location.href = 'drive.html'; };
@@ -131,7 +131,7 @@ const XBAR = (() => {
         const r = $('xb-exp').getBoundingClientRect(); m = document.createElement('div'); m.id = 'xb-menu';
         m.style.cssText = 'position:fixed;z-index:2147483001;top:' + (r.bottom + 6) + 'px;left:' + Math.max(8, Math.min(innerWidth - 300, r.left - 100)) + 'px';
         const vis = L.filter(b => b.style.display !== 'none' && !b.hidden && !b.disabled);
-        m.innerHTML = '<b>🖨️ Exporter</b><p>Documents et fichiers de cet outil.</p>' + vis.map((b, i) => { const t = tip(b).replace(/[<>&]/g, ''), h = t.split(/ : | — |\. | \(/)[0].slice(0, 60), rest = t.slice(h.length).replace(/^[\s:—.(]+/, '').slice(0, 90); return '<button data-i="' + i + '"><span>' + ico(b) + '</span><span><b>' + h + '</b>' + (rest ? '<small>' + rest + '</small>' : '') + '</span></button>'; }).join('');
+        m.innerHTML = '<b>🖨️ Exporter</b><p>Documents et fichiers de cet outil.</p>' + vis.map((b, i) => { const t = tip(b).replace(/[<>&]/g, ''), h = t.split(/ : | [—·] |\. | \(/)[0].slice(0, 60), rest = t.slice(h.length).replace(/^[\s:—·.(]+/, '').slice(0, 90); return '<button data-i="' + i + '"><span>' + ico(b) + '</span><span><b>' + h + '</b>' + (rest ? '<small>' + rest + '</small>' : '') + '</span></button>'; }).join('');
         document.body.appendChild(m);
         m.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { m.remove(); vis[+x.dataset.i].click(); });
         setTimeout(() => document.addEventListener('click', function off(ev) { if (!ev.target.closest('#xb-menu')) { m.remove(); document.removeEventListener('click', off); } }), 0);
@@ -143,7 +143,7 @@ const XBAR = (() => {
         const go = () => {
             const top = $('top-bar'); if (!top || $('xb-brand')) return;
             const h = $('xb-home') || top.querySelector('.xn-homeg,.xn-home'); const anchor = h && h.closest('#top-bar > *') || top.firstElementChild; if (!anchor) return;
-            const s = document.createElement('span'); s.id = 'xb-brand'; s.title = 'SUITE XIII — ' + APP.toUpperCase();
+            const s = document.createElement('span'); s.id = 'xb-brand'; s.title = 'SUITE XIII · ' + APP.toUpperCase();
             s.innerHTML = '<img src="xiii-logo.png" alt="XIII" class="xb-x"><span class="xb-ti" aria-hidden="true">' + ICO[APP] + '</span>';
             anchor.after(s);
             const im = new Image(); im.onload = () => { const t = s.querySelector('.xb-ti'); t.innerHTML = '<img src="logos/' + APP + '.png" alt="">'; }; im.src = 'logos/' + APP + '.png';

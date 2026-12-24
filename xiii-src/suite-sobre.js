@@ -40,7 +40,7 @@ ${B} .xs-seg button,${B} #xs-panel .xs-seg button{border:0!important;background:
 ${B} input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),${B} select,${B} textarea{background:var(--s-bg2)!important;border:1px solid var(--s-line2)!important;color:var(--s-txt)!important;border-radius:6px!important;box-shadow:none!important}
 ${B} input:focus,${B} select:focus,${B} textarea:focus{border-color:var(--s-acc)!important}
 /* tableaux et listes : en-têtes en petites capitales grises, lignes séparées d'un trait */
-${B} th,${B} thead td,${B} .th,${B} [class*=thead] > *,${B} .col-head,${B} .hdr{text-transform:uppercase;letter-spacing:.07em;font-size:11px!important;font-weight:600!important;color:var(--s-dim)!important;background:var(--s-bg)!important;border-color:var(--s-line)!important}
+${B} th,${B} thead td,${B} .th,${B} [class*=thead] > *,${B} .col-head,${B} .hdr{font-size:11px!important;font-weight:600!important;color:var(--s-dim)!important;background:var(--s-bg)!important;border-color:var(--s-line)!important}
 ${B} td{border-color:var(--s-line)!important}${B} tr{background:transparent!important}${B} tbody tr:hover{background:var(--s-bg3)!important}
 ${B} table{border-color:var(--s-line)!important}
 /* cartes, panneaux, fenêtres : à plat, bord fin, coins discrets */
@@ -79,7 +79,7 @@ ${B} #xh-nav button.on .i{background:var(--s-accbg)!important;color:var(--s-acc)
 ${B} #xh-nav .cur-proj{border-radius:8px!important;border-color:var(--s-line2)!important;background:var(--s-bg2)!important}
 ${B} #xd-dash .xd-c{background:var(--s-bg2)!important;border:1px solid var(--s-line)!important;border-radius:10px!important}
 ${B} #xs-gear,${B} #xbug-btn,${B} #xaic-btn{background:var(--s-bg3)!important;border:1px solid var(--s-line2)!important;color:var(--s-txt)!important}
-/* ◻️ Sobre clair : la même rigueur en clair — blanc cassé, traits gris, orange plus foncé pour rester lisible */
+/* ◻️ Sobre clair : la même rigueur en clair : blanc cassé, traits gris, orange plus foncé pour rester lisible */
 html body.xsobre.xsobrel:not(#xs0):not(#xs1){color-scheme:light;
  --s-bg:#f6f5f2;--s-bg2:#ffffff;--s-bg3:#f1efeb;--s-bg4:#e9e6e0;--s-line:#e4e1db;--s-line2:#d5d1c9;--s-line3:#b9b4aa;--s-txt:#1b1c1f;--s-mut:#555960;--s-dim:#6d7178;
  --s-acc:#c2570c;--s-acc2:#a96d00;--s-accbg:rgba(194,87,12,.10);--s-acct:#a8480a;--s-acch:#d66417;

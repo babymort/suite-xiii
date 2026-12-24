@@ -27,7 +27,7 @@
             'html.xinsp-open:not(.xinsp-hide) #xt-tab{left:auto!important;right:' + W + 'px!important}' +
             // présentation commune (les deux modes)
             S + '.xinsp{background:var(--bg-panel,#262626)!important;color:var(--text-main,#eee);border:0!important;border-left:1px solid var(--border-color,#444)!important;border-radius:0!important;box-shadow:none!important;font-size:12.5px}' +
-            S + '.xinsp::before{content:attr(data-xinsp);display:block;position:sticky;top:0;z-index:2;margin:0 0 6px;padding:9px 14px 8px;font:700 10.5px system-ui,"Segoe UI",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-dim,#999);background:inherit;border-bottom:1px solid var(--border-color,#444)}' +
+            S + '.xinsp::before{content:attr(data-xinsp);display:block;position:sticky;top:0;z-index:2;margin:0 0 6px;padding:9px 14px 8px;font:700 10.5px system-ui,"Segoe UI",sans-serif;color:var(--text-dim,#999);background:inherit;border-bottom:1px solid var(--border-color,#444)}' +
             S + '.xinsp label,' + S + '.xinsp .lbl{letter-spacing:.02em}' +
             S + '.xinsp input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),' + S + '.xinsp select{min-height:28px;box-sizing:border-box}' +
             // dock : colonne fixe à droite, la zone de travail se resserre
@@ -59,7 +59,7 @@
     function mount() {
         const tb = $('toolbar'); if (!tb || $('xinsp-btn')) return;
         const b = document.createElement('button'); b.type = 'button'; b.id = 'xinsp-btn'; b.dataset.xsec = 'aff';
-        b.title = ownI() ? 'Propriétés — afficher / masquer le panneau de droite' : 'Propriétés (I) — afficher / masquer le panneau de droite'; b.innerHTML = '<span class="btn-icon">▤</span><span class="btn-label">Propriétés</span>';
+        b.title = ownI() ? 'Propriétés : afficher / masquer le panneau de droite' : 'Propriétés (I) : afficher / masquer le panneau de droite'; b.innerHTML = '<span class="btn-icon">▤</span><span class="btn-label">Propriétés</span>';
         b.onclick = () => set(hidden()); const aff = tb.querySelector(':scope > .xsec[data-sec="aff"]'); (aff || tb).appendChild(b);
     }
     document.addEventListener('keydown', e => {

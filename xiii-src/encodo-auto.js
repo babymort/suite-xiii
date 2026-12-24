@@ -68,7 +68,7 @@ var XENA = window.XENA || (() => {
         const ok = Q.filter(x => x.status === 'done').length, er = Q.filter(x => x.status === 'err').length; if (!ok && !er) return; if (!S.notify) return;
         const msg = ok + XN(ok, ' fichier(s) converti(s)') + (er ? ' · ' + er + ' en erreur' : '');
         if (document.hidden) { try { if (window.Notification && Notification.permission === 'granted') { const n = new Notification('ENCODO — conversion terminée', { body: msg, tag: 'encodo-fin', icon: 'logos/encodo.png' }); n.onclick = () => { window.focus(); try { parent.focus(); } catch (e) { } n.close(); }; } } catch (e) { }
-            clearInterval(blink); let k = 0; blink = setInterval(() => { document.title = (k++ % 2) ? '✅ Terminé — ENCODO' : T0; if (!document.hidden) { clearInterval(blink); document.title = T0; } }, 1000); }
+            clearInterval(blink); let k = 0; blink = setInterval(() => { document.title = (k++ % 2) ? '✅ Terminé · ENCODO' : T0; if (!document.hidden) { clearInterval(blink); document.title = T0; } }, 1000); }
         if (S.sound && !(window.XNOTIF && !XNOTIF.ok('tache', 'snd'))) try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.15, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .5); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .55); setTimeout(() => a.close(), 900); } catch (e) { }
         try { new BroadcastChannel('xiii-encodo-fin').postMessage({ msg, at: Date.now() }); } catch (e) { }
     }

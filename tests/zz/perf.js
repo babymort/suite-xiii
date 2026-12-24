@@ -1,14 +1,12 @@
-// Vitesse : chaque page, cache vide puis cache chaud (service worker / navigateur). Temps DOMContentLoaded, load, prêt (xb0 retiré), octets, tâches longues.
+// mesure : poids, requêtes, temps de calcul au chargement, au repos (10 s) et coût par module (observateurs, minuteries)
 const {chromium}=require('playwright');const X=require('./xenv');const fs=require('fs');
-(async()=>{const b=await chromium.launch();const pages=fs.readdirSync('/home/claude/suite-xiii').filter(f=>f.endsWith('.html')).map(f=>f.slice(0,-5));const R=[];
-for(const pg of pages){const c=await b.newContext({viewport:{width:1440,height:900}});await X.route(c);await X.prep(c,pg);const row={pg};
-for(const run of ['froid','chaud']){const p=await c.newPage();let bytes=0;p.on('response',async r=>{try{const h=r.headers()['content-length'];if(h)bytes+=+h}catch(e){}});const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,80)));
-await p.addInitScript(()=>{window.__lt=0;try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lt+=e.duration}).observe({type:'longtask',buffered:true})}catch(e){}});
-const t0=Date.now();try{await p.goto('http://localhost:8765/'+pg+'.html',{waitUntil:'load',timeout:20000})}catch(e){row[run]='TIMEOUT';await p.close();continue}
-const ready=await p.waitForFunction(()=>!document.documentElement.classList.contains('xb0'),null,{timeout:8000}).then(()=>Date.now()-t0).catch(()=>-1);
-await p.waitForTimeout(800);
-const m=await p.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0]||{};return {dcl:Math.round(n.domContentLoadedEventEnd||0),load:Math.round(n.loadEventEnd||0),lt:Math.round(window.__lt),nodes:document.getElementsByTagName('*').length,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):0}});
-row[run]={...m,ready,kb:Math.round(bytes/1024),errs:errs.length};await p.close()}
-R.push(row);await c.close()}
-fs.writeFileSync('/tmp/zz/big/perf.json',JSON.stringify(R,null,1));
-R.sort((a,b)=>((b.froid||{}).ready||0)-((a.froid||{}).ready||0));for(const r of R)console.log(r.pg.padEnd(14),JSON.stringify(r.froid),' | chaud',JSON.stringify(r.chaud&&{ready:r.chaud.ready,load:r.chaud.load}));await b.close()})();
+const T=(process.argv[3]||'syno plano conduco callsheeto deviso decoup dossier packingo sono storyboardo').split(' ');
+(async()=>{const b=await chromium.launch();const O={},MOD={};for(const a of T){const c=await b.newContext({viewport:{width:1440,height:900},locale:'fr-FR',serviceWorkers:'block'});await X.route(c);await X.prep(c,a);
+await c.addInitScript(()=>{const C=window.__c={};const who=()=>{const L=(new Error().stack||'').split('\n').slice(2);for(const l of L){const m=l.match(/lib\/([\w-]+)\.js/);if(m)return m[1]}return 'page'};const wrap=(f,k)=>function(){const t=performance.now();try{return f.apply(this,arguments)}finally{const o=C[k]=C[k]||[0,0];o[0]+=performance.now()-t;o[1]++}};
+const MO=MutationObserver;window.MutationObserver=function(f){return new MO(wrap(f,who()+' obs'))};window.MutationObserver.prototype=MO.prototype;const SI=setInterval;window.setInterval=(f,...r)=>typeof f==='function'?SI(wrap(f,who()+' int'),...r):SI(f,...r);const ST=setTimeout;window.setTimeout=(f,...r)=>typeof f==='function'?ST(wrap(f,who()+' tmo'),...r):ST(f,...r)});
+const p=await c.newPage();let n=0,kb=0;p.on('response',async r=>{if(!r.url().includes('8765'))return;n++;try{kb+=(await r.body()).length/1024}catch(e){}});const s=await c.newCDPSession(p);await s.send('Performance.enable');const M=async()=>Object.fromEntries((await s.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
+await p.goto('http://localhost:8765/'+a+'.html#concert');await p.waitForTimeout(9000);const m1=await M();const snap=await p.evaluate(()=>JSON.parse(JSON.stringify(__c)));await p.waitForTimeout(10000);const m2=await M();const e2=await p.evaluate(()=>__c);
+for(const k in e2){const o=MOD[k]=MOD[k]||{load:0,idle:0,n:0};o.load+=(snap[k]||[0])[0];o.idle+=e2[k][0]-(snap[k]||[0])[0];o.n+=e2[k][1]-(snap[k]||[0,0])[1]}
+O[a]={req:n,Ko:Math.round(kb),script:+m1.ScriptDuration.toFixed(2),style:+(m1.RecalcStyleDuration+m1.LayoutDuration).toFixed(2),repos:+((m2.TaskDuration-m1.TaskDuration)*100).toFixed(0)+' ms/s'};console.log(a,JSON.stringify(O[a]));await c.close()}
+fs.writeFileSync('perf-'+(process.argv[2]||'x')+'.json',JSON.stringify({O,MOD}));const L=Object.entries(MOD).map(([k,v])=>[k,Math.round(v.load/T.length),+(v.idle/T.length/10).toFixed(2),Math.round(v.n/T.length)]);
+console.log('\nchargement ms/outil');L.sort((a,b)=>b[1]-a[1]).slice(0,22).forEach(x=>console.log(x.join(' ')));console.log('\nrepos ms par seconde');L.sort((a,b)=>b[2]-a[2]).slice(0,22).forEach(x=>console.log(x.join(' ')));await b.close()})()

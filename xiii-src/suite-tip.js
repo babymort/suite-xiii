@@ -13,7 +13,7 @@
         t = t.replace(/\s+/g, ' ').trim(); if (words(t) <= MAX) return t;
         const k = (t.match(/\((?:[A-Z?]|F\d|(?:Ctrl|Maj|Alt|⌘)[^)]*)\)/) || [''])[0].replace(/ [·/] .*\)$/, ')'); // raccourci clavier : toujours gardé
         const body = t.replace(/^[^\p{L}\p{N}(]+/u, ''); if (/\d/.test(body.replace(k, '').replace(/\b(\d[dD]|MP\d|H\.\d+)\b/g, ''))) return t; // chiffres : information utile, on garde tout
-        const P = body.replace(k, ' ').split(/ ?: | — |\. | \(| ; /).map(x => x.replace(/[)\s]+$/, '').trim()).filter(Boolean); if (!P.length) return t;
+        const P = body.replace(k, ' ').split(/ ?: | [—·] |\. | \(| ; /).map(x => x.replace(/[)\s]+$/, '').trim()).filter(Boolean); if (!P.length) return t;
         let s = P[0]; if (label && fold(s) === fold(label) && P[1]) s = P[1]; // le nom est déjà écrit sur le bouton : on montre ce qu'il fait
         // jamais de coupe à une virgule : une consigne de sécurité ou une énumération perdrait son sens
         if (words(s) > MAX + 4) return t;

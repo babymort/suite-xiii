@@ -1,0 +1,4 @@
+const acorn=require('/opt/npm-tools/node_modules/acorn'),fs=require('fs');const S='/home/claude/xiii-src/';const E=JSON.parse(fs.readFileSync(S+'extra.json'));let grp=[],cur=null;
+for(const [n,w] of E){if(w==='*'){if(!cur)grp.push(cur=[]);cur.push(n)}else if(Array.isArray(w)&&w.every(a=>/^(espace|echanges)$/.test(a))||w==='@m'){}else cur=null}
+console.log(grp.length,'groupes',grp.map(g=>g.length).join(' '));
+for(const n of new Set(E.filter(e=>e[1]==='*').map(e=>e[0]))){const c=fs.readFileSync(S+n,'utf8');const a=acorn.parse(c,{ecmaVersion:'latest'});const t=a.body.map(x=>x.type==='ExpressionStatement'?'':x.type+(x.kind?':'+x.kind:'')+':'+(x.id?x.id.name:x.declarations?x.declarations.map(d=>d.id.name):'')).filter(Boolean);if(t.length||/currentScript|'use strict'/.test(c))console.log(n,t.join(' '),/currentScript/.test(c)?'currentScript':'',/^\s*'use strict'/m.test(c)?'strict':'')}

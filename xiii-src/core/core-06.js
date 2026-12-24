@@ -81,7 +81,7 @@ const XAUTO = (() => {
         if (typeof XBUNDLE !== 'undefined' && !XBUNDLE.__xa) { const _p = XBUNDLE.pack; XBUNDLE.pack = async function (o) { const r = await _p.apply(this, arguments); if (o && o.name !== 'Sauvegarde automatique') W({ lastManual: Date.now() }); return r; }; XBUNDLE.__xa = 1; }
         const go = () => {
             // 🛟 dans ⚙️ Paramètres › Aide (plus de bouton dans la barre)
-            window.XSET_HELP = window.XSET_HELP || []; if (!window.XSET_HELP.some(x => x.k === 'xau')) window.XSET_HELP.push({ k: 'xau', icon: '🛟', label: 'Sauvegarde automatique', sub: 'Copie du projet (.xiii) dans un dossier de l\'ordinateur ou un cloud perso' + (S().on ? ' — activée' : ''), run: () => setTimeout(panel, 150) });
+            window.XSET_HELP = window.XSET_HELP || []; if (!window.XSET_HELP.some(x => x.k === 'xau')) window.XSET_HELP.push({ k: 'xau', icon: '🛟', label: 'Sauvegarde automatique', sub: 'Copie du projet (.xiii) dans un dossier de l\'ordinateur ou un cloud perso' + (S().on ? ' : activée' : ''), run: () => setTimeout(panel, 150) });
             chip(); timer(); setTimeout(() => { if (S().on) run(false); }, 20000);
         };
         XBOOT.idle(go, 3000);

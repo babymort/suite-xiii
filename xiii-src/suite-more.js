@@ -26,7 +26,7 @@
         scripto: ['l:Dupliquer', '#xsp-btn']
     };
     const over = () => { try { const v = JSON.parse(localStorage.getItem(KM) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
-    const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | — | \(/)[0]).trim().slice(0, 60); };
+    const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | [—·] | \(/)[0]).trim().slice(0, 60); };
     const keyOf = b => b.id ? '#' + b.id : 'l:' + labOf(b);
     const isMore = k => { const o = over(); return k in o ? !!o[k] : !!DEF[APPX] && (C.indexOf(k) > -1 || DEF[APPX].indexOf(k) > -1); };
     const set = (k, v) => { const o = over(); o[k] = v ? 1 : 0; try { localStorage.setItem(KM, JSON.stringify(o)); } catch (e) { } apply(); };

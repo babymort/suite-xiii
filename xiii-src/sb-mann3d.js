@@ -112,7 +112,7 @@ var XM3D = window.XM3D || (() => {
         const rng = (lab, k, min, max, step, unit, obj) => '<div class="rw"><span>' + lab + '</span><input type="range" data-c="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + obj[k] + '"><span data-v="' + k + '">' + obj[k] + unit + '</span></div>';
         const men = () => S.men.map((m, i) => '<div class="mn" data-m="' + i + '"><div class="mh"><b style="color:' + esc(m.col) + '">● ' + (i + 1) + '</b><select data-k="pose">' + PL.map(p => '<option value="' + p[0] + '"' + (p[0] === m.pose ? ' selected' : '') + '>' + p[1] + '</option>').join('') + '</select><button data-del="' + i + '" title="Retirer">✕</button></div>'
             + ['x|Gauche / droite|-5|5|0.1| m', 'z|Avant / arrière|-5|8|0.1| m', 'rot|Orientation|-180|180|5|°', 'H|Taille|90|200|1| cm'].map(s => { const [k, l, a, b, st, u] = s.split('|'); return '<div class="rw"><span>' + l + '</span><input type="range" data-k="' + k + '" min="' + a + '" max="' + b + '" step="' + st + '" value="' + m[k] + '"><span data-mv="' + k + '">' + m[k] + u + '</span></div>'; }).join('') + '</div>').join('');
-        o.innerHTML = '<div class="b"><div class="h"><b>🧍 Cadre 3D — plan ' + esc(typeof numOf === 'function' ? numOf(pn) : '') + '</b><span class="d">Posez les mannequins et la caméra, puis placez l’image dans la case pour dessiner par-dessus.</span><button data-x>✕</button></div>'
+        o.innerHTML = '<div class="b"><div class="h"><b>🧍 Cadre 3D : plan ' + esc(typeof numOf === 'function' ? numOf(pn) : '') + '</b><span class="d">Posez les mannequins et la caméra, puis placez l’image dans la case pour dessiner par-dessus.</span><button data-x>✕</button></div>'
             + '<div class="c"><div><canvas id="xm3d-cv" width="1280" height="' + Math.round(1280 / ar) + '"></canvas><div class="r d" style="margin-top:6px" id="xm3d-info"></div></div><div>'
             + '<div class="s">🎥 Caméra</div><div class="fo">' + FOC.map(f => '<button data-f="' + f + '"' + (f === S.cam.f ? ' class="on"' : '') + '>' + f + ' mm</button>').join('') + '</div>'
             + rng('Focale', 'f', 10, 300, 1, ' mm', S.cam) + rng('Distance', 'd', 0.3, 20, 0.1, ' m', S.cam) + rng('Azimut', 'az', -180, 180, 5, '°', S.cam) + rng('Hauteur', 'ch', 5, 600, 5, ' cm', S.cam) + rng('Point visé', 'th', 0, 300, 5, ' cm', S.cam) + rng('Roulis', 'roll', -35, 35, 1, '°', S.cam)
@@ -143,7 +143,7 @@ var XM3D = window.XM3D || (() => {
             const id = 'bg' + uid(); await putImg(id, out.toDataURL('image/jpeg', .9)); snap(); const p = PN(); p.bg = p.bg || {}; p.bg.img = id; p.bg.imgOp = 1;
             const sv = Object.assign({}, S); delete sv._val; p.m3d = sv; p.focale = S.cam.f + ' mm'; if (S._val && !p.valeur) p.valeur = S._val;
             if (!p.angle) p.angle = S.cam.ch > S.cam.th + 60 ? 'plongee' : S.cam.ch < S.cam.th - 60 ? 'cplongee' : p.angle;
-            dirty(); renderAll(); close(); try { toast('🧍 Cadre 3D placé dans le plan ' + numOf(p) + ' · ' + S.cam.f + ' mm — dessinez par-dessus'); } catch (e) { }
+            dirty(); renderAll(); close(); try { toast('🧍 Cadre 3D placé dans le plan ' + numOf(p) + ' · ' + S.cam.f + ' mm : dessinez par-dessus'); } catch (e) { }
         };
     }
     function mount() {

@@ -17,7 +17,7 @@
     if (!CARD[APPX] && !/^(conduco|decoup|plano)$/.test(APPX)) return;
     const vis = b => b && b.offsetWidth > 0 && !b.disabled && getComputedStyle(b).display !== 'none';
     const txt = b => ((b.title || '') + ' ' + (b.textContent || '')).replace(/\s+/g, ' ').trim();
-    const lab = b => b.label || (((b.querySelector && b.querySelector('.btn-label')) || b).textContent || '').replace(/\s+/g, ' ').trim() || (b.title || '').split(/ : | — | \(/)[0];
+    const lab = b => b.label || (((b.querySelector && b.querySelector('.btn-label')) || b).textContent || '').replace(/\s+/g, ' ').trim() || (b.title || '').split(/ : | [—·] | \(/)[0];
     const RX = {
         ex: /exemple|modèle|\bkit\b|plateau tv|type\b/i,
         imp: /import|depuis|coller|📥|📋|charger une liste|cvs|csv/i,
@@ -30,13 +30,13 @@
         const sc = b => k === 'ex' ? (/exemple/i.test(txt(b)) ? 0 : 1) /* un vrai exemple passe avant une liste de modèles (PACKINGO) */ : k === 'zero' ? (/^\s*[➕＋]/.test(b.textContent) ? 0 : 1) + (/import|depuis|exemple/i.test(txt(b)) ? 2 : 0) : 0;
         if (inCard.length) return inCard.sort((a, b) => sc(a) - sc(b))[0];
         const tb = $('toolbar'), top = $('xb-file');
-        if (k === 'ex') { const h = (window.XSET_HELP || []).find(x => x.k === 'xmd'); if (h) return { click: h.run, label: 'Exemples types' }; /* le choix d'exemple lui-même, pas le menu de la barre */ const n = window.XTOP && XTOP.newItems ? XTOP.newItems().find(x => /exemple/i.test(x[1])) : null; if (n) return { click: n[2], label: n[1].split(/ : | — /)[0] };
+        if (k === 'ex') { const h = (window.XSET_HELP || []).find(x => x.k === 'xmd'); if (h) return { click: h.run, label: 'Exemples types' }; /* le choix d'exemple lui-même, pas le menu de la barre */ const n = window.XTOP && XTOP.newItems ? XTOP.newItems().find(x => /exemple/i.test(x[1])) : null; if (n) return { click: n[2], label: n[1].split(/ : | [—·] /)[0] };
             const z = $('xmd-btn') || $('xzz-ex'); if (z) return { click: () => z.click(), label: 'Exemples types' };
             return (tb && [...tb.querySelectorAll('button')].find(b => vis(b) && /exemple/i.test(txt(b)))) || null; }
         if (k === 'imp') { const t1 = tb && [...tb.querySelectorAll('button')].find(b => vis(b) && /📥/.test(b.textContent) && /import|depuis/i.test(txt(b))); if (t1) return t1; const o = top && [...top.querySelectorAll('button')].find(b => vis(b) && /📂/.test(b.textContent)); return o ? { click: () => o.click(), label: 'Ouvrir un fichier du projet' } : null; }
         const cre = tb && tb.querySelector(':scope > .xsec[data-sec="cre"]'); return (cre && [...cre.querySelectorAll('button')].find(b => vis(b) && /^[➕＋]/.test((b.textContent || '').trim()))) || null;
     }
-    const sub = b => { let l = lab(b).replace(/^[^\wÀ-ÿ]+/, ''); if (l.length < 12 && b.title) l = b.title.split(/ : | — | \(/)[0]; return l; };
+    const sub = b => { let l = lab(b).replace(/^[^\wÀ-ÿ]+/, ''); if (l.length < 12 && b.title) l = b.title.split(/ : | [—·] | \(/)[0]; return l; };
     const TILE = { ex: ['📐', 'Partir d’un exemple', 'Un projet type complet, à adapter'], imp: ['📥', 'Importer', 'Une liste, un fichier ou un autre outil'], zero: ['➕', 'Commencer de zéro', 'Une page vierge'] };
     function decorate(card) {
         if (card.querySelector(':scope > .xem-trio') || !card.offsetWidth) return;
@@ -73,10 +73,10 @@
         if (!FIRST()) { if (c) c.remove(); return; }
         const tour = $('xt-pop'), busy = tour && tour.offsetWidth > 0; // la visite guidée d'abord : jamais deux fenêtres l'une sur l'autre
         if (c) { c.style.display = busy ? 'none' : ''; return; } if (busy) return;
-        const name = (document.title || '').split(/ [—-] /)[0].replace(/\s*XIII.*$/i, '').trim() || APPX.toUpperCase();
+        const name = (document.title || '').split(/ [—·:-] /)[0].replace(/\s*XIII.*$/i, '').trim() || APPX.toUpperCase();
         const top = $('xb-file'), open = top && [...top.querySelectorAll('button')].find(b => vis(b) && /📂/.test(b.textContent));
         c = document.createElement('div'); c.id = 'xem-first'; c.className = 'xem-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Pour commencer');
-        c.innerHTML = '<h3>' + name.replace(/[<>&]/g, '') + ' — nouveau projet</h3><p>Choisissez comment commencer.</p><div class="xem-trio"><div class="xem-h">Pour commencer</div>' +
+        c.innerHTML = '<h3>' + name.replace(/[<>&]/g, '') + ' : nouveau projet</h3><p>Choisissez comment commencer.</p><div class="xem-trio"><div class="xem-h">Pour commencer</div>' +
             '<button type="button" data-k="ex"><span class="i">📐</span><b>Partir d’un exemple</b><small>Un projet type complet, à adapter</small></button>' +
             (open ? '<button type="button" data-k="imp"><span class="i">📥</span><b>Importer</b><small>Un fichier du projet</small></button>' : '') +
             '<button type="button" data-k="zero"><span class="i">➕</span><b>Commencer de zéro</b><small>Une page vierge</small></button></div>';
@@ -89,7 +89,7 @@
     }
     function css() {
         if ($('xem-css')) return; const s = document.createElement('style'); s.id = 'xem-css';
-        s.textContent = '.xem-trio .xem-tour{grid-column:1/-1!important;justify-self:center!important;flex:1 0 100%!important;width:auto!important;max-width:none!important;display:block!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--text-dim,#999)!important;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px!important;min-height:0!important;cursor:pointer}.xem-trio .xem-tour:hover{color:var(--text-main,#fff)!important}.xem-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%;max-width:640px;margin:14px auto 12px;text-align:center}.xem-h{grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim,#999);margin-bottom:-2px}' +
+        s.textContent = '.xem-trio .xem-tour{grid-column:1/-1!important;justify-self:center!important;flex:1 0 100%!important;width:auto!important;max-width:none!important;display:block!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--text-dim,#999)!important;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px!important;min-height:0!important;cursor:pointer}.xem-trio .xem-tour:hover{color:var(--text-main,#fff)!important}.xem-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%;max-width:640px;margin:14px auto 12px;text-align:center}.xem-h{grid-column:1/-1;font-size:11px;color:var(--text-dim,#999);margin-bottom:-2px}' +
             '.xem-trio button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border-radius:12px;border:1px solid var(--border-color,#444);background:var(--bg-panel-alt,rgba(255,255,255,.03));color:var(--text-main,#eee);transition:border-color .15s,background .15s}' +
             '.xem-trio button:hover,.xem-trio button:focus-visible{border-color:rgb(240,179,120);background:rgba(240,179,120,.10)}.xem-trio .i{font-size:24px;line-height:1}.xem-trio b{font-size:13.5px}.xem-trio small{font-size:11.5px;color:var(--text-dim,#999);line-height:1.3;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
             'body:has(#xem-first) .empty-state,body:has(#xem-syno) .empty-state{visibility:hidden!important}#xem-first,#xem-syno{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;width:min(600px,90%);padding:20px 22px;border-radius:14px;background:var(--bg-panel,#2d2d2d);border:1px solid var(--border-color,#444);box-shadow:0 12px 34px rgba(0,0,0,.35);text-align:center;color:var(--text-main,#eee)}#xem-first h3,#xem-syno h3{margin:0 0 6px;font-size:16px}#xem-first p,#xem-syno p{margin:0;font-size:13px;color:var(--text-dim,#aaa);line-height:1.45}' +

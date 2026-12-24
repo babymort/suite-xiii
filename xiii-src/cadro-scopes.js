@@ -17,8 +17,8 @@ const XCSCOPES = (() => {
     const css = () => { if (document.getElementById('xcs-css')) return; const s = document.createElement('style'); s.id = 'xcs-css';
         s.textContent = '#xcl.xcs-on{grid-template-columns:270px minmax(0,1fr) 360px}#xcl .xcs{grid-row:2;grid-column:3;overflow-y:auto;border-left:1px solid #2a2a30;background:#111114;padding:10px;display:flex;flex-direction:column;gap:8px}' +
             '#xcl .xcs-t{display:flex;flex-wrap:wrap;gap:4px}#xcl .xcs-t button{padding:4px 8px;font-size:11.5px}#xcl .xcs-t button.on{background:rgba(240,179,120,.18);border-color:#f0b378;color:#f6c79a}#xcl .xcs-o{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;opacity:.9}#xcl .xcs-o select{width:auto;margin:0;padding:3px 4px;font-size:11px}' +
-            '#xcl .xcs figure{flex:none;margin:0;position:relative;background:#050506;border:1px solid #26262c;border-radius:6px;overflow:hidden}#xcl .xcs figcaption{position:absolute;right:8px;top:4px;font:600 10px system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.6;pointer-events:none}#xcl .xcs canvas{display:block;width:100%;height:auto}' +
-            '#xcl .xcs-hd{display:flex;align-items:center;gap:6px}#xcl .xcs-hd b{flex:1;font:700 10.5px system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.6}#xcl:not(.xcs-on) .xcs{display:none}';
+            '#xcl .xcs figure{flex:none;margin:0;position:relative;background:#050506;border:1px solid #26262c;border-radius:6px;overflow:hidden}#xcl .xcs figcaption{position:absolute;right:8px;top:4px;font:600 10px system-ui;opacity:.6;pointer-events:none}#xcl .xcs canvas{display:block;width:100%;height:auto}' +
+            '#xcl .xcs-hd{display:flex;align-items:center;gap:6px}#xcl .xcs-hd b{flex:1;font:700 10.5px system-ui;opacity:.6}#xcl:not(.xcs-on) .xcs{display:none}';
         document.head.appendChild(s); };
     // ---------- mesures ----------
     const Y = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;

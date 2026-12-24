@@ -8,24 +8,36 @@
   "*"
  ],
  [
+  "suite-digest.js",
+  "*"
+ ],
+ [
+  "suite-dver.js",
+  "*"
+ ],
+ [
+  "suite-aichat.js",
+  "*"
+ ],
+ [
+  "suite-trad.js",
+  "*"
+ ],
+ [
+  "suite-mcp.js",
+  "*"
+ ],
+ [
   "suite-coh.js",
   [
    "index"
   ]
  ],
  [
-  "suite-digest.js",
-  "*"
- ],
- [
   "encodo-auto.js",
   [
    "encodo"
   ]
- ],
- [
-  "suite-dver.js",
-  "*"
  ],
  [
   "suite-xman.js",
@@ -45,10 +57,6 @@
   [
    "storyboardo"
   ]
- ],
- [
-  "suite-aichat.js",
-  "*"
  ],
  [
   "matos-ata.js",
@@ -75,18 +83,10 @@
   ]
  ],
  [
-  "suite-trad.js",
-  "*"
- ],
- [
   "controle-abroad.js",
   [
    "controle"
   ]
- ],
- [
-  "suite-mcp.js",
-  "*"
  ],
  [
   "sb-mann3d.js",
@@ -350,48 +350,6 @@
   ]
  ],
  [
-  "cadro-live.js",
-  [
-   "cadro"
-  ]
- ],
- [
-  "cadro-scopes.js",
-  [
-   "cadro"
-  ]
- ],
- [
-  "cadro-expo.js",
-  [
-   "cadro"
-  ]
- ],
- [
-  "cadro-view.js",
-  [
-   "cadro"
-  ]
- ],
- [
-  "cadro-grade.js",
-  [
-   "cadro"
-  ]
- ],
- [
-  "cadro-capture.js",
-  [
-   "cadro"
-  ]
- ],
- [
-  "cadro-sb-in.js",
-  [
-   "storyboardo"
-  ]
- ],
- [
   "suite-emoji.js",
   "*"
  ],
@@ -436,16 +394,6 @@
   ]
  ],
  [
-  "suite-legible.js",
-  "*"
- ],
- [
-  "suite-legible.js",
-  [
-   "espace"
-  ]
- ],
- [
   "suite-fluent.js",
   [
    "espace"
@@ -462,10 +410,6 @@
  [
   "suite-mpolish.js",
   "@m"
- ],
- [
-  "suite-narrow.js",
-  "*"
  ],
  [
   "suite-linkerr.js",
@@ -489,20 +433,6 @@
   "@m"
  ],
  [
-  "suite-zero.js",
-  "*"
- ],
- [
-  "suite-zero.js",
-  [
-   "echanges"
-  ]
- ],
- [
-  "suite-calm.js",
-  "*"
- ],
- [
   "suite-xlsxcsv.js",
   "*"
  ],
@@ -519,10 +449,6 @@
    "deviso",
    "cadro"
   ]
- ],
- [
-  "suite-paper.js",
-  "*"
  ],
  [
   "suite-print.js",
@@ -542,14 +468,8 @@
   ]
  ],
  [
-  "suite-quiet.js",
+  "suite-base.js",
   "*"
- ],
- [
-  "suite-quiet.js",
-  [
-   "espace"
-  ]
  ],
  [
   "suite-statbar.js",
@@ -565,20 +485,6 @@
    "lumo",
    "sono",
    "transporto"
-  ]
- ],
- [
-  "suite-unslop.js",
-  "*"
- ],
- [
-  "suite-unslop.js",
-  "@m"
- ],
- [
-  "suite-unslop.js",
-  [
-   "espace"
   ]
  ],
  [
@@ -606,5 +512,54 @@
  [
   "suite-tip.js",
   "*"
+ ],
+ [
+  "suite-base.js",
+  [
+   "espace",
+   "echanges"
+  ]
+ ],
+ [
+  "cadro-live.js",
+  [
+   "cadro"
+  ]
+ ],
+ [
+  "cadro-scopes.js",
+  [
+   "cadro"
+  ]
+ ],
+ [
+  "cadro-expo.js",
+  [
+   "cadro"
+  ]
+ ],
+ [
+  "cadro-view.js",
+  [
+   "cadro"
+  ]
+ ],
+ [
+  "cadro-grade.js",
+  [
+   "cadro"
+  ]
+ ],
+ [
+  "cadro-capture.js",
+  [
+   "cadro"
+  ]
+ ],
+ [
+  "cadro-sb-in.js",
+  [
+   "storyboardo"
+  ]
  ]
 ]

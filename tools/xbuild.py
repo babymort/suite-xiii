@@ -19,6 +19,29 @@ for name in sorted(set(x[0] for x in EXTRA)):
     code = open(SRC + name, encoding='utf-8').read().replace("'__APP__'", 'XIII_APP')
     if '__APP__' in code: sys.exit('__APP__ hors guillemets dans ' + name)
     b = ('// SUITE XIII — module commun. Source : xiii-src/' + name + '\n' + code).encode('utf-8'); open(LIB + name, 'wb').write(b); V[name] = md5(b)
+# 2 bis. lots communs (saison 8) : les modules « * » qui se suivent sont servis en un seul fichier, dans le même ordre.
+#   Un petit module réservé à quelques outils reste à sa place dans le lot, derrière une condition ; un gros (accueil, CADRO…) coupe le lot et reste à part.
+#   Chaque module est isolé : s'il échoue, l'erreur part au journal et les suivants démarrent quand même.
+PETIT = 14 * 1024; LOTS = []; SEQ = []
+PG = {f[:-5] for f in os.listdir(R) if f.endswith('.html') and not f.endswith('-m.html') and 'SUITE XIII:SETTINGS:END' in open(R + f, encoding='utf-8').read()}
+for name, who in EXTRA:
+    if who == '@m' or (isinstance(who, list) and not (set(who) & PG)): continue
+    grand = isinstance(who, list) and (len(open(LIB + name, 'rb').read()) > PETIT or 'index' in who or name.startswith('cadro-') or name.startswith('sb-'))
+    if grand: SEQ.append((name, who)); LOTS and LOTS[-1] and LOTS.append([]); continue
+    if not LOTS or not LOTS[-1]: LOTS = [l for l in LOTS if l] + [[]]; SEQ.append((len(LOTS), '*'))
+    LOTS[-1].append((name, who))
+LOTS = [l for l in LOTS if l]
+for i, lot in enumerate(LOTS, 1):
+    out = ['// SUITE XIII — modules communs, lot ' + str(i) + '. Sources : xiii-src/ (' + ', '.join(n for n, w in lot) + ')']
+    for n, w in lot:
+        c = open(LIB + n, encoding='utf-8').read().split('\n', 1)[1]
+        out.append('/* ' + n + ' */ ' + ('if (' + json.dumps(w) + '.indexOf(XIII_APP) >= 0) ' if w != '*' else '') + '{ try {\n' + c + '\n} catch (e) { setTimeout(function () { throw e; }); } }')
+    b = '\n'.join(out).encode('utf-8'); f = 'commun-%d.js' % i; open(LIB + f, 'wb').write(b); V[f] = md5(b)
+SEQ = [(('commun-%d.js' % n) if isinstance(n, int) else n, w) for n, w in SEQ]
+# modules encore appelés seuls : pages sans bloc SETTINGS, pages téléphone, gros modules
+SEULS = {n for n, w in SEQ} | {n for n, w in EXTRA if w == '@m' or (isinstance(w, list) and set(w) - PG)}
+for n in list(V):
+    if not n.startswith('core-') and n not in SEULS: del V[n]
 # fichiers de lib/ qui ne sont plus produits : supprimés
 for p in glob.glob(LIB + '*'):
     if os.path.basename(p) not in V: os.remove(p)
@@ -26,8 +49,8 @@ pages = sorted(f for f in os.listdir(R) if f.endswith('.html') and 'SUITE XIII:S
 for f in pages:
     app = f[:-5]; s = open(R + f, encoding='utf-8').read()
     tags = []
-    for name, who in EXTRA:
-        if who == '@m' or (who == '*' and app.endswith('-m')): continue
+    for name, who in SEQ:
+        if who == '*' and app.endswith('-m'): continue
         if who == '*' or app in who: tags.append('<script src="lib/' + name + '?v=' + V[name] + '"></script>')
     s = re.sub(r'\n?<!-- SUITE XIII:EXTRA:START -->.*?<!-- SUITE XIII:EXTRA:END -->', '', s, flags=re.S)
     if tags:

@@ -18,7 +18,7 @@
         '.xw5-d>div.sh{box-shadow:inset 0 0 0 1.5px var(--xc-1,#f0b378);background:rgba(240,179,120,.1)}.xw5-d .dn{font-weight:700;opacity:.75;text-transform:capitalize}.xw5-d .ic{font-size:22px;line-height:1.2}.xw5-d .tx b{font-size:14px}.xw5-d .tx span{opacity:.55}.xw5-d .rn{opacity:.7}.xw5-d .rn.hi{color:var(--xc-3,#64b5f6);opacity:1;font-weight:700}.xw5-d .sh-m{position:absolute;top:2px;right:4px;font-size:10px}' +
         '@keyframes xw5In{from{opacity:0;transform:translateY(6px)}}.xw5-s{font-size:11.5px;opacity:.75}' +
         '.xcd{display:flex;flex-direction:column;gap:6px}.xcd-n{display:flex;gap:6px;align-items:flex-end}.xcd-n div{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.045)}' +
-        '.xcd-n b{font:800 26px/1 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--xwmc,var(--xc-1,#f6c79a))}.xcd-n small{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}.xcd-t{font-size:12.5px}.xcd-t b{font-weight:700}.xcd-live{font:800 20px system-ui,sans-serif;color:#81c784}' +
+        '.xcd-n b{font:800 26px/1 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--xwmc,var(--xc-1,#f6c79a))}.xcd-n small{font-size:10px;opacity:.6;margin-top:3px}.xcd-t{font-size:12.5px}.xcd-t b{font-weight:700}.xcd-live{font:800 20px system-ui,sans-serif;color:#81c784}' +
         '@media (prefers-reduced-motion:reduce){.xw5-d>div{animation:none}}';
     (document.head || document.documentElement).appendChild(css);
     // ---------- lieux et jours de tournage ----------

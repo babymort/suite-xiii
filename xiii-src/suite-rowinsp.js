@@ -102,7 +102,7 @@
         const A = [...tr.querySelectorAll('button')].filter(x => x.offsetParent);
         if (A.length) {
             const a = document.createElement('div'); a.id = 'xri-a';
-            A.forEach(x => { let t = (x.title || x.getAttribute('aria-label') || x.textContent || '').trim(); const glyph = (x.textContent || '').trim(); if (x.hasAttribute('data-del') || (/^[✕×x✖]$/i.test(glyph) && (!x.title || /^fermer$/i.test(x.title)))) t = 'Supprimer'; /* la croix d'une ligne supprime : le titre « Fermer » posé automatiquement serait trompeur */ if (!t) return; const n = document.createElement('button'); n.textContent = t.split(/ : | — | \(/)[0].slice(0, 28); n.title = t; n.onclick = () => { const r = rowEl(); const y = r && [...r.querySelectorAll('button')].filter(z => z.offsetParent)[A.indexOf(x)]; if (y) y.click(); setTimeout(fill, 120); }; a.appendChild(n); });
+            A.forEach(x => { let t = (x.title || x.getAttribute('aria-label') || x.textContent || '').trim(); const glyph = (x.textContent || '').trim(); if (x.hasAttribute('data-del') || (/^[✕×x✖]$/i.test(glyph) && (!x.title || /^fermer$/i.test(x.title)))) t = 'Supprimer'; /* la croix d'une ligne supprime : le titre « Fermer » posé automatiquement serait trompeur */ if (!t) return; const n = document.createElement('button'); n.textContent = t.split(/ : | [—·] | \(/)[0].slice(0, 28); n.title = t; n.onclick = () => { const r = rowEl(); const y = r && [...r.querySelectorAll('button')].filter(z => z.offsetParent)[A.indexOf(x)]; if (y) y.click(); setTimeout(fill, 120); }; a.appendChild(n); });
             b.appendChild(a);
         }
     }
