@@ -4023,7 +4023,7 @@ function openSendTeamToRessourco() {
     document.head.appendChild(css);
     window.DPLUS = { stale, linked, refresh, refreshBar, openList, shareHtml, addShare, sharePage, get vers() { return VERS; } };
     // bouton dans la barre : liste des documents reliés
-    setTimeout(() => { const g = document.querySelector('#toolbar .btn-group, #top-bar .btn-group'); if (g && !document.getElementById('dp-btn')) { g.insertAdjacentHTML('beforeend', '<button id="dp-btn" title="Documents reliés aux outils de la suite : état, mise à jour automatique"><span class="btn-icon">⟳</span><span class="btn-label">Mises à jour</span></button>'); document.getElementById('dp-btn').onclick = openList; } }, 500);
+    setTimeout(() => { const g = (document.querySelector('#toolbar .btn-group') || document.querySelector('#top-bar .btn-group')); if (g && !document.getElementById('dp-btn')) { g.insertAdjacentHTML('beforeend', '<button id="dp-btn" title="Documents reliés aux outils de la suite : état, mise à jour automatique"><span class="btn-icon">⟳</span><span class="btn-label">Mises à jour</span></button>'); document.getElementById('dp-btn').onclick = openList; } }, 500);
 })();
 
 // =====================================================================
@@ -4388,7 +4388,7 @@ document.querySelectorAll('.pano').forEach(function(p){var x=0,d=null,v=0;functi
     function init() {
         const s = document.createElement('style'); s.textContent = '#xw-ov{position:fixed;inset:0;z-index:10230;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font:13.5px/1.45 "Segoe UI",system-ui,sans-serif}.xw-box{width:min(620px,100%);background:var(--bg-menu,#232327);color:var(--text-main,#eee);border:1px solid rgba(240,179,120,.6);border-radius:14px;padding:16px 18px}.xw-box h3{margin:0 0 6px;display:flex;justify-content:space-between}.xw-x{cursor:pointer;opacity:.7}.xw-h{color:var(--text-dim,#a8a39b);font-size:12.5px}.xw-f{display:flex;flex-direction:column;gap:4px;margin:10px 0}.xw-f input{font:inherit;color:inherit;background:var(--bg-input,#1b1b1f);border:1px solid var(--border-color,#45454b);border-radius:7px;padding:6px 9px}.xw-b{display:flex;gap:8px;align-items:center;justify-content:flex-end}.xw-b span{margin-right:auto;font-size:12px;color:var(--text-dim,#aaa)}.xw-box button{font:inherit;color:inherit;background:var(--bg-panel-alt,#2c2c31);border:1px solid var(--border-color,#45454b);border-radius:7px;padding:5px 11px;cursor:pointer}.xw-box button.ok{background:rgba(240,179,120,.25);border-color:rgba(240,179,120,.7)}';
         document.head.appendChild(s);
-        const go = () => { if (document.getElementById('xw-btn')) return; const tool = document.getElementById('xb-tool') || document.getElementById('top-bar') || document.querySelector('header'); if (!tool) return; const b = document.createElement('button'); b.id = 'xw-btn'; b.title = '🌐 Dossier interactif : version web à partager par lien (sommaire, vidéos, 360°, documents)'; b.innerHTML = '<span class="btn-icon">🌐</span><span class="btn-label">Dossier web</span>'; b.onclick = open; tool.appendChild(b); };
+        const go = () => { if (document.getElementById('xw-btn')) return; const tool = document.getElementById('toolbar') || document.getElementById('xb-tool') || document.getElementById('top-bar') || document.querySelector('header'); if (!tool) return; const b = document.createElement('button'); b.id = 'xw-btn'; b.title = '🌐 Dossier interactif : version web à partager par lien (sommaire, vidéos, 360°, documents)'; b.innerHTML = '<span class="btn-icon">🌐</span><span class="btn-label">Dossier web</span>'; b.onclick = open; tool.appendChild(b); };
         // saison 6 (ZZ) : ajouté dès le démarrage, derrière l'écran de chargement — plus de bouton qui arrive après coup et décale la barre
         if (typeof XBOOT !== 'undefined' && XBOOT.ready) XBOOT.ready(go, 0); else if (document.readyState !== 'loading') go(); else addEventListener('DOMContentLoaded', go);
     }
@@ -5614,7 +5614,7 @@ var XRED = (function () {
     // ---------- paramètres ----------
     const cvf = (k, label, ph, hint) => ({ k: 'cv_' + k, label, hint, type: 'text', def: '', placeholder: ph });
     XSET.init({
-        app: 'dossier', title: 'DOSSIER', version: 'v76',
+        app: 'dossier', title: 'DOSSIER', version: 'v77',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         // écran peu haut : l'aperçu collant de la page de garde (≈ 500 px) dépassait sous le badge Netlify et cachait « Générer »
         css: '@media (max-height: 900px) { .cover-prev { position: static; } }',
@@ -5765,7 +5765,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('dossier'), 600) : setTimeout(() => XUNDO.init('dossier'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=6fb459c081"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -6516,7 +6516,7 @@ XSLIDES.hook();
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
 <script src="lib/suite-topbar.js?v=045ddec916"></script>
-<script src="lib/suite-sectors.js?v=1e583a6ce3"></script>
+<script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
@@ -6529,7 +6529,7 @@ XSLIDES.hook();
 <script src="lib/suite-tabman.js?v=def6ee12e7"></script>
 <script src="lib/suite-motion.js?v=08ee5e08bd"></script>
 <script src="lib/suite-color.js?v=abfbae0698"></script>
-<script src="lib/suite-barcfg.js?v=374b81dbf1"></script>
+<script src="lib/suite-barcfg.js?v=d806d05895"></script>
 <script src="lib/suite-ctheme.js?v=021d94f6c7"></script>
 <script src="lib/suite-projpage.js?v=f2c3586bc7"></script>
 <script src="lib/suite-kmap.js?v=d4b0728a57"></script>
@@ -6551,9 +6551,10 @@ XSLIDES.hook();
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
 <script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
-<script src="lib/suite-labels.js?v=baee12d454"></script>
+<script src="lib/suite-labels.js?v=208b28fbd1"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
+<script src="lib/suite-more.js?v=3d20ec74e7"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

@@ -4583,7 +4583,7 @@ var XRED = (function () {
         askConfirm('Effacer tous les records de ce navigateur&nbsp;?', () => { records = {}; Store.set(KEY_REC, records); renderLib(); updateStats(); toast('🧹 Records effacés'); });
     }
     XSET.init({
-        app: 'ludo', title: 'LUDO', version: 'v60',
+        app: 'ludo', title: 'LUDO', version: 'v61',
         // horloges « Fin de pause / Heure » : en colonne, à gauche du ⚙️, au-dessus du badge Netlify
         css: '#zoom-controls{right:72px;bottom:80px;flex-direction:column;align-items:flex-end;gap:6px;padding:30px 0 0 40px}#zoom-controls::before{display:none}#zoom-controls .clock{margin-right:0;text-align:right}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t === 'light' ? 'light' : 'dark'; applyTheme(); savePrefs(); } },
@@ -4643,7 +4643,7 @@ var XRED = (function () {
     });
 })();
 
-</script><script src="lib/core-02.js?v=6fb459c081"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -5377,7 +5377,7 @@ XVIT.init();
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
 <script src="lib/suite-topbar.js?v=045ddec916"></script>
-<script src="lib/suite-sectors.js?v=1e583a6ce3"></script>
+<script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
@@ -5390,7 +5390,7 @@ XVIT.init();
 <script src="lib/suite-tabman.js?v=def6ee12e7"></script>
 <script src="lib/suite-motion.js?v=08ee5e08bd"></script>
 <script src="lib/suite-color.js?v=abfbae0698"></script>
-<script src="lib/suite-barcfg.js?v=374b81dbf1"></script>
+<script src="lib/suite-barcfg.js?v=d806d05895"></script>
 <script src="lib/suite-ctheme.js?v=021d94f6c7"></script>
 <script src="lib/suite-projpage.js?v=f2c3586bc7"></script>
 <script src="lib/suite-kmap.js?v=d4b0728a57"></script>
@@ -5412,9 +5412,10 @@ XVIT.init();
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
 <script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
-<script src="lib/suite-labels.js?v=baee12d454"></script>
+<script src="lib/suite-labels.js?v=208b28fbd1"></script>
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
+<script src="lib/suite-more.js?v=3d20ec74e7"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
