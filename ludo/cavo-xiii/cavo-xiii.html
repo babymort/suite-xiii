@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.20';
+const VERSION = '9.21';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -18444,6 +18444,151 @@ function blocs920(room) {
   const L = { n: [0, 1, 2].map(v => bloc(v)), m: bloc(1, true) }; if (t) PIERRE920[key] = L; return L;
 }
 function rocher920(x, room, i, t, X, Y) { const L = blocs920(room), h = Math.abs((room.gx * 7919) ^ (room.gy * 104729) ^ (i * 83492791) ^ (G.run.seed | 0)); x.drawImage(t === T_TINT ? L.m : L.n[h % 7 === 0 ? 2 : h % 2], X, Y - 6); }
+
+// ====================================================================
+// v9.21 : salles de boss générées par règles (avant : quatre rochers aux coins, toujours les mêmes).
+// Un thème pose ses motifs avec symétrie, puis controle921 vérifie les règles ; une salle qui en viole une est rejetée et refaite.
+//  1 espace       60 % de sol libre au moins, jamais de passage d'une seule case
+//  2 entrée sûre  rien de solide devant les portes, pas de piques à moins de 3 cases
+//  3 symétrie     gauche-droite, quatre côtés, ou demi-tour
+//  4 boss         tireur : des abris · chargeur : terrain ouvert · géant : aucune pierre au milieu
+//  5 un thème par salle      6 couleur du biome (certains thèmes y sont plus fréquents ; les fosses y sont eau ou lave)
+//  7 étage        centre dégagé aux étages 1 à 3, pas de fosse aux 1-2, obstacles comptés jusqu'au 4, piques à partir du 4, grandes salles plus fréquentes à partir du 7
+//  8 variété      jamais deux fois le même thème dans une partie tant qu'il en reste un qui convient
+//  9 à la main    le Treizième Roi et l'Auteur
+// Même graine = mêmes salles. Ajouter un thème : une ligne dans THEMES921.
+// ====================================================================
+const SOLIDE921 = t => t === T_ROCK || t === T_TINT || t === T_POOP || t === T_PIT || t === T_WALL;
+
+// ---------- 4. nature du boss ----------
+const NATURE921 = { sac: 'geant', belier: 'geant', seigneur_ogre: 'geant', kraken: 'geant', kraken_r: 'geant', coeur: 'tireur', masque: 'chargeur', ombre: 'chargeur', gobelin_roi: 'tireur', bourreau: 'chargeur', regisseur: 'tireur', momie: 'tireur' };
+function nature921(k) {
+  if (NATURE921[k]) return NATURE921[k]; const d = BOSSES[k]; if (!d) return 'libre'; if (d.r >= 16 && !d.fly) return 'geant';
+  const s = String(d.upd || ''); if (/charge/i.test(s)) return 'chargeur'; return (s.match(/eshoot/g) || []).length >= 2 || /laser/.test(s) ? 'tireur' : 'libre';
+}
+
+// ---------- la grille et ses symétries ----------
+class Grille921 {
+  constructor(C, R, portes, sym) { this.C = C; this.R = R; this.t = new Uint8Array(C * R); this.sym = sym; this.portes = portes; }
+  dans(x, y) { return x >= 0 && y >= 0 && x < this.C && y < this.R; }
+  lit(x, y) { return this.dans(x, y) ? this.t[y * this.C + x] : T_WALL; }
+  orbite(x, y) { const X = this.C - 1 - x, Y = this.R - 1 - y, L = this.sym === 'h' ? [[x, y], [X, y]] : this.sym === 'c' ? [[x, y], [X, Y]] : [[x, y], [X, y], [x, Y], [X, Y]]; return L; }
+  // zone interdite : devant chaque porte (règle 2) ; fosses interdites là où tombent l'objet et la trappe
+  interdit(x, y, t) {
+    for (const [px, py, d] of this.portes) { const v = d === 'n' || d === 's', a = v ? Math.abs(x - px) : Math.abs(y - py), b = v ? Math.abs(y - py) : Math.abs(x - px); if (a <= 1 && b <= 1) return true; if (t === T_SPIKE && Math.hypot(x - px, y - py) < 3) return true; }
+    if ((t === T_PIT || t === T_SPIKE) && x >= 5 && x <= 7 && y >= 2 && y <= 5) return true; return false;
+  }
+  // pose un motif et ses reflets ; tout ou rien
+  pose(cases, t) {
+    const L = []; for (const [x, y] of cases) for (const [a, b] of this.orbite(Math.round(x), Math.round(y))) L.push([a, b]);
+    if (L.some(([a, b]) => !this.dans(a, b) || this.interdit(a, b, t) || this.t[b * this.C + a] !== T_FLOOR)) return false;
+    const av = this.t.slice(); for (const [a, b] of L) this.t[b * this.C + a] = t; if (this.pince()) { this.t = av; return false; } return true;
+  }
+  // une case libre coincée entre deux obstacles (ou un obstacle et le mur) : passage trop étroit
+  // les piques comptent comme un obstacle : on n'est jamais obligé de marcher dessus
+  pince() { const S = (x, y) => this.lit(x, y) !== T_FLOOR; for (let y = 0; y < this.R; y++) for (let x = 0; x < this.C; x++) { if (S(x, y)) continue; if ((S(x - 1, y) && S(x + 1, y)) || (S(x, y - 1) && S(x, y + 1))) return true; } return false; }
+}
+const rect921 = (x, y, w, h) => { const L = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) L.push([x + i, y + j]); return L; };
+
+// ---------- 5. les thèmes : nom, natures de boss acceptées, symétries, biomes favoris, motif ----------
+// g = grille, r = hasard, k = nombre de cases d'écran (1 ou 2). Les motifs visent le quart haut gauche ; la symétrie fait le reste.
+const OUV = ['chargeur', 'geant', 'libre'], ABR = ['tireur', 'libre'], TOUS = ['tireur', 'chargeur', 'geant', 'libre'];
+const mx921 = g => Math.floor((g.C - 1) / 2), my921 = g => Math.floor((g.R - 1) / 2);
+const essais921 = (r, n, fn) => { let k = 0; for (let i = 0; i < 40 && k < n; i++) if (fn()) k++; return k; };
+const THEMES921 = {
+  coins:     { nom: 'Les quatre piliers', pour: TOUS, sym: ['hv'], pose: (g, r) => { const x = r.int(1, 2), ok = g.pose([[x, x > 1 && g.R > 10 ? 2 : 1]].filter(c => c[0]), T_ROCK) || g.pose([[2, 0]], T_ROCK); if (ok && r.chance(0.5)) g.pose([[mx921(g) - r.int(1, 2), 0]], r.pick([T_ROCK, T_POOP])); return ok; } },
+  piliers:   { nom: 'Les piliers', pour: ABR, sym: ['h', 'c'], pose: (g, r, k) => essais921(r, 2 * k + r.int(0, 1), () => g.pose([[r.int(2, mx921(g)), r.int(2, g.R - 3)]], T_ROCK)) },
+  colonnade: { nom: 'La colonnade', pour: OUV, sym: ['hv'], pose: (g, r) => { const p = r.pick([3, 4]); let n = 0; for (let x = r.int(0, 1); x <= mx921(g); x += p) if (g.pose([[x, 0]], T_ROCK)) n++; if (g.R > 10) for (let y = 3; y <= my921(g); y += p) if (g.pose([[0, y]], T_ROCK)) n++; return n >= 1; } },
+  fosses:    { nom: 'Les fosses', pour: OUV, sym: ['h', 'c', 'hv'], bio: ['sewer', 'lava'], pose: (g, r, k) => essais921(r, k, () => { const w = r.int(1, 3), h = r.int(1, 2); return g.pose(rect921(r.int(2, 4), r.pick([0, 2, 3]), w, h), T_PIT); }) },
+  ilot:      { nom: 'L’îlot central', pour: ABR, sym: ['hv'], pose: (g, r) => { const cx = mx921(g), cy = my921(g), ok = g.pose(rect921(cx - r.int(0, 1), cy, 1, 1).concat(r.chance(0.6) ? [[cx - 1, cy], [cx, cy]] : []).filter((c, i, a) => a.findIndex(q => q[0] === c[0] && q[1] === c[1]) === i), T_ROCK); if (ok) g.pose([[r.int(0, 1), 0]], r.pick([T_ROCK, T_POOP])); return ok; } },
+  arene:     { nom: 'L’arène ronde', pour: TOUS, sym: ['hv'], bio: ['forest'], pose: (g, r) => { const s = g.R > 10 ? r.int(3, 4) : 2, L = []; for (let y = 0; y < s; y++) for (let x = 0; x < s + 1 - y; x++) L.push([x, y]); return g.pose(L, r.pick([T_ROCK, T_PIT])); } },
+  ruines:    { nom: 'Les ruines', pour: ABR, sym: ['c'], bio: ['forest', 'mine', 'village'], pose: (g, r, k) => { const n = essais921(r, 1 + k, () => { const x = r.int(2, mx921(g)), y = r.int(2, g.R - 3), F = r.pick([[[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1]]]); return g.pose(F.map(([a, b]) => [x + a, y + b]), T_ROCK); }); essais921(r, 1, () => g.pose([[r.int(1, mx921(g)), r.int(0, g.R - 1)]], T_POOP)); return n; } },
+  douves:    { nom: 'Les douves', pour: OUV, sym: ['hv'], bio: ['sewer', 'lava'], pose: (g, r) => { const a = r.int(0, 1); let n = 0; for (let x = a; x <= mx921(g); x++) if (g.pose([[x, 0]], T_PIT)) n++; if (r.chance(0.5)) for (let y = 1; y <= my921(g); y++) g.pose([[0, y]], T_PIT); return n >= 3; } },
+  murets:    { nom: 'Les murets', pour: ABR, sym: ['h', 'c'], bio: ['mine', 'biblio'], pose: (g, r, k) => essais921(r, k, () => { const v = r.chance(0.5), x = r.int(2, 4), y = v ? r.pick([2, g.R > 10 ? 6 : 2]) : r.int(2, g.R - 3), n = v ? (g.R > 10 ? r.int(2, 4) : 3) : r.int(2, 3); return g.pose(v ? rect921(x, y, 1, n) : rect921(x, y, n, 1), T_ROCK); }) },
+  tonneaux:  { nom: 'La réserve', pour: TOUS, sym: ['h', 'hv', 'c'], bio: ['village', 'mine'], pose: (g, r, k) => essais921(r, 2 * k, () => { const F = r.pick([[[0, 0], [1, 0]], [[0, 0], [0, 1]], [[0, 0], [1, 0], [0, 1]]]), x = r.int(0, mx921(g) - 1), y = r.int(0, g.R - 2); return g.pose(F.map(([a, b]) => [x + a, y + b]), T_POOP); }) },
+  pont:      { nom: 'Le pont', pour: ['chargeur', 'tireur', 'libre'], sym: ['hv'], bio: ['sewer', 'lava'], pose: (g, r) => { const h = g.R > 10 ? r.int(2, 4) : r.int(1, 2); return g.pose(rect921(2, 0, r.int(2, 3), h), T_PIT); } },
+  rangees:   { nom: 'Les rangées', pour: ABR, sym: ['hv'], bio: ['cata', 'biblio', 'tomb'], pose: (g, r) => { let n = 0; for (let y = my921(g); y >= 2; y -= 3) if (g.pose(rect921(2, y, r.int(2, 3), 1), T_ROCK)) n++; g.pose(rect921(r.int(0, 1), 0, 3, 1), T_ROCK); return n; } },
+  duel:      { nom: 'Le duel', pour: ['chargeur', 'geant'], sym: ['hv'], pose: (g, r) => g.pose([[0, 0]].concat(r.chance(0.5) ? [[1, 0]] : []), r.pick([T_ROCK, T_POOP])) },
+  croissant: { nom: 'Les croissants', pour: OUV, sym: ['hv', 'h'], bio: ['sewer', 'lava', 'tomb'], pose: (g, r) => { const x = r.int(2, 3), y = g.R > 10 ? r.int(2, 4) : 0; return g.pose([[x, y], [x + 1, y], [x, y + 1]], T_PIT); } },
+  diagonale: { nom: 'La diagonale', pour: ABR, sym: ['c', 'h'], pose: (g, r, k) => essais921(r, k, () => { const x = r.int(2, 4), y = r.int(1, 2), s = r.chance(0.5) ? 1 : -1; return g.pose([0, 1, 2].map(i => [x + i, s > 0 ? y + i : y + 2 - i]), T_ROCK); }) },
+  jardin:    { nom: 'Le damier', pour: ABR, sym: ['hv', 'c'], bio: ['forest'], pose: (g, r, k) => { const a = essais921(r, k, () => g.pose([[r.int(2, 4), r.int(2, g.R - 3)]], T_ROCK)), b = essais921(r, 1 + k, () => g.pose([[r.int(0, 4), r.int(0, g.R - 1)]], T_PIT)); return a && b; } },
+  cage:      { nom: 'La palissade', pour: TOUS, sym: ['hv'], bio: ['village'], pose: (g, r) => { const x = mx921(g) - r.int(2, 4), y = g.R > 10 ? my921(g) - r.int(1, 2) : 0; return g.pose(g.R > 10 ? [[x, y], [x - 1, y]] : [[x, 0], [x, 1]], T_POOP); } },
+};
+
+// ---------- règles : rend null si tout va bien, sinon la règle violée ----------
+// charge d'obstacles permise par écran. Mesuré au robot sur 240 parties : des pierres au milieu dès l'étage 1 y tuent 44 % des parties au lieu de 32 %,
+// les salles au centre dégagé restent au niveau d'avant ; donc aux étages 1 à 3 les obstacles restent sur le pourtour
+const CHARGE921 = f => f <= 2 ? 8 : f <= 4 ? 16 : 99;
+function controle921(g, nature, sansTheme, f = 99) {
+  const { C, R, t } = g, sol = t.reduce((n, v) => n + (v === T_FLOOR), 0);
+  if (C * R - sol > CHARGE921(f) * Math.max(1, Math.round(C * R / 91 / 1.3))) return '7 trop chargée'; if (f <= 2 && t.some(v => v === T_PIT)) return '7 fosse trop tôt';
+  if (f <= 3) for (let y = 2; y < R - 2; y++) for (let x = 2; x < C - 2; x++) if (t[y * C + x] !== T_FLOOR) return '7 centre encombré';
+  if (sol < C * R * 0.6) return '1 espace'; if (g.pince()) return '1 passage étroit';
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { const v = t[y * C + x]; if (v !== T_FLOOR && g.interdit(x, y, v)) return '2 entrée'; }
+  const mir = f => { for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { const [a, b] = f(x, y); if (t[y * C + x] !== t[b * C + a]) return false; } return true; };
+  if (!mir((x, y) => [C - 1 - x, y]) && !mir((x, y) => [C - 1 - x, R - 1 - y])) return '3 symétrie';
+  let abris = 0; for (let y = 1; y < R - 1; y++) for (let x = 1; x < C - 1; x++) if (t[y * C + x] === T_ROCK) abris++;
+  if (nature === 'geant' && abris) return '4 géant à l’étroit'; if (nature === 'tireur' && f > 3 && !sansTheme && !abris && !t.some(v => v === T_POOP)) return '4 pas d’abri';
+  // le boss doit pouvoir aller partout : fenêtres de 2 × 2 cases (3 × 3 pour un géant) reliées entre elles et à chaque porte
+  const n = nature === 'geant' ? 3 : 2, W1 = C - n + 1, H1 = R - n + 1, ok = new Uint8Array(W1 * H1); let dep = -1;
+  for (let y = 0; y < H1; y++) for (let x = 0; x < W1; x++) { let l = true; for (let j = 0; j < n && l; j++) for (let i = 0; i < n; i++) if (t[(y + j) * C + x + i] !== T_FLOOR) { l = false; break; } if (l) { ok[y * W1 + x] = 1; if (dep < 0) dep = y * W1 + x; } }
+  if (dep < 0) return '1 espace'; const Q = [dep], vu = new Uint8Array(W1 * H1); vu[dep] = 1;
+  while (Q.length) { const q = Q.pop(), x = q % W1, y = (q / W1) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = x + a, v = y + b, z = v * W1 + u; if (u >= 0 && v >= 0 && u < W1 && v < H1 && ok[z] && !vu[z]) { vu[z] = 1; Q.push(z); } } }
+  const touche = (px, py) => { for (let y = Math.max(0, py - n + 1); y <= Math.min(H1 - 1, py); y++) for (let x = Math.max(0, px - n + 1); x <= Math.min(W1 - 1, px); x++) if (vu[y * W1 + x]) return true; return false; };
+  for (const [x, y] of g.portes) if (!touche(x, y)) return '1 porte coupée du boss'; for (let i = 0; i < ok.length; i++) if (ok[i] && !vu[i]) return '1 salle coupée en deux';
+  return null;
+}
+
+// ---------- 9. salles dessinées à la main (13 × 7 ; au milieu si la salle est plus grande) ----------
+const MAIN921 = {
+  realisateur: ['La salle du trône', ['#..#.....#..#', '.............', '.............', '.............', '.............', '.............', '#..#.....#..#']],
+  auteur: ['La scène', ['oo..#...#..oo', 'o...........o', '.............', '.............', '.............', 'o...........o', 'oo..#...#..oo']],
+};
+function main921(g, k) { const M = MAIN921[k][1], ox = (g.C - 13) >> 1, oy = (g.R - 7) >> 1; if (g.C > 13 || g.R > 7) { for (let y = 0; y < g.R; y++) for (let x = 0; x < g.C; x++) { const a = x < 7 ? x : x >= g.C - 7 ? x - g.C + 13 : -1, b = y < 3 ? y : y >= g.R - 3 ? y - g.R + 7 : -1; if (a >= 0 && b >= 0 && M[b][a] !== '.' && !g.interdit(x, y, CHAR_TILE[M[b][a]])) g.t[y * g.C + x] = CHAR_TILE[M[b][a]]; } } else for (let y = 0; y < 7; y++) for (let x = 0; x < 13; x++) g.t[(y + oy) * g.C + x + ox] = CHAR_TILE[M[y][x]]; }
+
+// ---------- fabrique ----------
+function portes921(room) { return withRoomDims(room, () => doorKeys(room).map(k => [...doorCellOf(k), doorDir(k)])); }
+function salleBoss921(seed, f, room, deja, set) {
+  const C = roomCols(room), R = roomRows(room), P = portes921(room), k = (room.cw || 1) * (room.ch || 1), rng = subRng(seed, 'salleBoss', f), nat = nature921(room.bossKind);
+  if (MAIN921[room.bossKind]) { const g = new Grille921(C, R, P, 'hv'); main921(g, room.bossKind); return { theme: room.bossKind, nom: MAIN921[room.bossKind][0], g, nat, essais: 1 }; }
+  const pour = Object.keys(THEMES921).filter(id => THEMES921[id].pour.includes(nat) || (parseInt(f) <= 3 && nat !== 'geant')), neuf = pour.filter(id => !deja.includes(id));   // 8. variété
+  const ordre = L => { const M = rng.shuffle(L.slice()); return M.filter(id => (THEMES921[id].bio || []).includes(set) && rng.chance(0.6)).concat(M).filter((id, i, a) => a.indexOf(id) === i); };   // 6. biome
+  let n = 0;
+  for (const id of ordre(neuf).concat(ordre(pour))) { const T = THEMES921[id];
+    for (let i = 0; i < 30; i++) { n++; const g = new Grille921(C, R, P, rng.pick(T.sym)); if (!T.pose(g, rng, k)) continue;
+      if (parseInt(f) >= 4 && nat !== 'geant' && rng.chance(Math.min(0.75, 0.3 + parseInt(f) * 0.05))) essais921(rng, 1 + (parseInt(f) >= 9 ? 1 : 0), () => g.pose([[rng.int(1, mx921(g)), rng.int(1, R - 2)]], T_SPIKE));   // 7. piques
+      if (!controle921(g, nat, false, parseInt(f))) return { theme: id, nom: T.nom, g, nat, essais: n }; } }
+  return { theme: 'vide', nom: 'La salle nue', g: new Grille921(C, R, P, 'hv'), nat, essais: n };
+}
+// l'ancienne salle : on ne remplace qu'elle (jamais une salle faite dans l'atelier ou par un mode spécial)
+function ancienne921(room) { const C = roomCols(room), R = roomRows(room); return room.tiles.length === C * R && room.tiles.every((t, i) => { const x = (i % C) % 17, y = ((i / C) | 0) % 11; return t === ((x === 1 || x === 11) && (y === 1 || y === 5) ? T_ROCK : T_FLOOR); }); }
+onHook('floor', () => {
+  const run = G.run; if (!run || !run.rooms || run.mode === 'tuto') return; const deja = run.themes921 = run.themes921 || [];
+  let i = 0; for (const room of run.rooms.values()) { if (room.type !== 'boss' || room.visited || !ancienne921(room)) continue;
+    const S = salleBoss921(run.seed, run.floor + (i++ ? '.' + i : ''), Object.assign(room), deja, run.chapter && run.chapter.set); room.tiles = S.g.t; room.poopHp = new Uint8Array(room.tiles.length).fill(4); room.theme921 = S.theme; room.bg = null; if (!deja.includes(S.theme)) deja.push(S.theme); }
+});
+// 7. grandes salles de boss plus fréquentes à partir de l'étage 7
+{ const _ex = expandSpecial; expandSpecial = function (rooms, rng, f) { if (f < 7) return _ex.apply(this, arguments); const r2 = Object.assign(Object.create(Object.getPrototypeOf(rng)), rng), ch = r2.chance; r2.chance = function (p) { return ch.call(this, p === 0.35 ? 0.7 : p); }; return _ex.call(this, rooms, r2, f); }; }
+
+// ---------- dans la salle ----------
+// place libre la plus proche pour un corps de rayon r, à distance du héros
+function libre921(room, x, y, r, loin) {
+  const p = G.run.player, net = (X, Y) => { if (X < IX0 + r || Y < IY0 + r || X > IX1 - r || Y > IY1 - r) return false; for (let ty = Math.floor((Y - r - IY0) / TILE); ty <= Math.floor((Y + r - IY0) / TILE); ty++) for (let tx = Math.floor((X - r - IX0) / TILE); tx <= Math.floor((X + r - IX0) / TILE); tx++) { if (!SOLIDE921(tileAt(room, tx, ty))) continue; const nx = clamp(X, IX0 + tx * TILE, IX0 + tx * TILE + 16), ny = clamp(Y, IY0 + ty * TILE, IY0 + ty * TILE + 16); if (Math.hypot(X - nx, Y - ny) < r) return false; } return true; };
+  if (net(x, y)) return [x, y]; let b = null; for (let Y = IY0 + 8; Y < IY1; Y += 8) for (let X = IX0 + 8; X < IX1; X += 8) { if (Math.hypot(X - p.x, Y - p.y) < loin || !net(X, Y)) continue; const d = Math.hypot(X - x, Y - y); if (!b || d < b[2]) b = [X, Y, d]; } return b ? [b[0], b[1]] : [x, y];
+}
+{ const _er = enterRoom; enterRoom = function (room) { const r = _er.apply(this, arguments); if (room && room.type === 'boss' && !room.cleared && room.theme921) for (const e of G.run.ents) if (e.boss && !e.fly) [e.x, e.y] = libre921(room, e.x, e.y, e.r + 1, 60); return r; }; }
+// renforts appelés par un boss : jamais dans un rocher ni dans une fosse
+{ const _gs = G.spawn; G.spawn = function (kind, x, y) { const e = _gs.apply(this, arguments), room = G.run && G.run.room; if (e && room && room.theme921 && !e.fly && SOLIDE921(tileAt(room, Math.floor((e.x - IX0) / TILE), Math.floor((e.y - IY0) / TILE)))) [e.x, e.y] = libre921(room, e.x, e.y, e.r, 24); return e; }; }
+// boss vaincu : les pierres du centre s'écroulent, l'objet et la trappe sont toujours accessibles
+onHook('clear', room => { if (!room || room.type !== 'boss' || !room.theme921) return; for (const y of [CY - 12, CY + 4, CY + 30]) breakTiles(CX, y, 12); });
+// sceau au sol : un cercle gravé sous le combat, à la couleur du biome
+{ const _rb = roomBg; roomBg = function (room) {
+  const c = _rb.apply(this, arguments); if (!room || room.type !== 'boss' || !room.theme921 || (G.run && G.run.curse === 'plagiat')) return c;
+  try { const x = c.getContext('2d'), cx = RW / 2, cy = RH / 2, R = room.theme921 === 'realisateur' || room.theme921 === 'auteur' ? 46 : 38, pt = (a, r) => { const X = Math.round(cx + Math.cos(a) * r), Y = Math.round(cy + Math.sin(a) * r * 0.86), t = tileAt(room, Math.floor((X - IX0) / TILE), Math.floor((Y - IY0) / TILE)); if (t === T_FLOOR) x.fillRect(X, Y, 1, 1); };
+    x.fillStyle = 'rgba(0,0,0,0.30)'; for (let a = 0; a < 6.283; a += 0.012) { pt(a, R); pt(a, R - 1); pt(a, R - 6); }
+    x.fillStyle = 'rgba(255,214,140,0.10)'; for (let a = 0; a < 6.283; a += 0.012) pt(a, R + 1);
+    const n = 5 + (room.bgSeed || 0) % 4; x.fillStyle = 'rgba(0,0,0,0.24)'; for (let i = 0; i < n; i++) { const a = i / n * 6.283 - 1.571, b = (i + 2) / n * 6.283 - 1.571; for (let q = 0; q <= 1; q += 0.015) { const X = Math.cos(a) * (1 - q) + Math.cos(b) * q, Y = Math.sin(a) * (1 - q) + Math.sin(b) * q; pt(Math.atan2(Y, X), Math.hypot(X, Y) * (R - 6)); } } } catch (e) { logErr('sceau921', e); }
+  return c; }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle

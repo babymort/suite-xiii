@@ -1,7 +1,14 @@
 {
- "version": "9.20",
+ "version": "9.21",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.21",
+   "lignes": [
+    "Salles de boss générées à chaque partie : 17 thèmes adaptés au boss, au biome et à l'étage",
+    "Entrée toujours dégagée, récompense toujours accessible, sceau gravé au sol"
+   ]
+  },
   {
    "version": "9.20",
    "lignes": [
@@ -29,13 +36,6 @@
     "Tous les effets de tir marchent avec les 16 styles d’arme",
     "Cartes de niveau en parchemin, fontaine redessinée, sapeur installé dans l’armurerie",
     "« Nouvelle partie » demande confirmation en pause"
-   ]
-  },
-  {
-   "version": "9.16",
-   "lignes": [
-    "Jeux de lumière : signature des boss, lumière des objets, orage et brume, murs secrets, mort et victoire",
-    "Reflets sur l’eau et braises au-dessus de la lave"
    ]
   }
  ]
