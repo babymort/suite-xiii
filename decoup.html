@@ -366,6 +366,7 @@ tr.hdr td { background: transparent !important; padding: 14px 8px 6px; border-bo
 tr.hdr .hdr-box { display: flex; align-items: center; gap: 10px; }
 tr.hdr .hdr-title { font-size: calc(var(--fs) + 2px); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hc); flex: 1; min-width: 0; }
 tr.hdr .hdr-title .ci { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hc); }
+body.light-theme tr.hdr .hdr-title, body.light-theme tr.hdr .hdr-title .ci { color: color-mix(in srgb, var(--hc) 45%, #14110d); } /* fond clair : la teinte de la séquence reste, le texte se lit */
 tr.hdr .hdr-meta { font-size: 11px; color: var(--text-dim); white-space: nowrap; font-family: Consolas, monospace; }
 tr.hdr.selected td { background: rgba(var(--accent), 0.1) !important; }
 
@@ -2322,7 +2323,7 @@ function exportPrompterTxt() {
 //  Exports PDF (jsPDF, tableaux dessinés)
 // =====================================================================
 function pdfSafe(s) {
-    return String(s == null ? '' : s).replace(/[—–]/g, '-').replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/…/g, '...').replace(/•/g, '·').replace(/−/g, '-').replace(/→/g, '->').replace(/[^\x00-\xFF]/g, '').replace(/[ \t]+\n/g, '\n');
+    return String(s == null ? '' : s).replace(/[—–]/g, '-').replace(/[‘’]/g, "'").replace(/[“”«»]/g, '"').replace(/…/g, '...').replace(/•/g, '·').replace(/−/g, '-').replace(/→/g, '->').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[^\x00-\xFF]/g, '').replace(/[ \t]+\n/g, '\n');
 }
 function rgb(hex) { const h = (hex || '#999999').replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function lighten(hex, f) { return rgb(hex).map(v => Math.round(v + (255 - v) * f)); }
@@ -2390,7 +2391,7 @@ function pdfTable(doc, y, cols, rows, newPage) {
     return y;
 }
 function pdfSummaryRight(c) { const t = tab(); return [`${t.date ? 'Diffusion ' + fmtDateFR(t.date) + ' · ' : ''}Début ${fmtClock(c.start)} · Fin ${fmtClock(c.end)}`, `Durée ${fmtDur(c.total, true)} · Cible ${fmtDur(t.target, true)} · Écart ${fmtGap(c.gap)}`, P.author ? 'Réalisation / auteur : ' + P.author : '']; }
-const PDF_COLS = { angle: ['Angle', 26], move: ['Mouvement', 24], focale: ['Focale', 16], trans: ['Transition', 22], script: ['Dialogue', 46], decor: ['Décor', 28], num: ['Plan', 10], type: ['Valeur', 16], time: ['TC', 15], title: ['Action / description', 0], talents: ['Personnages', 26], cams: ['Caméras', 20], decoup: ['Découpage', 46], gfx: ['Habillage', 36], source: ['Source', 22], audio: ['Son', 30], light: ['Lumière', 30], dur: ['Durée', 13, 'right'], cumul: ['Cumul', 14, 'right'], back: ['Back-time', 16], real: ['Réel', 14, 'right'], status: ['Statut', 22], notes: ['Notes réal', 44] };
+const PDF_COLS = { angle: ['Angle', 26], move: ['Mouvement', 24], focale: ['Focale', 16], trans: ['Transition', 22], script: ['Dialogue', 46], decor: ['Décor', 28], num: ['Plan', 10], type: ['Valeur', 16], time: ['TC', 18], title: ['Action / description', 0], talents: ['Personnages', 26], cams: ['Caméras', 20], decoup: ['Découpage', 46], gfx: ['Habillage', 36], source: ['Source', 22], audio: ['Son', 30], light: ['Lumière', 30], dur: ['Durée', 13, 'right'], cumul: ['Cumul', 14, 'right'], back: ['Back-time', 16], real: ['Réel', 14, 'right'], status: ['Statut', 22], notes: ['Notes réal', 44] };
 function pdfCell(k, it, r) {
     const a = tab().asrun[it.id];
     switch (k) {
@@ -4967,7 +4968,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.68',
+        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.69',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; ⚙️ absent de la lecture plein écran
@@ -5174,7 +5175,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=900701b45b"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -5781,12 +5782,12 @@ XVIT.init();
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
-<script src="lib/suite-topbar.js?v=045ddec916"></script>
+<script src="lib/suite-topbar.js?v=a56303ea41"></script>
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=0f24e6ff64"></script>
+<script src="lib/suite-empty.js?v=e01e38777b"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-insp.js?v=f58c56e7c0"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
@@ -5814,8 +5815,9 @@ XVIT.init();
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
 <script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
-<script src="lib/suite-calm.js?v=48a42d8f77"></script>
+<script src="lib/suite-calm.js?v=ea1201a587"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
+<script src="lib/suite-paper.js?v=0288b7cb1e"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
 <script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
 <script src="lib/suite-labels.js?v=208b28fbd1"></script>

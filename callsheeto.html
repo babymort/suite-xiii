@@ -1431,7 +1431,7 @@ function renderSheet(meta, d) {
 // =====================================================================
 //  PDF (jsPDF, dessin vectoriel)
 // =====================================================================
-const pdfSafe = s => String(s == null ? '' : s).replace(/[‘’ʼ]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/ | /g, ' ').replace(/[^\x00-\xFF€]/g, '').trim();
+const pdfSafe = s => String(s == null ? '' : s).replace(/[‘’ʼ]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/ | /g, ' ').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[^\x00-\xFF€]/g, '').trim();
 const hexRgb = h => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
 function pdfQR(doc, text, x, y, size) {
     try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = size / n; doc.setFillColor(255, 255, 255); doc.rect(x - 1, y - 1, size + 2, size + 2, 'F'); doc.setFillColor(0, 0, 0);
@@ -1467,7 +1467,7 @@ function pdfHeader(doc, meta, d) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...ACC); doc.text('CALL SHEETO XIII  -  FEUILLE DE SERVICE', x, 7, { charSpace: 0.6 });
     doc.setFontSize(15); doc.setTextColor(255, 255, 255); doc.text(pdfSafe(meta.name || 'Production'), x, 14);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(190, 190, 190);
-    doc.text(pdfSafe([meta.company, meta.director ? 'Real. ' + meta.director : '', meta.producer ? 'Dir. prod. ' + meta.producer : ''].filter(Boolean).join('  -  ')), x, 19);
+    doc.text(pdfSafe([meta.company, meta.director ? 'Réal. ' + meta.director : '', meta.producer ? 'Dir. prod. ' + meta.producer : ''].filter(Boolean).join('  -  ')), x, 19);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(255, 255, 255); doc.text(pdfSafe(d.title || d.name), W - 10, 9, { align: 'right' });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(220, 220, 220);
     doc.text(pdfSafe(fmtDateLong(d.date) + (d.dayNum ? `  -  Jour ${d.dayNum}${d.dayTotal ? '/' + d.dayTotal : ''}` : '')), W - 10, 15, { align: 'right' });
@@ -1491,7 +1491,7 @@ async function pdfDay(doc, meta, d, shareUrl) {
         const head = () => { doc.setFillColor(45, 45, 45); doc.rect(M, y, CW, 6, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(255, 255, 255); let x = M; cols.forEach(c => { doc.text(pdfSafe(c.h).toUpperCase(), x + pad, y + 4.1); x += c.ww; }); y += 6; };
         need(14); head();
         rows.forEach((r, ri) => {
-            if (r.band) { if (y + 6 > H - 12) { y = cont(); head(); } doc.setFillColor(236, 236, 236); doc.rect(M, y, CW, 5.5, 'F'); doc.setFillColor(...hexRgb(r.band.color || '#888888')); doc.rect(M, y, 1.6, 5.5, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(30, 30, 30); doc.text(pdfSafe(r.band.text).toUpperCase(), M + 3.5, y + 3.9); y += 5.5; return; }
+            if (r.band) { if (y + 14 > H - 12) { /* jamais un intitulé de service seul en bas de page */ y = cont(); head(); } doc.setFillColor(236, 236, 236); doc.rect(M, y, CW, 5.5, 'F'); doc.setFillColor(...hexRgb(r.band.color || '#888888')); doc.rect(M, y, 1.6, 5.5, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(30, 30, 30); doc.text(pdfSafe(r.band.text).toUpperCase(), M + 3.5, y + 3.9); y += 5.5; return; }
             doc.setFontSize(fs); const cells = r.cells.map((c, k) => { const o = typeof c === 'object' && c ? c : { t: c }; doc.setFont('helvetica', o.bold ? 'bold' : 'normal'); return Object.assign(o, { L: doc.splitTextToSize(pdfSafe(o.t), cols[k].ww - 2 * pad) }); });
             const h = Math.max(...cells.map(c => c.L.length)) * lh + 2 * pad;
             if (y + h > H - 12) { y = cont(); head(); }
@@ -1514,7 +1514,7 @@ async function pdfDay(doc, meta, d, shareUrl) {
     const s = sunInfo(d), w = d.weather && d.weather.date === d.date ? d.weather : null, l = wxLoc(d);
     need(44); const colW = (CW - 4) / 2, y0 = y;
     doc.setDrawColor(215, 215, 215); doc.setLineWidth(0.3); doc.roundedRect(M, y, colW, 40, 1.5, 1.5); doc.roundedRect(M + colW + 4, y, colW, 40, 1.5, 1.5);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...ACC.map(v => v * .65)); doc.text('METEO', M + 3, y + 5); doc.text('SOLEIL & LUMIERE', M + colW + 7, y + 5);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...ACC.map(v => v * .65)); doc.text('MÉTÉO', M + 3, y + 5); doc.text('SOLEIL & LUMIÈRE', M + colW + 7, y + 5);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(120, 120, 120); if (l) doc.text(pdfSafe(doc.splitTextToSize(pdfSafe(l.name || l.address), colW - 22)[0]), M + colW - 2, y + 5, { align: 'right' });
     if (w) {
         const dy = w.daily; doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(30, 30, 30); doc.text(`${Math.round(dy.tmax)}°`, M + 3, y + 14);
@@ -1526,7 +1526,7 @@ async function pdfDay(doc, meta, d, shareUrl) {
         pick.forEach((x, k) => { const xx = M + 3 + k * cw + cw / 2; doc.setFontSize(6.5); doc.setTextColor(120, 120, 120); doc.text(pad2(x.h % 24) + 'h', xx, y + 22, { align: 'center' }); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(30, 30, 30); doc.text(Math.round(x.temp) + '°', xx, y + 27, { align: 'center' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(2, 119, 189); doc.text(x.pp != null ? x.pp + '%' : (x.pr || 0) + 'mm', xx, y + 31, { align: 'center' }); doc.setTextColor(110, 110, 110); doc.text(Math.round(x.wind) + 'km/h', xx, y + 35, { align: 'center' }); doc.text(pdfSafe(wmo(x.code)[0]).split(' ')[0].slice(0, 9), xx, y + 38.5, { align: 'center' }); });
     } else { doc.setFontSize(7.5); doc.setTextColor(120, 120, 120); doc.text(doc.splitTextToSize(pdfSafe(!l ? 'Lieu non localisé.' : 'Prévision non disponible (disponible 15 jours avant la date de tournage).'), colW - 6), M + 3, y + 12); }
     if (s) {
-        const F = t => fmtT(t, s.tz), x0 = M + colW + 7; const rows = [['Lever', F(s.rise) + (s.azRise != null ? `  (az. ${Math.round(s.azRise)}° ${compass(s.azRise)})` : '')], ['Coucher', F(s.set) + (s.azSet != null ? `  (az. ${Math.round(s.azSet)}° ${compass(s.azSet)})` : '')], ['Heure doree matin', F(s.b4m) + ' - ' + F(s.g6m)], ['Heure doree soir', F(s.g6e) + ' - ' + F(s.b4e)], ['Heure bleue', F(s.dawn) + ' - ' + F(s.b4m) + '  /  ' + F(s.b4e) + ' - ' + F(s.dusk)], ['Midi solaire', F(s.noon) + `  (hauteur ${Math.round(s.maxEl)}°)  -  jour ${s.len ? fmtDur(s.len) : '-'}`]];
+        const F = t => fmtT(t, s.tz), x0 = M + colW + 7; const rows = [['Lever', F(s.rise) + (s.azRise != null ? `  (az. ${Math.round(s.azRise)}° ${compass(s.azRise)})` : '')], ['Coucher', F(s.set) + (s.azSet != null ? `  (az. ${Math.round(s.azSet)}° ${compass(s.azSet)})` : '')], ['Heure dorée matin', F(s.b4m) + ' - ' + F(s.g6m)], ['Heure dorée soir', F(s.g6e) + ' - ' + F(s.b4e)], ['Heure bleue', F(s.dawn) + ' - ' + F(s.b4m) + '  /  ' + F(s.b4e) + ' - ' + F(s.dusk)], ['Midi solaire', F(s.noon) + `  (hauteur ${Math.round(s.maxEl)}°)  -  jour ${s.len ? fmtDur(s.len) : '-'}`]];
         rows.forEach((r, k) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(110, 110, 110); doc.text(r[0], x0, y + 11 + k * 4.2); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 30, 30); doc.text(pdfSafe(r[1]), x0 + 25, y + 11 + k * 4.2); });
         if (s.rise && s.set) { // barre de lumière
             const bx = x0, bw = colW - 8, by = y + 36, pc = t => bx + Math.max(0, Math.min(1, localH(t, s.tz) / 24)) * bw;
@@ -1541,16 +1541,16 @@ async function pdfDay(doc, meta, d, shareUrl) {
     // --- Lieux & plan ---
     const pts = mapPoints(d);
     if (d.locations.length) {
-        title("Lieux & plans d'acces");
-        table([{ h: 'N°', w: 8 }, { h: 'Type', w: 28 }, { h: 'Lieu / adresse' }, { h: 'Acces / contact' }],
-            d.locations.map((l, i) => ({ cells: [{ t: String(i + 1), bold: true }, ltype(l.type)[1], { t: (l.name || '') + (l.address ? '\n' + l.address : '') + (l.lat == null ? '\n(non localise)' : '') }, [l.code ? 'Code / etage : ' + l.code : '', l.access, [l.contact, l.phone].filter(Boolean).join(' - ')].filter(Boolean).join('\n')] })));
+        title("Lieux & plans d'accès");
+        table([{ h: 'N°', w: 8 }, { h: 'Type', w: 28 }, { h: 'Lieu / adresse' }, { h: 'Accès / contact' }],
+            d.locations.map((l, i) => ({ cells: [{ t: String(i + 1), bold: true }, ltype(l.type)[1], { t: (l.name || '') + (l.address ? '\n' + l.address : '') + (l.lat == null ? '\n(non localise)' : '') }, [l.code ? 'Code / étage : ' + l.code : '', l.access, [l.contact, l.phone].filter(Boolean).join(' - ')].filter(Boolean).join('\n')] })));
     }
     if (pts.length) {
         const img = await staticMap(pts, 1400, 620);
         if (img) { const mh = CW * 620 / 1400; need(mh + 4); doc.addImage(img, 'JPEG', M, y, CW, mh); doc.setDrawColor(200, 200, 200); doc.rect(M, y, CW, mh); y += mh + 2;
             doc.setFontSize(6.8); doc.setTextColor(90, 90, 90); doc.text(pdfSafe(pts.map(p => `${p.n} = ${p.label}`).join('   ')), M, y + 2.5, { maxWidth: CW }); y += 7; }
         // QR codes d'itinéraire
-        const qp = pts.slice(0, 7); need(30); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(30, 30, 30); doc.text('ITINERAIRES (scanner pour ouvrir Google Maps)', M, y + 1); y += 3;
+        const qp = pts.slice(0, 7); need(30); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(30, 30, 30); doc.text('ITINÉRAIRES (scanner pour ouvrir Google Maps)', M, y + 1); y += 3;
         const qw = Math.min(26, (CW - (qp.length - 1) * 3) / qp.length);
         qp.forEach((p, k) => { const x = M + k * (qw + 3); pdfQR(doc, `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`, x + 1, y + 1, qw - 2); doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(60, 60, 60); doc.text(doc.splitTextToSize(pdfSafe(`${p.n}. ${p.label}`), qw)[0], x + qw / 2, y + qw + 2.5, { align: 'center' }); });
         y += qw + 7;
@@ -1559,29 +1559,32 @@ async function pdfDay(doc, meta, d, shareUrl) {
     if (d.schedule.length) {
         title('Programme');
         const ln = id => { const x = d.locations.find(q => q.id === id); return x ? (x.name || ltype(x.type)[1]) : ''; };
-        table([{ h: 'Heure', w: 14 }, { h: 'Seq.', w: 12 }, { h: 'Effet', w: 22 }, { h: 'Lieu', w: 30 }, { h: 'Description' }, { h: 'Roles', w: 38 }, { h: 'Pages', w: 12 }],
-            d.schedule.map(r => r.ev ? { cells: [{ t: r.time, bold: true, color: [150, 80, 20] }, { t: r.desc, bold: true }, '', '', '', '', ''], fill: [253, 244, 235] } : { cells: [{ t: r.time, bold: true, color: [150, 80, 20] }, { t: r.seq, bold: true }, r.ie, ln(r.loc), r.desc, r.roles, r.pages] }));
+        // une étape libre (montage, repas…) s'écrit dans la description ; les colonnes sans contenu ne prennent plus de place
+        const cols = [{ h: 'Heure', w: 14 }, { h: 'Séq.', w: 12 }, { h: 'Effet', w: 22 }, { h: 'Lieu', w: 30 }, { h: 'Description' }, { h: 'Rôles', w: 38 }, { h: 'Pages', w: 12 }];
+        const rows = d.schedule.map(r => { const t = { t: r.time, bold: true, color: [150, 80, 20] }; return r.ev ? { cells: [t, '', '', '', { t: r.desc, bold: true }, '', ''], fill: [253, 244, 235] } : { cells: [t, { t: r.seq, bold: true }, r.ie, ln(r.loc), r.desc, r.roles, r.pages] }; });
+        const used = cols.map((x, k) => k === 0 || k === 4 || rows.some(r => { const v = r.cells[k]; return String((v && typeof v === 'object' ? v.t : v) || '').trim(); }));
+        table(cols.filter((x, k) => used[k]), rows.map(r => Object.assign({}, r, { cells: r.cells.filter((x, k) => used[k]) })));
     }
     // --- Équipe ---
     const crew = sortedCrew(crewForShare(meta, d));
     if (crew.length) {
-        title('Equipe & convocations'); const showE = !meta.settings || meta.settings.showEmails !== false; const rows = []; let ld = null;
+        title('Équipe & convocations'); const showE = !meta.settings || meta.settings.showEmails !== false; const rows = []; let ld = null;
         crew.forEach(c => { if (c.dept !== ld) { ld = c.dept; rows.push({ band: { text: dept(c.dept)[1], color: dept(c.dept)[2] } }); } rows.push({ cells: [c.role, { t: c.name + (c.note ? '\n' + c.note : ''), bold: true }, { t: c.call || d.times.general, bold: true, color: [150, 80, 20] }, c.hmc || '', c.phone].concat(showE ? [c.email] : []) }); });
-        table([{ h: 'Poste', w: 38 }, { h: 'Nom' }, { h: 'Convoc.', w: 15 }, { h: 'HMC', w: 12 }, { h: 'Telephone', w: 28 }].concat(showE ? [{ h: 'E-mail', w: 48 }] : []), rows);
+        table([{ h: 'Poste', w: 38 }, { h: 'Nom' }, { h: 'Convoc.', w: 15 }, { h: 'HMC', w: 12 }, { h: 'Téléphone', w: 28 }].concat(showE ? [{ h: 'E-mail', w: 48 }] : []), rows);
     }
     // --- Sécurité ---
-    const sf = d.safety; title('Securite');
+    const sf = d.safety; title('Sécurité');
     need(14); const bw = (CW - 4 * 2) / 5;
     SOS.forEach((x, k) => { const xx = M + k * (bw + 2); doc.setFillColor(253, 232, 232); doc.setDrawColor(229, 57, 53); doc.setLineWidth(0.3); doc.roundedRect(xx, y, bw, 11, 1.2, 1.2, 'FD'); doc.setFont('courier', 'bold'); doc.setFontSize(13); doc.setTextColor(200, 40, 40); doc.text(x[0], xx + bw / 2, y + 6, { align: 'center' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(80, 80, 80); doc.text(pdfSafe(x[1]), xx + bw / 2, y + 9.5, { align: 'center' }); });
     y += 15;
     const kv = [];
-    if (sf.referent || sf.referentPhone) kv.push(['Referent securite', [sf.referent, sf.referentPhone].filter(Boolean).join('  -  ')]);
+    if (sf.referent || sf.referentPhone) kv.push(['Référent sécurité', [sf.referent, sf.referentPhone].filter(Boolean).join('  -  ')]);
     if (sf.firstAid || sf.firstAidPhone) kv.push(['Secouriste', [sf.firstAid, sf.firstAidPhone].filter(Boolean).join('  -  ')]);
     if (sf.assembly) kv.push(['Rassemblement / secours', sf.assembly]);
-    if (sf.hospital && (sf.hospital.name || sf.hospital.address)) kv.push(['Hopital le plus proche', [sf.hospital.name, sf.hospital.address, sf.hospital.phone, sf.hospital.dist != null ? fmtKm(sf.hospital.dist) : ''].filter(Boolean).join('  -  ')]);
-    if (sf.aed && (sf.aed.name || sf.aed.address)) kv.push(['Defibrillateur (DAE)', [sf.aed.name, sf.aed.address, sf.aed.dist != null ? fmtKm(sf.aed.dist) : ''].filter(Boolean).join('  -  ')]);
+    if (sf.hospital && (sf.hospital.name || sf.hospital.address)) kv.push(['Hôpital le plus proche', [sf.hospital.name, sf.hospital.address, sf.hospital.phone, sf.hospital.dist != null ? fmtKm(sf.hospital.dist) : ''].filter(Boolean).join('  -  ')]);
+    if (sf.aed && (sf.aed.name || sf.aed.address)) kv.push(['Défibrillateur (DAE)', [sf.aed.name, sf.aed.address, sf.aed.dist != null ? fmtKm(sf.aed.dist) : ''].filter(Boolean).join('  -  ')]);
     sf.extra.filter(x => x.label || x.phone).forEach(x => kv.push([x.label, x.phone]));
-    if (kv.length) table([{ h: 'Contact / lieu', w: 45 }, { h: 'Details' }], kv.map(r => ({ cells: [{ t: r[0], bold: true }, r[1]] })));
+    if (kv.length) table([{ h: 'Contact / lieu', w: 45 }, { h: 'Détails' }], kv.map(r => ({ cells: [{ t: r[0], bold: true }, r[1]] })));
     const rk = RISKS.filter(r => sf.risks.includes(r[0]));
     if (rk.length) table([{ h: 'Risque', w: 55 }, { h: 'Consigne' }], rk.map(r => ({ cells: [{ t: r[1], bold: true, color: [200, 40, 40] }, r[2]] })));
     if (sf.notes) { need(10); y += para(sf.notes, M, CW, 8) + 4; }
@@ -1762,7 +1765,7 @@ document.addEventListener('keydown', e => {
     try { const p = JSON.parse(store.get(KEY_PROJECT) || 'null'); if (p && p.days) P = normProject(p); } catch (e) { }
     try { customLib = JSON.parse(store.get(KEY_LIB) || '[]') || []; } catch (e) { }
     $('author-name').value = P.author || ''; applyLib(); renderAll();
-    if (!store.get(KEY_PROJECT)) setTimeout(openGuide, 400);
+    /* premier lancement : la visite et la carte « Pour commencer » accueillent, le guide reste dans Aide */
 })();
 </script>
 <!-- SUITE XIII:START -->
@@ -4550,7 +4553,7 @@ var XRED = (function () {
 
     const isView = viewing();
     const CFG = {
-        app: 'callsheeto', title: 'CALL SHEETO', version: 'v93',
+        app: 'callsheeto', title: 'CALL SHEETO', version: 'v94',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // fin de la feuille dégagée du ⚙️ et du badge Netlify quand on fait défiler jusqu'en bas
@@ -4907,7 +4910,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=900701b45b"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -5741,12 +5744,12 @@ XWXS.init('callsheeto');
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
-<script src="lib/suite-topbar.js?v=045ddec916"></script>
+<script src="lib/suite-topbar.js?v=a56303ea41"></script>
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=0f24e6ff64"></script>
+<script src="lib/suite-empty.js?v=e01e38777b"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -5773,8 +5776,9 @@ XWXS.init('callsheeto');
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
 <script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
-<script src="lib/suite-calm.js?v=48a42d8f77"></script>
+<script src="lib/suite-calm.js?v=ea1201a587"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
+<script src="lib/suite-paper.js?v=0288b7cb1e"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
 <script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
 <script src="lib/suite-labels.js?v=208b28fbd1"></script>

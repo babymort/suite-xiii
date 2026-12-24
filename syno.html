@@ -406,6 +406,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             transition: left 0.2s; padding: 12px 14px; box-sizing: border-box; flex-direction: column; background:var(--bg-panel);border:1px solid var(--border-color);border-radius:10px;box-shadow:0 6px 20px -10px rgba(0,0,0,.5);color:var(--text-main);text-shadow:none;
         }
         #fixed-legend.xdup { visibility: hidden; }
+        body.exporting #legend-box.xvide { display: none !important; }
         #legend-box.xghost { opacity: .35; } body.exporting #legend-box.xghost { opacity: 1 !important; } @media print { #legend-box.xghost { opacity: 1 !important; } }
         .fixed-legend-title { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
         body:not(.presentation-mode) #ui-watermark { display: none; } /* le nom est déjà dans l'onglet : le schéma reste libre */
@@ -2006,6 +2007,16 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             if (x + wsContextMenu.offsetWidth > window.innerWidth) x -= wsContextMenu.offsetWidth; 
             if (y + wsContextMenu.offsetHeight > window.innerHeight) y -= wsContextMenu.offsetHeight;
             wsContextMenu.style.left = x + 'px'; wsContextMenu.style.top = y + 'px';
+        }
+
+        // cadrage d'ouverture : la légende, la barre d'état et les polices finissent de se placer après le premier cadrage ;
+        // on recadre à chaque changement pendant 4 s, et plus du tout dès que l'utilisateur touche à la vue
+        function fitSettle() {
+            let last = '', touched = false; const t0 = Date.now(), EV = ['pointerdown', 'wheel', 'keydown', 'touchstart'];
+            const stop = () => { touched = true; EV.forEach(n => removeEventListener(n, stop, true)); }; EV.forEach(n => addEventListener(n, stop, true));
+            const sig = () => { const m = document.getElementById('minimap-panel'); return [fixedLegend, m, wsContainer].map(e => { if (!e) return ''; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join('|') + '|' + document.querySelectorAll('.node').length; };
+            const tick = () => { if (touched) return; const s = sig(); if (s !== last) { centerViewOnNodes(); last = sig(); } if (Date.now() - t0 < 4000) setTimeout(tick, 200); else stop(); };
+            tick();
         }
 
         function centerViewOnNodes() {
@@ -4798,6 +4809,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             if(!proj.legendData) proj.legendData = {};
             const uniqueStyles = {}; currentConnectionsData.forEach(c => { const hexColor = c.color.toUpperCase(); const key = `${hexColor}|${c.stroke}|${c.weight}`; if (!uniqueStyles[key]) uniqueStyles[key] = { color: hexColor, stroke: c.stroke, weight: c.weight }; });
             const keys = Object.keys(uniqueStyles);
+            legendBox.classList.toggle('xvide', !keys.some(k => String(proj.legendData[k] || '').trim())); // aucun flux nommé : pas de légende vide dans les exports
             if (keys.length === 0) { fixedLegend.style.display = 'none'; return; }
             fixedLegend.style.display = 'flex';
             let fixedHtml = '<div class="fixed-legend-title">Légende</div>';
@@ -6842,6 +6854,11 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         function pdfDrawTable(pdf, opts) {
             const marginX = 14, marginBottom = 18, rowHeight = 7;
             const pageW = opts.pageW, pageH = opts.pageH;
+            // un seul onglet dans le rapport : la colonne « Onglet » répétait un nom coupé, sa place revient aux autres colonnes
+            if (opts.columns[0].header === 'Onglet' && reportTabs().length === 1) {
+                const keep = opts.columns.slice(1), sum = keep.reduce((n, c) => n + c.width, 0), full = pageW - marginX * 2;
+                opts = Object.assign({}, opts, { columns: keep.map(c => ({ header: c.header, width: c.width * full / sum })), rows: (opts.rows || []).map(r => r.slice(1)) });
+            }
             let y = opts.startY;
 
             function drawHeaderRow() {
@@ -6903,7 +6920,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             pdf.text(`Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}`, pageW / 2, y, { align: 'center' }); y += 16;
 
             pdf.setFontSize(10.5); pdf.setTextColor(10, 95, 153);
-            pdf.text(`${reportTabs().length} onglet(s)  •  ${reportData.totalNodes} équipement(s)  •  ${reportData.totalCables} câble(s)`, pageW / 2, y, { align: 'center' });
+            const nb = (n, m) => n + ' ' + m + (n > 1 ? 's' : ''); pdf.text([nb(reportTabs().length, 'onglet'), nb(reportData.totalNodes, 'équipement'), nb(reportData.totalCables, 'câble')].join('  •  '), pageW / 2, y, { align: 'center' });
 
             pdf.setFontSize(9); pdf.setTextColor(110, 110, 110);
             pdf.text('Application développée par Matthieu Lamotte', pageW / 2, pageH - 15, { align: 'center' });
@@ -6980,7 +6997,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
 
         function drawReportMaterialSection(pdf, pageW, pageH, reportData) {
             let y = 20;
-            y = pdfSectionTitle(pdf, 'Liste matériel (tous onglets)', y, pageW);
+            y = pdfSectionTitle(pdf, 'Liste matériel' + (reportTabs().length > 1 ? ' (tous onglets)' : ''), y, pageW);
             const columns = [
                 { header: 'Onglet', width: 24 }, { header: 'Nom', width: 46 }, { header: 'IP', width: 26 },
                 { header: 'Commentaire', width: 54 }, { header: 'IN', width: 14 }, { header: 'OUT', width: 14 }
@@ -6997,7 +7014,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             });
 
             if (y > pageH - 60) { pdf.addPage('a4', 'portrait'); y = 20; }
-            y = pdfSectionTitle(pdf, 'Câbles / liaisons (tous onglets)', y, pageW);
+            y = pdfSectionTitle(pdf, 'Câbles / liaisons' + (reportTabs().length > 1 ? ' (tous onglets)' : ''), y, pageW);
             const cableColumns = [
                 { header: 'Onglet', width: 20 }, { header: 'Nom', width: 22 }, { header: 'Long.', width: 14 },
                 { header: 'Départ', width: 36 }, { header: 'Port départ', width: 26 }, { header: 'Arrivée', width: 36 }, { header: 'Port arrivée', width: 26 }
@@ -7008,7 +7025,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
 
         function drawReportIpSection(pdf, pageW, pageH, reportData) {
             let y = 20;
-            y = pdfSectionTitle(pdf, 'Adressage IP (tous onglets)', y, pageW);
+            y = pdfSectionTitle(pdf, 'Adressage IP' + (reportTabs().length > 1 ? ' (tous onglets)' : ''), y, pageW);
             const columns = [
                 { header: 'Onglet', width: 30 }, { header: 'Équipement', width: 60 }, { header: 'Adresse IP', width: 36 }, { header: 'Commentaire', width: 54 }
             ];
@@ -7036,7 +7053,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                 pdf.setPage(i);
                 const pw = pdf.internal.pageSize.getWidth(); const ph = pdf.internal.pageSize.getHeight();
                 pdf.setFontSize(8); pdf.setTextColor(140, 140, 140);
-                pdf.text(`Page ${i} / ${total}`, pw - 14, ph - 8, { align: 'right' });
+                if (!(typeof XCHARTE !== 'undefined' && XCHARTE.active())) pdf.text(`Page ${i} / ${total}`, pw - 14, ph - 8, { align: 'right' }); // l'habillage d'impression numérote déjà les pages
                 pdf.text('SYNO XIII — Rapport généré automatiquement', 14, ph - 8);
             }
         }
@@ -10799,9 +10816,9 @@ var XRED = (function () {
     }
 
     // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
-    { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) { centerViewOnNodes(); } } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
+    { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) fitSettle(); } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V192',
+        app: 'syno', title: 'SYNO', version: 'V193',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -11020,7 +11037,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=900701b45b"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -12316,12 +12333,12 @@ XCOMPAT.init();
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
 <script src="lib/suite-ident.js?v=c9630e21d3"></script>
-<script src="lib/suite-topbar.js?v=045ddec916"></script>
+<script src="lib/suite-topbar.js?v=a56303ea41"></script>
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
 <script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=0f24e6ff64"></script>
+<script src="lib/suite-empty.js?v=e01e38777b"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>
@@ -12348,9 +12365,10 @@ XCOMPAT.init();
 <script src="lib/suite-narrow.js?v=277f22f9e1"></script>
 <script src="lib/suite-alert.js?v=9437e08ee1"></script>
 <script src="lib/suite-zero.js?v=2973c5baa1"></script>
-<script src="lib/suite-calm.js?v=48a42d8f77"></script>
+<script src="lib/suite-calm.js?v=ea1201a587"></script>
 <script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
 <script src="lib/suite-picto.js?v=901ca3aec6"></script>
+<script src="lib/suite-paper.js?v=0288b7cb1e"></script>
 <script src="lib/suite-quiet.js?v=9aa0589aea"></script>
 <script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
 <script src="lib/suite-labels.js?v=208b28fbd1"></script>
