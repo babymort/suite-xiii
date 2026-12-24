@@ -90,6 +90,7 @@ os.remove(os.path.join(base, "etat.json")); dire(lancer(lambda: E().get("numero"
 # --- ce que le dépôt contient vraiment
 mf = json.load(open(os.path.join(ICI, "manifeste.json"), encoding="utf-8")); v = json.load(open(os.path.join(ICI, "version.json"), encoding="utf-8"))
 dire(mf["fichiers"] == A.fichiers() and v["version"] == mf["version"], "Dépôt : la liste des fichiers correspond aux fichiers (sinon, relancer assembler.py)")
+k = M.notre_cle(); dire(bool(k and S._point(k)), "Dépôt : la clé publique posée se lit et c'est une vraie clé")
 dire(all(M.NOM.fullmatch(n) and not M.RESERVES.search(n) for n in mf["fichiers"]), "Dépôt : tous les noms de fichiers passent partout")
 sig = os.path.join(ICI, "manifeste.json.sig")
 if os.path.exists(sig): dire(S.valide(M.notre_cle() or b"", open(os.path.join(ICI, "manifeste.json"), "rb").read(), base64.b64decode(open(sig).read())), "Dépôt : la signature en place est bonne")

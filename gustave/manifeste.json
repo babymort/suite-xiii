@@ -1,9 +1,13 @@
 {
  "nom": "GUSTAVE",
- "version": "0.1",
- "numero": 1,
+ "version": "0.2",
+ "numero": 2,
  "date": "2026-12-24",
  "fichiers": {
+  "cle-publique.txt": [
+   "1638b71706f2a83dab88b77f5d23c6c9e062e7480f692053f4d81c4028b3500a",
+   135
+  ],
   "demarrer.py": [
    "4adfffd70a926d1a760851b7bf5eee6934d69ccda753cfbc5b5caf120b06500a",
    2530
@@ -13,8 +17,8 @@
    8855
   ],
   "signature.py": [
-   "2cc8cea6dc503789b0b14e0023d5b0ba138c2fac473a1edde6163d03f3772cba",
-   2521
+   "f408cf9ecfecfd35cdfe0309f66c8b3e843daabed6c55ea784464010988f7bfa",
+   2546
   ],
   "compat/gi/__init__.py": [
    "7e9489215ee734c906020d85345235bba6471d30962f44440f7cdc1c1710f618",
@@ -56,6 +60,10 @@
    "9f5aa0d8d96ac9a3e822597837f42d3eb6f2dc1e6ba41e2f148bfd835f95855d",
    10370
   ],
+  "xiii/courrier.py": [
+   "ff1fee9de69ca573f8ff1e648cfe9ba07f65b6fad6aaf10926590856c70cc393",
+   16925
+  ],
   "xiii/fiches_tournage.py": [
    "b282c0a6b4bdc80aaa0f2ccc06ca8623dd36c76e87cc70b12b27364c2e6a4aa3",
    28880
@@ -89,8 +97,8 @@
    21584
   ],
   "xiii/outils_gustave.py": [
-   "503c95ead8affa63ba45386d970e139d40841403d9fda8d10fdf20e0acf153dd",
-   39759
+   "d2c38e3f7ab78a957ed4cc3a31dd41de07ea028b24206240bee1cddb5bba201d",
+   39983
   ],
   "xiii/programmes.py": [
    "446fa7e9c317ae5c61eb058dee5684e47184281b352e2f6349a1f73f011b72b5",

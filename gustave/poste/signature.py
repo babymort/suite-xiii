@@ -42,7 +42,7 @@ def valide(cle, message, signature):
 
 def lire_cle(texte):
     """La clé publique telle qu'on la colle (base64, avec ou sans lignes PEM). None si ce n'en est pas une."""
-    t = "".join(l for l in texte.split() if l and not l.startswith("#")) if "-----" not in texte else "".join(texte.split("-----")[2].split())
+    t = "".join("".join(l.split()) for l in texte.splitlines() if not l.lstrip().startswith("#")) if "-----" not in texte else "".join(texte.split("-----")[2].split())
     try: b = base64.b64decode(t, validate=True)
     except ValueError: return None
     if len(b) == 44 and b[:12] == bytes.fromhex("302a300506032b6570032100"): b = b[12:]
