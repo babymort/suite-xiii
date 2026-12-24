@@ -1312,7 +1312,7 @@ const XREFRESH = (() => {
                 done.push(t); const ov = document.getElementById('xiii-send'); if (ov) ov.remove();
             } catch (e) { bad.push(AUTO.keys[AUTO.i] + ' : ' + (e.message || e)); }
         }
-        banner(bad.length ? '⚠️ ' + done.length + ' mis à jour, ' + bad.length + ' en échec' : '✅ ' + done.length + ' document(s) mis à jour dans DOSSIER XIII', !bad.length); report(done, bad);
+        banner(bad.length ? '⚠️ ' + done.length + ' mis à jour, ' + bad.length + ' en échec' : '✅ ' + done.length + XN(done.length, ' document(s) mis à jour dans DOSSIER XIII'), !bad.length); report(done, bad);
         if (window.opener || window.parent !== window) setTimeout(() => { try { if (window.parent === window) window.close(); } catch (e) { } }, 1600);
     }
     function report(done, bad) { try { const m = { t: 'xrefresh-done', app: APP, done, bad }; if (window.parent !== window) window.parent.postMessage(m, location.origin); if (window.opener) window.opener.postMessage(m, location.origin); } catch (e) { } }
@@ -1443,7 +1443,7 @@ const XDELEG = (() => {
         const o = dlg('<h3>💬 Commentaires et validations — ' + esc(NAMES[APP]) + '<span data-x class="xdl-x">✕</span></h3>' +
             '<div class="xdl-g"><label class="w">Nouveau commentaire sur<select id="xnt-el"><option value="__all">Tout l\'outil (général)</option>' + EL.map(e => '<option value="' + esc(e.id) + '"' + (focus === e.id ? ' selected' : '') + '>' + esc(e.label) + '</option>').join('') + '</select></label><label class="w"><textarea id="xnt-tx" rows="2" placeholder="Votre remarque…"></textarea></label></div>' +
             '<div class="xdl-b" style="margin-top:4px"><input id="xnt-me" value="' + esc(myName()) + '" placeholder="Votre nom" style="width:140px;margin-right:auto"><button id="xnt-add" class="ok">💬 Ajouter</button></div>' +
-            '<div class="xdl-ft"><span>' + [['', 'Tous'], ['open', 'Ouverts'], ['rev', '🔁 À revoir'], ['ok', '✅ Validés']].map(x => '<a href="#" data-f="' + x[0] + '" style="margin-right:10px;' + (f === x[0] ? 'font-weight:700;color:rgb(240,179,120)' : 'color:inherit') + '">' + x[1] + '</a>').join('') + '</span><span>' + ids.length + ' fil(s)</span></div>' +
+            '<div class="xdl-ft"><span>' + [['', 'Tous'], ['open', 'Ouverts'], ['rev', '🔁 À revoir'], ['ok', '✅ Validés']].map(x => '<a href="#" data-f="' + x[0] + '" style="margin-right:10px;' + (f === x[0] ? 'font-weight:700;color:rgb(240,179,120)' : 'color:inherit') + '">' + x[1] + '</a>').join('') + '</span><span>' + ids.length + XN(ids.length, ' fil(s)</span></div>') +
             '<div class="xdl-ch">' + (vis.length ? vis.map(id => { const t = N[id], st = ST2[t.status]; return '<div class="xnt-t" data-id="' + esc(id) + '"><div class="xnt-h"><b>' + esc(t.label || id) + '</b>' + (st ? ' <span class="' + st[2] + '">' + st[0] + ' ' + st[1] + (t.by ? ' par ' + esc(t.by) : '') + '</span>' : '') + '</div>' +
                 t.thread.map(m => '<div class="xnt-m"><b>' + esc(m.who || '—') + '</b> <small>' + fmt(m.ts) + '</small><br>' + esc(m.txt).replace(/\n/g, '<br>') + '</div>').join('') +
                 '<div class="xnt-a"><input data-rep placeholder="Répondre…"><button data-s="ok" title="Valider">✅</button><button data-s="rev" title="À revoir">🔁</button>' + (t.status ? '<button data-s="" title="Rouvrir">↺</button>' : '') + '<button data-d title="Supprimer le fil">✕</button></div></div>'; }).join('') : '<p class="xdl-h" style="padding:10px">Aucun commentaire' + (f ? ' dans ce filtre' : '') + '. Commentez un élément ci-dessus : le fil part avec vos liens de délégation et revient avec les réponses.</p>') + '</div>' +
@@ -1460,7 +1460,7 @@ const XDELEG = (() => {
         o.querySelector('#xnt-chat').onclick = () => { const el = o.querySelector('#xnt-el'), lb = el && el.value !== '__all' ? el.options[el.selectedIndex].text : ''; o.remove(); if (window.XMENT && XMENT.openChat) XMENT.openChat(lb); };
         o.querySelector('#xnt-dos').onclick = () => { if (typeof xiiiSendToDossier !== 'function') { say('Envoi vers DOSSIER indisponible'); return; } const N2 = notes(), ks = Object.keys(N2); if (!ks.length) { say('Aucun commentaire'); return; } o.remove();
             const html = '<p><b>Journal des commentaires et validations — ' + esc(NAMES[APP]) + '</b> (' + new Date().toLocaleDateString('fr-FR') + ')</p>' + ks.map(id => { const t = N2[id], st = ST2[t.status]; return '<p><b>' + esc(t.label || id) + '</b> — ' + (st ? st[1] + (t.by ? ' par ' + esc(t.by) : '') + ' le ' + fmt(t.sts) : 'ouvert') + '</p><ul>' + t.thread.map(m => '<li>' + esc(fmt(m.ts)) + ' — <b>' + esc(m.who) + '</b> : ' + esc(m.txt) + '</li>').join('') + '</ul>'; }).join('');
-            xiiiSendToDossier({ app: 'SUITE XIII', from: APP, project: (fiche() || {}).title || '', choices: [{ label: 'Journal des validations ' + NAMES[APP], sub: ks.length + ' fil(s) de commentaires avec leur statut', title: 'Validations — ' + NAMES[APP], keywords: ['validation', 'commentaires', 'suivi'], key: 'notes:' + APP, make: async () => ({ html }) }] }); };
+            xiiiSendToDossier({ app: 'SUITE XIII', from: APP, project: (fiche() || {}).title || '', choices: [{ label: 'Journal des validations ' + NAMES[APP], sub: ks.length + XN(ks.length, ' fil(s) de commentaires avec leur statut'), title: 'Validations — ' + NAMES[APP], keywords: ['validation', 'commentaires', 'suivi'], key: 'notes:' + APP, make: async () => ({ html }) }] }); };
     }
     // ---------- MEMBRE : mode délégation ----------
     function startMember(p) {
@@ -1612,7 +1612,7 @@ const XDELEG = (() => {
         const keep = arr.filter(x => sc.id != null ? idOf(x) === sc.id : x[sc.field] === sc.value); arr.splice(0, arr.length, ...keep);
         out[sc.k] = JSON.stringify(root); return out;
     }
-    const fmtV = v => v === undefined || v === null || v === '' ? '—' : typeof v === 'object' ? (nameOf(v) || (Array.isArray(v) ? v.length + ' élément(s)' : '…')) : String(v).slice(0, 50);
+    const fmtV = v => v === undefined || v === null || v === '' ? '—' : typeof v === 'object' ? (nameOf(v) || (Array.isArray(v) ? v.length + XN(v.length, ' élément(s)') : '…')) : String(v).slice(0, 50);
     function compare(p, done) {
         const bs = J('xiii.deleg.base.' + p.id, null), sc = p.scope || (bs && bs.scope) || null, mine = grab(), G = changes(bs ? bs.data : (sc ? strip(mine, sc) : mine), mine, p.data || {}, sc);
         const ic = { add: '➕', del: '➖', mod: '✏️' }, cl = { add: 'xdl-gA', del: 'xdl-gD', mod: 'xdl-gM' };
@@ -1626,10 +1626,10 @@ const XDELEG = (() => {
         const all = o.querySelector('#xdl-all'); if (all) all.onchange = () => { boxes().forEach(b => b.checked = all.checked); cnt(); };
         boxes().forEach(b => b.onchange = cnt); cnt();
         const rp = o.querySelector('#xdl-rep'); if (rp) rp.onclick = () => { o.remove(); done(p.data || {}, 'remplacée'); };
-        const mg = o.querySelector('#xdl-mg'); if (mg) mg.onclick = () => { const pick = boxes().filter(b => b.checked).map(b => G[+b.dataset.g]); if (!pick.length) { say('Aucun changement coché'); return; } o.remove(); done(merged(mine, pick), pick.length + ' changement(s) fusionné(s)'); };
+        const mg = o.querySelector('#xdl-mg'); if (mg) mg.onclick = () => { const pick = boxes().filter(b => b.checked).map(b => G[+b.dataset.g]); if (!pick.length) { say('Aucun changement coché'); return; } o.remove(); done(merged(mine, pick), pick.length + XN(pick.length, ' changement(s) fusionné(s)')); };
     }
     function receive(p) {
-        const nn = p.notes ? mergeNotes(p.notes) : 0; if (nn) setTimeout(() => say('💬 ' + nn + ' nouveau(x) commentaire(s) — bouton 💬'), 1200);
+        const nn = p.notes ? mergeNotes(p.notes) : 0; if (nn) setTimeout(() => say('💬 ' + nn + XN(nn, ' nouveau(x) commentaire(s) — bouton 💬')), 1200);
         { // trace de chaque version reçue (boîte d'échanges), et version en attente si elle n'est pas importée tout de suite
             const S0 = J(K_SENT, []); let x0 = S0.find(y => y.id === p.id); if (!x0) { x0 = { id: p.id, app: APP, to: p.from && (p.from.name || p.from.email), email: p.from && p.from.email, ts: p.ts }; S0.push(x0); }
             x0.vers = (x0.vers || []).filter(v => v.ts !== p.ts).concat([{ ts: p.ts, got: Date.now() }]).slice(-20); x0.from = p.from; W(K_SENT, S0);

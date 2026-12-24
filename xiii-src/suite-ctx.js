@@ -92,7 +92,7 @@
         it.push(['⌨️', 'Fiche des raccourcis (?)', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))]);
         if (window.XBARCFG) it.unshift(['🧰', 'Personnaliser les barres… (ordre, favoris, boutons masqués)', () => XBARCFG.open()]);
         const g = $('xs-gear'); if (g) it.push(['⚙️', 'Paramètres de l\'outil', () => g.click()]);
-        show(e, '🧰 Barres', H.length ? H.length + ' bouton(s) masqué(s) dans cet outil.' : 'Astuce : clic droit sur un bouton pour ses raccourcis.', it);
+        show(e, '🧰 Barres', H.length ? H.length + XN(H.length, ' bouton(s) masqué(s) dans cet outil.') : 'Astuce : clic droit sur un bouton pour ses raccourcis.', it);
     }
     document.addEventListener('contextmenu', e => {
         if (e.shiftKey || e.defaultPrevented) return;

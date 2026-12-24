@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Suite XIII saison 8</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout : une colonne de lecture, phases empilées, lignes d'outil type conducteur TV (TC à gauche, statut à droite) */
+:root{--bg:#f3f1ee;--panel:#fff;--fg:#1d1b19;--dim:#6d675f;--line:#ddd7cf;--acc:#b8651f;--ok:#2e7d32;--now:#c26a1c;
+--disp:'Archivo',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a19;--panel:#252321;--fg:#f1ece6;--dim:#a39b91;--line:#3a3632;--acc:#f0b378;--ok:#81c784;--now:#f0b378;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1a19;--panel:#252321;--fg:#f1ece6;--dim:#a39b91;--line:#3a3632;--acc:#f0b378;--ok:#81c784;--now:#f0b378;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);padding:32px 16px 64px}
+main{max-width:860px;margin:0 auto;display:grid;gap:28px}
+h1{font:800 clamp(28px,5vw,44px)/1.05 var(--disp);letter-spacing:.02em;margin:0;text-wrap:balance}
+h1 i{color:var(--acc);font-style:normal}
+.lead{color:var(--dim);max-width:62ch;margin:8px 0 0}
+.prog{display:flex;gap:14px;align-items:center;font:500 13px var(--mono);color:var(--dim)}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc)}
+section h2{font:800 13px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;display:flex;justify-content:space-between}
+ol{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
+li:first-child{border-top:0}
+.n{font:500 13px var(--mono);color:var(--dim);padding-top:2px}
+.t b{font-weight:600}.t small{display:block;color:var(--dim);font-size:13px}
+.tool{font:500 11px var(--mono);letter-spacing:.06em;color:var(--acc);margin-right:6px}
+.st{font:500 11px var(--mono);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+li.now{background:color-mix(in srgb,var(--now) 10%,var(--panel))}li.now .st{border-color:var(--now);color:var(--now)}
+li.done .st{border-color:var(--ok);color:var(--ok)}li.done .t b{text-decoration:line-through;text-decoration-color:var(--dim)}
+</style>
+<main>
+<header><h1>SUITE <i>XIII</i> saison 8</h1><p class="lead"><b>Saison 8 : compris vite, trouvé vite.</b> Lisibilité et site d'abord, l'IA à la fin.</p></header>
+<div class="prog"><span id="pc"></span><div class="bar"><b id="pb"></b></div></div>
+<div id="r"></div>
+</main>
+<script>
+const P=[["Phase A · Lisibilité", [["TOUTE LA SUITE", "Accords au nombre", "Fait le 24/12 : « 5 caisse(s) » s'écrit « 5 caisses ». Près de 1 590 textes corrigés dans le code, sans module ajouté.", "done"], ["ACCUEIL", "Plus de visite imposée", "Fait le 24/12 : l'accueil et les outils ouvrent sur une action. La visite se lance d'un bouton.", "done"], ["RÉGLAGES", "Quatre préréglages, le reste en « Avancé »", "Thème, barres, densité et animations choisis d'un coup.", "next"], ["ACCUEIL", "Choisir son métier", "Réalisateur, régisseur, technicien ou production : 5 ou 6 outils en avant, les autres à un clic.", ""]]], ["Phase B · Visibilité", [["PARTAGE", "Aperçu des liens", "Fait le 24/12 : image, titre et description pour WhatsApp, Slack et les mails. Le nom du projet n'apparaît jamais dans l'aperçu.", "done"], ["RECHERCHE", "Plan du site et consignes pour Google", "Fait le 24/12 : robots.txt, sitemap.xml, description par outil, pages privées non référencées.", "done"], ["SITE", "Page de présentation publique", "Une promesse, de vraies captures, un bouton « Essayer avec un exemple ».", ""], ["SITE", "Une page par outil", "Synoptique vidéo, feuille de service, conducteur… avec captures et exemple.", ""]]], ["Phase C · Solidité", [["CODE", "Corriger à la source", "Retirer les modules qui ne font que corriger d'autres modules.", ""], ["CODE", "Pages plus légères", "CATALOGUE et IMPORTO en premier (plus de 1,4 Mo chacune).", ""], ["TESTS", "Parcours réels à chaque envoi", "Remplir, exporter, rouvrir, imprimer.", ""], ["SÉCURITÉ", "Politique de sécurité du contenu (CSP)", "D'abord en observation, puis active.", ""]]], ["Phase D · IA (en dernier)", [["IA", "Modèles à jour", "Opus 5.6 et Sonnet 5.6 dans la liste.", ""], ["IA", "L'IA agit dans SYNO, PLANO et CONDUCO", "Une phrase donne un schéma, un plan ou un conducteur, à valider avant ajout.", ""], ["IA", "Un brief crée le projet", "Fiche, planning, matériel, devis et feuille de service proposés, à cocher.", ""], ["IA", "Relecture avant tournage", "Montage trop court, repas oublié, matériel manquant.", ""], ["IA", "Photo vers synoptique", "Une photo de baie ou un croquis devient un schéma modifiable.", ""]]], ["Phase ZZ · Fin de saison", [["MENTIONS LÉGALES", "À compléter par Matthieu", "Raison sociale, adresse, SIREN, TVA avant toute vente.", "next"], ["TERRAIN", "Essai par 3 à 5 professionnels", "Sur un vrai tournage.", ""], ["ZZ", "Vérification complète, puis ★ Publier", "Sur « publie ».", ""]]]];
+let n=0,d=0,h='';P.forEach(([ph,it])=>{h+='<section><h2><span>'+ph+'</span><span>'+it.length+'</span></h2><ol>';it.forEach(x=>{n++;const s=x[3]||'';if(s==='done')d++;h+='<li class="'+s+'"><span class="n">'+String(n).padStart(2,'0')+'</span><span class="t"><span class="tool">'+x[0]+'</span><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'')+'</span><span class="st">'+(s==='done'?'✓ livré':s==='now'?'en cours':s==='idee'?'proposition':'à faire')+'</span></li>'});h+='</ol></section>'});
+document.getElementById('r').innerHTML=h;document.getElementById('pc').textContent=d+' / '+n+' livrées';document.getElementById('pb').style.width=(d/n*100)+'%';
+</script>
+
+</body></html>

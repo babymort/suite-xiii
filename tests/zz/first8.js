@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const X=require('./xenv');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900},locale:'fr-FR',serviceWorkers:'block'});await X.route(c);const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+for(const [u,n] of [['','a'],['moodo.html','b'],['conduco.html','c']]){await p.goto('http://localhost:8765/'+u);await p.waitForTimeout(6500);await p.screenshot({path:'/tmp/zz/big/f8'+n+'.png'});console.log(u,'visite imposée:',await p.evaluate(()=>!!document.getElementById('xt-root')))}
+await p.evaluate(()=>document.querySelector('.xem-tour').click());await p.waitForTimeout(1000);await p.screenshot({path:'/tmp/zz/big/f8d.png'});await b.close()})()

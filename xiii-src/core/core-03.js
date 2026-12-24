@@ -509,7 +509,7 @@ const XENC = (() => {
         if (!open) { if (p) p.remove(); return; }
         if (!p) { p = document.createElement('div'); p.id = 'xenc-p'; document.body.appendChild(p); }
         p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>🔄 ENCODO</b><button data-x>✕</button></div>' +
-            (run && S.cur ? '<div style="margin-top:8px"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(S.cur.name) + '</div><div class="bar" style="display:block"><i style="width:' + pct + '%"></i></div><small>' + esc(S.cur.txt || '') + ' · ' + S.done + ' / ' + S.n + ' fichier(s)</small></div>' : S.run && !live ? '<p><small>⚠️ ENCODO ne répond plus : sa page a peut-être été fermée.</small></p>' : '<p><small>✅ Conversions terminées.</small></p>') +
+            (run && S.cur ? '<div style="margin-top:8px"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(S.cur.name) + '</div><div class="bar" style="display:block"><i style="width:' + pct + '%"></i></div><small>' + esc(S.cur.txt || '') + ' · ' + S.done + ' / ' + S.n + XN(S.n, ' fichier(s)</small></div>') : S.run && !live ? '<p><small>⚠️ ENCODO ne répond plus : sa page a peut-être été fermée.</small></p>' : '<p><small>✅ Conversions terminées.</small></p>') +
             (S.files.length ? '<div style="margin-top:8px">' + S.files.slice(-8).map(f => '<div class="f"><span title="' + esc(f.name) + '">' + esc(f.name) + '</span><button data-dl="' + esc(f.k) + '">⬇️</button></div>').join('') + '</div>' : '') +
             '<div style="margin-top:10px;text-align:right"><button data-o>Ouvrir ENCODO ↗</button></div>';
         p.querySelector('[data-x]').onclick = () => { open = false; draw(); };
@@ -748,7 +748,7 @@ const XDRIVE = (() => {
         if (busy) return; const w = why(); if (w === 'off') { set('off', 'Drive non relié'); return; } if (w) { set('pause', w); return; }
         busy = true;
         try {
-            if (typeof XFILES !== 'undefined' && perm() === 'edit') { try { const nf = await XFILES.prepare(rawLocal(), APP); if (nf) set('sync', nf + ' fichier(s) déposé(s) dans le Drive'); } catch (e) { } }
+            if (typeof XFILES !== 'undefined' && perm() === 'edit') { try { const nf = await XFILES.prepare(rawLocal(), APP); if (nf) set('sync', nf + XN(nf, ' fichier(s) déposé(s) dans le Drive')); } catch (e) { } }
             const c = cfg(), b = J(K_BASE(APP), null), mine = local();
             for (let tries = 0; tries < 3; tries++) {
                 set('sync', 'synchronisation…');
@@ -1034,7 +1034,7 @@ const XMEMO = (() => {
     function mark(id) { const M = all(); if (!M[id]) return; M[id].read = M[id].read || {}; M[id].read[me()] = Date.now(); save(M); }
     function reply(id, txt) { txt = String(txt || '').trim(); if (!txt) return; const M = all(); if (!M[id]) return; (M[id].rep = M[id].rep || []).push({ ts: Date.now(), by: me(), txt: txt.slice(0, 1500) }); M[id].read = M[id].read || {}; M[id].read[me()] = Date.now(); save(M); }
     function refresh() {
-        const b = document.getElementById('xmm-btn'); if (b) { const n = unread().length; b.dataset.n = n || ''; b.title = '📌 Mots pour l\'équipe' + (n ? ' — ' + n + ' non lu(s)' : ''); }
+        const b = document.getElementById('xmm-btn'); if (b) { const n = unread().length; b.dataset.n = n || ''; b.title = '📌 Mots pour l\'équipe' + (n ? ' — ' + n + XN(n, ' non lu(s)') : ''); }
         banner(); if (document.getElementById('xmm-ov')) open(true);
     }
     // ---------- bandeau à l'ouverture ----------
@@ -1042,7 +1042,7 @@ const XMEMO = (() => {
         let el = document.getElementById('xmm-ban'); const U = unread();
         if (!U.length) { if (el) el.remove(); return; }
         if (!el) { el = document.createElement('div'); el.id = 'xmm-ban'; document.body.appendChild(el); }
-        el.innerHTML = U.slice(0, 3).map(m => '<div class="xmm-n"><div><b>📌 ' + esc(m.by) + '</b> <small>→ ' + esc(toLab(m.to)) + ' · ' + fmt(m.ts) + '</small><div class="xmm-t">' + esc(m.txt) + '</div></div><div class="xmm-a"><button data-ok="' + m.id + '">✓ Lu</button><button data-op="' + m.id + '">Répondre</button></div></div>').join('') + (U.length > 3 ? '<div class="xmm-more" data-op="">+ ' + (U.length - 3) + ' autre(s) mot(s)…</div>' : '');
+        el.innerHTML = U.slice(0, 3).map(m => '<div class="xmm-n"><div><b>📌 ' + esc(m.by) + '</b> <small>→ ' + esc(toLab(m.to)) + ' · ' + fmt(m.ts) + '</small><div class="xmm-t">' + esc(m.txt) + '</div></div><div class="xmm-a"><button data-ok="' + m.id + '">✓ Lu</button><button data-op="' + m.id + '">Répondre</button></div></div>').join('') + (U.length > 3 ? '<div class="xmm-more" data-op="">+ ' + (U.length - 3) + XN(U.length - 3, ' autre(s) mot(s)…</div>') : '');
         el.querySelectorAll('[data-ok]').forEach(x => x.onclick = () => mark(x.dataset.ok));
         el.querySelectorAll('[data-op]').forEach(x => x.onclick = () => open(false, x.dataset.op));
     }
@@ -1317,7 +1317,7 @@ var XMENT = window.XMENT || (() => {
         if (isMaster()) { const p = await api('msg_list'); if (p.ok) n += (p.msgs || []).filter(x => !x.lu).length; } return n; }
     // à l'ouverture d'un outil : mentions qui le concernent
     async function toolMentions() { if (!cfg()) return; const r = await api('ment_list'); if (!r.ok) return; const here = (r.ments || []).filter(m => m.app === APP); if (!here.length) return;
-        const b = document.getElementById('xnt-btn'); if (b) { b.dataset.m = here.length; b.title = '📣 ' + here.length + ' mention(s) pour vous dans cet outil'; }
+        const b = document.getElementById('xnt-btn'); if (b) { b.dataset.m = here.length; b.title = '📣 ' + here.length + XN(here.length, ' mention(s) pour vous dans cet outil'); }
         try { (window.toast || (() => { }))('📣 ' + here.map(m => m.by).filter((x, i, a) => a.indexOf(x) === i).join(', ') + ' vous mentionne ici — ouvrez 💬 Avis'); } catch (e) { } }
     const CSS2 = '#xmt-ac{position:fixed;z-index:10050;width:260px;max-height:260px;overflow:auto;background:var(--bg-panel,#252321);color:var(--text,#eee);border:1px solid rgba(240,179,120,.6);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);padding:4px;font:13px system-ui,sans-serif}#xmt-ac small{display:block;padding:3px 8px;color:var(--text-dim,#999);font-size:11px}#xmt-ac div{padding:6px 8px;border-radius:7px;cursor:pointer;display:flex;flex-direction:column}#xmt-ac div.on,#xmt-ac div:hover{background:rgba(240,179,120,.18)}#xmt-ac i{font-style:normal;font-size:11px;color:var(--text-dim,#aaa)}' +
         'mark.xmt-at{background:rgba(66,165,245,.18);color:inherit;border-radius:4px;padding:0 2px;font-weight:600}mark.xmt-at.me{background:rgba(240,179,120,.35);box-shadow:0 0 0 1px rgba(240,179,120,.7)}.xmt-mine{border-left-color:#F0B378!important}' +

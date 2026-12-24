@@ -8,7 +8,7 @@ TOOLS='BACKUPO CADRO CALENDRIER CALL SHEETO CASTO CATALOGUE CONDUCO CONTROLE DEC
 def tag(ph, it):
     if ph.startswith('Phase L'): return 'CADRO'
     t=it[0].upper()
-    if t in TOOLS or t in ('ACCUEIL','TOUTE LA SUITE'): return t
+    if t in TOOLS or t in ('CALL SHEETO','ACCUEIL','TOUTE LA SUITE'): return t
     for w in TOOLS:
         if re.search(r'\b'+w+r'\b', it[1]): return w
     if ph.startswith('Phase X'): return 'PROJET XIII'

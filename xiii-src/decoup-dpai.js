@@ -73,7 +73,7 @@ var XDPAI = window.XDPAI || (() => {
         if (busy) return; const L = batches(B); busy = new AbortController(); let P = [], err = '';
         p.innerHTML = '<div class="r"><b>🤖 L’IA relit le scénario…</b><span id="xdpai-st" class="d"></span><button id="xdpai-stop">⏹ Arrêter</button></div>'; p.querySelector('#xdpai-stop').onclick = () => busy && busy.abort();
         for (let k = 0; k < L.length; k++) {
-            const st = p.querySelector('#xdpai-st'); if (st) st.textContent = 'lot ' + (k + 1) + ' / ' + L.length + ' · ' + L[k].length + ' séquence(s)';
+            const st = p.querySelector('#xdpai-st'); if (st) st.textContent = 'lot ' + (k + 1) + ' / ' + L.length + ' · ' + L[k].length + XN(L[k].length, ' séquence(s)');
             try { const r = await XAI.ask(prompt(L[k], B.scenes), { signal: busy.signal, maxTokens: 8000 }); P = P.concat(diff(B, XAI.json(r))); }
             catch (e) { if (e && e.name === 'AbortError') { err = 'arrêté'; break; } err = e && e.message || String(e); }
         }
@@ -83,14 +83,14 @@ var XDPAI = window.XDPAI || (() => {
         const p = panel(); if (!p) return; const C = {}; CATS().forEach(c => C[c.id] = c.ico + ' ' + c.nom); C.chars = '🎭 Personnage muet'; C.note = '📝 Note de préparation';
         if (!P.length) { p.innerHTML = '<div class="r">' + (err ? '<span class="w">⚠️ ' + esc(err) + '</span>' : '✅ L’IA n’a rien trouvé de plus que le dépouillement actuel.') + '<button id="xdpai-x">Fermer</button></div>'; p.querySelector('#xdpai-x').onclick = () => p.remove(); return; }
         const by = {}; P.forEach((x, j) => (by[x.i] = by[x.i] || []).push(j));
-        p.innerHTML = '<div class="r"><b>🤖 ' + P.filter(x => x.k !== 'note').length + ' élément(s) proposé(s) par l’IA</b><span class="d">— décochez ce qui ne convient pas, puis ajoutez au tableau</span>' + (err ? '<span class="w">⚠️ ' + esc(err) + ' (résultat partiel)</span>' : '') + '</div>'
+        p.innerHTML = '<div class="r"><b>🤖 ' + P.filter(x => x.k !== 'note').length + XN(P.filter(x => x.k !== 'note').length, ' élément(s) proposé(s) par l’IA</b><span class="d">— décochez ce qui ne convient pas, puis ajoutez au tableau</span>') + (err ? '<span class="w">⚠️ ' + esc(err) + ' (résultat partiel)</span>' : '') + '</div>'
             + '<div class="r" style="margin-top:6px"><button data-all="1">Tout cocher</button><button data-all="0">Tout décocher</button></div><div class="l">'
             + Object.keys(by).map(i => { const s = B.scenes[+i]; return '<div class="sq">Séq. ' + esc(s.num) + ' — ' + esc([s.ie, s.decor, s.effet].filter(Boolean).join(' · ')) + '</div>' + by[i].map(j => '<label><input type="checkbox" data-j="' + j + '"' + (P[j].on ? ' checked' : '') + '><span class="c">' + esc(C[P[j].k] || P[j].k) + '</span><span>' + esc(P[j].v) + (P[j].rep && P[j].rep.length ? ' <span class="d">(remplace « ' + esc(P[j].rep.join(' », « ')) + ' »)</span>' : '') + '</span></label>').join(''); }).join('')
             + '</div><div class="r" style="margin-top:8px"><button id="xdpai-ok" class="dp-main">✅ Ajouter au dépouillement</button><button id="xdpai-x">Annuler</button></div>';
         p.querySelectorAll('[data-j]').forEach(c => c.onchange = () => { P[+c.dataset.j].on = c.checked; });
         p.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { const v = b.dataset.all === '1'; P.forEach(x => x.on = v); p.querySelectorAll('[data-j]').forEach(c => c.checked = v); });
         p.querySelector('#xdpai-x').onclick = () => p.remove();
-        p.querySelector('#xdpai-ok').onclick = () => { const n = apply(B, P); say('🤖 ' + n + ' élément(s) ajouté(s) au dépouillement'); };
+        p.querySelector('#xdpai-ok').onclick = () => { const n = apply(B, P); say('🤖 ' + n + XN(n, ' élément(s) ajouté(s) au dépouillement')); };
     }
     // bouton dans la fenêtre 📜 Scénario & dépouillement
     function hook() {
