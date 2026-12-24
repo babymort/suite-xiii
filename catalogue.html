@@ -1056,13 +1056,13 @@ applyTheme(); render();
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "catalogue"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c49751bf76"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c006b5f470"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  CATALOGUE XIII — ⚙️ Paramètres
 // =====================================================================
 (function () {
     if (typeof XSET === 'undefined' || typeof XCAT === 'undefined') return;
     XSET.init({
-        app: 'catalogue', title: 'CATALOGUE', version: 'v1.70',
+        app: 'catalogue', title: 'CATALOGUE', version: 'v1.71',
         theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         help: [{ icon: '🗃️', label: 'Comment ça marche ?', sub: 'Catalogue commun, insertion dans les outils, partage', run: () => modal('<h3>🗃️ Catalogue matériel<span class="close-x" onclick="closeModal()">✕</span></h3><p>Chaque équipement saisi ici une seule fois est disponible dans <b>SYNO</b> (nœud avec ses ports), <b>PLANO</b> (placé sur le plan), <b>LUMO</b> (projecteur et puissance), <b>SONO</b> (patch), <b>PACKINGO</b> (caisse, poids) et <b>DEVISO</b> (ligne de devis et prix) par le bouton 🗃️ Catalogue de chaque outil.</p><p>Avec le ☁️ Drive du projet relié, le catalogue se partage avec l\'équipe comme un outil.</p><p>Raccourci : <b>N</b> nouvel équipement.</p><div class="mb-actions"><button onclick="closeModal()">Compris</button></div>') }],
         sections: [], apply() { }
@@ -1073,9 +1073,9 @@ applyTheme(); render();
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "catalogue";</script>
-<script src="lib/commun-1.js?v=95b490fe68"></script>
-<script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=05419e738c"></script>
+<script src="lib/commun-1.js?v=5a74ce6885"></script>
+<script src="lib/commun-2.js?v=8a686e104c"></script>
+<script src="lib/commun-3.js?v=b4b31b10a4"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
 <script src="lib/commun-6.js?v=040edfd694"></script>

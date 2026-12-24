@@ -8725,12 +8725,12 @@ openMaterialExport = function () {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "syno"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script></script><script src="lib/p-xai.js?v=c49751bf76"></script><script>
+<script src="lib/core-01.js?v=275a9ba088"></script><script></script><script src="lib/p-xai.js?v=c006b5f470"></script><script>
 
 // SYNO XIII — branchement de la connexion IA multi-services (XAI)
 (function () {
     if (typeof XAI === 'undefined') return;
-    if (typeof skAskAnthropicDirect === 'function') skAskAnthropicDirect = async function (prompt, image, signal) { if (!XAI.configured()) return null; return XAI.json(await XAI.ask(prompt, { image, signal, maxTokens: 16000 })); };
+    if (typeof skAskAnthropicDirect === 'function') skAskAnthropicDirect = async function (prompt, image, signal) { if (!XAI.configured()) return null; return XAI.json(await XAI.ask(prompt, { image, signal, maxTokens: 16000, json: true })); };
     if (typeof skGetApiKey === 'function') skGetApiKey = () => XAI.configured() ? 'xai' : '';
     const box = document.getElementById('sk-ai-box');
     const fill = () => { if (box) box.innerHTML = '<p>Sur claude.ai, l\'analyse fonctionne directement. Ailleurs (Netlify, fichier local), branchez <b>le service IA de votre choix</b> : Claude, Gemini, ChatGPT, Mistral, OpenRouter, Groq ou une IA locale (Ollama). Il doit lire les images pour analyser un croquis ou une photo de baie.</p><p>Service actuel : <b>' + (XAI.configured() ? XAI.label().replace(/[<>&]/g, '') : 'aucun') + '</b></p><button class="btn-dark" style="width:100%;font-size:12px;" onclick="XAI.openSettings(function(){ skRefreshAiMode(); })">🤖 Choisir / configurer le service IA</button><p style="margin-top:8px;">Ce réglage sert aussi au 🌐 Catalogue et est commun à tous les outils de la suite. Une passerelle IA personnalisée (Catalogue) reste prioritaire.</p>'; };
@@ -8877,7 +8877,7 @@ openMaterialExport = function () {
     // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
     { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) fitSettle(); } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V203',
+        app: 'syno', title: 'SYNO', version: 'V204',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -9071,10 +9071,10 @@ XCOMPAT.init();
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "syno";</script>
-<script src="lib/commun-1.js?v=95b490fe68"></script>
-<script src="lib/suite-decrire.js?v=cbf0a13ad4"></script>
-<script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=05419e738c"></script>
+<script src="lib/commun-1.js?v=5a74ce6885"></script>
+<script src="lib/suite-decrire.js?v=52fbfb1424"></script>
+<script src="lib/commun-2.js?v=8a686e104c"></script>
+<script src="lib/commun-3.js?v=b4b31b10a4"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
 <script src="lib/commun-6.js?v=040edfd694"></script>

@@ -2791,7 +2791,7 @@ const CD = (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "storyboardo"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c49751bf76"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c006b5f470"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  STORYBOARDO XIII — ⚙️ Paramètres : format, durée, transition et fond par défaut, personnages, mobilier, planche
 // =====================================================================
 (function () {
@@ -2804,7 +2804,7 @@ const CD = (() => {
     // personnage ajouté : type et couleur par défaut quand on clique « Personnage » sans choisir
     const _ap = addPuppet; addPuppet = function (type) { return _ap(type || XSET.val('pupType') || 'homme'); };
     XSET.init({
-        app: 'storyboardo', title: 'STORYBOARDO', version: 'v4.76',
+        app: 'storyboardo', title: 'STORYBOARDO', version: 'v4.77',
         css: '.sb-props{max-height:calc(100vh - 370px)!important}#content{padding-bottom:90px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -2848,12 +2848,12 @@ const CD = (() => {
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "storyboardo";</script>
-<script src="lib/commun-1.js?v=95b490fe68"></script>
+<script src="lib/commun-1.js?v=5a74ce6885"></script>
 <script src="lib/suite-xman.js?v=de6cd58e53"></script>
 <script src="lib/sb-peeps.js?v=3bb2715d25"></script>
 <script src="lib/sb-expert.js?v=1068887ac2"></script>
-<script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=05419e738c"></script>
+<script src="lib/commun-2.js?v=8a686e104c"></script>
+<script src="lib/commun-3.js?v=b4b31b10a4"></script>
 <script src="lib/sb-mann3d.js?v=5dacb6d15e"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>

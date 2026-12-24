@@ -3871,7 +3871,7 @@ init();
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "ludo"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c49751bf76"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c006b5f470"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  LUDO XIII — ⚙️ Paramètres : son, joueur, jeux proposés, difficultés, alertes de fin de pause
 //  (reprend l'ancien menu ⚙️ et le bouton ? flottants, qui passaient sous le badge Netlify)
 // =====================================================================
@@ -3924,7 +3924,7 @@ init();
         askConfirm('Effacer tous les records de ce navigateur&nbsp;?', () => { records = {}; Store.set(KEY_REC, records); renderLib(); updateStats(); toast('🧹 Records effacés'); });
     }
     XSET.init({
-        app: 'ludo', title: 'LUDO', version: 'v73',
+        app: 'ludo', title: 'LUDO', version: 'v74',
         // horloges « Fin de pause / Heure » : en colonne, à gauche du ⚙️, au-dessus du badge Netlify
         css: '#zoom-controls{right:72px;bottom:80px;flex-direction:column;align-items:flex-end;gap:6px;padding:30px 0 0 40px}#zoom-controls::before{display:none}#zoom-controls .clock{margin-right:0;text-align:right}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t === 'light' ? 'light' : 'dark'; applyTheme(); savePrefs(); } },
@@ -3988,9 +3988,9 @@ init();
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "ludo";</script>
-<script src="lib/commun-1.js?v=95b490fe68"></script>
-<script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=05419e738c"></script>
+<script src="lib/commun-1.js?v=5a74ce6885"></script>
+<script src="lib/commun-2.js?v=8a686e104c"></script>
+<script src="lib/commun-3.js?v=b4b31b10a4"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
 <script src="lib/commun-6.js?v=040edfd694"></script>

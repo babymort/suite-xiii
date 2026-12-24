@@ -2293,13 +2293,13 @@ function caseOut(cs) {
 <!-- SUITE XIII:MOBILE:START --><!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "matos"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c49751bf76"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c006b5f470"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  MATOS XIII — ⚙️ Paramètres
 // =====================================================================
 (function () {
     if (typeof XSET === 'undefined' || typeof STATES === 'undefined') return;
     XSET.init({
-        app: 'matos', title: 'MATOS', version: 'v1.84',
+        app: 'matos', title: 'MATOS', version: 'v1.85',
         theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         help: [{ icon: '📦', label: 'Comment ça marche ?', sub: 'Parc, réservations, conflits, sorties / retours, étiquettes QR', run: () => modal('<h3>📦 MATOS XIII<span class="close-x" onclick="closeModal()">✕</span></h3><p><b>1. Parc</b> : ajoutez vos équipements depuis le 🗃️ catalogue commun (ou à la main) avec leurs numéros de série. Chaque unité reçoit un code MAT-0001 et une 🏷️ étiquette QR à imprimer.</p><p><b>2. Réservations</b> : projet, dates, option ou ferme. MATOS signale les conflits : unité déjà réservée, en panne, en révision. Envoyez la liste vers 🧳 PACKINGO ou 💶 DEVISO.</p><p><b>3. Planning</b> : occupation de chaque unité sur 5 semaines.</p><p><b>4. Sorties / retours</b> : scannez le QR (caméra du téléphone) ou le code (douchette) : une unité au dépôt sort, une unité sortie revient, avec son état.</p><p>Raccourcis : 1 à 4 pour les vues, Ctrl+S.</p><div class="mb-actions"><button onclick="closeModal()">Compris</button></div>') }, { icon: '📐', label: 'Charger l\'exemple', run: loadExample }],
         sections: [{ id: 'mt', icon: '📦', title: 'Parc', open: true, fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'parc', options: [['parc', 'Parc'], ['resa', 'Réservations'], ['plan', 'Planning'], ['scan', 'Sorties / retours']] }, { k: 'loc', label: 'Dépôt par défaut', type: 'text', def: '' }] }],
@@ -2362,10 +2362,10 @@ function caseOut(cs) {
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "matos";</script>
-<script src="lib/commun-1.js?v=95b490fe68"></script>
+<script src="lib/commun-1.js?v=5a74ce6885"></script>
 <script src="lib/matos-ata.js?v=9908608b7c"></script>
-<script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=05419e738c"></script>
+<script src="lib/commun-2.js?v=8a686e104c"></script>
+<script src="lib/commun-3.js?v=b4b31b10a4"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
 <script src="lib/suite-merge.js?v=dbd6685529"></script>

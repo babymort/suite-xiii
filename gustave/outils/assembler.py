@@ -63,6 +63,7 @@ def main():
     open(os.path.join(dest, "__init__.py"), "w").close()
     for m in L:
         with open(os.path.join(dest, m + ".py"), "w", encoding="utf-8", newline="\n") as o: o.write(lire(os.path.join(source, m + ".py")))
+    shutil.copyfile(os.path.join(depot, "tests", "pont.py"), os.path.join(ICI, "outils", "essais_pont.py"))         # essais de la porte vers la Suite, joués aussi sous Windows
     fm, fv = os.path.join(ICI, "manifeste.json"), os.path.join(ICI, "version.json"); f = fichiers()
     ancien = json.loads(lire(fm)) if os.path.exists(fm) else {"numero": 0, "fichiers": {}}; v = json.loads(lire(fv)) if os.path.exists(fv) else {"nouveautes": []}
     print("%d modules : %s" % (len(L), ", ".join(L)))

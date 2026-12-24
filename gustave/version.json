@@ -1,11 +1,18 @@
 {
- "version": "0.2",
+ "version": "0.3",
  "date": "2026-12-24",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "8ee0e57c5a33178e1dd7e1ea2ef01148007857ab"
+  "commit": "ec5f8c0a9c3c855b1cec2619ed0da168adeab204"
  },
  "nouveautes": [
+  {
+   "version": "0.3",
+   "date": "2026-12-24",
+   "lignes": [
+    "La Suite XIII peut lui poser des questions depuis le navigateur, après un code affiché sur le PC"
+   ]
+  },
   {
    "version": "0.2",
    "date": "2026-12-24",
