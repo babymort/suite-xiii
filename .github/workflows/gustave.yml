@@ -47,7 +47,7 @@ jobs:
         with: { python-version: '3.13' }
       - run: python -I -B gustave/poste/demarrer.py --controle
       - run: python -I -B gustave/outils/essais.py
-      - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat gustave/poste/compat/windows
+      - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
   mac:
     needs: suivre
     runs-on: macos-latest
@@ -59,7 +59,7 @@ jobs:
         with: { python-version: '3.13' }
       - run: python -I -B gustave/poste/demarrer.py --controle
       - run: python -I -B gustave/outils/essais.py
-      - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat gustave/poste/compat/windows
+      - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
   signer:
     needs: [suivre, essais]
     if: needs.suivre.outputs.signer == 'oui'
