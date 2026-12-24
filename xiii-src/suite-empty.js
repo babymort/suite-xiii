@@ -25,7 +25,7 @@
     function pick(card, k, used) {
         const inCard = [...card.querySelectorAll('button')].filter(b => vis(b) && !b.closest('.xem-trio') && used.indexOf(b) < 0 && !NOT.test(txt(b)) && RX[k].test(txt(b)));
         // l'import avant le « zéro » (« ➕ Importer… » est un import) et l'exemple avant l'import (« 📥 Charger l'exemple » est un exemple)
-        const sc = b => k === 'zero' ? (/^\s*[➕＋]/.test(b.textContent) ? 0 : 1) + (/import|depuis|exemple/i.test(txt(b)) ? 2 : 0) : 0;
+        const sc = b => k === 'ex' ? (/exemple/i.test(txt(b)) ? 0 : 1) /* un vrai exemple passe avant une liste de modèles (PACKINGO) */ : k === 'zero' ? (/^\s*[➕＋]/.test(b.textContent) ? 0 : 1) + (/import|depuis|exemple/i.test(txt(b)) ? 2 : 0) : 0;
         if (inCard.length) return inCard.sort((a, b) => sc(a) - sc(b))[0];
         const tb = $('toolbar'), top = $('xb-file');
         if (k === 'ex') { const h = (window.XSET_HELP || []).find(x => x.k === 'xmd'); if (h) return { click: h.run, label: 'Exemples types' }; /* le choix d'exemple lui-même, pas le menu de la barre */ const n = window.XTOP && XTOP.newItems ? XTOP.newItems().find(x => /exemple/i.test(x[1])) : null; if (n) return { click: n[2], label: n[1].split(/ : | — /)[0] };

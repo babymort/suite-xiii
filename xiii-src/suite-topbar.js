@@ -55,6 +55,7 @@
                     if (sel && render) [...sel.options].forEach(o => { const img = /^(png\w?|jpe?g|webp)$/i.test(o.value); it.push([img ? '🖼️' : '📄', o.textContent.trim() + (!img || /—/.test(o.textContent) ? '' : (/jpe?g/i.test(o.value) ? ' — fichier plus léger' : ' — qualité maximale')), () => { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); render.click(); }]); });
                     // le sous-menu 🖨️ « Exporter, imprimer » est déplié : tous les exports au même niveau
                     others.forEach(b => { const h = b.id === 'xb-exp' && $('xb-hold'); if (h) [...h.querySelectorAll('button')].forEach(x => it.push([ico(x).slice(0, 3) || '📄', tip(x), () => x.click()])); else it.push([ico(b).slice(0, 3) || '📄', tip(b), () => b.click()]); });
+                    if (XIII_APP === 'dossier' && typeof startGenerate === 'function') it.push(['📄', 'Dossier complet : PDF, PowerPoint ou Canva', () => startGenerate()]); // le rendu principal manquait au menu
                     if (json) it.push(['📦', 'Fichier du projet : ' + tip(json).replace(/^Exporter\s*/i, ''), () => json.click()]);
                     // saison 7 : même ordre dans tous les outils (imprimer/PDF, tableur, image, autres, fichier du projet en dernier) ;
                     // les tableaux « CSV » sortent désormais en Excel mis en page (le CSV brut reste proposé après l'export)

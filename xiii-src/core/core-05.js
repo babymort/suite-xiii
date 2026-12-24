@@ -509,7 +509,7 @@ body.xrainbow h1,body.xrainbow h2,body.xrainbow .ps-brand span{background:linear
 body.xrainbow ::selection{background:#ffca3a;color:#1a1033}body.xrainbow a{color:#8ecae6}
 @media (prefers-reduced-motion:reduce){body.xrainbow *{animation:none!important}}
 `;
-    function css() { if (document.getElementById('xth-css')) return; const s = document.createElement('style'); s.id = 'xth-css'; s.textContent = W2K + XP + CY + RB + MORE + 'body.xsepia #top-bar button,body.xsepia #top-bar button *,body.xsepia #top-bar a.btn,body.xsepia #top-bar a.btn *{color:#2b1d0e!important}'; document.head.appendChild(s); }
+    function css() { if (document.getElementById('xth-css')) return; const s = document.createElement('style'); s.id = 'xth-css'; s.textContent = 'body.light-theme{--warn:#b45f06!important}' /* l'ambre d'alerte ne se lisait pas sur fond clair */ + W2K + XP + CY + RB + MORE + 'body.xsepia #top-bar button,body.xsepia #top-bar button *,body.xsepia #top-bar a.btn,body.xsepia #top-bar a.btn *{color:#2b1d0e!important}'; document.head.appendChild(s); }
     function init() {
         css(); apply();
         if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (mode() === 'auto') apply(); });

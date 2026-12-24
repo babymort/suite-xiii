@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const mk=async a=>{const c=await b.newContext({viewport:{width:1440,height:900},locale:'fr-FR',acceptDownloads:true,serviceWorkers:'block'});await X.route(c);await X.prep(c,a);const p=await c.newPage();p.on('pageerror',e=>console.log(a,'ERR',e.message.slice(0,150)));p.on('dialog',d=>d.accept().catch(()=>{}));p.on('download',async d=>{await d.saveAs('/tmp/zz/pv4/'+a+(n++)+'.pdf');console.log(a,'pdf')});await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(3500);return p};let n=0;
+const it=async(p,re)=>{await p.evaluate(()=>document.getElementById('xtop-exp').click());await p.waitForTimeout(300);await p.evaluate(s=>[...document.querySelectorAll('#xb-menu [data-i]')].find(x=>new RegExp(s).test(x.innerText)).click(),re.source)};
+const ex=async p=>{await p.evaluate(()=>window.XSET_HELP.find(x=>x.k==='xmd').run());await p.waitForTimeout(1500);await p.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^\W*Charger l.exemple/.test(x.textContent)).pop().click());await p.waitForTimeout(3500)};
+let p=await mk('syno');await p.evaluate(()=>createTabFromTemplate('builtin',0));await p.waitForTimeout(2500);await it(p,/rapport PDF/);await p.waitForTimeout(9000);
+p=await mk('callsheeto');await ex(p);await it(p,/Feuille de service|Toutes les journées/);await p.waitForTimeout(9000);
+p=await mk('decoup');await ex(p);await it(p,/document PDF/);await p.waitForTimeout(6000);await b.close()})();

@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();for(const a of process.argv.slice(2)){const c=await b.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});await X.route(c);await X.prep(c,a);const p=await c.newPage();
+await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{const o=window.openGuide;if(o)window.openGuide=function(){window.__g=(window.__g||[]);window.__g.push(new Error().stack.split('\n').slice(2,6).join(' < ').replace(/http:..localhost:8765./g,''));return o.apply(this,arguments)}})});
+const st=()=>p.evaluate(()=>{const m=document.getElementById('modal');return {modal:!!m&&getComputedStyle(m).display!=='none'&&m.offsetHeight>0,g:window.__g||[],t:m?m.innerText.slice(0,40).replace(/\n/g,' '):''}});
+await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(3500);console.log(a,'charge',JSON.stringify(await st()));
+await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/Partir d.un exemple/.test(x.textContent));if(e)e.click();else{const h=(window.XSET_HELP||[]).find(x=>x.k==='xmd');h&&h.run()}});await p.waitForTimeout(1200);console.log('  clic',JSON.stringify(await st()));await c.close()}await b.close()})();
