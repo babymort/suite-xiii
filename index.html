@@ -614,7 +614,7 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "index"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=217aa9a869"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c49751bf76"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  ACCUEIL SUITE XIII — ⚙️ Paramètres : thème, raccourcis, outils masqués
 // =====================================================================
 (function () {
@@ -782,7 +782,7 @@ const XFIT = (() => {
     return { init, fit };
 })();
 
-</script><script src="lib/core-05.js?v=a10bee04de"></script><script src="lib/p-xdash.js?v=f19185f89f"></script><script src="lib/core-06.js?v=df8fc84a5c"></script><script src="lib/p-xcalev.js?v=c9060b10f3"></script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/core-08.js?v=5c295cdf67"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=a10bee04de"></script><script src="lib/p-xdash.js?v=f19185f89f"></script><script src="lib/core-06.js?v=df8fc84a5c"></script><script src="lib/p-xcalev.js?v=c9060b10f3"></script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/core-08.js?v=c6982ec4ea"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -1168,6 +1168,7 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 
         const rsx = typeof XPCFG !== 'undefined' && XPCFG.isMaster() ? XPCFG.restrictions() : [], tp = T('🎬', 'Projet XIII', 'Nom, type, informations, technique, équipe, export / import', () => XPROJET.open());
         if (rsx.length) { tp.w = '🔐 ' + rsx.map(r => { const o = r.open.length < r.apps.length, n = o ? r.open.length : r.apps.length; return r.label + ' : ' + n + ' outil' + (n > 1 ? 's' : '') + (o ? ' ouvert' : ' fermé') + (n > 1 ? 's' : ''); }).join(' · '); tp.wt = rsx.map(r => r.label + ' — ' + r.txt).join('\n') + '\n(visible par le Master uniquement)'; }
         const setTiles = [tp,
+            T('✨', 'Partir d’un brief', 'Fiche, planning, équipe, matériel, devis et feuilles de service proposés', () => window.XBRIEF && XBRIEF.open && XBRIEF.open()),
             T('📄', 'Lire un scénario', 'Dépouillement : DECOUP, CASTO, REPERO, matériel pré-remplis', () => typeof XSCEN !== 'undefined' && XSCEN.open()),
             (() => { let k = null; try { k = typeof XCOH !== 'undefined' ? XCOH.count() : null; } catch (e) { } const t = T('🧭', 'Vérifier la cohérence', k && k.n ? (k.err ? k.err + ' à corriger · ' : '') + (k.warn ? k.warn + ' à vérifier' : k.err ? '' : k.info + XN(k.info, ' remarque(s)')) : 'Câbles, alimentation, DMX, HF, convocations, transports, caisses', () => typeof XCOH !== 'undefined' && XCOH.open()); if (k && k.err) { t.w = '⛔ ' + k.err + XN(k.err, ' incohérence(s) entre les outils'); t.wt = 'Ouvrir pour le détail'; } return t; })(),
             T('🎨', 'Charte graphique', 'Couleurs, logo, en-têtes de tous les PDF', () => typeof XCHARTE !== 'undefined' ? XCHARTE.panel() : XPROJET.open()),
@@ -1217,10 +1218,11 @@ body.xh #xb-master,body.xh #xacc-chip,body.xh #xau-chip{left:calc(var(--xh-w) + 
         let s = document.getElementById('xh-start'); if (f) { if (s) s.remove(); return; } if (s) return;
         s = document.createElement('section'); s.id = 'xh-start'; s.dataset.xh = 'dash'; if (cur === 'dash') s.className = 'xh-on';
         const rows = TABS.filter(t => /^p\d/.test(t[0])).map(t => { const c = [...document.querySelectorAll('main section[data-xh="' + t[0] + '"] a.card:not([data-merged]):not([href^="importo"]):not([href^="catalogue"])')]; return '<button class="xs-row" data-go="' + t[0] + '"><span class="i">' + t[1] + '</span><b>' + esc(t[2]) + '</b><span>' + esc(c.map(a => ((a.querySelector('.card-role') || {}).textContent || '').trim()).filter(Boolean).slice(0, 6).map((x, k) => k ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(', ')) + '</span><small>' + c.length + ' outil' + (c.length > 1 ? 's' : '') + '</small></button>'; }).join('');
-        s.innerHTML = '<div class="xs-act"><button class="pri" data-a="new">Créer un projet</button><button data-a="open">Ouvrir un fichier projet</button><button data-a="ex">Voir un exemple</button><button data-a="tour" class="lk">Faire la visite</button></div><div class="xs-list">' + rows + '</div>';
+        s.innerHTML = '<div class="xs-act"><button class="pri" data-a="new">Créer un projet</button><button data-a="brief">Partir d’un brief</button><button data-a="open">Ouvrir un fichier projet</button><button data-a="ex">Voir un exemple</button><button data-a="tour" class="lk">Faire la visite</button></div><div class="xs-list">' + rows + '</div>';
         row.after(s);
         s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
         s.querySelector('[data-a=new]').onclick = () => typeof XPROJET !== 'undefined' && XPROJET.open();
+        s.querySelector('[data-a=brief]').onclick = () => window.XBRIEF && XBRIEF.open && XBRIEF.open();
         s.querySelector('[data-a=open]').onclick = () => typeof XPROJET !== 'undefined' && XPROJET.open('f');
         s.querySelector('[data-a=tour]').onclick = () => typeof XTOUR !== 'undefined' && XTOUR.start(true);
         s.querySelector('[data-a=ex]').onclick = () => { try { localStorage.setItem('xiii.want.ex.conduco', Date.now()); } catch (e) { } location.href = 'conduco.html#exemple'; };
@@ -1586,14 +1588,16 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "index";</script>
-<script src="lib/commun-1.js?v=1ca8b852e5"></script>
-<script src="lib/suite-coh.js?v=3cf0f4616b"></script>
+<script src="lib/commun-1.js?v=95b490fe68"></script>
+<script src="lib/suite-coh.js?v=db28e008b4"></script>
+<script src="lib/suite-decrire.js?v=cbf0a13ad4"></script>
+<script src="lib/suite-brief.js?v=c880eb366f"></script>
 <script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=bf0673e9c6"></script>
+<script src="lib/commun-3.js?v=05419e738c"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
 <script src="lib/suite-merge.js?v=dbd6685529"></script>
-<script src="lib/commun-6.js?v=009d74c600"></script>
+<script src="lib/commun-6.js?v=040edfd694"></script>
 <script src="lib/suite-home.js?v=9a83a87efe"></script>
 <script src="lib/commun-7.js?v=87274a852d"></script>
 <script src="lib/suite-wman.js?v=344122b9e2"></script>
@@ -1610,7 +1614,7 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-reglpage.js?v=e7d7b66406"></script>
 <script src="lib/commun-11.js?v=6b71fbc6f4"></script>
 <script src="lib/suite-glow.js?v=f07baf7e54"></script>
-<script src="lib/commun-12.js?v=bdaaf4c962"></script>
+<script src="lib/commun-12.js?v=cc9352965c"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

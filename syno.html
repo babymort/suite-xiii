@@ -11,6 +11,19 @@
         #sketch-modal .sk-preview { display: none; position: relative; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: #111; text-align: center; }
         #sketch-modal .sk-preview img { max-width: 100%; max-height: 260px; display: block; margin: 0 auto; }
         #sketch-modal .sk-preview .sk-change { position: absolute; top: 6px; right: 6px; font-size: 11px; padding: 3px 8px; }
+        #sketch-modal .sk-modes { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+        #sketch-modal .sk-modes button { flex: 1 1 140px; min-height: 36px; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+        #sketch-modal .sk-modes button[aria-selected=true] { background: rgba(var(--accent), .16); border-color: rgba(var(--accent), .8); color: var(--text-main); font-weight: 600; }
+        #sketch-modal .sk-radio button[aria-pressed=true] { background: rgba(var(--accent), .16); border-color: rgba(var(--accent), .8); color: var(--text-main); }
+        #sketch-modal #sk-step-input.txt { display: flex !important; flex-direction: column; }
+        #sketch-modal #sk-step-input.txt > * { order: 5; }
+        #sketch-modal #sk-step-input.txt > .sk-modes { order: 0; }
+        #sketch-modal #sk-step-input.txt > #sk-hint-l { order: 1; } #sketch-modal #sk-step-input.txt > #sk-hint { order: 2; } #sketch-modal #sk-step-input.txt > .sk-ex { order: 3; }
+        #sketch-modal #sk-hint { width: 100%; box-sizing: border-box; font: 13.5px/1.45 var(--x-font, system-ui), sans-serif !important; color: var(--text-main) !important; background: var(--bg-input, #17171a) !important; border: 1px solid var(--border-color); border-radius: 8px; padding: 9px 11px; resize: vertical; }
+        #sketch-modal #sk-run, #sketch-modal .sk-ok { background: rgb(240, 179, 120) !important; border: 1px solid rgb(240, 179, 120) !important; color: #1b1206 !important; font-weight: 600; min-height: 38px; }
+        #sketch-modal .sk-ex { display: none; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        #sketch-modal .sk-ex button { width: 100%; justify-content: flex-start !important; text-align: left !important; font-weight: 400 !important; font-size: 12px; line-height: 1.35; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; white-space: normal; }
+        #sketch-modal .sk-ex button:hover { border-color: rgba(var(--accent), .8); color: var(--text-main); }
         #sketch-modal .sk-opts { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; font-size: 12.5px; }
         #sketch-modal .sk-opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
         #sketch-modal .sk-radio { display: flex; gap: 6px; }
@@ -39,6 +52,7 @@
         #sketch-modal .sk-ai-box p { margin: 4px 0 8px; line-height: 1.45; }
         #sketch-modal .sk-mode { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; font-size: 10px; border: 1px solid var(--border-color); }
         #sketch-modal .sk-mode.ok { border-color: rgba(76, 175, 80, .6); color: #81c784; }
+        body.light-theme #sketch-modal .sk-mode.ok { color: #1f6b25; } body.light-theme #sketch-modal .sk-mode.ko { color: #a3231c; }
         #sketch-modal .sk-mode.ko { border-color: rgba(229, 57, 53, .6); color: #ef9a9a; }
     </style><link rel="icon" type="image/png" href="xiii-icon-192.png">
 <style>/* XIII:PAPER saison 7 · phase D : rendu papier pour les exports « fond blanc » (cartes claires, texte noir, ports cerclés) */
@@ -815,19 +829,24 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
     <div id="sketch-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
         <div style="background:var(--bg-menu); color:var(--text-main); width:600px; max-width:94vw; max-height:88vh; overflow-y:auto; border-radius:8px; border:1px solid var(--border-color); padding:20px; box-shadow:0 4px 15px rgba(0,0,0,0.5); position:relative;">
             <span class="close-editor" onclick="closeSketchModal()">X</span>
-            <h3 style="margin:0 0 15px 0; font-size:15px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">📷 Photo / croquis → Synoptique</h3>
+            <h3 style="margin:0 0 15px 0; font-size:15px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">Créer un synoptique avec l'IA</h3>
 
-            <!-- Étape 1 : image -->
+            <!-- Étape 1 : description, croquis ou photo de baie -->
             <div id="sk-step-input">
+                <div class="sk-modes" role="tablist" aria-label="Point de départ">
+                    <button type="button" role="tab" data-skm="text" onclick="skSetMode('text')">Décrire</button>
+                    <button type="button" role="tab" data-skm="photo" onclick="skSetMode('photo')">Croquis ou schéma</button>
+                    <button type="button" role="tab" data-skm="rack" onclick="skSetMode('rack')">Photo de baie</button>
+                </div>
                 <input type="file" id="sk-file" accept="image/*" style="display:none;" onchange="skOnFile(this.files && this.files[0]); this.value='';">
                 <div class="sk-preview" id="sk-preview">
                     <img id="sk-preview-img" alt="Aperçu du croquis">
                     <button class="btn-dark sk-change" onclick="document.getElementById('sk-file').click()">Changer</button>
                 </div>
                 <div class="sk-drop" id="sk-drop" onclick="document.getElementById('sk-file').click()">
-                    📷 <b>Choisissez une photo</b> de votre croquis ou synoptique<br>
+                    <span id="sk-drop-t"><b>Choisissez une photo</b> de votre croquis ou synoptique</span><br>
                     ou glissez-la ici, ou collez-la (Ctrl+V)
-                    <small>Dessin à la main, tableau blanc, capture d'écran, schéma imprimé… Sur téléphone, vous pouvez prendre la photo directement.</small>
+                    <small id="sk-drop-s">Dessin à la main, tableau blanc, capture d'écran, schéma imprimé… Sur téléphone, vous pouvez prendre la photo directement.</small>
                 </div>
 
                 <div class="sk-opts">
@@ -835,15 +854,16 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                         <button id="sk-dest-new" class="btn-dark" onclick="skSetDest('new')">🗂️ Dans un nouvel onglet</button>
                         <button id="sk-dest-cur" class="btn-dark" onclick="skSetDest('current')">📍 Dans l'onglet actuel</button>
                     </div>
-                    <label><input type="checkbox" id="sk-opt-cables" checked> Créer aussi les liaisons (câbles) dessinées</label>
+                    <label><input type="checkbox" id="sk-opt-cables" checked> Créer aussi les liaisons (câbles)</label>
                     <label><input type="checkbox" id="sk-opt-lib" checked> Reprendre les entrées/sorties de ma bibliothèque quand un nom correspond</label>
                 </div>
-                <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Précisions pour l'IA (facultatif)</label>
+                <label id="sk-hint-l" for="sk-hint" style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Précisions pour l'IA (facultatif)</label>
                 <textarea id="sk-hint" placeholder="ex : les caméras sont des Sony FX6 en SDI, le mélangeur est un ATEM 2 M/E, ignorer la partie éclairage…"></textarea>
+                <div class="sk-ex" id="sk-ex"></div>
 
                 <div class="sk-status" id="sk-status"><span class="sk-spin"></span><span id="sk-status-txt"></span></div>
                 <div style="display:flex; gap:8px; margin-top:12px;">
-                    <button class="btn-purple" id="sk-run" style="flex:1; padding:9px;" onclick="skAnalyze()">🪄 Analyser l'image</button>
+                    <button class="btn-purple" id="sk-run" style="flex:1; padding:9px;" onclick="skAnalyze()">Analyser l'image</button>
                     <button class="btn-dark" id="sk-cancel" style="display:none;" onclick="skCancel()">Annuler</button>
                 </div>
             </div>
@@ -851,9 +871,9 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             <!-- Étape 2 : vérification -->
             <div id="sk-step-review" style="display:none;">
                 <div class="editor-row"><label>Nom :</label><input type="text" id="sk-title" style="flex:1;"></div>
-                <div class="sk-sec">Équipements détectés <span id="sk-eq-count"></span></div>
+                <div class="sk-sec"><b id="sk-eq-l">Équipements détectés</b> <span id="sk-eq-count"></span></div>
                 <div class="sk-list" id="sk-eq-list"></div>
-                <div class="sk-sec" id="sk-conn-sec">Liaisons détectées <span id="sk-conn-count"></span></div>
+                <div class="sk-sec" id="sk-conn-sec"><b id="sk-conn-l">Liaisons détectées</b> <span id="sk-conn-count"></span></div>
                 <div class="sk-list" id="sk-conn-list"></div>
                 <div class="sk-sec" id="sk-zone-sec">Zones <span id="sk-zone-count"></span></div>
                 <div class="sk-list" id="sk-zone-list"></div>
@@ -861,7 +881,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                 <p style="font-size:11px; color:var(--text-dim); margin:10px 0 0;">Décochez ce qui est faux, corrigez les noms si besoin : tout reste modifiable ensuite sur le synoptique.</p>
                 <div style="display:flex; gap:8px; margin-top:12px;">
                     <button class="btn-dark" onclick="skBackToInput()">↺ Recommencer</button>
-                    <button class="btn-green" style="flex:1; padding:9px;" onclick="skBuild()">✅ Créer le synoptique</button>
+                    <button class="btn-green sk-ok" style="flex:1; padding:9px;" onclick="skBuild()">Créer le synoptique</button>
                 </div>
             </div>
 
@@ -872,8 +892,8 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                     <p>L'analyse d'image utilise Claude. Sur claude.ai elle fonctionne directement. Ailleurs (Netlify, fichier local), renseignez <b>votre clé API Anthropic</b> (console.anthropic.com → API Keys). Elle reste uniquement dans ce navigateur et n'est envoyée qu'à api.anthropic.com. Chaque analyse coûte quelques centimes.</p>
                     <input type="password" id="sk-api-key" placeholder="sk-ant-..." autocomplete="off">
                     <select id="sk-api-model">
-                        <option value="claude-sonnet-5-5">Claude Sonnet — rapide, recommandé</option>
-                        <option value="claude-opus-5-5">Claude Opus — plus précis sur les croquis difficiles</option>
+                        <option value="claude-sonnet-5-6">Claude Sonnet — rapide, recommandé</option>
+                        <option value="claude-opus-5-6">Claude Opus — plus précis sur les croquis difficiles</option>
                     </select>
                     <div style="display:flex; gap:6px;">
                         <button class="btn-dark" style="flex:1; font-size:11px;" onclick="skSaveAiSettings()">Enregistrer</button>
@@ -1134,7 +1154,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         <span class="btn-group" style="width:226px;">
             <button class="btn-purple" onclick="openCatalogModal()" title="Rechercher un équipement (IA) ou importer une notice PDF pour générer automatiquement ses entrées/sorties"><span class="btn-icon">🌐</span><span class="btn-label">Recherche IA</span></button>
             <button class="btn-purple" onclick="openGlobalSearch()" title="Rechercher un équipement dans tous les onglets du projet"><span class="btn-icon">🔎</span><span class="btn-label">Rechercher</span></button>
-            <button class="btn-purple" onclick="openSketchModal()" title="Photo ou croquis → synoptique : l'IA analyse l'image et crée automatiquement les équipements et les liaisons"><span class="btn-icon">📷</span><span class="btn-label">Photo IA</span></button>
+            <button class="btn-purple" onclick="openSketchModal()" title="Créer un synoptique avec l'IA : décrivez-le en une phrase, ou partez d'un croquis ou de la photo d'une baie"><span class="btn-icon">✨</span><span class="btn-label">Créer avec l'IA</span></button>
         </span>
     </div>
 
@@ -5692,7 +5712,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             let base;
             if (sampleState.reason === 'no-bridge') base = "⚠️ L'IA intégrée à Claude n'est disponible que sur la page publiée (lien Artifact claude.ai), pas si le fichier est ouvert en local ou téléchargé.";
             else base = "⚠️ La recherche IA de Claude n'est pas accordée pour cette page (essayez de recharger complètement la page).";
-            return base + " Pour que ça fonctionne aussi en dehors de claude.ai (Netlify…), renseignez votre clé API Anthropic dans 📷 Photo → Synoptique > ⚙️ Connexion IA, ou configurez une passerelle IA personnalisée (⚙️ ci-dessous).";
+            return base + " Pour que ça fonctionne aussi en dehors de claude.ai (Netlify…), renseignez votre clé API Anthropic dans « Créer avec l’IA » › ⚙️ Connexion IA, ou configurez une passerelle IA personnalisée (⚙️ ci-dessous).";
         }
 
         // Passerelle IA personnalisée (ex: Cloudflare Worker) — voir doc fournie par Claude
@@ -6980,7 +7000,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         // Voies IA essayées dans l'ordre : IA claude.ai (sample) → passerelle perso → clé API Anthropic.
         const SK_KEY_STORAGE = 'synoptique_anthropic_key';
         const SK_MODEL_STORAGE = 'synoptique_ai_model';
-        const SK_DEFAULT_MODEL = 'claude-sonnet-5-5';
+        const SK_DEFAULT_MODEL = 'claude-sonnet-5-6';
         let skImage = null;          // { blob, base64, mediaType, w, h, url }
         let skDest = 'new';
         let skAbort = null;
@@ -7037,7 +7057,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         // Renvoie le JSON de réponse ou lève 'NO_AI'.
         async function skAskVision(prompt, image, signal) {
             const sample = await skSampleWithImages();
-            if (sample) return await sample.json(prompt, { images: image.blob, modelTier: 'default', signal, cache: false });
+            if (sample) return await sample.json(prompt, Object.assign({ modelTier: 'default', signal, cache: false }, image ? { images: image.blob } : {}));
             const gw = await skAskGateway(prompt, image, signal);
             if (gw) return gw;
             const direct = await skAskAnthropicDirect(prompt, image, signal);
@@ -7045,9 +7065,31 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             throw new Error('NO_AI');
         }
 
+        // ---------- Point de départ : une phrase, un croquis, ou la photo d'une baie ----------
+        let skMode = 'text';
+        const SK_EX = ['Captation 3 caméras SDI vers un ATEM Mini Extreme ISO, enregistrement sur SSD, retour multiview, son de la console en XLR',
+            'Conférence : 2 micros HF et 1 ordinateur vers une console, sortie salle et sortie streaming, encodeur vers YouTube',
+            'Podcast vidéo : 4 micros XLR, 3 caméras HDMI, un mélangeur, un enregistreur et 2 casques'];
+        function skSetMode(m) {
+            skMode = m; const T = m === 'text', K = m === 'rack', $k = id => document.getElementById(id);
+            document.querySelectorAll('#sketch-modal [data-skm]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.skm === m)));
+            $k('sk-drop').style.display = T || skImage ? 'none' : 'block'; $k('sk-preview').style.display = !T && skImage ? 'block' : 'none';
+            $k('sk-drop-t').innerHTML = K ? '<b>Choisissez une photo de la baie</b>, de face ou de dos' : '<b>Choisissez une photo</b> de votre croquis ou synoptique';
+            $k('sk-drop-s').textContent = K ? 'De face, bien droite, façades et étiquettes lisibles. Une photo de dos permet de lire les câbles.' : "Dessin à la main, tableau blanc, capture d'écran, schéma imprimé… Sur téléphone, vous pouvez prendre la photo directement.";
+            $k('sk-hint-l').textContent = T ? "Décrivez l'installation : appareils, quantités, liaisons, enregistrement, diffusion" : "Précisions pour l'IA (facultatif)";
+            $k('sk-step-input').classList.toggle('txt', T); $k('sk-eq-l').textContent = T ? 'Équipements proposés' : 'Équipements détectés'; $k('sk-conn-l').textContent = T ? 'Liaisons proposées' : 'Liaisons détectées';
+            const h = $k('sk-hint'); h.rows = T ? 5 : 2; h.placeholder = T ? 'ex : 3 caméras SDI vers un ATEM Mini Extreme, enregistrement sur SSD, retour multiview en HDMI, son de la console en XLR' : K ? "ex : la baie s'appelle « Baie vidéo », le mélangeur est un ATEM 2 M/E, ignorer les tiroirs…" : 'ex : les caméras sont des Sony FX6 en SDI, le mélangeur est un ATEM 2 M/E, ignorer la partie éclairage…';
+            $k('sk-run').textContent = T ? 'Proposer un synoptique' : K ? 'Lire la baie' : "Analyser l'image";
+            const x = $k('sk-ex'); x.style.display = T ? 'flex' : 'none';
+            if (T && !x.children.length) SK_EX.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { h.value = t; h.focus(); }; x.appendChild(b); });
+        }
+
         // ---------- Fenêtre ----------
-        function openSketchModal() {
+        // openSketchModal('text' | 'photo' | 'rack', phrase, lancer) : sans argument, dernier point de départ utilisé
+        function openSketchModal(mode, phrase, go) {
             document.getElementById('sketch-modal').style.display = 'flex';
+            if (typeof phrase === 'string' && phrase) document.getElementById('sk-hint').value = phrase;
+            skSetMode(typeof mode === 'string' ? mode : skMode); if (go) setTimeout(skAnalyze, 60);
             skBackToInput();
             skSetDest(skDest);
             skRefreshAiMode();
@@ -7055,8 +7097,8 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         function closeSketchModal() { skCancel(); document.getElementById('sketch-modal').style.display = 'none'; }
         function skSetDest(d) {
             skDest = d;
-            document.getElementById('sk-dest-new').style.background = d === 'new' ? '#007acc' : '';
-            document.getElementById('sk-dest-cur').style.background = d === 'current' ? '#007acc' : '';
+            document.getElementById('sk-dest-new').setAttribute('aria-pressed', String(d === 'new'));
+            document.getElementById('sk-dest-cur').setAttribute('aria-pressed', String(d === 'current'));
         }
         function skToggleAiBox() {
             const box = document.getElementById('sk-ai-box');
@@ -7090,7 +7132,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             if (!ok && document.getElementById('sk-ai-box').style.display !== 'block') skToggleAiBox();
         }
         function skBackToInput() {
-            document.getElementById('sk-step-input').style.display = 'block';
+            document.getElementById('sk-step-input').style.display = 'block'; skSetMode(skMode);
             document.getElementById('sk-step-review').style.display = 'none';
             skSetBusy(false);
         }
@@ -7116,7 +7158,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                 skImage = await skPrepareImage(file);
                 document.getElementById('sk-preview-img').src = skImage.url;
                 document.getElementById('sk-preview').style.display = 'block';
-                document.getElementById('sk-drop').style.display = 'none';
+                document.getElementById('sk-drop').style.display = 'none'; if (skMode === 'text') skSetMode('photo');
             } catch (e) {
                 showCustomAlert("⚠️ Image illisible par le navigateur" + (/heic|heif/i.test(file.type + file.name) ? " (format HEIC d'iPhone : exportez-la en JPEG ou faites une capture d'écran)." : "."));
             }
@@ -7175,34 +7217,39 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         function skBuildPrompt() {
             const hint = document.getElementById('sk-hint').value.trim();
             const libNames = skLibraryEntries().map(e => e.name).slice(0, 200);
+            const intro = skMode === 'text' ? `L'utilisateur décrit une installation en une ou quelques phrases (plus bas). Construis le SYNOPTIQUE technique correspondant : les équipements cités, plus ceux qui sont indispensables pour que cela fonctionne (convertisseur, mélangeur, enregistreur, moniteur, switch réseau…). N'ajoute rien de superflu et signale dans "notes" chaque équipement ou choix que tu as déduit.`
+                : skMode === 'rack' ? `L'image jointe est la photo d'une BAIE technique (rack 19 pouces), de face ou de dos. Relève chaque appareil monté, de haut en bas, une entrée par appareil. Lis la marque et le modèle sur la façade ; si c'est illisible, donne le type d'appareil et signale-le dans "notes". N'invente AUCUNE liaison : "connections" ne contient que les câbles dont on voit clairement les deux extrémités, sinon la liste est vide.`
+                : `L'image jointe est une photo ou un croquis (souvent dessiné à la main, parfois sur tableau blanc ou papier) d'un SYNOPTIQUE technique : des équipements (boîtes, pictos ou simples noms) reliés par des liaisons (traits, flèches). Reconstruis ce synoptique le plus fidèlement possible.`;
             return `Tu es un technicien broadcast / audiovisuel expert (régie, captation multicam, son, réseau, éclairage).
-L'image jointe est une photo ou un croquis (souvent dessiné à la main, parfois sur tableau blanc ou papier) d'un SYNOPTIQUE technique : des équipements (boîtes, pictos ou simples noms) reliés par des liaisons (traits, flèches). Reconstruis ce synoptique le plus fidèlement possible.
+${intro}
 
 RÈGLES
 1. Un équipement par élément dessiné. Si une quantité est indiquée (« x3 », « Cam 1 à 4 »), crée un équipement par unité (Caméra 1, Caméra 2…).
 2. "name" : le nom tel qu'écrit, orthographe corrigée, en français. Garde la marque/le modèle s'il est lisible (ex. « ATEM Mini Pro »). Si le nom correspond clairement à un équipement de la bibliothèque de l'utilisateur (liste plus bas), reprends EXACTEMENT ce nom.
 3. Ports : noms COURTS au format « TYPE IN n » ou « TYPE OUT n » (ex. « SDI IN 1 », « HDMI OUT 1 », « XLR IN 3 », « RJ45 OUT 1 », « USB OUT 1 », « DMX OUT 1 »). Types usuels : SDI, HDMI, RJ45, XLR, Jack, USB, DMX, Fibre, BNC, DisplayPort, Dante, AES, Alim. Mets au minimum tous les ports utilisés par les liaisons ; si le modèle est connu, ajoute ses autres ports réels (16 maximum par côté).
 4. Liaisons : dans le sens du signal (source → destination). "fromPort" = un port OUT de "from", "toPort" = un port IN de "to", texte STRICTEMENT identique à celui listé dans l'équipement. Un port IN ne reçoit qu'une seule liaison. Si le type de câble n'est pas écrit, déduis le plus probable. Réseau/RJ45 : oriente du switch vers l'équipement. "label" = texte écrit sur le câble s'il y en a, "length" = longueur si écrite (ex. « 25m »).
-5. "x" et "y" : position approximative du CENTRE de l'équipement dans l'image, entre 0 et 1 (0,0 = coin haut gauche). Respecte la disposition du dessin.
-6. "zones" : uniquement si des zones sont dessinées (cadres englobants, pièces : « Régie », « Plateau », « Car »…), avec les ids des équipements qu'elles contiennent.
-7. "ip" et "comment" : seulement si c'est écrit sur le dessin, sinon chaîne vide.
+5. ${skMode === 'text' ? '"x" et "y" : mets 0, la disposition est calculée ensuite.' : skMode === 'rack' ? '"x" : 0.5. "y" : hauteur du CENTRE de l\'appareil dans l\'image, entre 0 (haut) et 1 (bas). "u" : hauteur de l\'appareil en unités de rack (1, 2, 3…). "baie" : nom de la baie s\'il est écrit, sinon « Baie 1 » (« Baie 2 » pour une deuxième baie visible).' : '"x" et "y" : position approximative du CENTRE de l\'équipement dans l\'image, entre 0 et 1 (0,0 = coin haut gauche). Respecte la disposition du dessin.'}
+6. "zones" : ${skMode === 'text' ? 'seulement si la description cite des lieux ou des familles distinctes (« Plateau », « Régie », « Son »…)' : skMode === 'rack' ? 'liste vide' : 'uniquement si des zones sont dessinées (cadres englobants, pièces : « Régie », « Plateau », « Car »…)'}, avec les ids des équipements qu'elles contiennent.
+7. "ip" et "comment" : seulement si c'est ${skMode === 'text' ? 'précisé dans la description' : "écrit sur l'image"}, sinon chaîne vide.
 8. "notes" : liste courte (français) de ce qui est incertain, illisible ou déduit. Liste vide si tout est clair.
-9. Si aucune image n'est jointe ou si l'image n'est pas un schéma technique, réponds uniquement {"error":"explication courte"}.
-${hint ? `\nPRÉCISIONS DE L'UTILISATEUR (prioritaires) :\n${hint}\n` : ''}${libNames.length ? `\nBIBLIOTHÈQUE DE L'UTILISATEUR (noms exacts) :\n${libNames.join(' | ')}\n` : ''}
+9. ${skMode === 'text' ? "Si la description ne parle pas d'une installation technique" : skMode === 'rack' ? "Si aucune image n'est jointe ou si l'image ne montre pas de baie" : "Si aucune image n'est jointe ou si l'image n'est pas un schéma technique"}, réponds uniquement {"error":"explication courte"}.
+${hint ? `\n${skMode === 'text' ? "DESCRIPTION DE L'UTILISATEUR" : "PRÉCISIONS DE L'UTILISATEUR (prioritaires)"} :\n${hint}\n` : ''}${libNames.length ? `\nBIBLIOTHÈQUE DE L'UTILISATEUR (noms exacts) :\n${libNames.join(' | ')}\n` : ''}
 Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de cette forme :
-{"title":"nom court du synoptique","equipments":[{"id":"e1","name":"Caméra 1","x":0.1,"y":0.2,"ip":"","comment":"","inPorts":[],"outPorts":["SDI OUT 1"]}],"connections":[{"from":"e1","fromPort":"SDI OUT 1","to":"e2","toPort":"SDI IN 1","label":"","length":""}],"zones":[{"title":"Plateau","members":["e1"]}],"notes":["..."]}`;
+{"title":"nom court du synoptique","equipments":[{"id":"e1","name":"Caméra 1","x":0.1,"y":0.2,"ip":"","comment":"",${skMode === 'rack' ? '"u":1,"baie":"Baie 1",' : ''}"inPorts":[],"outPorts":["SDI OUT 1"]}],"connections":[{"from":"e1","fromPort":"SDI OUT 1","to":"e2","toPort":"SDI IN 1","label":"","length":""}],"zones":[{"title":"Plateau","members":["e1"]}],"notes":["..."]}`;
         }
 
         async function skAnalyze() {
-            if (!skImage) { showCustomAlert("Ajoutez d'abord une photo de votre croquis."); return; }
+            const T = skMode === 'text', hintEl = document.getElementById('sk-hint');
+            if (T && hintEl.value.trim().length < 8) { showCustomAlert("Décrivez d'abord l'installation : appareils, quantités et liaisons."); hintEl.focus(); return; }
+            if (!T && !skImage) { showCustomAlert(skMode === 'rack' ? "Ajoutez d'abord une photo de la baie." : "Ajoutez d'abord une photo de votre croquis."); return; }
             skAbort = new AbortController();
-            skSetBusy(true, "🪄 Analyse de l'image en cours (souvent 20 à 60 s)");
+            skSetBusy(true, T ? 'Construction du synoptique (souvent 20 à 60 s)' : "Analyse de l'image en cours (souvent 20 à 60 s)");
             try {
-                const raw = await skAskVision(skBuildPrompt(), skImage, skAbort.signal);
+                const raw = await skAskVision(skBuildPrompt(), T ? null : skImage, skAbort.signal);
                 skSetBusy(false); skAbort = null;
-                if (!raw || raw.error) { showCustomAlert("🤔 " + (raw && raw.error ? raw.error : "L'IA n'a rien pu lire sur cette image.")); return; }
-                skResult = skNormalize(raw);
-                if (!skResult.equipments.length) { showCustomAlert("🤔 Aucun équipement n'a été reconnu. Essayez une photo plus nette, bien cadrée et éclairée."); return; }
+                if (!raw || raw.error) { showCustomAlert("🤔 " + (raw && raw.error ? raw.error : T ? "L'IA n'a rien proposé." : "L'IA n'a rien pu lire sur cette image.")); return; }
+                skResult = skNormalize(raw); skResult.mode = skMode; if (T) skLayout(skResult);
+                if (!skResult.equipments.length) { showCustomAlert(T ? "🤔 Aucun équipement proposé. Précisez les appareils et leurs liaisons." : "🤔 Aucun équipement n'a été reconnu. Essayez une photo plus nette, bien cadrée et éclairée."); return; }
                 skRenderReview();
             } catch (err) {
                 skSetBusy(false); skAbort = null;
@@ -7226,6 +7273,7 @@ Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de 
                 id: String(e.id || ('e' + (i + 1))), name: String(e.name || ('Équipement ' + (i + 1))).trim(),
                 x: Math.min(1, Math.max(0, parseFloat(e.x))), y: Math.min(1, Math.max(0, parseFloat(e.y))),
                 ip: String(e.ip || '').trim(), comment: String(e.comment || '').trim(),
+                rackU: skMode === 'rack' ? Math.min(48, Math.max(1, Math.round(+e.u) || 1)) : 0, rackBay: skMode === 'rack' ? String(e.baie || 'Baie 1').trim().slice(0, 40) : '',
                 inPorts: clean(e.inPorts), outPorts: clean(e.outPorts), on: true
             }));
             eqs.forEach((e, i) => { if (isNaN(e.x)) e.x = (i % 4) / 4 + 0.1; if (isNaN(e.y)) e.y = Math.floor(i / 4) / 4 + 0.1; });
@@ -7271,16 +7319,33 @@ Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de 
             return { title: String(raw.title || 'Import croquis').trim(), equipments: eqs, connections: conns, zones, notes };
         }
 
+        // Disposition calculée pour une description : le signal va de gauche à droite, une bande par zone, aucune boîte ne se chevauche.
+        function skLayout(r) {
+            const E = r.equipments, by = {}, dep = {}, H = e => 150 + Math.max(e.inPorts.length, e.outPorts.length, 1) * 30; E.forEach(e => { by[e.id] = e; dep[e.id] = 0; });
+            for (let n = 0; n < E.length; n++) { let ch = false; r.connections.forEach(c => { if (dep[c.to] < dep[c.from] + 1 && dep[c.from] + 1 < E.length && dep[c.from] < 12) { dep[c.to] = dep[c.from] + 1; ch = true; } }); if (!ch) break; }
+            // une source sans entrée se rapproche de ce qu'elle alimente
+            E.forEach(e => { const out = r.connections.filter(c => c.from === e.id), inn = r.connections.some(c => c.to === e.id); if (!inn && out.length) dep[e.id] = Math.max(0, Math.min(...out.map(c => dep[c.to])) - 1); });
+            const zOf = {}; r.zones.forEach((z, i) => z.members.forEach(id => { if (zOf[id] == null) zOf[id] = i; }));
+            const G = r.zones.map((z, i) => E.filter(e => zOf[e.id] === i)).concat([E.filter(e => zOf[e.id] == null)]).filter(g => g.length), bands = [], row = {};
+            G.forEach(g => {
+                const c0 = Math.min(...g.map(e => dep[e.id])), c1 = Math.max(...g.map(e => dep[e.id])), top = bands.filter(b => !(b.c1 < c0 || b.c0 > c1)).reduce((m, b) => Math.max(m, b.bot + 150), 0), cy = {};
+                const rank = e => { const p = r.connections.filter(c => c.to === e.id && row[c.from] != null).map(c => row[c.from]); return p.length ? p.reduce((a, b) => a + b, 0) / p.length : 1e6; };
+                for (let d = c0; d <= c1; d++) g.filter(e => dep[e.id] === d).map(e => [e, rank(e)]).sort((a, b) => a[1] - b[1]).forEach(([e]) => { const y = cy[d] == null ? top : cy[d]; e.px = d * 440; e.py = y; row[e.id] = y; cy[d] = y + H(e) + 40; });
+                bands.push({ c0, c1, bot: Math.max(...Object.values(cy)) });
+            });
+            r.auto = true;
+        }
+
         // ---------- Étape de vérification ----------
         function skRenderReview() {
             const r = skResult;
-            document.getElementById('sk-step-input').style.display = 'none';
+            document.getElementById('sk-step-input').classList.remove('txt'); document.getElementById('sk-step-input').style.display = 'none';
             document.getElementById('sk-step-review').style.display = 'block';
             document.getElementById('sk-title').value = r.title;
             const eqList = document.getElementById('sk-eq-list'); eqList.innerHTML = '';
             r.equipments.forEach(e => {
                 const row = document.createElement('div'); row.className = 'sk-row';
-                row.innerHTML = `<input type="checkbox" checked><input type="text" value="${skEsc(e.name)}"><span class="sk-ports">${e.inPorts.length} IN · ${e.outPorts.length} OUT</span>${e.lib ? `<span class="sk-badge" title="Entrées/sorties reprises de votre ${e.lib.src === 'lib' ? 'bibliothèque' : 'catalogue local'}">📚 ${e.lib.src === 'lib' ? 'Bibliothèque' : 'Catalogue'}</span>` : ''}`;
+                row.innerHTML = `<input type="checkbox" checked><input type="text" value="${skEsc(e.name)}"><span class="sk-ports">${e.rackU ? e.rackU + ' U · ' : ''}${e.inPorts.length} IN · ${e.outPorts.length} OUT</span>${e.lib ? `<span class="sk-badge" title="Entrées/sorties reprises de votre ${e.lib.src === 'lib' ? 'bibliothèque' : 'catalogue local'}">📚 ${e.lib.src === 'lib' ? 'Bibliothèque' : 'Catalogue'}</span>` : ''}`;
                 const [cb, inp] = row.querySelectorAll('input');
                 cb.onchange = () => { e.on = cb.checked; row.classList.toggle('off', !e.on); skRenderConnsAndZones(); };
                 inp.oninput = () => { e.name = inp.value; skRenderConnsAndZones(); };
@@ -7331,9 +7396,9 @@ Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de 
             const uid = Date.now().toString(36);
 
             // Emprise du dessin transposée sur le plan (garde les proportions de la photo).
-            const aspect = skImage ? Math.min(1.4, Math.max(0.45, skImage.h / skImage.w)) : 0.62;
+            const aspect = r.mode !== 'text' && skImage ? Math.min(1.4, Math.max(0.45, skImage.h / skImage.w)) : 0.62;
             const W = Math.round(1500 * Math.max(1, Math.sqrt(eqs.length / 10)));
-            const H = Math.round(W * aspect);
+            const H = r.mode === 'rack' ? Math.max(700, eqs.length * 230) : Math.round(W * aspect);
             let baseX, baseY;
             if (skDest === 'new') {
                 baseX = 14650; baseY = 14850;
@@ -7359,8 +7424,8 @@ Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de 
                 portMap[e.id] = { in: {}, out: {} };
                 inPorts.forEach(p => { if (!(p.text in portMap[e.id].in)) portMap[e.id].in[p.text] = p.id; });
                 outPorts.forEach(p => { if (!(p.text in portMap[e.id].out)) portMap[e.id].out[p.text] = p.id; });
-                const x = baseX + Math.round(e.x * W), y = baseY + Math.round(e.y * H);
-                createNodeFromData({ id: nodeId, x: x + 'px', y: y + 'px', title: e.name.trim(), ip: e.ip, comment: e.comment, img: e.lib ? e.lib.img || null : null, inPorts, outPorts, bg: e.lib && e.lib.bg, hdr: e.lib && e.lib.hdr });
+                const x = r.auto ? baseX + e.px : baseX + Math.round(e.x * W), y = r.auto ? baseY + e.py : baseY + Math.round(e.y * H);
+                createNodeFromData({ id: nodeId, rackBay: e.rackBay || '', rackU: e.rackU ? String(e.rackU) : '', rackOrder: e.rackBay ? eqs.filter(o => o.rackBay === e.rackBay && (o.y < e.y || (o.y === e.y && eqs.indexOf(o) < i))).length : '', x: x + 'px', y: y + 'px', title: e.name.trim(), ip: e.ip, comment: e.comment, img: e.lib ? e.lib.img || null : null, inPorts, outPorts, bg: e.lib && e.lib.bg, hdr: e.lib && e.lib.hdr });
                 const el = document.getElementById(nodeId);
                 if (el) placed.push({ el, key: e.id });
             });
@@ -7369,7 +7434,7 @@ Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de 
             const M = 50;
             const boxes = placed.map(p => {
                 const w = p.el.offsetWidth || 200, h = p.el.offsetHeight || 120;
-                return { p, w, h, x: (parseFloat(p.el.style.left) || 0) - w / 2, y: (parseFloat(p.el.style.top) || 0) - h / 2 };
+                return { p, w, h, x: (parseFloat(p.el.style.left) || 0) - (r.auto ? 0 : w / 2), y: (parseFloat(p.el.style.top) || 0) - (r.auto ? 0 : h / 2) };
             });
             for (let iter = 0; iter < 300; iter++) {
                 let moved = false;
@@ -7420,7 +7485,7 @@ Réponds UNIQUEMENT avec du JSON valide, sans aucun texte autour, exactement de 
             saveState();
             closeSketchModal();
             setTimeout(centerViewOnNodes, 100);
-            showCustomAlert(`✅ Synoptique créé : ${eqs.length} équipement${eqs.length > 1 ? 's' : ''}${withCables ? `, ${nbCables} liaison${nbCables > 1 ? 's' : ''}` : ''}${nbZones ? `, ${nbZones} zone${nbZones > 1 ? 's' : ''}` : ''}.\nVérifiez et ajustez : tout reste modifiable.`);
+            showCustomAlert(`✅ Synoptique créé : ${eqs.length} équipement${eqs.length > 1 ? 's' : ''}${withCables ? `, ${nbCables} liaison${nbCables > 1 ? 's' : ''}` : ''}${nbZones ? `, ${nbZones} zone${nbZones > 1 ? 's' : ''}` : ''}.\nVérifiez et ajustez : tout reste modifiable.${r.mode === 'rack' ? '\nLes appareils sont déjà rangés dans leur baie : bouton « Baies ».' : ''}`);
         }
     </script>
 
@@ -8055,7 +8120,7 @@ openMaterialExport = function () {
 
 // =====================================================================
 //  SYNO XIII ↔ PLANO XIII
-//  • Réception d'un plan PLANO : le synoptique pré-câblé s'ouvre dans l'étape de vérification de la Photo IA.
+//  • Réception d'un plan PLANO : le synoptique pré-câblé s'ouvre dans l'étape de vérification de « Créer avec l’IA ».
 //  • Envoi vers PLANO : les équipements du synoptique arrivent sur le plan, prêts à être placés.
 // =====================================================================
 let xsPlan = null; // plan PLANO en cours de vérification
@@ -8078,6 +8143,7 @@ function xsOpenFromPlan(d) {
     const h = m.querySelector('h3'); if (h) { h.dataset.orig = h.textContent; h.textContent = '📐 Plan PLANO → Synoptique'; }
     const ai = m.querySelector('.sk-ai'); if (ai) ai.style.display = 'none';
     const back = m.querySelector('#sk-step-review button[onclick="skBackToInput()"]'); if (back) back.style.display = 'none';
+    skMode = 'photo';
     skImage = d.raw.aspect ? { w: 1000, h: Math.round(1000 * d.raw.aspect) } : null; skSetDest('new');
     const cab = document.getElementById('sk-opt-cables'); if (cab) cab.checked = true;
     skResult = skNormalize(d.raw);
@@ -8659,199 +8725,7 @@ openMaterialExport = function () {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "syno"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script>// =====================================================================
-//  SUITE XIII — connexion IA multi-services (XAI)
-//  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
-//  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
-// =====================================================================
-const XAI = (() => {
-    const KEY = 'xiii.ai';
-    const P = {
-        anthropic: { n: 'Claude (Anthropic)', kind: 'anthropic', url: 'https://api.anthropic.com/v1/messages', vision: true, models: [['claude-sonnet-5-5', 'Claude Sonnet : recommandé'], ['claude-opus-5-5', 'Claude Opus : le plus précis'], ['claude-haiku-5-5', 'Claude Haiku : rapide et économique']], ph: 'sk-ant-…',
-            tuto: ['Ouvrez <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com → API Keys</a> et créez un compte.', 'Ajoutez un moyen de paiement dans <b>Billing</b> (quelques euros de crédit suffisent pour des centaines de requêtes).', '<b>Create Key</b>, nommez-la « SUITE XIII », copiez la clé <code>sk-ant-…</code> et collez-la ci-dessous.'], note: 'Excellent pour lire des croquis et rédiger en français. Clé API payante à l\'usage : l\'abonnement Claude Pro / Max ne s\'utilise pas ici (règle d\'Anthropic) : avec un abonnement, utilisez plutôt 🔌 le connecteur SUITE XIII dans Claude.ai.' },
-        gemini: { n: 'Gemini (Google)', kind: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models/', vision: true, models: [['gemini-flash-latest', 'Gemini Flash (toujours la dernière version) : recommandé'], ['gemini-pro-latest', 'Gemini Pro (dernière version) : le plus précis'], ['gemini-flash-lite-latest', 'Gemini Flash-Lite : très économique']], ph: 'AIza…',
-            tuto: ['Ouvrez <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com → Get API key</a> avec votre compte Google.', '<b>Create API key</b> (choisissez ou créez un projet Google Cloud), puis copiez la clé <code>AIza…</code>.', 'Collez-la ci-dessous. Une offre gratuite (avec limites de débit) permet de tester ; activez la facturation du projet pour un usage intensif.'], note: 'Offre gratuite généreuse pour démarrer. En gratuit, Google peut utiliser les requêtes pour améliorer ses modèles : évitez d\'y envoyer des informations confidentielles.' },
-        openai: { n: 'ChatGPT (OpenAI)', kind: 'openai', url: 'https://api.openai.com/v1/chat/completions', vision: true, models: [['gpt-4.1', 'GPT-4.1 : recommandé'], ['gpt-4.1-mini', 'GPT-4.1 mini : économique'], ['gpt-4o', 'GPT-4o'], ['gpt-4o-mini', 'GPT-4o mini']], ph: 'sk-…',
-            tuto: ['Ouvrez <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com → API keys</a> (différent de l\'abonnement ChatGPT Plus).', 'Ajoutez du crédit dans <b>Settings → Billing</b>.', '<b>Create new secret key</b>, copiez la clé <code>sk-…</code> et collez-la ci-dessous.'], note: 'L\'abonnement ChatGPT ne donne pas accès à l\'API : le crédit API est séparé.' },
-        mistral: { n: 'Mistral AI (France)', kind: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', vision: true, models: [['mistral-medium-latest', 'Mistral Medium : recommandé (lit les images)'], ['mistral-large-latest', 'Mistral Large'], ['pixtral-large-latest', 'Pixtral Large : spécialiste des images'], ['mistral-small-latest', 'Mistral Small : économique']], ph: 'clé Mistral',
-            tuto: ['Ouvrez <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai → API Keys</a>.', 'Choisissez une offre (une offre d\'essai gratuite existe), puis <b>Create new key</b>.', 'Copiez la clé et collez-la ci-dessous.'], note: 'Service européen, hébergé en Europe.' },
-        openrouter: { n: 'Connexion en un clic (Claude, Gemini, ChatGPT… via OpenRouter)', kind: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', vision: true, models: [['openrouter/auto', 'Automatique : le meilleur modèle pour chaque demande']], ph: 'sk-or-…',
-            tuto: ['Créez un compte sur <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai → Keys</a>.', 'Ajoutez du crédit (<b>Credits</b>), puis <b>Create Key</b>.', 'Collez la clé ci-dessous et choisissez n\'importe quel modèle de leur catalogue (nom exact visible sur openrouter.ai/models).'], note: 'Une seule clé pour des centaines de modèles (Claude, GPT, Gemini, Llama, Mistral…).' },
-        groq: { n: 'Groq (très rapide)', kind: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', vision: true, models: [['meta-llama/llama-4-scout-17b-16e-instruct', 'Llama 4 Scout : lit les images'], ['llama-3.3-70b-versatile', 'Llama 3.3 70B : texte']], ph: 'gsk_…',
-            tuto: ['Ouvrez <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com → API Keys</a>.', '<b>Create API Key</b> (offre gratuite avec limites).', 'Collez la clé ci-dessous.'], note: 'Gratuit pour tester, réponses quasi instantanées ; modèles open source, un peu moins précis sur les croquis.' },
-        deepseek: { n: 'DeepSeek', kind: 'openai', url: 'https://api.deepseek.com/chat/completions', vision: false, models: [['deepseek-chat', 'DeepSeek Chat']], ph: 'sk-…',
-            tuto: ['Ouvrez <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com → API keys</a>.', 'Ajoutez du crédit, créez une clé.', 'Collez-la ci-dessous.'], note: 'Texte uniquement : ne lit pas les images (croquis → synoptique indisponible).' },
-        ollama: { n: 'Ollama (IA locale, hors ligne)', kind: 'openai', url: 'http://localhost:11434/v1/chat/completions', vision: true, nokey: true, editUrl: true, models: [['qwen2.5vl', 'Qwen 2.5 VL : lit les images'], ['llama3.2-vision', 'Llama 3.2 Vision'], ['gemma3', 'Gemma 3'], ['mistral-small3.1', 'Mistral Small 3.1']], ph: '',
-            tuto: ['Installez <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a> sur votre ordinateur, puis téléchargez un modèle : <code>ollama pull qwen2.5vl</code>.', 'Autorisez la page à l\'appeler : définissez la variable d\'environnement <code>OLLAMA_ORIGINS=*</code> puis relancez Ollama (Windows : Paramètres système → Variables d\'environnement ; Mac : <code>launchctl setenv OLLAMA_ORIGINS "*"</code>).', 'Laissez l\'adresse <code>http://localhost:11434/v1/chat/completions</code> et choisissez le modèle téléchargé.'], note: 'Gratuit, privé, fonctionne sans internet ; il faut un ordinateur puissant (idéalement une carte graphique récente). Le navigateur peut demander l\'autorisation d\'accéder au réseau local.' },
-        custom: { n: 'Autre service compatible OpenAI', kind: 'openai', url: '', vision: true, editUrl: true, models: [], ph: 'clé (si nécessaire)',
-            tuto: ['Renseignez l\'adresse « chat/completions » de votre service (ex. LM Studio <code>http://localhost:1234/v1/chat/completions</code>, Azure, xAI, Together, Perplexity…).', 'Collez la clé si le service en demande une, et le nom exact du modèle.', 'Le service doit autoriser les appels depuis un navigateur (CORS).'], note: '' }
-    };
-    const ORDER = ['anthropic', 'gemini', 'openai', 'mistral', 'openrouter', 'groq', 'deepseek', 'ollama', 'custom'];
-    function load() {
-        let c = null; try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
-        if (!c) { c = { p: '', keys: {}, models: {}, urls: {} }; try { const k = (localStorage.getItem('synoptique_anthropic_key') || '').trim(); if (k) { c.p = 'anthropic'; c.keys.anthropic = k; c.models.anthropic = localStorage.getItem('synoptique_ai_model') || 'claude-sonnet-5-5'; } } catch (e) { } }
-        c.keys = c.keys || {}; c.models = c.models || {}; c.urls = c.urls || {}; return c;
-    }
-    const save = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); return true; } catch (e) { return false; } };
-    const cur = () => { const c = load(), id = c.p; if (!id || !P[id]) return null; const d = P[id]; return { id, d, key: (c.keys[id] || '').trim(), model: (c.models[id] || (d.models[0] && d.models[0][0]) || '').trim(), url: (d.editUrl && c.urls[id]) || d.url }; };
-    function configured() { const x = cur(); return !!(x && x.url && x.model && (x.key || x.d.nokey || x.id === 'custom')); }
-    function label() { const x = cur(); return x ? x.d.n.replace(/ \(.*\)$/, '') + ' · ' + x.model : 'non configurée'; }
-    function canSee() { const x = cur(); return !!(x && x.d.vision); }
-
-    // ✍️ réponse en continu (o.onDelta(texte_complet)) : Claude, Gemini et services compatibles OpenAI ; null = on repasse par l'appel normal
-    async function streamCall(x, prompt, o, imgs, max) {
-        if (typeof ReadableStream === 'undefined' || typeof TextDecoder === 'undefined') return null;
-        let res, kind = x.d.kind;
-        if (kind === 'anthropic') {
-            const content = []; imgs.forEach(im => content.push({ type: 'image', source: { type: 'base64', media_type: im.mediaType, data: im.base64 } })); content.push({ type: 'text', text: prompt });
-            res = await fetch(x.url, { method: 'POST', signal: o.signal, headers: { 'content-type': 'application/json', 'x-api-key': x.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: x.model, max_tokens: max, stream: true, messages: [{ role: 'user', content }] }) });
-        } else if (kind === 'gemini') {
-            const parts = []; imgs.forEach(im => parts.push({ inline_data: { mime_type: im.mediaType, data: im.base64 } })); parts.push({ text: prompt });
-            res = await fetch(x.url + encodeURIComponent(x.model) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(x.key), { method: 'POST', signal: o.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: Math.max(max, 8192) } }) });
-        } else {
-            const content = imgs.length ? [{ type: 'text', text: prompt }].concat(imgs.map(im => ({ type: 'image_url', image_url: { url: 'data:' + im.mediaType + ';base64,' + im.base64 } }))) : prompt;
-            const body = { model: x.model, stream: true, messages: [{ role: 'user', content }] }; if (x.id === 'openai') body.max_completion_tokens = max; else body.max_tokens = max;
-            const h = { 'content-type': 'application/json' }; if (x.key) h.authorization = 'Bearer ' + x.key; if (x.id === 'openrouter') { h['HTTP-Referer'] = location.origin; h['X-Title'] = 'SUITE XIII'; }
-            res = await fetch(x.url, { method: 'POST', signal: o.signal, headers: h, body: JSON.stringify(body) });
-        }
-        if (!res.ok || !res.body || !/event-stream|ndjson|text\/plain/i.test(res.headers.get('content-type') || 'text/event-stream')) return null;
-        const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', text = '';
-        const take = line => { line = line.trim(); if (!line.startsWith('data:')) return; const d = line.slice(5).trim(); if (!d || d === '[DONE]') return; let j; try { j = JSON.parse(d); } catch (e) { return; }
-            let t = '';
-            if (kind === 'anthropic') { if (j.type === 'content_block_delta' && j.delta && j.delta.text) t = j.delta.text; if (j.type === 'error') throw new Error(x.d.n + ' : ' + (j.error && j.error.message || 'erreur')); }
-            else if (kind === 'gemini') { const c = j.candidates && j.candidates[0]; t = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : ''; }
-            else { const c = j.choices && j.choices[0]; t = c && c.delta && typeof c.delta.content === 'string' ? c.delta.content : ''; }
-            if (t) { text += t; try { o.onDelta(text); } catch (e) { } } };
-        for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\n')) >= 0) { take(buf.slice(0, k)); buf = buf.slice(k + 1); } }
-        if (buf) take(buf);
-        if (!text) throw new Error('Réponse vide de ' + x.d.n + '.');
-        return text;
-    }
-    async function call(x, prompt, o) {
-        o = o || {}; const imgs = (o.images && o.images.length ? o.images : (o.image ? [o.image] : [])).slice(0, 8), img = imgs[0], max = o.maxTokens || 8000; let res, data;
-        if (o.onDelta && !o._retry) { let t = null; try { t = await streamCall(x, prompt, o, imgs, max); } catch (e) { if (e && e.name === 'AbortError') throw e; if (/^Réponse vide|: /.test(e && e.message || '')) throw e; t = null; } if (t != null) return t; }
-        try {
-            if (x.d.kind === 'anthropic') {
-                const content = []; imgs.forEach(im => content.push({ type: 'image', source: { type: 'base64', media_type: im.mediaType, data: im.base64 } })); content.push({ type: 'text', text: prompt });
-                res = await fetch(x.url, { method: 'POST', signal: o.signal, headers: { 'content-type': 'application/json', 'x-api-key': x.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: x.model, max_tokens: max, messages: [{ role: 'user', content }] }) });
-            } else if (x.d.kind === 'gemini') {
-                const parts = []; imgs.forEach(im => parts.push({ inline_data: { mime_type: im.mediaType, data: im.base64 } })); parts.push({ text: prompt });
-                res = await fetch(x.url + encodeURIComponent(x.model) + ':generateContent?key=' + encodeURIComponent(x.key), { method: 'POST', signal: o.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: Math.max(max, 8192) } }) });
-            } else {
-                const content = img ? [{ type: 'text', text: prompt }].concat(imgs.map(im => ({ type: 'image_url', image_url: { url: 'data:' + im.mediaType + ';base64,' + im.base64 } }))) : prompt;
-                const body = { model: x.model, messages: [{ role: 'user', content }] }; if (x.id === 'openai') body.max_completion_tokens = max; else body.max_tokens = max;
-                const h = { 'content-type': 'application/json' }; if (x.key) h.authorization = 'Bearer ' + x.key; if (x.id === 'openrouter') { h['HTTP-Referer'] = location.origin; h['X-Title'] = 'SUITE XIII'; }
-                res = await fetch(x.url, { method: 'POST', signal: o.signal, headers: h, body: JSON.stringify(body) });
-            }
-        } catch (e) {
-            if (e && e.name === 'AbortError') throw e;
-            throw new Error(x.id === 'ollama' ? 'Ollama injoignable : vérifiez qu\'il tourne et que OLLAMA_ORIGINS=* est défini (voir le tutoriel).' : 'Service IA injoignable (réseau, adresse erronée, ou le service refuse les appels depuis un navigateur).');
-        }
-        try { data = await res.json(); } catch (e) { data = null; }
-        if (!res.ok) {
-            const msg = (data && (data.error && (data.error.message || data.error) || data.message)) || ('erreur ' + res.status);
-            if (res.status === 401 || res.status === 403 || /api key|invalid.*key|unauthori/i.test(msg)) throw new Error('Clé API refusée par ' + x.d.n + ' (vérifiez-la dans ⚙️ Connexion IA).');
-            if (res.status === 429) throw new Error('Limite atteinte chez ' + x.d.n + ' (quota ou débit) : patientez ou vérifiez votre crédit.');
-            if (res.status === 402 || /credit|billing|quota|insufficient/i.test(msg)) throw new Error('Crédit insuffisant sur votre compte ' + x.d.n + '.');
-            if ((res.status === 404 || /model.*(not found|not supported|does not exist|deprecat|retired)|no longer/i.test(msg)) && !o._retry) { const nm = await bestModel(x).catch(() => ''); if (nm && nm !== x.model) { const c = load(); c.models[x.id] = nm; save(c); return call(Object.assign({}, x, { model: nm }), prompt, Object.assign({}, o, { _retry: 1 })); } } // modèle retiré : on bascule seul sur le plus récent
-            if (res.status === 404 || /model/i.test(msg)) throw new Error('Modèle « ' + x.model + ' » introuvable chez ' + x.d.n + ' : choisissez-en un autre.');
-            throw new Error(x.d.n + ' : ' + (typeof msg === 'string' ? msg : JSON.stringify(msg)));
-        }
-        let text = '';
-        if (x.d.kind === 'anthropic') text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-        else if (x.d.kind === 'gemini') { const c = data.candidates && data.candidates[0]; text = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : ''; if (!text && c && c.finishReason) throw new Error('Gemini n\'a pas répondu (' + c.finishReason + ').'); }
-        else { const m = data.choices && data.choices[0] && data.choices[0].message; text = m ? (typeof m.content === 'string' ? m.content : (m.content || []).map(p => p.text || '').join('')) : ''; }
-        if (!text) throw new Error('Réponse vide de ' + x.d.n + '.');
-        return text;
-    }
-    // 🔎 modèles réellement disponibles chez le service (les noms changent souvent : on ne dépend plus d'une liste figée)
-    async function listModels(x) {
-        if (x.d.kind === 'gemini') { const j = await (await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(x.key))).json(); return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, '')); }
-        if (x.d.kind === 'anthropic') { const j = await (await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': x.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } })).json(); return (j.data || []).map(m => m.id); }
-        if (x.id === 'openrouter') { const j = await (await fetch('https://openrouter.ai/api/v1/models')).json(); return (j.data || []).sort((a, b) => (b.created || 0) - (a.created || 0)).map(m => m.id); }
-        const base = x.url.replace(/\/chat\/completions.*$/, ''); const h = x.key ? { authorization: 'Bearer ' + x.key } : {}; const j = await (await fetch(base + '/models', { headers: h })).json(); return (j.data || []).map(m => m.id);
-    }
-    async function bestModel(x, fam) {
-        const L = await listModels(x); if (!L.length) return '';
-        const pick = (re, no) => L.find(m => re.test(m) && !(no || /image|audio|tts|embed|vision-preview|live|search|realtime|transcribe|moderation|instruct|codex|dall|whisper|robotics|lyria|veo|imagen/i).test(m));
-        if (x.d.kind === 'gemini') return pick(/flash-latest$/) || pick(/^gemini-[\d.]+-flash(-\d+)?$/) || pick(/flash/) || L[0];
-        if (x.d.kind === 'anthropic') return pick(/sonnet/) || L[0];
-        if (x.id === 'openrouter') { const F = { claude: /^anthropic\/claude-.*sonnet/, gemini: /^google\/gemini-[\d.]+-flash(?!-lite)/, chatgpt: /^openai\/gpt-[\d.]+(-mini)?$/, free: /:free$/ }; return F[fam] ? (pick(F[fam]) || 'openrouter/auto') : 'openrouter/auto'; }
-        if (x.id === 'openai') return pick(/^gpt-[\d.]+-mini$/) || pick(/^gpt-[\d.]+$/) || L[0];
-        return L[0];
-    }
-    // 🔐 connexion en un clic (OpenRouter, OAuth PKCE) : l'utilisateur se connecte avec son compte, aucune clé à copier
-    const b64u = a => btoa(String.fromCharCode.apply(null, new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    async function login(fam) {
-        const v = b64u(crypto.getRandomValues(new Uint8Array(48))), ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))), state = b64u(crypto.getRandomValues(new Uint8Array(12)));
-        try { localStorage.setItem('xiii.ai.pkce', JSON.stringify({ v, state, fam: fam || 'auto', at: Date.now() })); } catch (e) { }
-        const cb = location.origin + location.pathname;
-        location.href = 'https://openrouter.ai/auth?callback_url=' + encodeURIComponent(cb) + '&code_challenge=' + ch + '&code_challenge_method=S256&state=' + state + '&key_label=' + encodeURIComponent('SUITE XIII');
-    }
-    async function finishLogin() {
-        const q = new URLSearchParams(location.search), code = q.get('code'); if (!code) return;
-        let pk = null; try { pk = JSON.parse(localStorage.getItem('xiii.ai.pkce') || 'null'); } catch (e) { } if (!pk || Date.now() - pk.at > 20 * 60000) return;
-        if (q.get('state') && q.get('state') !== pk.state) return;
-        localStorage.removeItem('xiii.ai.pkce'); history.replaceState(null, '', location.pathname + location.hash);
-        try {
-            const r = await fetch('https://openrouter.ai/api/v1/auth/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, code_verifier: pk.v, code_challenge_method: 'S256' }) }), j = await r.json();
-            if (!j.key) throw new Error(j.error && j.error.message || 'refus');
-            const c = load(); c.p = 'openrouter'; c.keys.openrouter = j.key; c.models.openrouter = 'openrouter/auto'; save(c);
-            try { const m = await bestModel(cur(), pk.fam); if (m) { const c2 = load(); c2.models.openrouter = m; save(c2); } } catch (e) { }
-            note('✅ IA connectée (' + label() + ') : prête dans toute la SUITE XIII.');
-        } catch (e) { note('❌ Connexion IA interrompue : ' + e.message); }
-    }
-    function note(t) { const n = document.createElement('div'); n.textContent = t; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;background:#1d1a17;color:#f3ede6;border:1px solid #f0b429;border-radius:10px;padding:12px 16px;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)'; (document.body || document.documentElement).appendChild(n); setTimeout(() => n.remove(), 6000); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', finishLogin); else finishLogin();
-    async function ask(prompt, o) {
-        const x = cur(); if (!configured()) { const e = new Error('NO_AI'); throw e; }
-        if (o && (o.image || (o.images && o.images.length)) && !x.d.vision) throw new Error(x.d.n + ' ne lit pas les images : choisissez un autre service dans ⚙️ Connexion IA.');
-        return call(x, prompt, o);
-    }
-    function json(text) { let t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim(); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a >= 0 && b > a) t = t.slice(a, b + 1); return JSON.parse(t); }
-
-    // ---------- fenêtre de réglage + tutoriel ----------
-    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    function openSettings(onDone) {
-        const old = document.getElementById('xai-ov'); if (old) old.remove();
-        if (!document.getElementById('xai-css')) { const st = document.createElement('style'); st.id = 'xai-css'; st.textContent = '.xai-hero{border:1px solid rgba(240,180,41,.55);background:linear-gradient(135deg,rgba(240,180,41,.16),rgba(240,180,41,.04));border-radius:14px;padding:14px;margin:6px 0 12px}.xai-hero b{font-size:15px}.xai-hero p{margin:6px 0 10px;font-size:13px;opacity:.9}.xai-hero small{display:block;margin-top:8px;opacity:.65;font-size:11.5px}.xai-fam{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xai-fam button{padding:10px 6px;border-radius:10px;border:1px solid rgba(240,180,41,.5);background:rgba(0,0,0,.25);color:inherit;font-weight:700;cursor:pointer}.xai-fam button:hover{background:#f0b429;color:#1b1406}@media(max-width:520px){.xai-fam{grid-template-columns:1fr 1fr}}#xai-adv{margin:4px 0 8px}#xai-adv>summary{cursor:pointer;opacity:.85;margin:6px 0}#xai-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font:13px "Segoe UI",Tahoma,sans-serif;color:#eee}#xai-box{background:#26262b;border:1px solid #444;border-radius:12px;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#xai-box h3{margin:0 0 4px;display:flex;justify-content:space-between;font-size:17px}#xai-box h3 span{cursor:pointer;color:#999}#xai-box .sub{color:#aaa;margin:0 0 12px;line-height:1.5}#xai-box label{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:11px;color:#999}#xai-box input,#xai-box select{font:13px "Segoe UI",sans-serif;background:#3a3a40;color:#fff;border:1px solid #555;border-radius:6px;padding:8px 10px;text-transform:none;letter-spacing:0}#xai-box .row{display:flex;gap:8px;align-items:flex-end}#xai-box .row>*{flex:1}#xai-box .tuto{background:#1e1e22;border:1px solid #3a3a40;border-left:4px solid rgb(240,179,120);border-radius:8px;padding:10px 14px;margin:10px 0}#xai-box .tuto ol{margin:6px 0;padding-left:20px;line-height:1.6}#xai-box .tuto a{color:rgb(240,179,120)}#xai-box code{background:#333;padding:1px 5px;border-radius:4px;font-size:12px}#xai-box .note{color:#bbb;font-size:12px;margin:6px 0 0}#xai-box .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}#xai-box button{font:600 13px "Segoe UI",sans-serif;color:#fff;background:#3a3a40;border:1px solid #555;border-radius:8px;padding:8px 14px;cursor:pointer}#xai-box button.ok{background:rgba(240,179,120,.35);border-color:rgb(240,179,120)}#xai-box button:hover{border-color:rgb(240,179,120)}#xai-st{margin-top:8px;min-height:18px;font-size:12.5px}#xai-st.ok{color:#81c784}#xai-st.ko{color:#ef9a9a}#xai-box details{margin-top:10px;color:#bbb}#xai-box details li{margin:3px 0;line-height:1.5}'; document.head.appendChild(st); }
-        const c = load(); let p = c.p || 'gemini';
-        const ov = document.createElement('div'); ov.id = 'xai-ov'; document.body.appendChild(ov);
-        const render = () => {
-            const d = P[p];
-            ov.innerHTML = '<div id="xai-box" role="dialog"><h3>🤖 Connexion IA<span data-x title="Fermer">✕</span></h3><p class="sub">Les fonctions IA de la SUITE XIII (croquis → synoptique, recherche de connecteurs, brouillons de textes…) peuvent utiliser <b>le service IA de votre choix</b>. Sur claude.ai elles marchent sans réglage ; ailleurs (Netlify, fichier local), branchez ici votre propre clé. Réglage commun à tous les outils de la suite.</p>' +
-                (() => { const on = c.p === 'openrouter' && c.keys.openrouter; return '<div class="xai-hero"><b>' + (on ? '✅ IA connectée' : '🔐 Connectez votre IA en un clic') + '</b><p>' + (on ? 'Modèle actuel : <code>' + esc(c.models.openrouter || 'openrouter/auto') + '</code>. Changez de famille à tout moment :' : 'Choisissez votre IA, connectez-vous avec un compte (Google, e-mail…) : aucune clé à copier. Un seul compte donne accès à Claude, Gemini et ChatGPT (quelques euros de crédit). 🆓 Gratuit : modèles gratuits, sans carte bancaire, avec un nombre de demandes limité par jour.') + '</p><div class="xai-fam">' + [['claude', 'Claude', '🟠'], ['gemini', 'Gemini', '🔷'], ['chatgpt', 'ChatGPT', '🟢'], ['free', 'Gratuit', '🆓']].map(f => '<button data-fam="' + f[0] + '">' + f[2] + ' ' + f[1] + '</button>').join('') + '</div><small>Connexion sécurisée via OpenRouter : votre compte, votre crédit ; la clé reste dans ce navigateur.</small></div>'; })() +
-                '<details id="xai-adv"' + (c.p && c.p !== 'openrouter' ? ' open' : '') + '><summary>⚙️ Avancé : utiliser ma propre clé API (Anthropic, Google AI Studio, OpenAI, Mistral, IA locale…)</summary>' +
-                '<label>Service<select id="xai-p">' + ORDER.map(k => '<option value="' + k + '"' + (k === p ? ' selected' : '') + '>' + esc(P[k].n) + '</option>').join('') + '</select></label>' +
-                '<div class="tuto"><b>Comment obtenir l\'accès · ' + esc(d.n) + '</b><ol>' + d.tuto.map(t => '<li>' + t + '</li>').join('') + '</ol>' + (d.note ? '<p class="note">💡 ' + d.note + '</p>' : '') + (d.vision ? '' : '<p class="note">⚠️ Ce service ne lit pas les images.</p>') + '</div>' +
-                (d.editUrl ? '<label>Adresse de l\'API<input id="xai-u" value="' + esc(c.urls[p] || d.url) + '" placeholder="https://…/v1/chat/completions"></label>' : '') +
-                '<div class="row">' + (d.nokey ? '' : '<label>Clé API<input id="xai-k" type="password" autocomplete="off" placeholder="' + esc(d.ph) + '" value="' + esc(c.keys[p] || '') + '"></label>') +
-                '<label>Modèle<input id="xai-m" list="xai-ml" value="' + esc(c.models[p] || (d.models[0] && d.models[0][0]) || '') + '" placeholder="nom exact du modèle"><datalist id="xai-ml">' + d.models.map(m => '<option value="' + esc(m[0]) + '">' + esc(m[1]) + '</option>').join('') + '</datalist></label></div>' +
-                '<p class="note">Modèles suggérés : ' + (d.models.map(m => '<code>' + esc(m[0]) + '</code> ' + esc(m[1].split(/ (?:—|·|:) /)[1] || '')).join(' · ') || '—') + '. Vous pouvez taper le nom de tout modèle plus récent proposé par le service.</p>' +
-                '<p><button data-detect>🔄 Détecter les modèles disponibles</button></p></details>' +
-                '<div id="xai-st"></div>' +
-                '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
-                '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
-            ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) : sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
-            ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
-            ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
-            ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
-            ov.querySelector('[data-clear]').onclick = () => { delete c.keys[p]; const k = ov.querySelector('#xai-k'); if (k) k.value = ''; save(c); st('Clé effacée.', 'ok'); };
-            ov.querySelector('[data-off]').onclick = () => { c.p = ''; save(c); st('IA personnelle désactivée.', 'ok'); };
-            ov.querySelector('[data-test]').onclick = async () => {
-                grab(); const saved = load(); c.p = p; save(c); st('Test en cours…', '');
-                try { const t = await ask('Réponds uniquement par le mot : OK'); st('✅ Connexion réussie avec ' + label() + ' · réponse : « ' + esc(t.trim().slice(0, 40)) + ' »', 'ok'); }
-                catch (e) { save(saved); st('❌ ' + esc(e.message === 'NO_AI' ? 'Renseignez la clé et le modèle.' : e.message), 'ko'); }
-            };
-        };
-        const grab = () => { const k = ov.querySelector('#xai-k'), m = ov.querySelector('#xai-m'), u = ov.querySelector('#xai-u'); if (k) { if (k.value.trim()) c.keys[p] = k.value.trim(); } if (m) c.models[p] = m.value.trim(); if (u) c.urls[p] = u.value.trim(); };
-        const st = (t, k) => { const e = ov.querySelector('#xai-st'); if (e) { e.innerHTML = t; e.className = k || ''; } };
-        function close() { ov.remove(); if (typeof onDone === 'function') onDone(configured()); }
-        render();
-    }
-    return { PROVIDERS: P, configured, label, canSee, ask, json, openSettings, config: load, login, listModels, bestModel };
-})();
+<script src="lib/core-01.js?v=275a9ba088"></script><script></script><script src="lib/p-xai.js?v=c49751bf76"></script><script>
 
 // SYNO XIII — branchement de la connexion IA multi-services (XAI)
 (function () {
@@ -8859,11 +8733,11 @@ const XAI = (() => {
     if (typeof skAskAnthropicDirect === 'function') skAskAnthropicDirect = async function (prompt, image, signal) { if (!XAI.configured()) return null; return XAI.json(await XAI.ask(prompt, { image, signal, maxTokens: 16000 })); };
     if (typeof skGetApiKey === 'function') skGetApiKey = () => XAI.configured() ? 'xai' : '';
     const box = document.getElementById('sk-ai-box');
-    const fill = () => { if (box) box.innerHTML = '<p>Sur claude.ai, l\'analyse fonctionne directement. Ailleurs (Netlify, fichier local), branchez <b>le service IA de votre choix</b> : Claude, Gemini, ChatGPT, Mistral, OpenRouter, Groq ou une IA locale (Ollama). Il doit lire les images pour analyser un croquis.</p><p>Service actuel : <b>' + (XAI.configured() ? XAI.label().replace(/[<>&]/g, '') : 'aucun') + '</b></p><button class="btn-dark" style="width:100%;font-size:12px;" onclick="XAI.openSettings(function(){ skRefreshAiMode(); })">🤖 Choisir / configurer le service IA</button><p style="margin-top:8px;">Ce réglage sert aussi au 🌐 Catalogue et est commun à tous les outils de la suite. Une passerelle IA personnalisée (Catalogue) reste prioritaire.</p>'; };
+    const fill = () => { if (box) box.innerHTML = '<p>Sur claude.ai, l\'analyse fonctionne directement. Ailleurs (Netlify, fichier local), branchez <b>le service IA de votre choix</b> : Claude, Gemini, ChatGPT, Mistral, OpenRouter, Groq ou une IA locale (Ollama). Il doit lire les images pour analyser un croquis ou une photo de baie.</p><p>Service actuel : <b>' + (XAI.configured() ? XAI.label().replace(/[<>&]/g, '') : 'aucun') + '</b></p><button class="btn-dark" style="width:100%;font-size:12px;" onclick="XAI.openSettings(function(){ skRefreshAiMode(); })">🤖 Choisir / configurer le service IA</button><p style="margin-top:8px;">Ce réglage sert aussi au 🌐 Catalogue et est commun à tous les outils de la suite. Une passerelle IA personnalisée (Catalogue) reste prioritaire.</p>'; };
     fill();
     if (typeof skToggleAiBox === 'function') skToggleAiBox = function () { if (!box) return; fill(); box.style.display = box.style.display === 'block' ? 'none' : 'block'; };
     if (typeof skRefreshAiMode === 'function') { const _r = skRefreshAiMode; skRefreshAiMode = async function () { await _r.apply(this, arguments); fill(); const el = document.getElementById('sk-mode'); if (el && /Clé API/.test(el.textContent)) el.textContent = XAI.label(); }; }
-    if (typeof sampleUnavailableMessage === 'function') { const _m = sampleUnavailableMessage; sampleUnavailableMessage = function () { return String(_m.apply(this, arguments)).replace(/renseignez votre clé API Anthropic[^,.]*/i, 'choisissez un service IA (Claude, Gemini, ChatGPT, Mistral…) dans 📷 Photo → Synoptique > ⚙️ Connexion IA'); }; }
+    if (typeof sampleUnavailableMessage === 'function') { const _m = sampleUnavailableMessage; sampleUnavailableMessage = function () { return String(_m.apply(this, arguments)).replace(/renseignez votre clé API Anthropic[^,.]*/i, 'choisissez un service IA (Claude, Gemini, ChatGPT, Mistral…) dans « Créer avec l’IA » › ⚙️ Connexion IA'); }; }
 })();
 
 </script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
@@ -9003,7 +8877,7 @@ const XAI = (() => {
     // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
     { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) fitSettle(); } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V202',
+        app: 'syno', title: 'SYNO', version: 'V203',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -9095,7 +8969,7 @@ const XAI = (() => {
     };
 })();
 
-</script><script src="lib/core-02.js?v=9015d0d685"></script><script src="lib/core-03.js?v=553eb4ff5d"></script><script src="lib/p-xprs.js?v=2f34f2a42d"></script><script src="lib/core-04.js?v=caee4c9400"></script><script src="lib/p-xfit.js?v=4daff16ed7"></script><script src="lib/core-05.js?v=a10bee04de"></script><script src="lib/p-xdash.js?v=f19185f89f"></script><script src="lib/core-06.js?v=df8fc84a5c"></script><script src="lib/p-xpub.js?v=a9f3541c46"></script><script src="lib/p-xcalev.js?v=c9060b10f3"></script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/p-deviso-envoi2.js?v=00b569bc2a"></script><script src="lib/p-matos-reprise.js?v=50f294a12f"></script><script src="lib/core-08.js?v=5c295cdf67"></script><script src="lib/p-xvit.js?v=e87d451a25"></script><script src="lib/p-synodb-base.js?v=11715de424"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=9015d0d685"></script><script src="lib/core-03.js?v=553eb4ff5d"></script><script src="lib/p-xprs.js?v=2f34f2a42d"></script><script src="lib/core-04.js?v=caee4c9400"></script><script src="lib/p-xfit.js?v=4daff16ed7"></script><script src="lib/core-05.js?v=a10bee04de"></script><script src="lib/p-xdash.js?v=f19185f89f"></script><script src="lib/core-06.js?v=df8fc84a5c"></script><script src="lib/p-xpub.js?v=a9f3541c46"></script><script src="lib/p-xcalev.js?v=c9060b10f3"></script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/p-deviso-envoi2.js?v=00b569bc2a"></script><script src="lib/p-matos-reprise.js?v=50f294a12f"></script><script src="lib/core-08.js?v=c6982ec4ea"></script><script src="lib/p-xvit.js?v=e87d451a25"></script><script src="lib/p-synodb-base.js?v=11715de424"></script><script>// =====================================================================
 //  SYNO XIII — 🩺 Vérification de compatibilité des liaisons
 //  Pour chaque câble : famille de signal des deux ports (SDI 3G/6G/12G, HDMI, DisplayPort, USB-C, réseau IP
 //  NDI / SMPTE 2110 / SRT, fibre, audio analogique / AES / Dante, DMX, alimentation…), débit SDI, longueur
@@ -9197,17 +9071,18 @@ XCOMPAT.init();
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "syno";</script>
-<script src="lib/commun-1.js?v=1ca8b852e5"></script>
+<script src="lib/commun-1.js?v=95b490fe68"></script>
+<script src="lib/suite-decrire.js?v=cbf0a13ad4"></script>
 <script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=bf0673e9c6"></script>
+<script src="lib/commun-3.js?v=05419e738c"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
-<script src="lib/commun-6.js?v=009d74c600"></script>
+<script src="lib/commun-6.js?v=040edfd694"></script>
 <script src="lib/commun-7.js?v=87274a852d"></script>
 <script src="lib/commun-8.js?v=cec1e525c0"></script>
 <script src="lib/commun-9.js?v=432c53869e"></script>
 <script src="lib/commun-10.js?v=3f1acbc60c"></script>
 <script src="lib/commun-11.js?v=6b71fbc6f4"></script>
-<script src="lib/commun-12.js?v=bdaaf4c962"></script>
+<script src="lib/commun-12.js?v=cc9352965c"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body></html>

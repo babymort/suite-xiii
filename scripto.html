@@ -1456,7 +1456,7 @@ function receiveDecoup(d) {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "scripto"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=217aa9a869"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=c49751bf76"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  SCRIPTO XIII — ⚙️ Paramètres : nouveau script, nouveau plan, photos, rapports
 // =====================================================================
 (function () {
@@ -1470,7 +1470,7 @@ function receiveDecoup(d) {
     const _bs = scBlankShot;
     scBlankShot = function (P0, day, from) { const s = _bs(P0, day, from); const st = XSET.val('sonDef'); if (!from && !P0.shots.length && st) s.sonTags = String(st).split(/[;,]/).map(x => x.trim()).filter(Boolean); return s; };
     XSET.init({
-        app: 'scripto', title: 'SCRIPTO', version: 'v1.75',
+        app: 'scripto', title: 'SCRIPTO', version: 'v1.76',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         help: [{ icon: '📖', label: 'Guide d\'utilisation', sub: 'Journées, plans, prises, raccords, tablette, rapports', run: openGuide }],
@@ -1522,7 +1522,7 @@ function receiveDecoup(d) {
 }; if (document.readyState === 'complete') run(); else addEventListener('load', run); })();
 
 
-</script><script src="lib/core-08.js?v=5c295cdf67"></script><script>// =====================================================================
+</script><script src="lib/core-08.js?v=c6982ec4ea"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -1731,18 +1731,18 @@ XSC2PO.init();
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "scripto";</script>
-<script src="lib/commun-1.js?v=1ca8b852e5"></script>
+<script src="lib/commun-1.js?v=95b490fe68"></script>
 <script src="lib/commun-2.js?v=aca491dc0f"></script>
-<script src="lib/commun-3.js?v=bf0673e9c6"></script>
+<script src="lib/commun-3.js?v=05419e738c"></script>
 <script src="lib/commun-4.js?v=23b35a45ab"></script>
 <script src="lib/commun-5.js?v=6e6d6b4788"></script>
-<script src="lib/commun-6.js?v=009d74c600"></script>
+<script src="lib/commun-6.js?v=040edfd694"></script>
 <script src="lib/commun-7.js?v=87274a852d"></script>
 <script src="lib/commun-8.js?v=cec1e525c0"></script>
 <script src="lib/commun-9.js?v=432c53869e"></script>
 <script src="lib/commun-10.js?v=3f1acbc60c"></script>
 <script src="lib/commun-11.js?v=6b71fbc6f4"></script>
-<script src="lib/commun-12.js?v=bdaaf4c962"></script>
+<script src="lib/commun-12.js?v=cc9352965c"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>
