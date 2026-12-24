@@ -232,7 +232,7 @@ body.light-theme .cx-onair { background: #f3dede; color: #a05050; }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=fed0172292"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=402f37c005"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top" id="cx-top">
@@ -894,7 +894,7 @@ function buildLive() {
     const st = $('#cx-start');
     if (!r.started && !r.ended) {
         if (r.armedAt) st.innerHTML = `<div class="st armed"><label>⏱ Top antenne programmé à <b>${fmtClock(new Date(r.armedAt).getHours() * 3600 + new Date(r.armedAt).getMinutes() * 60 + new Date(r.armedAt).getSeconds())}</b> — dans <b id="st-in">…</b></label><button class="m-btn" id="st-off">Annuler la programmation</button></div>`;
-        else st.innerHTML = `<div class="st"><label for="st-time">Top programmé àOu programmer le top à l'heure&nbsp;:nbsp;:</label><input type="text" inputmode="numeric" autocomplete="off" id="st-time" placeholder="hh:mm:ss" value="${fmtClock(parseClock(tab().start) ?? 0)}"><button class="m-btn primary" id="st-on">⏱ Programmer</button></div>`;
+        else st.innerHTML = `<div class="st"><label for="st-time">Programmer le top à</label><input type="text" inputmode="numeric" autocomplete="off" id="st-time" placeholder="hh:mm:ss" value="${fmtClock(parseClock(tab().start) ?? 0)}"><button class="m-btn primary" id="st-on">⏱ Programmer</button></div>`;
         const so = $('#st-off'); if (so) so.onclick = disarm;
         const sn = $('#st-on'); if (sn) sn.onclick = () => { const v = parseClock($('#st-time').value); if (v == null) return XM.toast('Heure invalide'); arm(v); };
     } else st.innerHTML = '';
