@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.22';
+const VERSION = '9.23';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -14040,7 +14040,6 @@ onHook('floor', () => {
   if (!unlocked('meteo1') || run.mode === 'tuto' || run.floor < 2) return;
   const rr = subRng(run.seed, 'meteo', run.floor); if (!rr.chance(0.3)) return;
   run.meteo = rr.chance(0.5) ? 'pluie' : 'brouillard';
-  run.gouttes = Array.from({ length: 70 }, () => [rr.range(0, W + 40), rr.range(0, H), rr.range(0.7, 1.3)]);
   G.banner = run.meteo === 'pluie' ? { title: 'Pluie', col: '#5698cc', sub: 'Les ennemis glissent (plus lents), le feu ne prend plus', t: 2.6 } : { title: 'Brouillard', col: '#b6cbcf', sub: 'On voit mal… mais la chance sourit (+1)', t: 2.6 };
   if (run.player) recalcStats(run.player);
 });
@@ -14070,13 +14069,7 @@ onHook('play', dt => {
   const sit = { bas: p.hp + (p.soul || 0) <= 2, plein: p.hp >= p.hpMax, pieces: p.coins, tot: G.t - (run.dtEntree || 0) < 20, foule: foes ? foes : null, combo: run.combo && run.combo.n >= 10 };
   const k = JSON.stringify(sit); if (k !== run.dtK) { run.dtK = k; run.dtSit = sit; recalcStats(p); }
 });
-onHook('renderAfter', x0 => {
-  const run = G.run; if (!run || !run.meteo || G.state !== 'play') return;
-  if (run.meteo === 'pluie') { const x = x0; x.fillStyle = 'rgba(150,190,230,0.45)';
-    for (const g of run.gouttes) { const X = Math.round((g[0] - (G.t * 60 * g[2]) % (W + 40) + W + 40) % (W + 40)) - 20, Y = Math.round((g[1] + G.t * 140 * g[2]) % H); x.fillRect(X, Y, 1, 4); x.fillRect(X - 1, Y + 4, 1, 2); } }
-  else { const p = run.player, cx = p.x - CAMX, cy = p.y - 8 - CAMY, g = x0.createRadialGradient(cx, cy, 30, cx, cy, 120);
-    g.addColorStop(0, 'rgba(40,36,34,0)'); g.addColorStop(1, 'rgba(40,36,34,0.62)'); x0.fillStyle = g; x0.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
-});
+// pluie et brouillard : dessin dans v923 (météo visible)
 // ---------- Némésis II : fuite et poursuite, trophées ----------
 onHook('floor', () => { const run = G.run; if (run && run.nemPoursuite) { run.nemPoursuite = false; run.nemDone = false; } });
 onHook('play', () => { const run = G.run; if (!run || !run.nemHp) return; const e = run.ents.find(o => o.nemesis && !o.nemBless); if (e) { e.nemBless = true; e.hp = e.maxHp * Math.max(0.35, run.nemHp); run.nemHp = null; } });
@@ -14337,7 +14330,6 @@ onHook('renderAfter', x0 => {
   const run = G.run; if (!run || G.state !== 'play') return;
   if (run.meteo === 'tempete' && run.eclair) inWorld(x0, () => { const z = run.eclair, r = Math.round(20 * (1 - z.t / 1.1)) + 4; x0.globalAlpha = 0.25 + 0.15 * Math.sin(G.t * 20); pxCircle(x0, Math.round(z.x), Math.round(z.y), 20, '#facb3e'); pxCircle(x0, Math.round(z.x), Math.round(z.y), r, '#fdf7ed'); x0.globalAlpha = 1; });
   if (run.meteo === 'eclipse') { const p = run.player, cx = p.x - CAMX, cy = p.y - 8 - CAMY, g = x0.createRadialGradient(cx, cy, 24, cx, cy, 90); g.addColorStop(0, 'rgba(14,10,24,0)'); g.addColorStop(1, 'rgba(14,10,24,0.82)'); x0.fillStyle = g; x0.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
-  if (run.meteo === 'canicule') { x0.fillStyle = 'rgba(238,142,46,' + (0.06 + 0.03 * Math.sin(G.t * 2)) + ')'; x0.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
 });
 { const _er = enterRoom; enterRoom = function (room) {
   const fresh = room && !room.cleared && !room.visited, r = _er.apply(this, arguments), run = G.run;
@@ -18616,6 +18608,123 @@ const actif922 = () => !!(G.run && G.run.mode !== 'tuto');
   if (p && actif922() && G.state === 'play' && p.hp + p.soul < av) p.invuln += DIFF922.repit(G.run.floor); return r;
 }; }
 { const _pr = pr; pr = function (k) { const v = _pr.apply(this, arguments); return k === 'heals' && actif922() ? v * DIFF922.coeurs(G.run.floor) : v; }; }
+
+// ====================================================================
+// v9.23 : boss spectaculaires et météo visible. Rien ici ne change les règles du jeu : lumière et dessin seulement.
+//  Boss  : la salle s'assombrit à l'entrée, la lumière du boss domine le combat, onde et éclair à chaque phase, la clarté revient à sa mort.
+//  Météo : pluie (chaque goutte tombe sur son éclaboussure, flaques), tempête (pluie couchée, rafales, éclair), brouillard en nappes, air qui tremble.
+//  Option « calme » : ni éclair, ni ralenti, ni air qui tremble, deux fois moins de gouttes.
+// ====================================================================
+const B923 = { k: 0, entree: 0, eclair: 0, ondes: [], phase: new WeakMap(), ray: null, dernier: -9 };
+const bossVivant923 = run => (run && run.room && run.room.type === 'boss' && !run.room.cleared && run.ents.find(e => e.boss && e.hp > 0 && !e.ally)) || null;
+// ---------- 1. boss ----------
+// couleur du boss : la teinte vive la plus présente dans son dessin (avant : devinée d'après son nom, la Succube violette éclairait en vert)
+const TEINTE923 = {};
+function teinte923(kind) {
+  if (TEINTE923[kind]) return TEINTE923[kind]; const o = X72.boss[kind], im = o && o.idle && o.idle[0] && o.idle[0].l; if (!im || !im.width) return null;
+  const x = im.getContext ? im.getContext('2d') : null; if (!x) return null; const d = x.getImageData(0, 0, im.width, im.height).data, H12 = Array.from({ length: 12 }, () => [0, 0, 0, 0]); let clair = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; const [a, b, c] = [d[i], d[i + 1], d[i + 2]], M = Math.max(a, b, c), m = Math.min(a, b, c), sat = M ? (M - m) / M : 0; n++; if (M > 190) clair++; if (M < 60 || sat < 0.3) continue;
+    const h = (M === a ? ((b - c) / (M - m) + 6) % 6 : M === b ? (c - a) / (M - m) + 2 : (a - b) / (M - m) + 4) * 2, q = H12[Math.floor(h) % 12], w = sat * M / 255; q[0] += w; q[1] += a / M * w; q[2] += b / M * w; q[3] += c / M * w; }
+  const q = H12.sort((a, b) => b[0] - a[0])[0], col = q[0] < n * 0.04 ? '#ffe8c8' : '#' + [1, 2, 3].map(i => Math.round(clamp(q[i] / q[0], 0.16, 1) * 255).toString(16).padStart(2, '0')).join('');
+  return (TEINTE923[kind] = { col, k: 1 - 0.78 * clamp(clair / Math.max(1, n) * 1.4, 0, 1) });   // un boss pâle reçoit moins de lumière, sinon il blanchit
+}
+{ const _bs = bossSignature; bossSignature = function (e) { const s = _bs.apply(this, arguments), t = teinte923(e.kind); return t ? [t.col, s[1]] : s; }; }
+{ const _lb = window.lumBoss916; window.lumBoss916 = function (e, add) { const t = teinte923(e.kind), m = t ? t.k : 1; return _lb.call(this, e, (x, y, r, h, c, k, sh) => add(x, y, r, h, c, k * m, sh)); }; }
+// anneau d'un pixel d'épaisseur
+function anneau923(x, cx, cy, r, col) { x.fillStyle = col; const n = Math.max(12, Math.round(r * 6.3)); let ax, ay; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, X = Math.round(cx + Math.cos(a) * r), Y = Math.round(cy + Math.sin(a) * r * 0.8); if (X === ax && Y === ay) continue; ax = X; ay = Y; x.fillRect(X, Y, 1, 1); } }
+function phase923(e) { return e.phase !== undefined ? 'p' + e.phase : e.hp < e.maxHp * 0.5 ? 'rage' : 'debut'; }   // les boss sans phases ont un seul passage : la moitié de leur vie
+function impact923(e, fort) {
+  const [c] = bossSignature(e); B923.ondes.push({ x: e.x, y: e.y - 6, t: 0, dur: fort ? 0.75 : 0.9, r: fort ? 150 : 110, col: c });
+  LUM.pulses.push({ x: e.x, y: e.y - 8, r: fort ? 200 : 150, col: c, t: fort ? 0.2 : 0.16 });
+  if (!fort) return; for (let i = 0; i < 3; i++) particle(e.x, e.y - 8, i ? c : '#fff4d6', 8, 90 + i * 20, 0.6);
+  if (calm()) return; B923.eclair = 0.22; G.slowmo = Math.max(G.slowmo || 0, 0.3); G.shake(0.45);
+  try { SFX.noise(0.9, 0.16, 180, 0, 1, null, 'lowpass', 0.5); } catch (err) { logErr('phase923', err); }
+}
+onHook('play', dt => {
+  const run = G.run; if (!run || !dt) return; const e = bossVivant923(run);
+  B923.k += ((e ? 1 : 0) - B923.k) * Math.min(1, dt * (e ? 6 : 1.8)); if (B923.k < 0.01) B923.k = 0;
+  if (B923.entree > 0) B923.entree -= dt; if (B923.eclair > 0) B923.eclair -= dt; for (const o of B923.ondes) o.t += dt; if (B923.ondes.length) B923.ondes = B923.ondes.filter(o => o.t < o.dur);
+  if (!e) return; const ph = phase923(e), av = B923.phase.get(e); if (ph === av) return; B923.phase.set(e, ph);
+  if (av === undefined) { B923.entree = 1.6; B923.k = 1; impact923(e, false); }
+  else if (LUM.t - B923.dernier > 1) { B923.dernier = LUM.t; impact923(e, true); }   // un éclair par seconde au plus
+});
+{ const _lg = lumGather; lumGather = function (run) {
+  const g = _lg.apply(this, arguments), e = bossVivant923(run), k = B923.k; let m = [1, 1, 1];
+  if (k > 0) { const en = clamp(B923.entree / 1.6, 0, 1), a = 1 - 0.34 * k - 0.4 * k * en; m = [a, a, a];
+    if (e) { const c = hex90(bossSignature(e)[0]), f = k * (0.42 + 0.35 * en) * ((teinte923(e.kind) || { k: 1 }).k); g.lights.splice(1, 0, [e.x, e.y - 12, 128 + 34 * en, 24, c[0] * f, c[1] * f, c[2] * f, true]); m = m.map((v, i) => v * (0.86 + 0.28 * c[i])); } }   // l'ombre de la salle se teinte à la couleur du boss
+  const fl = Math.max(B923.eclair > 0 ? B923.eclair / 0.22 : 0, B923.ray && B923.ray.t > 0 ? B923.ray.t / 0.3 : 0); if (fl > 0) m = m.map(v => v + 0.75 * fl);
+  if (k > 0 || fl > 0) LUM.ambK = (LUM.ambK || [1, 1, 1]).map((v, i) => v * m[i]);
+  return g;
+}; }
+// ---------- 2. flaques : posées par la graine de la salle, sur le sol libre (rend [x, y, demi-largeur, demi-hauteur]) ----------
+const FLAQ923 = new WeakMap();
+const mouille923 = run => !!run && (run.meteo === 'pluie' || run.meteo === 'tempete');
+function flaques923(room) {
+  let F = FLAQ923.get(room); if (F && F.t === room.tiles) return F.L; const C = roomCols(room), R = roomRows(room), s = (room.bgSeed || 5) + 31, L = [], n = Math.round(C * R / 13);
+  for (let i = 0; i < n * 3 && L.length < n; i++) { const tx = Math.floor(r916(i, s) * C), ty = Math.floor(r916(i, s + 11) * R); if (room.tiles[ty * C + tx] !== T_FLOOR) continue;
+    const x = IX0 + tx * TILE + 8, y = IY0 + ty * TILE + 8, a = 7 + Math.floor(r916(i, s + 5) * 6), b = 3 + Math.floor(r916(i, s + 7) * 2); if (L.some(f => Math.abs(f[0] - x) < 26 && Math.abs(f[1] - y) < 13)) continue; L.push([x, y, a, b]); }
+  FLAQ923.set(room, { t: room.tiles, L }); return L;
+}
+const dansFlaque923 = (L, x, y) => L.some(f => ((x - f[0]) / f[2]) ** 2 + ((y - f[1]) / f[3]) ** 2 < 0.8);
+function ovale923(x, cx, cy, a, b, col) { x.fillStyle = col; for (let j = -b; j <= b; j++) { const w = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); x.fillRect(cx - w, cy + j, w * 2, 1); } }
+onHook('sol', x => {
+  const run = G.run, room = run && run.room; if (!mouille923(run) || !room) return; const p = run.player;
+  flaques923(room).forEach(([fx, fy, a, b], i) => { if (fx < CAMX - 20 || fx > CAMX + W + 20) return;
+    x.globalAlpha = 0.5; ovale923(x, fx, fy, a, b, '#16222e'); ovale923(x, fx + (i % 2 ? 4 : -4), fy + 1, a - 3, b - 1, '#16222e'); x.globalAlpha = 0.55; ovale923(x, fx, fy, a - 2, b - 1, '#2c4557');
+    x.globalAlpha = 0.6; x.fillStyle = '#7fa6bd'; const g = Math.round(Math.sin(LUM.t * 0.8 + i) * 2); x.fillRect(fx - a + 4 + g, fy - b + 1, 4, 1); x.fillRect(fx + 1 + g, fy + b - 2, 3, 1);
+    if (p && Math.abs(p.x - fx) < a && Math.abs(p.y - fy) < b + 9) { x.globalAlpha = 0.3; x.fillStyle = '#ffe0a8'; x.fillRect(Math.round(p.x) - 2, fy, 4, 1); x.fillRect(Math.round(p.x) - 1, fy + 2, 2, 1); } });
+  x.globalAlpha = 1;
+});
+// ---------- 3. pluie : une case = une goutte et son point de chute ; tout vient de l'heure et de la graine, rien à stocker ----------
+function pluie923(x, run, fort) {
+  const room = run.room, C = roomCols(room), R = roomRows(room), w = C * TILE, h = R * TILE, s = room.bgSeed || 5, F = flaques923(room), n = Math.round(C * R * (fort ? 0.85 : 0.6) * (calm() ? 0.5 : 1)), pente = fort ? 0.75 : 0.18, t = LUM.t;
+  for (let i = 0; i < n; i++) {
+    const cyc = 0.75 + r916(i, s) * 0.5, u = t / cyc + r916(i, s + 3), tour = Math.floor(u), ph = u - tour, gx = Math.round(IX0 + 2 + r916(i + tour * 131, s + 1) * (w - 4)), gy = Math.round(IY0 + 3 + r916(i + tour * 71, s + 2) * (h - 5));
+    if (gx < CAMX - 60 || gx > CAMX + W + 60 || gy < CAMY - 8 || gy > CAMY + H + 90) continue;
+    if (ph < 0.6) { const d = (0.6 - ph) / 0.6 * 150, X = Math.round(gx + d * pente), Y = Math.round(gy - d); x.globalAlpha = 0.5; x.fillStyle = '#a9c8de'; for (let q = 0; q < (fort ? 7 : 5); q++) x.fillRect(X + Math.round(q * pente), Y - q, 1, 1); x.globalAlpha = 0.9; x.fillStyle = '#e4f2fb'; x.fillRect(X, Y, 1, 1); continue; }
+    const q = (ph - 0.6) / 0.4, ti = room.tiles[Math.floor((gy - IY0) / TILE) * C + Math.floor((gx - IX0) / TILE)]; if (ti === T_ROCK || ti === T_TINT || ti === T_POOP) { if (q < 0.3) { x.globalAlpha = 0.7; x.fillStyle = '#d6e8f4'; x.fillRect(gx - 1, gy - 11, 3, 1); } continue; }
+    if (ti === T_PIT || dansFlaque923(F, gx, gy)) { const a = 1 + Math.round(q * 5), b = Math.round(q * 2); x.globalAlpha = 0.75 * (1 - q); x.fillStyle = '#cfe6f4'; x.fillRect(gx - a + 1, gy - b, a * 2 - 1, 1); if (b) { x.fillRect(gx - a + 1, gy + b, a * 2 - 1, 1); x.fillRect(gx - a, gy - b + 1, 1, b * 2 - 1); x.fillRect(gx + a, gy - b + 1, 1, b * 2 - 1); } }
+    else if (q < 0.6) { const o = 1 + Math.round(q * 4), m = Math.round(Math.sin(q / 0.6 * Math.PI) * 3); x.globalAlpha = 0.8 * (1 - q); x.fillStyle = '#d6e8f4'; x.fillRect(gx - o, gy - m, 1, 1); x.fillRect(gx + o, gy - m, 1, 1); if (q < 0.25) x.fillRect(gx - 1, gy, 3, 1); }
+  }
+  if (fort && !calm()) { x.fillStyle = '#c4d8e4'; for (let i = 0; i < 6; i++) { const v = 190 + r916(i, s) * 120, L = 34 + r916(i, s + 4) * 40, X = CAMX + W + 60 - ((t * v + r916(i, s + 6) * 600) % (W + 180)), Y = CAMY + 24 + r916(i, s + 8) * (H - 48); for (let q = 0; q < 3; q++) { x.globalAlpha = 0.13 - q * 0.03; x.fillRect(Math.round(X + q * 7), Math.round(Y + Math.sin(X * 0.03) * 3) + q, Math.round(L - q * 9), 1); } } }
+  x.globalAlpha = 1;
+}
+// ---------- 4. brouillard : deux nappes de bruit qui glissent l'une sur l'autre, trouées autour du héros ----------
+const N923 = 128, BR923 = { tex: null, cv: null };
+function texBrume923() {
+  const c = mk(N923, N923), x = c.getContext('2d'), im = x.createImageData(N923, N923), P = (a, b, m) => r916((((b % m) + m) % m) * m + (((a % m) + m) % m), m * 7), li = v => v * v * (3 - 2 * v);
+  const br = (u, v, m) => { const a = u * m, b = v * m, i = Math.floor(a), j = Math.floor(b), f = li(a - i), g = li(b - j); return (P(i, j, m) * (1 - f) + P(i + 1, j, m) * f) * (1 - g) + (P(i, j + 1, m) * (1 - f) + P(i + 1, j + 1, m) * f) * g; };
+  for (let b = 0; b < N923; b++) for (let a = 0; a < N923; a++) { const u = (a >> 1) * 2 / N923, v = (b >> 1) * 2 / N923, q = br(u, v, 4) * 0.55 + br(u, v, 9) * 0.3 + br(u, v, 17) * 0.15, al = q > 0.62 ? 90 : q > 0.54 ? 66 : q > 0.46 ? 42 : q > 0.39 ? 18 : 0, o = (b * N923 + a) * 4; im.data[o] = 150; im.data[o + 1] = 164; im.data[o + 2] = 166; im.data[o + 3] = al; }
+  x.putImageData(im, 0, 0); return c;
+}
+function brouillard923(x, run) {
+  if (!BR923.tex) BR923.tex = texBrume923(); if (!BR923.cv || BR923.cv.width !== W || BR923.cv.height !== H) BR923.cv = mk(W, H);
+  const c = BR923.cv, y = c.getContext('2d'), t = LUM.t, p = run.player, px = p.x - CAMX, py = p.y - 8 - CAMY, mod = v => ((Math.round(v) % N923) + N923) % N923;
+  y.globalCompositeOperation = 'source-over'; y.fillStyle = 'rgba(30,34,36,0.42)'; y.clearRect(0, 0, W, H); y.fillRect(0, 0, W, H);
+  for (const [vx, vy, d] of [[7, 1.5, 0], [-4, -1, 57]]) { const ox = mod(CAMX - t * vx + d), oy = mod(CAMY - t * vy + d); for (let b = -oy; b < H; b += N923) for (let a = -ox; a < W; a += N923) y.drawImage(BR923.tex, a, b); }
+  const g = y.createRadialGradient(px, py, 26, px, py, 92); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.45, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.globalCompositeOperation = 'destination-out'; y.fillStyle = g; y.fillRect(0, 0, W, H);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.beginPath(); x.rect(-CAMX, -CAMY, RW, RH); x.clip(); x.drawImage(c, 0, 0); x.restore();
+}
+// ---------- 5. canicule : des bandes d'air chaud montent et décalent l'image d'un pixel ----------
+function chaleur923(x) {
+  const t = LUM.t; x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+  if (!calm()) for (let y = 0; y < H; y += 2) { const env = Math.sin(y * 0.055 + t * 1.5); if (env < 0.25) continue; const o = Math.round(Math.sin(y * 0.6 + t * 9) * 1.2 * env); if (o) x.drawImage(G.layer, 0, y, W, 2, o, y, W, 2); }
+  x.fillStyle = 'rgba(255,150,50,' + (0.10 + 0.03 * Math.sin(t * 2)).toFixed(3) + ')'; x.fillRect(-CAMX, -CAMY, RW, RH); x.restore();
+}
+onHook('play', dt => { const run = G.run; if (B923.ray) { B923.ray.t -= dt || 0; if (B923.ray.t <= 0) B923.ray = null; } if (run && run.meteo === 'tempete' && run.rayFx && run.rayFx !== B923.vu) { B923.vu = run.rayFx; if (!calm()) B923.ray = { t: 0.3 }; } });
+// ---------- dessin : après la lumière, avant les compteurs et les menus ----------
+{ const _dr = drawRoom; drawRoom = function (x) {
+  const r = _dr.apply(this, arguments), run = G.run; if (!run || !run.room || !run.player || x !== G.lctx) return r;
+  try {
+    if (run.meteo === 'canicule') chaleur923(x);
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.translate(-CAMX, -CAMY); x.beginPath(); x.rect(0, 0, RW, RH); x.clip();   // rien ne déborde hors de la salle
+    if (mouille923(run)) pluie923(x, run, run.meteo === 'tempete');
+    for (const o of B923.ondes) { const q = o.t / o.dur, ra = Math.round(8 + (1 - (1 - q) ** 2) * o.r); x.globalAlpha = 0.7 * (1 - q); anneau923(x, o.x, o.y, ra, '#fff4d6'); x.globalAlpha = 0.55 * (1 - q); for (const z of [2, 3]) anneau923(x, o.x, o.y, Math.max(2, ra - z), o.col); x.globalAlpha = 0.25 * (1 - q); anneau923(x, o.x, o.y, Math.max(2, ra - 9), o.col); }
+    x.globalAlpha = 1; x.restore();
+    if (run.meteo === 'brouillard') brouillard923(x, run);
+  } catch (e) { logErr('spectacle923', e); }
+  return r;
+}; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle

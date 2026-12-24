@@ -1,7 +1,14 @@
 {
- "version": "9.22",
+ "version": "9.23",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.23",
+   "lignes": [
+    "Boss spectaculaires : salle assombrie, lumière à la couleur du boss, onde de choc à chaque phase",
+    "Météo visible : pluie avec flaques et éclaboussures, tempête, brouillard en nappes, air qui tremble"
+   ]
+  },
   {
    "version": "9.22",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "208 synergies d’arme : chaque style réagit à sa façon à 12 effets de tir",
     "Moteur d’attaque réécrit ; une orbe de plus frappe l’ennemi collé à toi"
-   ]
-  },
-  {
-   "version": "9.18",
-   "lignes": [
-    "Corrigé : héros bloqué quand un personnage parle pendant un dash",
-    "Corrigé : salle très secrète sans issue, coffre qui barre un couloir, personnages inaccessibles"
    ]
   }
  ]
