@@ -112,7 +112,7 @@ var XSCEN = window.XSCEN || (() => {
             '"roles":[{"nom":"","description":"âge, caractère, apparence en une phrase","genre":"f|m","importance":"principal|secondaire|silhouette|figuration","enfant":false}],' +
             '"lieux":[{"nom":"","description":"ce qu’il faut trouver au repérage","contraintes":""}],"materiel":[{"nom":"","grp":"IMAGE|SON|LUMIERE|GRIP|REGIE|CONSOMMABLES","qty":1,"raison":""}]}\n' +
             'Garde la numérotation du scénario. Si c’est une note d’intention sans séquences, propose les décors, les rôles et le matériel qu’elle implique, et laisse "sequences" vide.\n\nTEXTE :\n' + t;
-        const r = await XAI.ask(prompt, { maxTokens: 8000 }); return XAI.json(r);
+        const r = await XAI.ask(prompt, { maxTokens: 8000, json: true }); return XAI.json(r);
     }
     function mergeAI(P, A) {
         if (!A) return P; if (A.titre && (!P.title || P.kind === 'note' || /note d|synopsis|intention|traitement/i.test(P.title))) P.title = A.titre; P.synopsis = A.synopsis || ''; P.genre = A.genre || '';

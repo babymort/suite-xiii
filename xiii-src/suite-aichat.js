@@ -182,7 +182,7 @@ var XAIC = window.XAIC || (() => {
         if (!t) { gate(L); return; }
         const M = msgs(); M.push({ r: 'u', t: '🔀 ' + t, ts: Date.now() }); save(M); busy = new AbortController(); draw();
         const prompt = SYS + '\n\n' + ctx() + '\n\nPasserelles disponibles depuis cet outil (id = ce qui passe) :\n' + L.map(x => x[1] + ' = ' + x[2]).join('\n') + '\n\nL’utilisateur demande : ' + t + '\n\nChoisis les passerelles utiles (3 au plus, la plus utile d’abord) et dis en une phrase pourquoi. Réponds UNIQUEMENT par un JSON {"items":[{"id":"…","pourquoi":"…"}]} ({"items":[]} si aucune ne convient).';
-        let R = null, err = ''; try { R = (XAI.json(await XAI.ask(prompt, { signal: busy.signal, maxTokens: 800 })).items || []); } catch (e) { err = e && e.name === 'AbortError' ? 'Arrêté.' : (e && e.message || String(e)); }
+        let R = null, err = ''; try { R = (XAI.json(await XAI.ask(prompt, { signal: busy.signal, maxTokens: 800, json: true })).items || []); } catch (e) { err = e && e.name === 'AbortError' ? 'Arrêté.' : (e && e.message || String(e)); }
         busy = null; draw();
         if (!R) { const M2 = msgs(); M2.push({ r: 'a', err: 1, t: '⚠️ ' + err, ts: Date.now() }); save(M2); draw(); gate(L); return; }
         const why = {}, pick = []; R.forEach(x => { const l = L.find(y => y[1] === x.id); if (l && !pick.includes(l)) { pick.push(l); why[l[1]] = String(x.pourquoi || '').slice(0, 200); } });
@@ -199,7 +199,7 @@ var XAIC = window.XAIC || (() => {
         if (A.run && !(ta.value || '').trim()) { A.run(''); return; } const t = (ta.value || '').trim() || (msgs().filter(m => m.r === 'u').slice(-1)[0] || {}).t; if (!t) { ta.placeholder = 'Décrivez d’abord ce que l’IA doit créer…'; ta.focus(); return; } ta.value = ''; if (A.run) { A.run(t); return; }
         const L = msgs(); L.push({ r: 'u', t: A.lab + ' : ' + t, ts: Date.now() }); save(L); busy = new AbortController(); draw();
         const prompt = SYS + '\n\n' + ctx() + '\n\n' + (typeof A.ask === 'function' ? A.ask() : A.ask) + '\nDemande : ' + t + '\n\nRéponds UNIQUEMENT par un JSON de la forme ' + A.schema + ' (' + (A.max || 10) + ' éléments au plus, dates au format AAAA-MM-JJ à partir d’aujourd’hui si besoin).';
-        let items = null, err = ''; try { const r = await XAI.ask(prompt, { signal: busy.signal, maxTokens: 5000 }); items = (XAI.json(r).items || []).slice(0, A.max || 20); } catch (e) { err = e && e.message || String(e); }
+        let items = null, err = ''; try { const r = await XAI.ask(prompt, { signal: busy.signal, maxTokens: 5000, json: true }); items = (XAI.json(r).items || []).slice(0, A.max || 20); } catch (e) { err = e && e.message || String(e); }
         busy = null; draw(); const box = document.querySelector('#xaic .l'); if (!box) return;
         if (!items || !items.length) { const L2 = msgs(); L2.push({ r: 'a', err: 1, t: '⚠️ ' + (err || 'L’IA n’a rien proposé de lisible. Reformulez la demande.'), ts: Date.now() }); save(L2); draw(); return; }
         box.insertAdjacentHTML('beforeend', '<div class="m a" id="xaic-prop"><b>Proposition : cochez ce qu’il faut créer :</b>' + items.map((x, i) => '<label style="display:flex;gap:6px;margin-top:5px;white-space:normal"><input type="checkbox" data-k="' + i + '" checked><span>' + esc(A.row(x)) + '</span></label>').join('') + '<div style="display:flex;gap:8px;margin-top:8px"><button class="cp" data-ok style="opacity:1;font-weight:700">✅ Créer</button><button class="cp" data-no>Annuler</button></div></div>'); box.scrollTop = box.scrollHeight;

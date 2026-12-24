@@ -50,7 +50,7 @@ var XBRIEF = window.XBRIEF || (() => {
         const q = $('#xbr-q'), m = $('#xdc-m'); last = q.value.trim(); if (last.length < 30) { m.innerHTML = '<p class="err">Le brief est trop court pour préparer un projet : dites au moins quoi, où et quand.</p>'; q.focus(); return; }
         const me = new AbortController(), t0 = Date.now(); w.hold(me); m.innerHTML = '<div class="wait"><i></i><span>Lecture du brief…</span></div>'; q.disabled = $('[data-go]').disabled = $('[data-f]').disabled = true; $('[data-c]').textContent = 'Arrêter'; $('[data-c]').onclick = () => me.abort();
         const tm = setInterval(() => { const s = $('.wait span'); if (s) s.textContent = 'Préparation du projet… ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
-        let err = '', R = null; try { const r = await XAI.ask(ask(last), { signal: me.signal, maxTokens: 16000 }); let j; try { j = XAI.json(r); } catch (e) { throw new Error('La réponse de l’IA est incomplète. Relancez.'); } R = read(j || {}); if (!R.titre && !R.equipe.length && !R.materiel.length) throw new Error('L’IA n’a pas trouvé de projet dans ce texte.'); }
+        let err = '', R = null; try { const r = await XAI.ask(ask(last), { signal: me.signal, maxTokens: 16000, json: true }); let j; try { j = XAI.json(r); } catch (e) { throw new Error('La réponse de l’IA est incomplète. Relancez.'); } R = read(j || {}); if (!R.titre && !R.equipe.length && !R.materiel.length) throw new Error('L’IA n’a pas trouvé de projet dans ce texte.'); }
         catch (e) { err = e && e.name === 'AbortError' ? '' : (e && e.message || String(e)); }
         clearInterval(tm); w.hold(null); if (!$('.c')) return; if (R) { D = R; review(); } else form(err);
     }

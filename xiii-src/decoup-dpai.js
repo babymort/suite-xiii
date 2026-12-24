@@ -74,7 +74,7 @@ var XDPAI = window.XDPAI || (() => {
         p.innerHTML = '<div class="r"><b>🤖 L’IA relit le scénario…</b><span id="xdpai-st" class="d"></span><button id="xdpai-stop">⏹ Arrêter</button></div>'; p.querySelector('#xdpai-stop').onclick = () => busy && busy.abort();
         for (let k = 0; k < L.length; k++) {
             const st = p.querySelector('#xdpai-st'); if (st) st.textContent = 'lot ' + (k + 1) + ' / ' + L.length + ' · ' + L[k].length + XN(L[k].length, ' séquence(s)');
-            try { const r = await XAI.ask(prompt(L[k], B.scenes), { signal: busy.signal, maxTokens: 8000 }); P = P.concat(diff(B, XAI.json(r))); }
+            try { const r = await XAI.ask(prompt(L[k], B.scenes), { signal: busy.signal, maxTokens: 8000, json: true }); P = P.concat(diff(B, XAI.json(r))); }
             catch (e) { if (e && e.name === 'AbortError') { err = 'arrêté'; break; } err = e && e.message || String(e); }
         }
         busy = null; show(B, P, err);

@@ -50,7 +50,7 @@ var XTRAD = window.XTRAD || (() => {
             const part = todo.slice(i, i + 120); onp && onp(i, todo.length);
             const p = 'Traduis en ' + LN[L] + ' ces textes extraits d’un document de production audiovisuelle (feuille de service, liste de matériel, colisage, devis, autorisation de tournage, dossier). Garde EXACTEMENT : noms de personnes, de sociétés, de lieux, adresses, marques et modèles de matériel, numéros, horaires, dates, codes, sigles techniques (INT/EXT, HMI, SDI…). Utilise le vocabulaire professionnel des tournages (call time, wrap, unit base, grip, gaffer…). Garde la ponctuation, les majuscules et les symboles. Un texte = une traduction, même ordre.\n'
                 + 'Réponds UNIQUEMENT par un JSON {"t":["…"]} de ' + part.length + ' éléments.\n\n' + JSON.stringify(part);
-            const j = XAI.json(await XAI.ask(p, { signal, maxTokens: 8000 })), R = Array.isArray(j.t) ? j.t : [];
+            const j = XAI.json(await XAI.ask(p, { signal, maxTokens: 8000, json: true })), R = Array.isArray(j.t) ? j.t : [];
             part.forEach((s, k) => { const v = R[k]; if (typeof v === 'string' && v.trim()) D[s] = v.trim(); });
             try { localStorage.setItem(K(L), JSON.stringify(D)); } catch (e) { }
         }
