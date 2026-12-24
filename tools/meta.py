@@ -11,6 +11,8 @@ D['legal']=('Informations légales de SUITE XIII','Éditeur, hébergement et don
 # pages reçues par lien : le nom du projet reste privé, l'aperçu dit seulement de quoi il s'agit
 SH={'voir':('Document partagé','Un document de tournage vous est partagé avec SUITE XIII.'),'vitrine':('Projet partagé','Suivez l’avancement du projet avec SUITE XIII.'),'posto-client':('Montage à valider','Regardez le montage et laissez vos retours.'),'arrivee':('Arrivée sur le tournage','Signalez votre arrivée en un geste.'),'direct':('Suivi du direct','Le direct, vu depuis votre écran.'),'equipe':('Rejoindre l’équipe','L’application de l’équipe de tournage.'),'deleg':('Tâche confiée','Une partie du projet vous est confiée.'),'documents':('Documents à signer','Lisez et signez vos documents.'),'jour':('La journée de tournage','Horaires, lieux et contacts du jour.')}
 PUB=['index','decouvrir','notes','legal']
+import importlib.util as _u; _s=_u.spec_from_file_location('po','/home/claude/tools/pages_outils.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
+for _p in _m.L: D[_p['slug']]=(_p['titre'],_p['desc']); PUB.append(_p['slug'])
 esc=lambda s:html.escape(s,quote=True); n=0
 for f in sorted(glob.glob(R+'*.html')):
     a=os.path.basename(f)[:-5]; s=open(f,encoding='utf-8').read(); o=s
