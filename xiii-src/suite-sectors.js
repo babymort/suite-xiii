@@ -22,7 +22,7 @@
     const labOf = b => { const l = ((b.querySelector('.btn-label') || {}).textContent || b.textContent || '').replace(/\s+/g, ' ').trim(); return (l && l.length > 1 && !/^\W+$/.test(l) ? l : (b.title || '').split(/ : | — | \(/)[0]).trim().slice(0, 60); };
     const keyOf = b => b.id ? '#' + b.id : 'l:' + labOf(b);
     const SECT = [];
-    function order() { const o = JS(KO, []); SECT.length = 0; SECT.push(['fav', '★ Favoris']); SECT0.slice().sort((a, b) => { const i = o.indexOf(a[0]), j = o.indexOf(b[0]); return (i < 0 ? 99 + SECT0.indexOf(a) : i) - (j < 0 ? 99 + SECT0.indexOf(b) : j); }).forEach(x => SECT.push(x)); }
+    function order() { const o = JS(KO, []); SECT.length = 0; SECT.push(['fav', '★ Favoris']); SECT0.slice().sort((a, b) => { const i = o.indexOf(a[0]), j = o.indexOf(b[0]); return (i < 0 ? 99 + SECT0.indexOf(a) : i) - (j < 0 ? 99 + SECT0.indexOf(b) : j); }).forEach(x => SECT.push(x)); SECT.push(['plus', 'Plus']); /* menu « Plus » (suite-more) : toujours en dernier */ }
     order();
     const $ = id => document.getElementById(id);
     const tip = e => ((e.title || e.getAttribute('aria-label') || '') + ' ' + (((e.querySelector && e.querySelector('.btn-label')) || {}).textContent || (e.tagName === 'BUTTON' ? e.textContent : '') || '')).trim();

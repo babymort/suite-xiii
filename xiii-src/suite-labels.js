@@ -4,7 +4,7 @@
 //  Les actions principales affichent maintenant leur nom à côté de l'icône :
 //    • les onglets de l'outil (vues : Projecteurs, Univers DMX, Puissance…) ;
 //    • l'action de création (Projecteur, Élément, Talent…) ;
-//    • sans onglets (PLANO, SYNO, ENCODO…) : les 5 premiers outils de la barre.
+//    • puis les autres outils de la barre, dans l'ordre, 9 noms au plus (la place vient du menu « Plus »).
 //  Si la barre manque de place, les libellés partent en commençant par la fin : jamais de chevauchement.
 //  Réglage ⚙️ « Libellés des actions principales » (décoché : icônes seules), pour toute la suite (clé xiii.ux.labels).
 // =====================================================================
@@ -19,7 +19,7 @@
         'html.xlabels #toolbar button.xlbl:not(.xlbl-off) .btn-label{font-size:12.5px;white-space:nowrap;max-width:none!important;opacity:1!important;margin-left:0!important;overflow:visible!important}';
     (document.head || R).appendChild(st);
 
-    const SKIP = /^(catalogue|focus|propriétés|magnétisme|légende|présentation)$/i;
+    const SKIP = /^(catalogue|focus|propriétés|magnétisme|légende|présentation|annuler|rétablir|plus)$/i;
     const lab = b => ((b.querySelector('.btn-label') || {}).textContent || '').replace(/\s+/g, ' ').trim();
     const vis = b => b.offsetParent && !b.disabled && getComputedStyle(b).display !== 'none';
     function pick(tb) {
@@ -30,8 +30,9 @@
             const first = all.indexOf(views[0]);
             const add = all.slice(0, first).find(b => !SKIP.test(lab(b)) && /^(ajouter|nouve|créer|\+)/i.test((b.title || '') + ' ' + lab(b)));
             P = views.concat(add ? [add] : []); // les onglets d'abord : ce sont eux qu'on cherche du regard
-        } else P = all.filter(b => !SKIP.test(lab(b))).slice(0, 5);
-        return P; // tous les onglets (ils vont ensemble), sinon 5 outils au plus
+            P = P.concat(all.filter(b => P.indexOf(b) < 0 && !SKIP.test(lab(b)))).slice(0, Math.max(P.length, 9));
+        } else P = all.filter(b => !SKIP.test(lab(b))).slice(0, 9);
+        return P;
     }
     const over = r => r.scrollWidth > r.clientWidth + 1 || [...r.children].some(c => { if (c.scrollWidth <= c.clientWidth + 1) return false; const o = getComputedStyle(c).overflowX; return o !== 'auto' && o !== 'scroll'; });
     let P = [];

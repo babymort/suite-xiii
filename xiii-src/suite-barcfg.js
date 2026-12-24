@@ -3,7 +3,7 @@
 //  Une fenêtre « 🧰 Barres à la carte » (clic droit sur la barre, ou ⚙️ › Affichage) :
 //   · Ordre des secteurs de la seconde barre (Créer, Afficher, Modifier, Outils métier, Assistants) : glisser ou ↑ ↓ —
 //     le même ordre dans tous les outils ;
-//   · Boutons de l'outil : ★ en favori (rangés en tête de barre, dans « ★ Favoris ») · 👁 visible ou masqué ;
+//   · Boutons de l'outil : ★ en favori (rangés en tête de barre, dans « ★ Favoris ») · place : Barre, Plus (menu) ou Masqué ;
 //   · Tout remettre comme à l'origine.
 //  Les favoris et boutons masqués sont propres à chaque outil ; l'ordre des secteurs vaut pour toute la suite.
 // =====================================================================
@@ -27,6 +27,7 @@
         '#xbc .sec{margin-bottom:10px}#xbc .sec>b{display:block;font-size:12px;opacity:.75;margin:6px 0 4px}#xbc .row{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:9px}#xbc .row:hover{background:rgba(255,255,255,.04)}#xbc .row.off{opacity:.45}' +
         '#xbc .row .ic{width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex:none}#xbc .row .ic svg{width:16px;height:16px}#xbc .row .lb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '#xbc .tg{width:30px;height:28px;border-radius:8px;border:1px solid var(--border-color,#4a4a50);background:transparent;font-size:14px;opacity:.55;transition:opacity .15s,background .15s,border-color .15s}#xbc .tg.on{opacity:1;border-color:#f0b378;background:rgba(240,179,120,.16)}' +
+        '#xbc .pl{display:inline-flex;border:1px solid var(--border-color,#4a4a50);border-radius:8px;overflow:hidden}#xbc .pl button{height:28px;padding:0 10px;border:0;border-radius:0;background:transparent;font-size:12px}#xbc .pl button+button{border-left:1px solid var(--border-color,#4a4a50)}#xbc .pl button.on{background:rgba(240,180,41,.22);font-weight:600}' +
         '#xbc .f{display:flex;gap:8px;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--border-color,#333)}#xbc .f button{height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--border-color,#555);background:transparent}#xbc .f .ok{background:#f0b378;border-color:#f0b378;color:#1a1208;font-weight:700}';
     (document.head || document.documentElement).appendChild(css);
     const refresh = () => { try { if (window.XCTX) XCTX.applyHidden(); } catch (e) { } try { if (window.XSECT && XSECT.refresh) XSECT.refresh(); } catch (e) { } };
@@ -39,10 +40,10 @@
             const O = J(KO, []), base = S.SECT0.slice().sort((a, b) => { const i = O.indexOf(a[0]), j = O.indexOf(b[0]); return (i < 0 ? 99 + S.SECT0.indexOf(a) : i) - (j < 0 ? 99 + S.SECT0.indexOf(b) : j); });
             const F = J(KF, []), H = J(KH, []);
             // boutons de la seconde barre, par secteur
-            const groups = []; if (tb) [['fav', '★ Favoris']].concat(base).forEach(([k, n]) => { const g = tb.querySelector(':scope > .xsec[data-sec="' + k + '"]'); if (!g) return; const B = [...g.querySelectorAll('button')].filter(b => b.offsetWidth > 0 || b.dataset.xctxh); if (B.length) groups.push([n, B]); });
+            const groups = []; if (tb) [['fav', '★ Favoris']].concat(base).forEach(([k, n]) => { const g = tb.querySelector(':scope > .xsec[data-sec="' + k + '"]'); if (!g) return; const B = [...g.querySelectorAll('button')].filter(b => b.id !== 'xmore-btn' && (b.offsetWidth > 0 || b.dataset.xctxh || b.dataset.xmore)); if (B.length) groups.push([n, B]); });
             C.innerHTML = '<div><h5>Ordre des secteurs</h5><p class="hint">Glissez ou utilisez ↑ ↓ — le même ordre dans tous les outils. « ★ Favoris » reste en tête.</p><div class="ord">' + base.map(([k, n], i) => '<div draggable="true" data-k="' + k + '"><i>' + (i + 1) + '</i>' + esc(n) + '<button type="button" data-mv="-1" title="Avant">‹</button><button type="button" data-mv="1" title="Après">›</button></div>').join('') + '</div></div>' +
-                '<div><h5>Boutons de cet outil</h5><p class="hint">★ : en favori, rangé en tête de barre · 👁 : visible (décochez pour masquer).</p>' +
-                (groups.length ? groups.map(([n, B]) => '<div class="sec"><b>' + esc(n) + '</b>' + B.map(b => { const k = S.keyOf(b), off = H.indexOf(k) > -1, fv = F.indexOf(k) > -1; return '<div class="row' + (off ? ' off' : '') + '" data-key="' + esc(k) + '"><span class="ic">' + ico(b) + '</span><span class="lb">' + esc(S.labOf(b) || k) + '</span><button type="button" class="tg' + (fv ? ' on' : '') + '" data-a="fav" title="Favori">★</button><button type="button" class="tg' + (off ? '' : ' on') + '" data-a="vis" title="Visible">👁</button></div>'; }).join('') + '</div>').join('') : '<p class="hint">Aucun bouton dans la seconde barre de cet outil.</p>') + '</div>';
+                '<div><h5>Boutons de cet outil</h5><p class="hint">★ : en favori, en tête de barre. « Plus » : rangé dans le menu Plus, avec son nom.</p>' +
+                (groups.length ? groups.map(([n, B]) => '<div class="sec"><b>' + esc(n) + '</b>' + B.map(b => { const k = S.keyOf(b), off = H.indexOf(k) > -1, fv = F.indexOf(k) > -1; return '<div class="row' + (off ? ' off' : '') + '" data-key="' + esc(k) + '"><span class="ic">' + ico(b) + '</span><span class="lb">' + esc(S.labOf(b) || k) + '</span><button type="button" class="tg' + (fv ? ' on' : '') + '" data-a="fav" title="Favori">★</button><span class="pl" role="group" aria-label="Place du bouton">' + [['bar', 'Barre'], ['more', 'Plus'], ['off', 'Masqué']].map(([v, t]) => { const cur = off ? 'off' : window.XMORE && XMORE.isMore(k) ? 'more' : 'bar'; return '<button type="button" data-a="' + v + '"' + (cur === v ? ' class="on"' : '') + ' aria-pressed="' + (cur === v) + '">' + t + '</button>'; }).join('') + '</span></div>'; }).join('') + '</div>').join('') : '<p class="hint">Aucun bouton dans la seconde barre de cet outil.</p>') + '</div>';
             // ordre : glisser / flèches
             const ord = C.querySelector('.ord'), keys = () => [...ord.children].map(d => d.dataset.k); let dragK = null;
             ord.querySelectorAll('[data-k]').forEach(d => {
@@ -53,13 +54,13 @@
                 d.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const L = keys(), i = L.indexOf(d.dataset.k), j = i + +b.dataset.mv; if (j < 0 || j >= L.length) return; L.splice(j, 0, L.splice(i, 1)[0]); W(KO, L); refresh(); draw(); });
             });
             C.querySelectorAll('.row [data-a]').forEach(b => b.onclick = () => { const k = b.closest('.row').dataset.key;
-                if (b.dataset.a === 'fav') { const F2 = J(KF, []), i = F2.indexOf(k); if (i > -1) F2.splice(i, 1); else F2.push(k); W(KF, F2); }
-                else { const H2 = J(KH, []), i = H2.indexOf(k); if (i > -1) H2.splice(i, 1); else H2.push(k); W(KH, H2); }
+                if (b.dataset.a === 'fav') { const F2 = J(KF, []), i = F2.indexOf(k); if (i > -1) F2.splice(i, 1); else { F2.push(k); if (window.XMORE) XMORE.set(k, false); } W(KF, F2); }
+                else { const a = b.dataset.a, H2 = J(KH, []).filter(x => x !== k); if (a === 'off') H2.push(k); W(KH, H2); if (a !== 'off' && window.XMORE) XMORE.set(k, a === 'more'); if (a === 'more') W(KF, J(KF, []).filter(x => x !== k)); }
                 refresh(); setTimeout(draw, 60); });
         };
         draw();
         ov.querySelector('.x').onclick = ov.querySelector('[data-ok]').onclick = close; ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
-        ov.querySelector('[data-reset]').onclick = () => { if (!confirm('Remettre l’ordre des secteurs (toute la suite), les favoris et les boutons masqués (cet outil) comme à l’origine ?')) return; try { localStorage.removeItem(KO); localStorage.removeItem(KF); localStorage.removeItem(KH); } catch (e) { } refresh(); setTimeout(draw, 60); };
+        ov.querySelector('[data-reset]').onclick = () => { if (!confirm('Remettre l’ordre des secteurs (toute la suite), les favoris et les boutons masqués (cet outil) comme à l’origine ?')) return; try { localStorage.removeItem(KO); localStorage.removeItem(KF); localStorage.removeItem(KH); } catch (e) { } if (window.XMORE) XMORE.reset(); refresh(); setTimeout(draw, 60); };
         addEventListener('keydown', esc_, true);
     }
     const esc_ = e => { if (e.key === 'Escape' && $('xbc')) { e.preventDefault(); e.stopPropagation(); close(); } };
