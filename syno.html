@@ -8659,7 +8659,7 @@ openMaterialExport = function () {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "syno"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=3ef1d45101"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -9003,7 +9003,7 @@ const XAI = (() => {
     // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
     { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) fitSettle(); } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V201',
+        app: 'syno', title: 'SYNO', version: 'V202',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -9095,7 +9095,7 @@ const XAI = (() => {
     };
 })();
 
-</script><script src="lib/core-02.js?v=48e21a147d"></script><script src="lib/core-03.js?v=0c36139d28"></script><script src="lib/p-xprs.js?v=2f34f2a42d"></script><script src="lib/core-04.js?v=caee4c9400"></script><script src="lib/p-xfit.js?v=4daff16ed7"></script><script src="lib/core-05.js?v=a10bee04de"></script><script src="lib/p-xdash.js?v=f19185f89f"></script><script src="lib/core-06.js?v=df8fc84a5c"></script><script src="lib/p-xpub.js?v=a9f3541c46"></script><script src="lib/p-xcalev.js?v=c9060b10f3"></script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/p-deviso-envoi2.js?v=00b569bc2a"></script><script src="lib/p-matos-reprise.js?v=50f294a12f"></script><script src="lib/core-08.js?v=5c295cdf67"></script><script src="lib/p-xvit.js?v=e87d451a25"></script><script src="lib/p-synodb-base.js?v=11715de424"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=9015d0d685"></script><script src="lib/core-03.js?v=553eb4ff5d"></script><script src="lib/p-xprs.js?v=2f34f2a42d"></script><script src="lib/core-04.js?v=caee4c9400"></script><script src="lib/p-xfit.js?v=4daff16ed7"></script><script src="lib/core-05.js?v=a10bee04de"></script><script src="lib/p-xdash.js?v=f19185f89f"></script><script src="lib/core-06.js?v=df8fc84a5c"></script><script src="lib/p-xpub.js?v=a9f3541c46"></script><script src="lib/p-xcalev.js?v=c9060b10f3"></script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/p-deviso-envoi2.js?v=00b569bc2a"></script><script src="lib/p-matos-reprise.js?v=50f294a12f"></script><script src="lib/core-08.js?v=5c295cdf67"></script><script src="lib/p-xvit.js?v=e87d451a25"></script><script src="lib/p-synodb-base.js?v=11715de424"></script><script>// =====================================================================
 //  SYNO XIII — 🩺 Vérification de compatibilité des liaisons
 //  Pour chaque câble : famille de signal des deux ports (SDI 3G/6G/12G, HDMI, DisplayPort, USB-C, réseau IP
 //  NDI / SMPTE 2110 / SRT, fibre, audio analogique / AES / Dante, DMX, alimentation…), débit SDI, longueur

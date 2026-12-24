@@ -737,21 +737,21 @@ const XANN = (() => {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "jour"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=3ef1d45101"></script><script src="lib/p-xai.js?v=217aa9a869"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=275a9ba088"></script><script src="lib/p-xai.js?v=217aa9a869"></script><script src="lib/p-xset.js?v=cf6a9cae28"></script><script>// =====================================================================
 //  MODE TOURNAGE XIII — ⚙️ Paramètres : affichage de la journée
 // =====================================================================
 (function () {
     if (typeof XSET === 'undefined' || typeof pref === 'undefined') return;
     function apply(S) { if (S.big != null) pref.big = !!S.big; savePref(); applyPref(); }
     XSET.init({
-        app: 'jour', title: 'MODE TOURNAGE', version: 'v1.62',
+        app: 'jour', title: 'MODE TOURNAGE', version: 'v1.63',
         sections: [{ id: 'aff', icon: '🎬', title: 'Affichage', open: true, desc: 'La journée de tournage rassemble CALL SHEETO, SCRIPTO, BACKUPO, PACKINGO et CONDUCO.',
             fields: [{ k: 'big', label: 'Grands caractères', type: 'toggle', def: false }] }],
         apply
     });
 })();
 
-</script><script src="lib/core-02.js?v=48e21a147d"></script><script src="lib/core-03.js?v=0c36139d28"></script><script src="lib/p-xprs.js?v=2f34f2a42d"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=9015d0d685"></script><script src="lib/core-03.js?v=553eb4ff5d"></script><script src="lib/p-xprs.js?v=2f34f2a42d"></script><script>// =====================================================================
 //  SUITE XIII — XCI : 📲 check-in de l'équipe par QR code
 //  Le Master affiche un QR d'arrivée (MODE TOURNAGE › 👥 Équipe) ; chacun le scanne en arrivant :
 //  l'heure d'arrivée s'affiche dans le MODE TOURNAGE et à côté du nom dans CALL SHEETO.

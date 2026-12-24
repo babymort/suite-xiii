@@ -246,10 +246,10 @@ function goneMenu(x, y) {
 }
 function toastW(t) { let d = $('wstoast'); if (d) d.remove(); d = document.createElement('div'); d.id = 'wstoast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
 // fichier .xiii d'un projet (même s'il n'est pas affiché) : construit dans une page cachée de ce projet
-function wsFrame(i, url) { return new Promise(res => { const f = document.createElement('iframe'); f.dataset.ws = i; f.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:600px;border:0;visibility:hidden'; f.src = url; let n = 0; f.onload = () => { const iv = setInterval(() => { let ok = false; try { ok = f.contentWindow.eval('typeof XBUNDLE') === 'object'; } catch (e) { } if (ok || ++n > 60) { clearInterval(iv); res(ok ? f : (f.remove(), null)); } }, 250); }; document.body.appendChild(f); }); }
+function wsFrame(i, url) { return new Promise(res => { const f = document.createElement('iframe'); f.dataset.ws = i; f.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:600px;border:0;visibility:hidden'; f.src = url; let n = 0; f.onload = () => { const iv = setInterval(() => { let ok = false; try { ok = typeof f.contentWindow.XBUNDLE === 'object'; } catch (e) { } if (ok || ++n > 60) { clearInterval(iv); res(ok ? f : (f.remove(), null)); } }, 250); }; document.body.appendChild(f); }); }
 async function wsExport(i) {
     const w = wsm(i), f = await wsFrame(i, 'index.html?embed=1'); if (!f) { alert('Export impossible : la page du projet ne s\'est pas chargée.'); return false; }
-    try { const cw = f.contentWindow, blob = await cw.eval('(async () => XBUNDLE.pack(await XBUNDLE.build(' + JSON.stringify(w.name) + ')))()'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = String(w.name).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.xiii'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    try { const cw = f.contentWindow, blob = await cw.XBUNDLE.pack(await cw.XBUNDLE.build(w.name)); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = String(w.name).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.xiii'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
         try { localStorage.setItem(wpx(i) + 'xiii.pexp', String(Date.now())); } catch (e) { } return true; }
     catch (e) { alert('Export impossible : ' + (e && e.message || e)); return false; } finally { setTimeout(() => f.remove(), 500); }
 }
@@ -317,9 +317,9 @@ $('net').onclick = () => { const m = $('pmenu'), P = pending(), off = !navigator
 // envoi immédiat d'un outil au Drive : dans son onglet s'il est ouvert, sinon dans un cadre caché le temps de l'envoi
 function pushNow(a) {
     const t = S.list.find(x => appOf(x.url) === a && $('f-' + x.id));
-    if (t) { try { $('f-' + t.id).contentWindow.eval("typeof XDRIVE !== 'undefined' && XDRIVE.tick()"); } catch (e) { } return; }
+    if (t) { try { const D = $('f-' + t.id).contentWindow.XDRIVE; if (D) D.tick(); } catch (e) { } return; }
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;pointer-events:none'; f.src = a + '.html?desktop=1';
-    f.onload = () => setTimeout(() => { try { f.contentWindow.eval("typeof XDRIVE !== 'undefined' && XDRIVE.tick()"); } catch (e) { } setTimeout(() => f.remove(), 20000); }, 2500);
+    f.onload = () => setTimeout(() => { try { const D = f.contentWindow.XDRIVE; if (D) D.tick(); } catch (e) { } setTimeout(() => f.remove(), 20000); }, 2500);
     document.body.appendChild(f);
 }
 addEventListener('online', net); addEventListener('offline', net);
