@@ -164,7 +164,7 @@
 })();
 </script><!-- SUITE XIII:WS:END -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mon compte — SUITE XIII</title>
+<title>Mon compte · SUITE XIII</title>
 <meta name="description" content="Créez votre compte SUITE XIII : un mois d'essai gratuit, sans carte bancaire.">
 <link rel="preconnect" href="https://abvvsoccbdftticlmpgi.supabase.co">
 <style>
@@ -362,7 +362,7 @@ async function show() {
   try { localStorage.setItem('xiii.acc', JSON.stringify(Object.assign({}, a, { at: Date.now() }))); } catch (e) { }
   const v = $('st-v'), s = $('st-s'); $('mt').classList.add('hide');
   const pro = a.plan === 'pro';
-  if (pro) { v.className = 'v pro'; v.textContent = a.scope === 'life' ? '★ SUITE XIII à vie' : a.scope === 'solo' ? '★ Solo · ' + TN(a.tool) : '★ SUITE XIII Complet'; if (a.scope === 'life') { s.textContent = 'Accès à vie à tous les outils. Merci !'; } else s.textContent = a.status === 'trialing' ? 'Abonnement actif — premier prélèvement le ' + fmt(a.period_end) + '.' : a.status === 'past_due' ? '⚠️ Dernier paiement en échec : mettez à jour votre carte.' : a.cancel_at_period_end ? 'Résilié — accès Pro jusqu\'au ' + fmt(a.period_end) + '.' : 'Renouvellement ' + (a.interval === 'year' ? 'annuel' : 'mensuel') + ' le ' + fmt(a.period_end) + '.'; }
+  if (pro) { v.className = 'v pro'; v.textContent = a.scope === 'life' ? '★ SUITE XIII à vie' : a.scope === 'solo' ? '★ Solo · ' + TN(a.tool) : '★ SUITE XIII Complet'; if (a.scope === 'life') { s.textContent = 'Accès à vie à tous les outils. Merci !'; } else s.textContent = a.status === 'trialing' ? 'Abonnement actif : premier prélèvement le ' + fmt(a.period_end) + '.' : a.status === 'past_due' ? '⚠️ Dernier paiement en échec : mettez à jour votre carte.' : a.cancel_at_period_end ? 'Résilié : accès Pro jusqu\'au ' + fmt(a.period_end) + '.' : 'Renouvellement ' + (a.interval === 'year' ? 'annuel' : 'mensuel') + ' le ' + fmt(a.period_end) + '.'; }
   else if (a.plan === 'trial') { const d = Math.max(0, Math.ceil((new Date(a.trial_ends_at) - Date.now()) / 864e5)); v.className = 'v trial'; v.textContent = 'Essai gratuit · ' + d + ' jour' + (d > 1 ? 's' : ''); s.textContent = 'Accès complet jusqu\'au ' + fmt(a.trial_ends_at) + '. Choisissez votre formule quand vous voulez : vous ne perdez aucun jour d\'essai.'; $('mt').classList.remove('hide'); $('mt-i').style.width = Math.round((30 - d) / 30 * 100) + '%'; }
   else { v.className = 'v ro'; v.textContent = 'Essai terminé'; s.textContent = 'Vos projets sont en lecture seule : consultation et exports restent possibles. Choisissez une formule ci-dessous pour continuer à créer.'; }
   $('portal').classList.toggle('hide', !(pro || a.status)); tiers(); manage();

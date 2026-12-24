@@ -165,7 +165,7 @@
 </script><!-- SUITE XIII:WS:END -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Chat à l'écran — RUNO XIII</title>
+<title>Chat à l'écran · RUNO XIII</title>
 <style>
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#fff}
 #w{position:absolute;left:0;right:0;bottom:0;padding:10px;display:flex;flex-direction:column;gap:6px}
@@ -217,7 +217,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
         bc.onmessage = e => { const d = e.data || {};
             if (d.t === 'pin') { if (pinEl) pinEl.remove(); pinEl = null; if (d.m) { pinEl = add('📌 <b>' + esc(d.m.who) + '</b>' + esc(d.m.text), 'pin', true); } }
             else if (d.t === 'alert' && showAl && d.a && d.a.src !== 'twitch') { const a = d.a, n = a.who || 'Quelqu\'un'; al(a.k === 'don' || a.k === 'superchat' ? '💶 Merci ' + n + ' pour ' + a.amount + ' € !' : a.k === 'follow' ? '❤️ ' + n + ' suit la chaîne' : a.k === 'member' ? '🎟 ' + n + ' devient membre !' : a.k === 'sub' ? '⭐ ' + n + ' s\'abonne !' : a.k === 'bits' ? '💎 ' + n + ' — ' + a.amount + ' bits' : '🎉 ' + n); }
-            else if (d.t === 'goal' && showGoal && d.g) { if (!goalEl) { goalEl = document.createElement('div'); goalEl.className = 'goal'; w.insertBefore(goalEl, w.firstChild); } const p = Math.min(100, d.g.cur / (d.g.target || 1) * 100); goalEl.innerHTML = esc(d.g.name) + ' — ' + d.g.cur.toLocaleString('fr-FR') + ' / ' + d.g.target.toLocaleString('fr-FR') + '<div class="b"><i style="width:' + p + '%"></i></div>'; } };
+            else if (d.t === 'goal' && showGoal && d.g) { if (!goalEl) { goalEl = document.createElement('div'); goalEl.className = 'goal'; w.insertBefore(goalEl, w.firstChild); } const p = Math.min(100, d.g.cur / (d.g.target || 1) * 100); goalEl.innerHTML = esc(d.g.name) + ' · ' + d.g.cur.toLocaleString('fr-FR') + ' / ' + d.g.target.toLocaleString('fr-FR') + '<div class="b"><i style="width:' + p + '%"></i></div>'; } };
     } catch (e) { }
 })();
 </script>

@@ -167,7 +167,7 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
-<title>Prompteur — CONDUCO XIII</title>
+<title>Prompteur · CONDUCO XIII</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #sc{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#sc::-webkit-scrollbar{display:none}
@@ -207,8 +207,8 @@ body.hide #bar{opacity:0;pointer-events:none}
     if (!D || !Array.isArray(D.it)) { (window.XLINKERR||function(t,b){window.__xle=[t,b]})('Lien de prompteur incomplet', 'Recréez-le depuis CONDUCO : Prompteur, puis Tablette ou 2e écran.'); $('bar').style.display = 'none'; return; }
     const KP = 'xiii.prompteur.prefs', o = Object.assign({ size: 44, speed: 45, mirror: false }, D.o || {}); try { Object.assign(o, JSON.parse(localStorage.getItem(KP)) || {}); } catch (e) { }
     const save = () => { try { localStorage.setItem(KP, JSON.stringify({ size: o.size, speed: o.speed, mirror: o.mirror, follow: o.follow })); } catch (e) { } };
-    function draw(keepPos) { const y = sc.scrollTop; tx.innerHTML = D.it.map(x => '<div class="h" data-id="' + esc(x.id) + '">' + esc(x.h) + '</div><div class="b">' + esc(x.s) + '</div>').join('') + '<div class="h">— Fin —</div>'; if (keepPos) sc.scrollTop = y; }
-    $('ti').textContent = (D.p || 'Prompteur') + (D.tab ? ' — ' + D.tab : ''); document.title = 'Prompteur — ' + (D.p || '');
+    function draw(keepPos) { const y = sc.scrollTop; tx.innerHTML = D.it.map(x => '<div class="h" data-id="' + esc(x.id) + '">' + esc(x.h) + '</div><div class="b">' + esc(x.s) + '</div>').join('') + '<div class="h">— Fin ·</div>'; if (keepPos) sc.scrollTop = y; }
+    $('ti').textContent = (D.p || 'Prompteur') + (D.tab ? ' · ' + D.tab : ''); document.title = 'Prompteur · ' + (D.p || '');
     const apply = () => { tx.style.fontSize = o.size + 'px'; $('sv').textContent = o.speed; document.body.classList.toggle('mir', !!o.mirror); $('mi').classList.toggle('on', !!o.mirror); $('fl').classList.toggle('on', !!o.follow); };
     draw(); apply();
     // défilement
@@ -240,7 +240,7 @@ body.hide #bar{opacity:0;pointer-events:none}
     try {
         const ch = new BroadcastChannel('xiii.conduco.live'); let curId = null, seen = 0;
         ch.onmessage = e => { const m = e.data || {}; if (m.t === 'texts' && Array.isArray(m.it) && m.it.length) { D.it = m.it; draw(true); if (curId) tx.querySelectorAll('.h[data-id="' + CSS.escape(curId) + '"]').forEach(h => h.classList.add('cur')); }
-            else if (m.t === 'st') { seen = Date.now(); $('lv').textContent = m.ended ? 'CONDUCO : fin' : m.on ? '● À L\'ANTENNE' + (m.item ? ' — ' + m.item.title : '') : m.paused ? 'CONDUCO : pause' : 'CONDUCO connecté'; $('lv').className = m.on ? 'on' : ''; if (held) $('lv').textContent += ' · ⏸ séquence sans texte : reprise auto'; const id = m.item && m.item.id; if (id && id !== curId) { curId = id; if (o.follow && m.started) goId(id); } } };
+            else if (m.t === 'st') { seen = Date.now(); $('lv').textContent = m.ended ? 'CONDUCO : fin' : m.on ? '● À L\'ANTENNE' + (m.item ? ' · ' + m.item.title : '') : m.paused ? 'CONDUCO : pause' : 'CONDUCO connecté'; $('lv').className = m.on ? 'on' : ''; if (held) $('lv').textContent += ' · ⏸ séquence sans texte : reprise auto'; const id = m.item && m.item.id; if (id && id !== curId) { curId = id; if (o.follow && m.started) goId(id); } } };
         // 🌐 autre ordinateur : suit le direct diffusé par le ☁️ Drive (📡 Partager le direct actif côté régie)
         if (D.lv && D.lv.u && D.lv.k) setInterval(async () => { if (seen && Date.now() - seen < 3000 && !ch.__drv) return; try { const r = await (await fetch(D.lv.u, { method: 'POST', body: JSON.stringify({ a: 'cdl_get', k: D.lv.k }), redirect: 'follow' })).json(); if (r.ok && r.st) { ch.__drv = 1; ch.onmessage({ data: Object.assign({}, r.st, { t: 'st' }) }); } } catch (e) { } }, 2000);
         ch.postMessage({ t: 'gettexts' }); ch.postMessage({ t: 'hello' }); setInterval(() => { if (seen && Date.now() - seen > 4000) { $('lv').textContent = ''; } }, 2000);

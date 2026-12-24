@@ -138,7 +138,7 @@ body.light-theme .r-view .vb { background: #cfd3d6; }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top">
@@ -337,7 +337,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -464,7 +464,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -572,40 +572,40 @@ const FAIT = `Fait à {{ville_signature}}, le {{date_signature}}, en deux exempl
 
 const MODELS = [
 // ---------------------------------------------------------------- DROITS À L'IMAGE
-{ id: 'img-adulte', cat: 'img', pp: 1, name: 'Autorisation de droit à l\'image — adulte', title: 'Autorisation de droit à l\'image', kw: ['droit a l image', 'droits image', 'autorisation image', 'cession'], desc: 'Cession du droit à l\'image et à la voix d\'une personne majeure (invité, intervenant, public).', text:
+{ id: 'img-adulte', cat: 'img', pp: 1, name: 'Autorisation de droit à l\'image : adulte', title: 'Autorisation de droit à l\'image', kw: ['droit a l image', 'droits image', 'autorisation image', 'cession'], desc: 'Cession du droit à l\'image et à la voix d\'une personne majeure (invité, intervenant, public).', text:
 `# AUTORISATION DE FIXATION ET D'EXPLOITATION DE L'IMAGE ET DE LA VOIX
 
 ${H_PROD}
 
 Je soussigné·e **{{prenom}} {{nom}}**, né·e le {{naissance}} à {{lieu_naissance}}, demeurant {{adresse}}, joignable au {{telephone}} / {{email}},
 
-## Article 1 — Autorisation
+## Article 1 · Autorisation
 Autorise **{{production}}**, ci-après « le Producteur », à fixer, reproduire et représenter mon image, ma voix et mon nom, captés à l'occasion de l'enregistrement de « {{titre}} » le {{dates_tournage}} à {{lieu_tournage}}, ainsi que les propos que je tiendrai à cette occasion.
 
-## Article 2 — Étendue de l'exploitation
+## Article 2 · Étendue de l'exploitation
 Cette autorisation est consentie pour l'exploitation de la production sur tous supports et par tous moyens (télévision, vidéo à la demande, internet, réseaux sociaux, salles, festivals, supports promotionnels), en tout ou partie, sous réserve de ne pas porter atteinte à ma dignité ni à ma vie privée.
 - Durée : {{exploitation}}
 - Territoire : {{territoire}}
 
-## Article 3 — Rémunération
+## Article 3 · Rémunération
 La présente autorisation est consentie à titre gracieux, sauf stipulation contraire écrite : {{remuneration}}.
 
-## Article 4 — Garanties
+## Article 4 · Garanties
 Je garantis n'être lié·e par aucun engagement qui ferait obstacle à la présente autorisation. Je reconnais avoir été informé·e de la finalité de l'enregistrement.
 
 ${FAIT}
 
-${SIG2('Lu et approuvé — {{prenom}} {{nom}}', 'Pour {{production}} — {{producteur}}')}` },
+${SIG2('Lu et approuvé · {{prenom}} {{nom}}', 'Pour {{production}} · {{producteur}}')}` },
 
-{ id: 'img-mineur', cat: 'img', pp: 1, name: 'Autorisation de droit à l\'image — mineur', title: 'Autorisation de droit à l\'image', kw: ['droit a l image', 'droits image', 'autorisation image', 'mineur'], desc: 'Autorisation signée par le représentant légal pour un enfant ou un adolescent.', text:
-`# AUTORISATION PARENTALE — IMAGE ET VOIX D'UN MINEUR
+{ id: 'img-mineur', cat: 'img', pp: 1, name: 'Autorisation de droit à l\'image : mineur', title: 'Autorisation de droit à l\'image', kw: ['droit a l image', 'droits image', 'autorisation image', 'mineur'], desc: 'Autorisation signée par le représentant légal pour un enfant ou un adolescent.', text:
+`# AUTORISATION PARENTALE · IMAGE ET VOIX D'UN MINEUR
 
 ${H_PROD}
 
 Je soussigné·e **{{representant}}**, agissant en qualité de {{lien}} de l'enfant **{{prenom}} {{nom}}**, né·e le {{date_naissance_enfant}}, demeurant {{adresse}}, joignable au {{telephone}} / {{email}},
 
 ## Autorisation
-Autorise **{{production}}** à filmer, photographier et enregistrer la voix de mon enfant lors de la production « {{titre}} » ({{dates_tournage}}, {{lieu_tournage}}), et à exploiter ces enregistrements sur tous supports et par tous moyens, en tout ou partie, pour la durée et le territoire suivants : {{exploitation}} — {{territoire}}.
+Autorise **{{production}}** à filmer, photographier et enregistrer la voix de mon enfant lors de la production « {{titre}} » ({{dates_tournage}}, {{lieu_tournage}}), et à exploiter ces enregistrements sur tous supports et par tous moyens, en tout ou partie, pour la durée et le territoire suivants : {{exploitation}} · {{territoire}}.
 
 ## Conditions
 - Mon enfant sera accompagné·e sur le lieu de tournage par {{representant}} ou par toute personne que j'aurai désignée par écrit.
@@ -616,14 +616,14 @@ Je certifie être titulaire de l'autorité parentale (ou en avoir reçu déléga
 
 ${FAIT}
 
-${SIG2('Le·la représentant·e légal·e — {{representant}}', 'Pour {{production}} — {{producteur}}')}` },
+${SIG2('Le·la représentant·e légal·e · {{representant}}', 'Pour {{production}} · {{producteur}}')}` },
 
-{ id: 'img-figurant', cat: 'img', pp: 1, name: 'Cession de droits à l\'image — figurant / silhouette', title: 'Cessions de droits à l\'image (rôles, figurants, silhouettes)', kw: ['droit a l image', 'cession', 'figurant', 'silhouette'], desc: 'Cession de droits à l\'image pour la figuration, avec la date et le lieu de tournage.', text:
-`# CESSION DE DROITS À L'IMAGE — FIGURATION
+{ id: 'img-figurant', cat: 'img', pp: 1, name: 'Cession de droits à l\'image : figurant / silhouette', title: 'Cessions de droits à l\'image (rôles, figurants, silhouettes)', kw: ['droit a l image', 'cession', 'figurant', 'silhouette'], desc: 'Cession de droits à l\'image pour la figuration, avec la date et le lieu de tournage.', text:
+`# CESSION DE DROITS À L'IMAGE · FIGURATION
 
 ${H_PROD}
 
-Je soussigné·e **{{prenom}} {{nom}}**, né·e le {{naissance}}, demeurant {{adresse}} ({{telephone}} — {{email}}), N° de sécurité sociale : {{secu}},
+Je soussigné·e **{{prenom}} {{nom}}**, né·e le {{naissance}}, demeurant {{adresse}} ({{telephone}} · {{email}}), N° de sécurité sociale : {{secu}},
 
 participant·e en qualité de **{{role}}** au tournage du {{date_tournage}} à {{lieu_tournage}}, cède à **{{production}}** le droit de fixer, reproduire et exploiter mon image dans le cadre de « {{titre}} », sur tous supports et pour {{exploitation}} ({{territoire}}).
 
@@ -634,13 +634,13 @@ participant·e en qualité de **{{role}}** au tournage du {{date_tournage}} à {
 
 ${FAIT}
 
-${SIG2('Lu et approuvé — {{prenom}} {{nom}}', 'Pour {{production}} — {{producteur}}')}` },
+${SIG2('Lu et approuvé · {{prenom}} {{nom}}', 'Pour {{production}} · {{producteur}}')}` },
 
-{ id: 'img-invite', cat: 'img', pp: 1, name: 'Autorisation d\'enregistrement — invité d\'émission', title: 'Autorisations de droit à l\'image (animateur et invités)', kw: ['droit a l image', 'droits image', 'autorisation image', 'invite', 'animateur'], desc: 'Version courte pour les invités et intervenants d\'un plateau de télévision.', text:
+{ id: 'img-invite', cat: 'img', pp: 1, name: 'Autorisation d\'enregistrement : invité d\'émission', title: 'Autorisations de droit à l\'image (animateur et invités)', kw: ['droit a l image', 'droits image', 'autorisation image', 'invite', 'animateur'], desc: 'Version courte pour les invités et intervenants d\'un plateau de télévision.', text:
 `# AUTORISATION D'ENREGISTREMENT ET DE DIFFUSION
 
-Émission : **{{titre}}** — enregistrée le {{dates_tournage}} à {{lieu_tournage}}
-Production : {{production}} — Diffuseur : {{diffuseur}}
+Émission : **{{titre}}** : enregistrée le {{dates_tournage}} à {{lieu_tournage}}
+Production : {{production}} · Diffuseur : {{diffuseur}}
 
 Je soussigné·e **{{prenom}} {{nom}}** ({{fonction}}), joignable au {{telephone}} / {{email}}, autorise la production et le diffuseur à enregistrer ma participation à l'émission « {{titre}} » (séquence : {{emission}}) et à diffuser, reproduire et rediffuser mon image, ma voix et mes propos, en direct ou en différé, sur tous supports (antenne, replay, internet, réseaux sociaux, extraits promotionnels) : {{exploitation}}, {{territoire}}.
 
@@ -648,11 +648,11 @@ Cette autorisation est consentie à titre gracieux. Elle ne confère aucun droit
 
 ${FAIT}
 
-${SIG2('Lu et approuvé — {{prenom}} {{nom}}', 'Pour la production — {{producteur}}')}` },
+${SIG2('Lu et approuvé · {{prenom}} {{nom}}', 'Pour la production · {{producteur}}')}` },
 
 // ---------------------------------------------------------------- LIEUX
-{ id: 'lieu-prive', cat: 'lieu', name: 'Autorisation de tournage — lieu privé', title: 'Autorisation de tournage du lieu', kw: ['autorisation de tournage', 'autorisation tournage', 'convention', 'lieu'], desc: 'Convention d\'occupation d\'un lieu privé pour le tournage (propriétaire, dates, remise en état).', text:
-`# AUTORISATION ET CONVENTION DE TOURNAGE — LIEU PRIVÉ
+{ id: 'lieu-prive', cat: 'lieu', name: 'Autorisation de tournage : lieu privé', title: 'Autorisation de tournage du lieu', kw: ['autorisation de tournage', 'autorisation tournage', 'convention', 'lieu'], desc: 'Convention d\'occupation d\'un lieu privé pour le tournage (propriétaire, dates, remise en état).', text:
+`# AUTORISATION ET CONVENTION DE TOURNAGE · LIEU PRIVÉ
 
 ${H_PROD}
 
@@ -661,28 +661,28 @@ ${H_PROD}
 
 et **{{production}}**, représentée par {{producteur}}, ci-après « le Producteur ».
 
-## Article 1 — Objet
+## Article 1 · Objet
 Le Propriétaire autorise le Producteur à utiliser le lieu pour la préparation, le tournage et le démontage de « {{titre}} » aux dates suivantes : {{date_tournage}} ({{horaires}}).
 
-## Article 2 — Image du lieu
+## Article 2 · Image du lieu
 Le Propriétaire autorise la captation et l'exploitation de l'image du lieu, de son nom et de ses abords sur tous supports et pour toute la durée d'exploitation de la production ({{exploitation}}, {{territoire}}).
 
-## Article 3 — Conditions d'occupation
+## Article 3 · Conditions d'occupation
 - Le Producteur s'engage à restituer le lieu dans l'état où il l'a trouvé et à respecter les consignes d'accès et de sécurité.
 - Le Producteur est titulaire d'une assurance responsabilité civile couvrant les dommages liés au tournage.
 - Indemnité d'occupation : {{remuneration}}.
 
 ${FAIT}
 
-${SIG2('Le Propriétaire — {{proprietaire}}', 'Le Producteur — {{producteur}}')}` },
+${SIG2('Le Propriétaire · {{proprietaire}}', 'Le Producteur · {{producteur}}')}` },
 
-{ id: 'lieu-public', cat: 'lieu', name: 'Demande d\'autorisation de tournage — voie publique', title: 'Autorisations et conventions de tournage', kw: ['autorisation de tournage', 'convention de tournage', 'mairie', 'arrete'], desc: 'Lettre à la mairie ou au gestionnaire pour tourner sur la voie publique ou un espace public.', text:
+{ id: 'lieu-public', cat: 'lieu', name: 'Demande d\'autorisation de tournage : voie publique', title: 'Autorisations et conventions de tournage', kw: ['autorisation de tournage', 'convention de tournage', 'mairie', 'arrete'], desc: 'Lettre à la mairie ou au gestionnaire pour tourner sur la voie publique ou un espace public.', text:
 `**{{production}}**
 {{adresse_production}}
 
 {{destinataire}}
 
-Objet : demande d'autorisation de tournage — « {{titre}} »
+Objet : demande d'autorisation de tournage · « {{titre}} »
 
 Madame, Monsieur,
 
@@ -704,13 +704,13 @@ Dans l'attente de votre réponse, nous vous prions d'agréer, Madame, Monsieur, 
 { id: 'reperage', cat: 'lieu', name: 'Feuille de repérage', title: 'Feuilles de repérages', kw: ['reperage', 'reperages'], desc: 'Fiche à remplir lors d\'un repérage : accès, électricité, contraintes, contacts.', text:
 `# FEUILLE DE REPÉRAGE
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 Repérage réalisé par **{{prenom}} {{nom}}** le {{date_tournage}}
 
 ## Lieu
 - Nom : **{{lieu}}**
 - Adresse : {{adresse_lieu}}
-- Contact sur place : {{proprietaire}} — {{telephone}}
+- Contact sur place : {{proprietaire}} · {{telephone}}
 
 ## Questions pratiques
 - Accès véhicules / stationnement : ______________________
@@ -727,7 +727,7 @@ Repérage réalisé par **{{prenom}} {{nom}}** le {{date_tournage}}
 
 { id: 'mail-decor', cat: 'lieu', name: 'Mail de recherche de décor', title: 'Mails de recherches décors', kw: ['mail', 'recherche decor', 'recherches decors'], desc: 'Courriel type pour solliciter un lieu de tournage.', text:
 `À : {{email}}
-Objet : Demande de lieu de tournage — {{titre}}
+Objet : Demande de lieu de tournage · {{titre}}
 
 Bonjour {{destinataire}},
 
@@ -742,21 +742,21 @@ Bien cordialement,
 {{production}}` },
 
 // ---------------------------------------------------------------- ÉQUIPE TECHNIQUE
-{ id: 'fiche-tech', cat: 'eng', pp: 1, name: 'Fiche de renseignements — technicien', title: 'Fiches de renseignements techniciens', kw: ['renseignements technicien', 'fiche technicien', 'fiche de renseignement'], desc: 'Fiche administrative d\'un·e salarié·e : état civil, coordonnées, sécurité sociale, urgences.', text:
-`# FICHE DE RENSEIGNEMENTS — ÉQUIPE TECHNIQUE
+{ id: 'fiche-tech', cat: 'eng', pp: 1, name: 'Fiche de renseignements : technicien', title: 'Fiches de renseignements techniciens', kw: ['renseignements technicien', 'fiche technicien', 'fiche de renseignement'], desc: 'Fiche administrative d\'un·e salarié·e : état civil, coordonnées, sécurité sociale, urgences.', text:
+`# FICHE DE RENSEIGNEMENTS · ÉQUIPE TECHNIQUE
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 Fonction : **{{fonction}}** · Période : du {{date_debut}} au {{date_fin}}
 
 ## État civil
 - Nom : **{{nom}}**   Prénom : **{{prenom}}**
-- Né·e le {{naissance}} à {{lieu_naissance}} — Nationalité : {{nationalite}}
+- Né·e le {{naissance}} à {{lieu_naissance}} · Nationalité : {{nationalite}}
 - N° de sécurité sociale : {{secu}}
 - N° Congés Spectacles : {{conges_spectacles}}
 
 ## Coordonnées
 - Adresse : {{adresse}}
-- Téléphone : {{telephone}} — E-mail : {{email}}
+- Téléphone : {{telephone}} · E-mail : {{email}}
 
 ## Organisation
 - Allergies / régime alimentaire : {{allergies}}
@@ -767,9 +767,9 @@ Pièces à joindre : pièce d'identité, carte Vitale (attestation), RIB, justif
 
 ${FAIT}
 
-${SIG2('Signature — {{prenom}} {{nom}}', 'Visa de la production')}` },
+${SIG2('Signature · {{prenom}} {{nom}}', 'Visa de la production')}` },
 
-{ id: 'contrat-cddu', cat: 'eng', pp: 1, name: 'Contrat d\'engagement — technicien (CDDU)', title: 'Fiches de renseignements & contrats d\'engagement (par fonction)', kw: ['contrat', 'engagement', 'cddu', 'technicien'], desc: 'Contrat à durée déterminée d\'usage pour un technicien ou un réalisateur.', text:
+{ id: 'contrat-cddu', cat: 'eng', pp: 1, name: 'Contrat d\'engagement : technicien (CDDU)', title: 'Fiches de renseignements & contrats d\'engagement (par fonction)', kw: ['contrat', 'engagement', 'cddu', 'technicien'], desc: 'Contrat à durée déterminée d\'usage pour un technicien ou un réalisateur.', text:
 `# CONTRAT DE TRAVAIL À DURÉE DÉTERMINÉE D'USAGE
 
 ${H_PROD}
@@ -779,23 +779,23 @@ ${H_PROD}
 
 et **{{prenom}} {{nom}}**, né·e le {{naissance}} à {{lieu_naissance}}, demeurant {{adresse}}, N° de sécurité sociale {{secu}}, ci-après « le Salarié ».
 
-## Article 1 — Engagement
+## Article 1 · Engagement
 Le Salarié est engagé en qualité de **{{fonction}}** pour la production « {{titre}} », dans le cadre d'un contrat à durée déterminée d'usage (secteur de la production audiovisuelle, usage constant de ne pas recourir au contrat à durée indéterminée), du **{{date_debut}}** au **{{date_fin}}**, soit {{jours}} jour(s) de travail.
 
-## Article 2 — Lieu et horaires
+## Article 2 · Lieu et horaires
 Lieu(x) de travail : {{lieu_tournage}}. Les horaires varient selon le plan de travail et les feuilles de service remises au Salarié.
 
-## Article 3 — Rémunération
+## Article 3 · Rémunération
 Rémunération brute : **{{remuneration}}**. Les heures supplémentaires et majorations sont appliquées selon la convention collective applicable à la production.
 
-## Article 4 — Dispositions diverses
+## Article 4 · Dispositions diverses
 - La période d'essai est fixée selon la convention collective applicable.
 - Le Salarié s'engage à respecter la confidentialité de la production et les consignes de sécurité.
 - Les droits d'auteur éventuels font l'objet d'un contrat distinct.
 
 ${FAIT}
 
-${SIG2('Le Salarié — {{prenom}} {{nom}} (mention « lu et approuvé »)', 'L\'Employeur — {{producteur}}')}` },
+${SIG2('Le Salarié · {{prenom}} {{nom}} (mention « lu et approuvé »)', 'L\'Employeur · {{producteur}}')}` },
 
 { id: 'lettre-eng', cat: 'eng', pp: 1, name: 'Lettre d\'engagement', title: 'Lettres d\'engagement', kw: ['lettre d engagement', 'lettre engagement', 'engagement'], desc: 'Lettre brève confirmant un engagement avant la rédaction du contrat.', text:
 `**{{production}}**
@@ -806,7 +806,7 @@ ${SIG2('Le Salarié — {{prenom}} {{nom}} (mention « lu et approuvé »)', 'L\
 
 Fait à {{ville_signature}}, le {{date_signature}}
 
-Objet : lettre d'engagement — « {{titre}} »
+Objet : lettre d'engagement · « {{titre}} »
 
 Bonjour {{prenom}},
 
@@ -819,14 +819,14 @@ Merci de nous retourner un exemplaire de cette lettre signé, précédé de la m
 Cordialement,
 {{producteur}}
 
-${SIG2('Bon pour accord — {{prenom}} {{nom}}', '{{producteur}}')}` },
+${SIG2('Bon pour accord · {{prenom}} {{nom}}', '{{producteur}}')}` },
 
 { id: 'gracieux', cat: 'eng', pp: 1, name: 'Accord de travail à titre gracieux', title: 'Accords de travail à titre gracieux (techniciens)', kw: ['titre gracieux', 'benevole', 'gracieux'], desc: 'Accord de participation bénévole (projet associatif, école, court-métrage non rémunéré).', text:
 `# ACCORD DE PARTICIPATION À TITRE GRACIEUX
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 
-Je soussigné·e **{{prenom}} {{nom}}**, demeurant {{adresse}} ({{telephone}} — {{email}}), accepte de participer en qualité de **{{fonction}}** à la production « {{titre}} », aux dates suivantes : {{date_debut}} → {{date_fin}}, à titre bénévole et sans lien de subordination.
+Je soussigné·e **{{prenom}} {{nom}}**, demeurant {{adresse}} ({{telephone}} · {{email}}), accepte de participer en qualité de **{{fonction}}** à la production « {{titre}} », aux dates suivantes : {{date_debut}} → {{date_fin}}, à titre bénévole et sans lien de subordination.
 
 - Aucune rémunération n'est due ; les frais convenus à l'avance (repas, transport) sont pris en charge par la production : {{remuneration}}.
 - Je reste libre de cesser ma participation à tout moment.
@@ -835,24 +835,24 @@ Je soussigné·e **{{prenom}} {{nom}}**, demeurant {{adresse}} ({{telephone}} �
 
 ${FAIT}
 
-${SIG2('{{prenom}} {{nom}}', 'Pour {{production}} — {{producteur}}')}
+${SIG2('{{prenom}} {{nom}}', 'Pour {{production}} · {{producteur}}')}
 
 @note Vérifiez que la situation relève bien du bénévolat : dans le secteur audiovisuel, un travail dans un cadre commercial doit en principe donner lieu à un contrat de travail.` },
 
-{ id: 'dpae', cat: 'eng', pp: 1, name: 'DPAE — données à déclarer', title: 'DPAE (techniciens)', kw: ['dpae'], desc: 'Récapitulatif des informations à saisir dans la déclaration préalable à l\'embauche.', text:
-`# DÉCLARATION PRÉALABLE À L'EMBAUCHE — DONNÉES À SAISIR
+{ id: 'dpae', cat: 'eng', pp: 1, name: 'DPAE : données à déclarer', title: 'DPAE (techniciens)', kw: ['dpae'], desc: 'Récapitulatif des informations à saisir dans la déclaration préalable à l\'embauche.', text:
+`# DÉCLARATION PRÉALABLE À L'EMBAUCHE · DONNÉES À SAISIR
 
-Employeur : **{{production}}** — SIRET {{siret}} — {{adresse_production}}
+Employeur : **{{production}}** · SIRET {{siret}} · {{adresse_production}}
 Production : {{titre}}
 
 ## Salarié
-- Nom : **{{nom}}** — Prénom : **{{prenom}}**
+- Nom : **{{nom}}** · Prénom : **{{prenom}}**
 - Né·e le {{naissance}} à {{lieu_naissance}}
 - N° de sécurité sociale : {{secu}}
 
 ## Emploi
 - Emploi occupé : {{fonction}}
-- Nature du contrat : CDD d'usage — Date de début : {{date_debut}} — Date de fin : {{date_fin}}
+- Nature du contrat : CDD d'usage · Date de début : {{date_debut}} · Date de fin : {{date_fin}}
 - Heure d'embauche : {{horaires}}
 - Lieu de travail : {{lieu_tournage}}
 
@@ -861,15 +861,15 @@ Production : {{titre}}
 { id: 'emargement', cat: 'eng', name: 'Feuille quotidienne d\'émargement', title: 'Feuilles quotidiennes d\'émargement', kw: ['emargement', 'feuille d emargement', 'feuilles quotidiennes'], desc: 'Feuille de présence journalière à signer par toute l\'équipe.', text:
 `# FEUILLE D'ÉMARGEMENT
 
-Production : **{{titre}}** — {{production}}
-Date : **{{date_tournage}}** — Lieu : {{lieu}}
+Production : **{{titre}}** · {{production}}
+Date : **{{date_tournage}}** · Lieu : {{lieu}}
 
 @rows 22 | Nom Prénom | Fonction | Arrivée | Départ | Signature` },
 
 { id: 'secu', cat: 'eng', name: 'Consignes de sécurité & charte de tournage', title: 'Fiche technique', kw: ['securite', 'consignes', 'charte'], desc: 'Consignes à lire et émarger par toute l\'équipe avant le tournage.', text:
 `# CONSIGNES DE SÉCURITÉ ET CHARTE DE TOURNAGE
 
-Production : **{{titre}}** — {{production}} · Lieu : {{lieu_tournage}} · Date : {{date_tournage}}
+Production : **{{titre}}** · {{production}} · Lieu : {{lieu_tournage}} · Date : {{date_tournage}}
 Responsable sécurité / régie : {{contact_production}}
 
 ## Consignes générales
@@ -889,7 +889,7 @@ Je reconnais avoir pris connaissance de ces consignes.
 { id: 'nda', cat: 'eng', pp: 1, name: 'Engagement de confidentialité', title: 'Fiche technique', kw: ['confidentialite', 'nda'], desc: 'Engagement de non-divulgation du contenu de la production.', text:
 `# ENGAGEMENT DE CONFIDENTIALITÉ
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 
 Je soussigné·e **{{prenom}} {{nom}}**, {{fonction}}, m'engage à ne divulguer à aucun tiers, par quelque moyen que ce soit (réseaux sociaux compris), les informations non publiques relatives à la production « {{titre}} » (scénario, invités, décors, images, éléments techniques et financiers) avant leur diffusion officielle.
 
@@ -897,13 +897,13 @@ Cet engagement vaut pendant la durée de la production et {{duree_cession}} apr�
 
 ${FAIT}
 
-${SIG2('{{prenom}} {{nom}}', 'Pour {{production}} — {{producteur}}')}` },
+${SIG2('{{prenom}} {{nom}}', 'Pour {{production}} · {{producteur}}')}` },
 
-{ id: 'decharge', cat: 'eng', pp: 1, name: 'Décharge — activité à risque (drone, véhicule, cascade)', title: 'Fiche technique', kw: ['decharge', 'risque'], desc: 'Information et acceptation des risques pour une séquence particulière.', text:
-`# INFORMATION ET ACCEPTATION — ACTIVITÉ À RISQUE
+{ id: 'decharge', cat: 'eng', pp: 1, name: 'Décharge : activité à risque (drone, véhicule, cascade)', title: 'Fiche technique', kw: ['decharge', 'risque'], desc: 'Information et acceptation des risques pour une séquence particulière.', text:
+`# INFORMATION ET ACCEPTATION · ACTIVITÉ À RISQUE
 
-Production : **{{titre}}** — {{production}}
-Séquence concernée : {{emission}} — Date : {{date_tournage}} — Lieu : {{lieu}}
+Production : **{{titre}}** · {{production}}
+Séquence concernée : {{emission}} · Date : {{date_tournage}} · Lieu : {{lieu}}
 
 Je soussigné·e **{{prenom}} {{nom}}**, {{fonction}}, atteste avoir été informé·e de la nature de l'activité suivante : 
 
@@ -913,28 +913,28 @@ et des mesures de sécurité mises en place par la production. Je déclare être
 
 ${FAIT}
 
-${SIG2('{{prenom}} {{nom}}', 'Responsable sécurité — {{producteur}}')}` },
+${SIG2('{{prenom}} {{nom}}', 'Responsable sécurité · {{producteur}}')}` },
 
 // ---------------------------------------------------------------- ARTISTES
-{ id: 'fiche-art', cat: 'art', pp: 1, name: 'Fiche de renseignements — artiste-interprète', title: 'Fiches de renseignements artistes-interprètes', kw: ['renseignements artiste', 'fiche comedien', 'fiche artiste', 'fiche musicien'], desc: 'Fiche administrative des comédiens et musiciens (agent, Congés Spectacles, nom de scène).', text:
-`# FICHE DE RENSEIGNEMENTS — ARTISTE-INTERPRÈTE
+{ id: 'fiche-art', cat: 'art', pp: 1, name: 'Fiche de renseignements : artiste-interprète', title: 'Fiches de renseignements artistes-interprètes', kw: ['renseignements artiste', 'fiche comedien', 'fiche artiste', 'fiche musicien'], desc: 'Fiche administrative des comédiens et musiciens (agent, Congés Spectacles, nom de scène).', text:
+`# FICHE DE RENSEIGNEMENTS · ARTISTE-INTERPRÈTE
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 Rôle / prestation : **{{role}}** · Période : {{date_debut}} → {{date_fin}}
 
-- Nom : **{{nom}}** — Prénom : **{{prenom}}**
-- Né·e le {{naissance}} à {{lieu_naissance}} — Nationalité : {{nationalite}}
-- N° de sécurité sociale : {{secu}} — N° Congés Spectacles : {{conges_spectacles}}
+- Nom : **{{nom}}** · Prénom : **{{prenom}}**
+- Né·e le {{naissance}} à {{lieu_naissance}} · Nationalité : {{nationalite}}
+- N° de sécurité sociale : {{secu}} · N° Congés Spectacles : {{conges_spectacles}}
 - Adresse : {{adresse}}
-- Téléphone : {{telephone}} — E-mail : {{email}}
+- Téléphone : {{telephone}} · E-mail : {{email}}
 - Agence / agent : {{agence}}
-- Allergies / régime : {{allergies}} — Personne à prévenir : {{urgence}}
+- Allergies / régime : {{allergies}} · Personne à prévenir : {{urgence}}
 
 ${FAIT}
 
 ${SIG2('{{prenom}} {{nom}}', 'Visa de la production')}` },
 
-{ id: 'contrat-art', cat: 'art', pp: 1, name: 'Contrat d\'engagement — artiste-interprète', title: 'Contrats d\'engagement artistes-interprètes', kw: ['contrat artiste', 'contrat comedien', 'engagement artiste', 'contrat musicien'], desc: 'CDD d\'usage d\'artiste-interprète (comédien, musicien, danseur) avec cession des droits.', text:
+{ id: 'contrat-art', cat: 'art', pp: 1, name: 'Contrat d\'engagement : artiste-interprète', title: 'Contrats d\'engagement artistes-interprètes', kw: ['contrat artiste', 'contrat comedien', 'engagement artiste', 'contrat musicien'], desc: 'CDD d\'usage d\'artiste-interprète (comédien, musicien, danseur) avec cession des droits.', text:
 `# CONTRAT D'ENGAGEMENT D'ARTISTE-INTERPRÈTE
 
 ${H_PROD}
@@ -944,35 +944,35 @@ ${H_PROD}
 
 et **{{prenom}} {{nom}}**, né·e le {{naissance}} à {{lieu_naissance}}, demeurant {{adresse}}, N° de sécurité sociale {{secu}}, ci-après « l'Artiste ».
 
-## Article 1 — Engagement
+## Article 1 · Engagement
 Le Producteur engage l'Artiste pour interpréter **{{role}}** dans « {{titre}} », du {{date_debut}} au {{date_fin}} ({{jours}} jour(s) de travail), à {{lieu_tournage}}, dans le cadre d'un contrat à durée déterminée d'usage.
 
-## Article 2 — Rémunération
+## Article 2 · Rémunération
 Cachet brut : **{{cachet}}**. Autres éléments de rémunération : {{remuneration}}.
 
-## Article 3 — Droits d'artiste-interprète
+## Article 3 · Droits d'artiste-interprète
 L'Artiste autorise la fixation de sa prestation et cède au Producteur ses droits patrimoniaux d'artiste-interprète pour l'exploitation de la production, sur tous supports et modes de diffusion, pour {{exploitation}} sur le territoire suivant : {{territoire}}. La rémunération due au titre de cette cession est incluse dans le cachet, sauf stipulation contraire.
 
-## Article 4 — Image et nom
+## Article 4 · Image et nom
 L'Artiste autorise l'utilisation de son nom, de son image et de sa voix pour la promotion de la production, hors usage publicitaire pour un produit ou une marque.
 
 ${FAIT}
 
-${SIG2('L\'Artiste — {{prenom}} {{nom}}', 'Le Producteur — {{producteur}}')}` },
+${SIG2('L\'Artiste · {{prenom}} {{nom}}', 'Le Producteur · {{producteur}}')}` },
 
 // ---------------------------------------------------------------- AUTEURS & MUSIQUE
-{ id: 'fiche-aut', cat: 'aut', pp: 1, name: 'Fiche de renseignements — auteur', title: 'Fiche de renseignements auteur-scénariste', kw: ['renseignements auteur', 'fiche auteur scenariste', 'fiche auteur realisateur', 'graphiste'], desc: 'Fiche d\'un auteur (scénariste, réalisateur, graphiste, compositeur) : société de gestion, adresse.', text:
-`# FICHE DE RENSEIGNEMENTS — AUTEUR
+{ id: 'fiche-aut', cat: 'aut', pp: 1, name: 'Fiche de renseignements : auteur', title: 'Fiche de renseignements auteur-scénariste', kw: ['renseignements auteur', 'fiche auteur scenariste', 'fiche auteur realisateur', 'graphiste'], desc: 'Fiche d\'un auteur (scénariste, réalisateur, graphiste, compositeur) : société de gestion, adresse.', text:
+`# FICHE DE RENSEIGNEMENTS · AUTEUR
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 Qualité : **{{fonction}}**
 
-- Nom : **{{nom}}** — Prénom : **{{prenom}}**
-- Né·e le {{naissance}} à {{lieu_naissance}} — Nationalité : {{nationalite}}
+- Nom : **{{nom}}** · Prénom : **{{prenom}}**
+- Né·e le {{naissance}} à {{lieu_naissance}} · Nationalité : {{nationalite}}
 - Adresse : {{adresse}}
-- Téléphone : {{telephone}} — E-mail : {{email}}
+- Téléphone : {{telephone}} · E-mail : {{email}}
 - Société de gestion collective (SACD, SACEM, SCAM…) : {{sacem}}
-- N° de sécurité sociale : {{secu}} — Agence / agent : {{agence}}
+- N° de sécurité sociale : {{secu}} · Agence / agent : {{agence}}
 
 ${FAIT}
 
@@ -988,23 +988,23 @@ ${H_PROD}
 
 et **{{prenom}} {{nom}}**, demeurant {{adresse}}, auteur de l'œuvre **« {{oeuvre}} »** en qualité de {{fonction}}, ci-après « l'Auteur ».
 
-## Article 1 — Objet
+## Article 1 · Objet
 L'Auteur cède au Producteur, à titre exclusif, les droits patrimoniaux nécessaires à l'exploitation de l'œuvre dans le cadre de « {{titre}} » : droits de reproduction, de représentation et d'adaptation audiovisuelle, sur tous supports et modes de diffusion.
 
-## Article 2 — Durée et territoire
+## Article 2 · Durée et territoire
 Durée : {{duree_cession}}. Territoire : {{territoire}}.
 
-## Article 3 — Rémunération
+## Article 3 · Rémunération
 En contrepartie, l'Auteur perçoit : **{{remuneration}}**. La rémunération proportionnelle éventuelle est fixée en annexe.
 
-## Article 4 — Garanties
+## Article 4 · Garanties
 L'Auteur garantit être l'auteur de l'œuvre, jouir pleinement des droits cédés et que l'œuvre ne porte pas atteinte aux droits de tiers. Le droit moral de l'Auteur est respecté.
 
 ${FAIT}
 
-${SIG2('L\'Auteur — {{prenom}} {{nom}}', 'Le Producteur — {{producteur}}')}` },
+${SIG2('L\'Auteur · {{prenom}} {{nom}}', 'Le Producteur · {{producteur}}')}` },
 
-{ id: 'contrat-compo', cat: 'aut', pp: 1, name: 'Contrat de compositeur — musique originale', title: 'Contrat auteur-compositeur musique originale', kw: ['compositeur', 'musique originale', 'contrat compositeur'], desc: 'Commande et cession pour une musique originale composée pour la production.', text:
+{ id: 'contrat-compo', cat: 'aut', pp: 1, name: 'Contrat de compositeur : musique originale', title: 'Contrat auteur-compositeur musique originale', kw: ['compositeur', 'musique originale', 'contrat compositeur'], desc: 'Commande et cession pour une musique originale composée pour la production.', text:
 `# CONTRAT DE COMMANDE DE MUSIQUE ORIGINALE
 
 ${H_PROD}
@@ -1012,7 +1012,7 @@ ${H_PROD}
 **{{production}}** (le Producteur) commande à **{{prenom}} {{nom}}** (le Compositeur), demeurant {{adresse}}, société de gestion : {{sacem}}, la composition de la musique originale de « {{titre}} » : {{oeuvre}}.
 
 ## Livraison et rémunération
-- Date de livraison : {{date_fin}} — Durée de musique estimée : {{duree}}
+- Date de livraison : {{date_fin}} · Durée de musique estimée : {{duree}}
 - Rémunération forfaitaire : **{{remuneration}}**
 - Les droits de reproduction mécanique et d'exécution publique restent gérés par la société de gestion collective du Compositeur.
 
@@ -1021,16 +1021,16 @@ Le Compositeur cède au Producteur le droit de synchroniser, fixer et exploiter 
 
 ${FAIT}
 
-${SIG2('Le Compositeur — {{prenom}} {{nom}}', 'Le Producteur — {{producteur}}')}` },
+${SIG2('Le Compositeur · {{prenom}} {{nom}}', 'Le Producteur · {{producteur}}')}` },
 
-{ id: 'synchro-editeur', cat: 'aut', name: 'Demande de droits de synchronisation — éditeur', title: 'Droits de synchronisation — éditeur œuvre musicale', kw: ['synchronisation editeur', 'editeur musical', 'synchro'], desc: 'Lettre à l\'éditeur d\'une œuvre musicale préexistante.', text:
+{ id: 'synchro-editeur', cat: 'aut', name: 'Demande de droits de synchronisation : éditeur', title: 'Droits de synchronisation : éditeur œuvre musicale', kw: ['synchronisation editeur', 'editeur musical', 'synchro'], desc: 'Lettre à l\'éditeur d\'une œuvre musicale préexistante.', text:
 `**{{production}}**
 {{adresse_production}}
 
 {{societe}}
 À l'attention de {{destinataire}}
 
-Objet : demande de droits de synchronisation — {{oeuvre}}
+Objet : demande de droits de synchronisation · {{oeuvre}}
 
 Madame, Monsieur,
 
@@ -1040,16 +1040,16 @@ Nous vous demandons de nous indiquer les conditions de synchronisation de cette 
 
 Dans l'attente de votre retour, nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
 
-{{producteur}} — {{production}} — {{contact_production}}` },
+{{producteur}} · {{production}} · {{contact_production}}` },
 
-{ id: 'synchro-phono', cat: 'aut', name: 'Demande de droits — producteur phonographique (master)', title: 'Droits de synchronisation — producteur œuvre musicale', kw: ['synchronisation producteur', 'producteur phonographique', 'master'], desc: 'Lettre au producteur de l\'enregistrement (master) d\'un morceau.', text:
+{ id: 'synchro-phono', cat: 'aut', name: 'Demande de droits : producteur phonographique (master)', title: 'Droits de synchronisation : producteur œuvre musicale', kw: ['synchronisation producteur', 'producteur phonographique', 'master'], desc: 'Lettre au producteur de l\'enregistrement (master) d\'un morceau.', text:
 `**{{production}}**
 {{adresse_production}}
 
 {{societe}}
 À l'attention de {{destinataire}}
 
-Objet : demande d'autorisation d'utiliser un enregistrement (master) — {{oeuvre}}
+Objet : demande d'autorisation d'utiliser un enregistrement (master) · {{oeuvre}}
 
 Madame, Monsieur,
 
@@ -1059,12 +1059,12 @@ Merci de nous communiquer vos conditions pour une exploitation de type « {{expl
 
 Avec nos remerciements, 
 
-{{producteur}} — {{production}} — {{contact_production}}` },
+{{producteur}} · {{production}} · {{contact_production}}` },
 
-{ id: 'repro', cat: 'aut', name: 'Autorisation de reproduction — œuvre d\'art, photo', title: 'Droits de reproduction divers (œuvres d’art…)', kw: ['droits de reproduction', 'reproduction', 'oeuvre d art', 'photo'], desc: 'Autorisation d\'un artiste ou photographe pour montrer une œuvre à l\'image.', text:
+{ id: 'repro', cat: 'aut', name: 'Autorisation de reproduction : œuvre d\'art, photo', title: 'Droits de reproduction divers (œuvres d’art…)', kw: ['droits de reproduction', 'reproduction', 'oeuvre d art', 'photo'], desc: 'Autorisation d\'un artiste ou photographe pour montrer une œuvre à l\'image.', text:
 `# AUTORISATION DE REPRODUCTION D'UNE ŒUVRE
 
-Production : **{{titre}}** — {{production}}
+Production : **{{titre}}** · {{production}}
 
 Je soussigné·e **{{auteur}}**, titulaire des droits sur l'œuvre **« {{oeuvre}} »**, autorise {{production}} à reproduire et représenter cette œuvre dans « {{titre}} », en tout ou partie, sur tous supports, pour {{exploitation}} et sur le territoire suivant : {{territoire}}.
 
@@ -1072,46 +1072,46 @@ Rémunération éventuelle : {{remuneration}}. Le nom de l'auteur sera mentionn�
 
 ${FAIT}
 
-${SIG2('{{auteur}}', 'Pour {{production}} — {{producteur}}')}` },
+${SIG2('{{auteur}}', 'Pour {{production}} · {{producteur}}')}` },
 
 // ---------------------------------------------------------------- SUIVI & RELEVÉS
 { id: 'rel-musiques', cat: 'suivi', name: 'Relevé des musiques (cue sheet)', title: 'Relevé des musiques', kw: ['releve des musiques', 'musiques', 'cue sheet', 'cuesheet'], desc: 'Tableau des musiques utilisées : titre, auteur, éditeur, durée, usage.', text:
 `# RELEVÉ DES MUSIQUES
 
-Production : **{{titre}}** — {{production}} · Établi le {{date_signature}}
+Production : **{{titre}}** · {{production}} · Établi le {{date_signature}}
 
 @rows 16 | Titre | Auteur / compositeur | Éditeur | Producteur | Durée | Usage` },
 
 { id: 'rel-artistes', cat: 'suivi', name: 'Relevé des artistes-interprètes', title: 'Relevé des artistes-interprètes', kw: ['releve des artistes', 'artistes interpretes'], desc: 'Tableau des artistes-interprètes de la production.', text:
 `# RELEVÉ DES ARTISTES-INTERPRÈTES
 
-Production : **{{titre}}** — {{production}} · Établi le {{date_signature}}
+Production : **{{titre}}** · {{production}} · Établi le {{date_signature}}
 
 @rows 16 | Nom Prénom | Rôle / prestation | Contrat | Cachet | Dates` },
 
 { id: 'rel-photos', cat: 'suivi', name: 'Relevé des photos et œuvres d\'art', title: 'Relevé des photos et œuvres d’art', kw: ['releve des photos', 'photos', 'oeuvres d art'], desc: 'Liste des photos et œuvres visibles dans la production et des autorisations.', text:
 `# RELEVÉ DES PHOTOS ET ŒUVRES D'ART
 
-Production : **{{titre}}** — {{production}} · Établi le {{date_signature}}
+Production : **{{titre}}** · {{production}} · Établi le {{date_signature}}
 
 @rows 14 | Œuvre | Auteur | Source | Autorisation | Durée à l'image` },
 
 { id: 'rel-droits', cat: 'suivi', name: 'Relevé des droits d\'auteur', title: 'Relevé des droits d\'auteurs', kw: ['droits d auteur', 'droits auteurs', 'releve des droits'], desc: 'Récapitulatif des auteurs et des contrats de cession de la production.', text:
 `# RELEVÉ DES DROITS D'AUTEUR
 
-Production : **{{titre}}** — {{production}} · Établi le {{date_signature}}
+Production : **{{titre}}** · {{production}} · Établi le {{date_signature}}
 
 @rows 14 | Auteur | Qualité | Œuvre | Société de gestion | Contrat | Rémunération` },
 
 // ---------------------------------------------------------------- NOTES & CASTING
 { id: 'casting-annonce', cat: 'ecrit', name: 'Annonce de casting', title: 'Annonces casting', kw: ['annonce casting', 'annonces casting', 'appel a casting'], desc: 'Texte d\'appel à candidatures pour un casting.', text:
-`# CASTING — {{titre}}
+`# CASTING · {{titre}}
 
 **{{production}}** recherche pour « {{titre}} » :
 
 - Rôle : **{{role}}**
 - Profil : {{experience}}
-- Dates de tournage : {{dates_tournage}} — Lieu : {{lieu_tournage}}
+- Dates de tournage : {{dates_tournage}} · Lieu : {{lieu_tournage}}
 - Rémunération : {{cachet}}
 
 Pour candidater, envoyez une photo, un CV et un lien vidéo à {{email}} avant le {{date_fin}}.
@@ -1120,10 +1120,10 @@ Contact : {{contact_production}}` },
 { id: 'casting-fiche', cat: 'ecrit', pp: 1, name: 'Fiche de casting', title: 'Fiches de casting', kw: ['fiche casting', 'fiches casting', 'casting'], desc: 'Fiche candidat : coordonnées, profil, disponibilités.', text:
 `# FICHE DE CASTING
 
-Production : **{{titre}}** — Rôle visé : **{{role}}**
+Production : **{{titre}}** · Rôle visé : **{{role}}**
 
-- Nom : **{{nom}}** — Prénom : **{{prenom}}** — Né·e le {{naissance}}
-- Téléphone : {{telephone}} — E-mail : {{email}} — Agence : {{agence}}
+- Nom : **{{nom}}** · Prénom : **{{prenom}}** · Né·e le {{naissance}}
+- Téléphone : {{telephone}} · E-mail : {{email}} · Agence : {{agence}}
 - Taille / mensurations : {{taille}}
 - Expérience : {{experience}}
 - Disponibilités : {{disponibilites}}
@@ -1134,7 +1134,7 @@ Production : **{{titre}}** — Rôle visé : **{{role}}**
 { id: 'note-real', cat: 'ecrit', name: 'Note d\'intention de réalisation (trame)', title: 'Note d\'intention de réalisation', kw: ['intention realisation', 'note realisation', 'note d intention'], desc: 'Trame à compléter : propos, dispositif, image, son, rythme.', text:
 `# NOTE D'INTENTION DE RÉALISATION
 
-« {{titre}} » — {{realisation}}
+« {{titre}} » · {{realisation}}
 
 ## Le propos
 {{message}}
@@ -1153,7 +1153,7 @@ ______________________` },
 { id: 'note-prod', cat: 'ecrit', name: 'Note d\'intention de production (trame)', title: 'Note d\'intention de production', kw: ['intention production', 'note production', 'note de production'], desc: 'Trame à compléter : origine du projet, moyens, faisabilité, diffusion.', text:
 `# NOTE D'INTENTION DE PRODUCTION
 
-« {{titre}} » — {{production}} · {{diffuseur}}
+« {{titre}} » · {{production}} · {{diffuseur}}
 
 ## Pourquoi ce projet
 {{message}}
@@ -1172,11 +1172,11 @@ Contact : {{contact_production}}` },
 `# FICHE TECHNIQUE
 
 - Titre : **{{titre}}**
-- Production : {{production}} — {{adresse_production}}
+- Production : {{production}} · {{adresse_production}}
 - Diffuseur : {{diffuseur}}
 - Réalisation : {{realisation}}
 - Producteur·rice : {{producteur}}
-- Dates de tournage : {{dates_tournage}} — Lieu : {{lieu_tournage}}
+- Dates de tournage : {{dates_tournage}} · Lieu : {{lieu_tournage}}
 - Format / durée : {{duree}}
 - Contact : {{contact_production}}` }
 ];
@@ -1202,7 +1202,7 @@ FIELDS.usage = FIELDS.usage || ['Type d\'utilisation (générique, fond, à l\'i
     const S = (a, b) => `@sign ${a} | ${b}`;
     const N = '@note Indicative template, to be reviewed by your legal counsel before use. Governed by French law unless otherwise agreed.';
     MODELS.push(
-{ id: 'en-release', cat: 'en', pp: 1, name: 'Personal release — adult (EN)', title: 'Personal releases', kw: ['release', 'appearance release', 'image', 'english'], desc: 'Consent to film and use the image, voice and name of an adult participant (guest, interviewee, member of the public).', text:
+{ id: 'en-release', cat: 'en', pp: 1, name: 'Personal release : adult (EN)', title: 'Personal releases', kw: ['release', 'appearance release', 'image', 'english'], desc: 'Consent to film and use the image, voice and name of an adult participant (guest, interviewee, member of the public).', text:
 `# APPEARANCE AND PERSONAL RELEASE
 
 ${H}
@@ -1225,9 +1225,9 @@ I warrant that I am free to grant this release and that I have been informed of 
 
 ${DONE}
 
-${S('Read and approved — {{prenom}} {{nom}}', 'For {{production}} — {{producteur}}')}
+${S('Read and approved · {{prenom}} {{nom}}', 'For {{production}} · {{producteur}}')}
 ${N}` },
-{ id: 'en-minor', cat: 'en', pp: 1, name: 'Minor release — parent / guardian (EN)', title: 'Minor releases', kw: ['minor', 'child', 'parent', 'guardian', 'english'], desc: 'Consent signed by the parent or legal guardian for a child or teenager.', text:
+{ id: 'en-minor', cat: 'en', pp: 1, name: 'Minor release : parent / guardian (EN)', title: 'Minor releases', kw: ['minor', 'child', 'parent', 'guardian', 'english'], desc: 'Consent signed by the parent or legal guardian for a child or teenager.', text:
 `# MINOR APPEARANCE RELEASE
 
 ${H}
@@ -1250,7 +1250,7 @@ Free of charge unless otherwise agreed in writing: {{remuneration}}.
 
 ${DONE}
 
-${S('Parent / legal guardian — {{representant}}', 'For {{production}} — {{producteur}}')}
+${S('Parent / legal guardian · {{representant}}', 'For {{production}} · {{producteur}}')}
 ${N}` },
 { id: 'en-location', cat: 'en', pp: 1, name: 'Location release / agreement (EN)', title: 'Location agreements', kw: ['location', 'location release', 'property', 'english'], desc: 'Permission to film on private property: dates, access, fee, insurance, restoration.', text:
 `# LOCATION AGREEMENT
@@ -1279,9 +1279,9 @@ The Producer holds liability insurance covering its activities on the Premises a
 
 ${DONE}
 
-${S('The Owner — {{proprietaire}}', 'For {{production}} — {{producteur}}')}
+${S('The Owner · {{proprietaire}}', 'For {{production}} · {{producteur}}')}
 ${N}` },
-{ id: 'en-dealmemo', cat: 'en', pp: 1, name: 'Crew deal memo (EN)', title: 'Crew deal memos', kw: ['deal memo', 'crew', 'engagement', 'english'], desc: 'Summary of a crew member\'s engagement: position, dates, rate, conditions — prior to the employment contract.', text:
+{ id: 'en-dealmemo', cat: 'en', pp: 1, name: 'Crew deal memo (EN)', title: 'Crew deal memos', kw: ['deal memo', 'crew', 'engagement', 'english'], desc: 'Summary of a crew member\'s engagement: position, dates, rate, conditions : prior to the employment contract.', text:
 `# CREW DEAL MEMO
 
 ${H}
@@ -1309,7 +1309,7 @@ Production contact: {{contact_production}}
 
 ${DONE}
 
-${S('Crew member — {{prenom}} {{nom}}', 'For {{production}} — {{producteur}}')}
+${S('Crew member · {{prenom}} {{nom}}', 'For {{production}} · {{producteur}}')}
 ${N}` },
 { id: 'en-nda', cat: 'en', pp: 1, name: 'Non-disclosure agreement (EN)', title: 'Non-disclosure agreements', kw: ['nda', 'confidentiality', 'english'], desc: 'Confidentiality undertaking for crew, cast, guests or partners.', text:
 `# NON-DISCLOSURE AGREEMENT
@@ -1333,7 +1333,7 @@ These obligations remain in force until the first public release of the producti
 
 ${DONE}
 
-${S('Read and approved — {{prenom}} {{nom}}', 'For {{production}} — {{producteur}}')}
+${S('Read and approved · {{prenom}} {{nom}}', 'For {{production}} · {{producteur}}')}
 ${N}` },
 { id: 'en-sync', cat: 'en', name: 'Music synchronisation licence request (EN)', title: 'Music licence requests', kw: ['sync', 'synchronisation', 'music licence', 'english'], desc: 'Request to a publisher or label for the use of a music track in the production.', text:
 `# MUSIC LICENCE REQUEST
@@ -1361,7 +1361,7 @@ Could you please confirm whether you control these rights and let us know your t
 Kind regards,
 
 {{producteur}}
-{{production}} — {{contact_production}}` },
+{{production}} · {{contact_production}}` },
 { id: 'en-materials', cat: 'en', pp: 1, name: 'Materials / artwork clearance (EN)', title: 'Materials clearances', kw: ['clearance', 'artwork', 'photo', 'materials', 'english'], desc: 'Permission to show or reproduce a photograph, artwork, logo or document in the production.', text:
 `# MATERIALS CLEARANCE
 
@@ -1380,7 +1380,7 @@ I warrant that I own or control the rights granted herein and that the material 
 
 ${DONE}
 
-${S('Rights holder — {{prenom}} {{nom}}', 'For {{production}} — {{producteur}}')}
+${S('Rights holder · {{prenom}} {{nom}}', 'For {{production}} · {{producteur}}')}
 ${N}` }
     );
     PACKS.push({ id: 'p-en', icon: '🇬🇧', name: 'International pack (EN)', desc: 'Personal release · location agreement · deal memo · NDA', ids: ['en-release', 'en-location', 'en-dealmemo', 'en-nda'] });
@@ -1758,7 +1758,7 @@ function openGive(d, r, done) {
     const topbar = (t, x) => '<div class="vt"><b style="flex:1">' + t + '</b>' + (x ? '<button class="m-btn sm" id="g-x">✕ Annuler</button>' : '') + '</div>';
     const cancel = async () => { if ((await XM.ask('Annuler la signature ?', 'Rien ne sera enregistré.', [{ label: 'Annuler la signature', danger: true }, 'Continuer'])) === 0) exit(); };
     const stepRead = () => {
-        ov.innerHTML = topbar('📄 Lecture du document', 1) + '<div class="vb paper"><style>' + PAGE_CSS + SIG_CSS + '</style><div id="g-page"></div></div><div class="vf"><p class="m-hint" style="margin:0 0 8px;text-align:center">Lisez attentivement le document, puis passez à la signature.</p><button class="m-btn primary block" id="g-next">J\'ai lu — passer à la signature ›</button></div>';
+        ov.innerHTML = topbar('📄 Lecture du document', 1) + '<div class="vb paper"><style>' + PAGE_CSS + SIG_CSS + '</style><div id="g-page"></div></div><div class="vf"><p class="m-hint" style="margin:0 0 8px;text-align:center">Lisez attentivement le document, puis passez à la signature.</p><button class="m-btn primary block" id="g-next">J\'ai lu : passer à la signature ›</button></div>';
         const pg = $('#g-page', ov); pg.innerHTML = pagesFor([it], 'prev'); pg.style.zoom = Math.min(1, (window.innerWidth - 16) / 794);
         $('#g-x', ov).onclick = cancel; $('#g-next', ov).onclick = stepSign;
     };
@@ -1832,7 +1832,7 @@ async function dapi(a, p) { const c = DRV(); if (!c) return { ok: false, err: 'o
 async function driveLoad(force) { if (!DRV()) return; const g = await dapi('get', { app: 'm_ressourco', since: -1 }); if (!g.ok || !g.data || !g.data.env) return; let env = null; try { env = JSON.parse(g.data.env); } catch (e) { return; } if (!force && P.fromDesk && env.ts <= P.fromDesk) return; try { await onEnv(env); } catch (e) { } }
 async function driveReturn(data) { for (let n = 0; n < 3; n++) { const g = await dapi('get', { app: 'm_ressourco_ret', since: -1 }); if (!g.ok && g.err !== 'nodata' && g.err !== 'noapp') return g; let L = []; try { L = JSON.parse((g.data || {}).list || '[]'); } catch (e) { } const c = DRV(); L.push({ format: 'xiii-mobile', v: 1, app: APP, kind: 'return', name: P.name || P.common.titre || 'Documents', ts: Date.now(), by: (c.me && c.me.name) || '', data }); const r = await dapi('put', { app: 'm_ressourco_ret', base: (g.rev || 0), data: { list: JSON.stringify(L.slice(-20)) }, sum: '✍️ documents renvoyés depuis le téléphone' }); if (r.ok || r.err !== 'conflict') return r; } return { ok: false, err: 'conflict' }; }
 async function sendReturn() {
-    if (DRV()) { const data = buildReturn(); if (data) { const r = await driveReturn(data); if (r.ok) { const t = Date.now(); P.sentAt = t; P.docs.forEach(d => d.rows.forEach(r2 => { if (unsentRow(r2)) r2.sent = t; })); save(true); if (S.tab === 'docs') renderDocs(); XM.toast('☁️ Renvoyé au Master par le Drive : il l\'intègre dans RESSOURCO', 4500); return; } XM.toast('⚠️ Drive : ' + r.err + ' — autre moyen ci-dessous', 3500); } }
+    if (DRV()) { const data = buildReturn(); if (data) { const r = await driveReturn(data); if (r.ok) { const t = Date.now(); P.sentAt = t; P.docs.forEach(d => d.rows.forEach(r2 => { if (unsentRow(r2)) r2.sent = t; })); save(true); if (S.tab === 'docs') renderDocs(); XM.toast('☁️ Renvoyé au Master par le Drive : il l\'intègre dans RESSOURCO', 4500); return; } XM.toast('⚠️ Drive : ' + r.err + ' : autre moyen ci-dessous', 3500); } }
     const data = buildReturn();
     if (!data) { if (P.docs.some(d => rowsOn(d).length) && (await XM.ask('Rien de nouveau à renvoyer', 'Tout a déjà été préparé pour le bureau. Tout renvoyer quand même ?', ['Tout renvoyer', 'Annuler'])) === 0) { P.docs.forEach(d => d.rows.forEach(r => { r.mod = Date.now(); r.sent = 0; })); save(); return sendReturn(); } else if (!P.docs.length) XM.toast('Rien à renvoyer'); return; }
     await XM.send({ app: APP, page: 'ressourco.html', title: 'RESSOURCO XIII', kind: 'return', name: P.name || P.common.titre || 'Documents', make: () => data, file: 'RESSOURCO_XIII_retour_' + XM.safe(P.name || P.common.titre) + '_' + todayISO() + '.xiii-m.json',

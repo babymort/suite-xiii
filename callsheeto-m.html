@@ -176,7 +176,7 @@ body.xm a { color: var(--accent-text); }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top">
@@ -379,7 +379,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -506,7 +506,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -914,7 +914,7 @@ function navUrls(p) {
 }
 function navSheet(p) {
     if (p.lat == null && !p.address && !p.name) { XM.toast('Aucune adresse renseignée'); return; }
-    const u = navUrls(p), s = XM.sheet(`<p class="m-hint" style="margin:0 0 10px">${esc([p.name, p.address].filter(Boolean).join(' — '))}</p><div class="cs-nav">
+    const u = navUrls(p), s = XM.sheet(`<p class="m-hint" style="margin:0 0 10px">${esc([p.name, p.address].filter(Boolean).join(' · '))}</p><div class="cs-nav">
       <a class="m-btn primary block" href="${u.geo}">🧭 Application de cartes (geo:)</a>
       <a class="m-btn block" href="${u.gmaps}" target="_blank" rel="noopener">🗺️ Google Maps</a>
       <a class="m-btn block" href="${u.waze}" target="_blank" rel="noopener">🚗 Waze</a>
@@ -1087,13 +1087,13 @@ function openMenu() {
 
 // ---------- Exemple ----------
 function exampleData() {
-    const d = normDay({ name: 'J3', date: addDays(todayISO(), 2), title: 'Canal Saint-Martin — ext. jour', dayNum: 3, dayTotal: 12, times: { general: '07:30', pat: '08:45', lunch: '13:00', wrap: '19:30' } });
+    const d = normDay({ name: 'J3', date: addDays(todayISO(), 2), title: 'Canal Saint-Martin : ext. jour', dayNum: 3, dayTotal: 12, times: { general: '07:30', pat: '08:45', lunch: '13:00', wrap: '19:30' } });
     const L1 = { id: uid(), type: 'decor', name: 'Quai de Valmy — passerelle', address: 'Quai de Valmy, 75010 Paris', lat: 48.8721, lon: 2.3637, tz: 'Europe/Paris', access: 'Métro Jacques Bonsergent (L5). Accès piéton uniquement côté quai.', contact: 'Régisseur adjoint', phone: '06 00 00 00 02', code: '' };
     const L2 = { id: uid(), type: 'base', name: 'Base régie', address: 'Rue de Lancry, 75010 Paris', lat: 48.8703, lon: 2.3610, tz: 'Europe/Paris', access: 'Local au rez-de-chaussée, code porte 4512B.', contact: '', phone: '', code: 'RDC — 4512B' };
     const L3 = { id: uid(), type: 'park_tech', name: 'Parking camions', address: 'Boulevard de Magenta, 75010 Paris', lat: 48.8738, lon: 2.3590, tz: 'Europe/Paris', access: 'Emplacements réservés par arrêté, côté pair.', contact: '', phone: '', code: '' };
     d.locations = [L1, L2, L3]; d.wxLocId = L1.id;
     d.schedule = [
-        { id: uid(), ev: true, time: '07:30', desc: 'Convocation — petit-déjeuner à la cantine' },
+        { id: uid(), ev: true, time: '07:30', desc: 'Convocation : petit-déjeuner à la cantine' },
         { id: uid(), ev: false, time: '08:45', seq: '12', ie: 'EXT / JOUR', loc: L1.id, desc: 'Léa attend Hugo sur la passerelle, il ne vient pas.', roles: 'Léa', pages: '1 2/8' },
         { id: uid(), ev: false, time: '10:30', seq: '13', ie: 'EXT / JOUR', loc: L1.id, desc: 'Hugo court le long du quai.', roles: 'Hugo', pages: '4/8' },
         { id: uid(), ev: true, time: '13:00', desc: 'REPAS' },
@@ -1103,11 +1103,11 @@ function exampleData() {
         ['image', 'Chef opérateur', 'Thomas Moreau', '06 00 00 00 05', ''], ['image', '1er assistant caméra', 'Inès Garnier', '06 00 00 00 06', ''], ['elec', 'Chef électricien', 'Karim Benali', '06 00 00 00 07', ''], ['son', 'Chef opérateur son', 'Lucie Faure', '06 00 00 00 08', ''],
         ['cast', 'Léa', 'Emma Dubois', '06 00 00 00 09', '', '08:00', '07:15'], ['cast', 'Hugo', 'Paul Bernard', '06 00 00 00 10', '', '10:00', '09:15'], ['secu', 'Télépilote drone', 'Marc Vidal', '06 00 00 00 11', '']
     ].map(r => ({ id: uid(), dept: r[0], role: r[1], name: r[2], phone: r[3], email: r[4], call: r[5] || '', hmc: r[6] || '', note: '' }));
-    d.safety = Object.assign(blankSafety(), { risks: ['voie', 'eau', 'drone'], referent: 'Julien Petit', referentPhone: '06 00 00 00 02', firstAid: 'Nicolas Roux (SST)', firstAidPhone: '06 00 00 00 04', assembly: 'Trousse de secours et extincteur à la base régie — rassemblement square Villemin', hospital: { name: 'Hôpital Lariboisière (urgences)', address: '2 Rue Ambroise Paré, 75010 Paris', phone: '01 49 95 65 65', lat: 48.8829, lon: 2.3527 } });
+    d.safety = Object.assign(blankSafety(), { risks: ['voie', 'eau', 'drone'], referent: 'Julien Petit', referentPhone: '06 00 00 00 02', firstAid: 'Nicolas Roux (SST)', firstAidPhone: '06 00 00 00 04', assembly: 'Trousse de secours et extincteur à la base régie : rassemblement square Villemin', hospital: { name: 'Hôpital Lariboisière (urgences)', address: '2 Rue Ambroise Paré, 75010 Paris', phone: '01 49 95 65 65', lat: 48.8829, lon: 2.3527 } });
     d.practical = 'Parking équipe impossible sur place : venir en transports.\nTenue : chaussures fermées, vêtements chauds pour la fin de journée.';
     d.notes = 'Autorisation de tournage n° 2026-XXXX disponible à la régie.';
     d.weather = { date: d.date, tz: 'Europe/Paris', fetchedAt: Date.now(), src: 'forecast', daily: { code: 2, tmax: 19, tmin: 11, psum: 0.2, pp: 20, wind: 18, gust: 35, uv: 3 } };
-    const d2 = clone(d); d2.id = uid(); d2.name = 'J4'; d2.dayNum = 4; d2.date = addDays(d.date, 1); d2.title = 'Studio — int. jour'; d2.weather = null;
+    const d2 = clone(d); d2.id = uid(); d2.name = 'J4'; d2.dayNum = 4; d2.date = addDays(d.date, 1); d2.title = 'Studio : int. jour'; d2.weather = null;
     d2.locations.forEach(l => { const o = l.id; l.id = uid(); if (d2.wxLocId === o) d2.wxLocId = l.id; }); d2.crew.forEach(c => c.id = uid()); d2.schedule.forEach(r => { r.id = uid(); r.loc = d2.locations[0].id; });
     return { meta: { name: 'Les Quais (exemple)', company: 'Productions XIII', director: 'Sarah Leroy', producer: 'Camille Martin', settings: { showEmails: true } }, days: [d, d2], cur: 0 };
 }

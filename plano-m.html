@@ -168,7 +168,7 @@ body.xm { display: flex; flex-direction: column; height: 100dvh; overflow: hidde
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top" id="pl-top">
@@ -412,7 +412,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -539,7 +539,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -1523,7 +1523,7 @@ function sheetHTML(it) {
     if (pos) {
         h += '<div class="pl-sec">Position et taille</div>' + `<div class="m-grid2">${fn('x', 'X (cm)', Math.round(it.x * 10) / 10, { num: 1, step: 5 })}${fn('y', 'Y (cm)', Math.round(it.y * 10) / 10, { num: 1, step: 5 })}</div>`;
         if (sz) h += `<div class="m-grid2">${fn('w', 'Largeur (cm)', it.w, { num: 1, n: ' min="1"' })}${fn('h', 'Profondeur (cm)', it.h, { num: 1, n: ' min="1"' })}</div>`;
-        h += fn('rot', 'Orientation (°) — 0 = vers le haut', Math.round((it.rot || 0) * 10) / 10, { num: 1, n: ' min="0" max="360"' }) + '<div class="pl-rotrow">' + [-90, -15, 15, 90].map(r => `<button type="button" data-rot="${r}">${r > 0 ? '+' : '−'}${Math.abs(r)}°</button>`).join('') + '</div>';
+        h += fn('rot', 'Orientation (°) · 0 = vers le haut', Math.round((it.rot || 0) * 10) / 10, { num: 1, n: ' min="0" max="360"' }) + '<div class="pl-rotrow">' + [-90, -15, 15, 90].map(r => `<button type="button" data-rot="${r}">${r > 0 ? '+' : '−'}${Math.abs(r)}°</button>`).join('') + '</div>';
         if (it.kind === 'obj' || it.kind === 'light') h += `<div style="margin-top:8px">${chk('flip', 'Miroir horizontal', it.flip)}</div>`;
     }
     return h;
@@ -1554,7 +1554,7 @@ function openSheet(id) {
             items().push(c); sel = new Set([c.id]); commit(); setView('plan'); centerOn(c); say('⧉ Dupliqué');
         } else if (a === 'del') {
             const i = await XM.ask('Supprimer cet élément ?', E(nameOf(it)) + ' sera retiré du plan (vous pourrez annuler).', [{ label: 'Supprimer', danger: true }, 'Annuler']);
-            if (i === 0) { XM.closeSheet(); tab().items = items().filter(x => x.id !== it.id); sel.delete(it.id); commit(); updMove(); say('🗑 Supprimé — ↶ pour annuler'); }
+            if (i === 0) { XM.closeSheet(); tab().items = items().filter(x => x.id !== it.id); sel.delete(it.id); commit(); updMove(); say('🗑 Supprimé · ↶ pour annuler'); }
         }
     });
 }
@@ -1583,7 +1583,7 @@ function addLib(id) {
     const lib = libById(id); if (!lib || lib.tpl) return;
     const v = V0(), c = [(pv.clientWidth / 2 - v.x) / v.z, (pv.clientHeight / 2 - v.y) / v.z], n = (addLib.n = ((addLib.n || 0) + 1) % 6);
     const it = newFromLib(lib, snapV(c[0] + n * 25 / Math.max(v.z, .1) * .4), snapV(c[1] + n * 25 / Math.max(v.z, .1) * .4));
-    items().push(it); sel = new Set([it.id]); commit(); XM.closeSheet(); say('➕ ' + lib.name + ' ajouté — glissez-le à sa place'); enterMove();
+    items().push(it); sel = new Set([it.id]); commit(); XM.closeSheet(); say('➕ ' + lib.name + ' ajouté : glissez-le à sa place'); enterMove();
 }
 $('#pl-add').onclick = openPalette;
 
@@ -1596,7 +1596,7 @@ function renderPlans() {
 function updNote() {
     const n = $('#pl-note'), t = tab(), sk = (S.skipped || []).filter(k => k.plan === t.id); if (!sk.length) { n.hidden = true; return; }
     const bg = sk.filter(k => k.kind === 'bg'), im = sk.filter(k => k.kind !== 'bg'), kb = bg.reduce((a, k) => a + (k.kb || 0), 0);
-    n.hidden = false; n.textContent = '⚠️ ' + [bg.length ? 'Fond de plan non transmis (' + (kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' Mo' : kb + ' Ko') + ')' : '', im.length ? im.length + ' image' + (im.length > 1 ? 's' : '') + ' d\'élément remplacée' + (im.length > 1 ? 's' : '') + ' par un cadre' : ''].filter(Boolean).join(' · ') + ' — visible sur le bureau';
+    n.hidden = false; n.textContent = '⚠️ ' + [bg.length ? 'Fond de plan non transmis (' + (kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' Mo' : kb + ' Ko') + ')' : '', im.length ? im.length + ' image' + (im.length > 1 ? 's' : '') + ' d\'élément remplacée' + (im.length > 1 ? 's' : '') + ' par un cadre' : ''].filter(Boolean).join(' · ') + ' : visible sur le bureau';
 }
 function switchPlan(i) { if (i === P.active) return; if (moveMode) exitMove(); P.active = i; sel.clear(); cdirty = true; renderPlans(); updNote(); updUndo(); updateHeader(); render(); save(); if (view === 'list') renderList(); }
 function updateHeader() { $('#pl-sub').textContent = S ? ((S.P.name || 'Plan') + (P.tabs.length > 1 ? ' · ' + tab().name : '')) : 'Plan d\'implantation'; }

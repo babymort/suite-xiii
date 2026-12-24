@@ -5,7 +5,7 @@
 <!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Projet partagé"><meta property="og:description" content="Suivez l’avancement du projet avec SUITE XIII."><meta property="og:url" content="https://suite-xiii.netlify.app/vitrine.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Suivez l’avancement du projet avec SUITE XIII."><meta name="robots" content="noindex"><!-- META:END -->
 <script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Projet — SUITE XIII</title>
+<title>Projet · SUITE XIII</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
 :root{--bg:#141312;--panel:#1d1b19;--line:#33302c;--fg:#f2ede6;--dim:#a39b91;--acc:#f0b378;color-scheme:dark}
@@ -46,7 +46,7 @@ const fr = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day:
     const c = J('xiii.drive', null), s = J('xiii.projets', null), f = s && s.list ? s.list.find(x => x && x.id === ((c && c.pid) || s.active)) : null;
     if (!c || !c.url) { (window.XLINKERR||function(t,b){window.__xle=[t,b]})('Lien incomplet', 'Ouvrez le lien ou le QR code reçu de la production.'); return; }
     const title = (f && f.title) || c.proj || 'Projet';
-    document.title = title + ' — SUITE XIII';
+    document.title = title + ' · SUITE XIII';
     const facts = [['Dates', f && f.debut ? fr(f.debut) + (f.fin && f.fin !== f.debut ? ' → ' + fr(f.fin) : '') : ''], ['Lieu', f && (f.lieu || f.adresse)], ['Production', f && f.production], ['Réalisation', f && f.realisation], ['Diffusion', f && f.diffusion], ['Durée', f && f.duree]].filter(x => x[1]);
     $('h').innerHTML = (f && f.logo ? '<img class="logo" src="' + esc(f.logo) + '" alt="">' : '') + '<div class="k">' + esc((f && (f.genre || f.client)) || 'Projet') + '</div><h1>' + esc(title) + '</h1><div class="facts">' + facts.map(x => '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>').join('') + '</div>';
     let r = {}; try { const q = await fetch(c.url, { method: 'POST', body: JSON.stringify({ a: 'ping', tok: c.tok, code: c.tok ? undefined : c.code }), redirect: 'follow' }); r = await q.json(); } catch (e) { r = { ok: false, err: 'net' }; }

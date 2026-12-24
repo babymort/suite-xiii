@@ -184,7 +184,7 @@ body.rp-map { overflow: hidden; }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top" id="top">
@@ -386,7 +386,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -513,7 +513,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -1111,7 +1111,7 @@ function renderList() {
     v.innerHTML = h; window.scrollTo(0, y);
 }
 function emptyHome() {
-    return '<div class="m-card accent"><h3>📥 Recevoir un projet du bureau</h3><ol class="rp-steps"><li>Sur l\'ordinateur, ouvrez <b>REPERO XIII</b> et touchez <b>📱 Mobile</b>.</li><li>Scannez le <b>QR code</b> avec l\'appareil photo du téléphone — ou copiez le lien, ou enregistrez le fichier.</li><li>Ici : <b>⋯ Menu</b> → <i>Importer un fichier</i> ou <i>Coller un lien</i>.</li></ol>' +
+    return '<div class="m-card accent"><h3>📥 Recevoir un projet du bureau</h3><ol class="rp-steps"><li>Sur l\'ordinateur, ouvrez <b>REPERO XIII</b> et touchez <b>📱 Mobile</b>.</li><li>Scannez le <b>QR code</b> avec l\'appareil photo du téléphone : ou copiez le lien, ou enregistrez le fichier.</li><li>Ici : <b>⋯ Menu</b> → <i>Importer un fichier</i> ou <i>Coller un lien</i>.</li></ol>' +
         '<div class="m-actions"><button class="m-btn primary" data-act="impfile">📂 Importer un fichier</button><button class="m-btn" data-act="implink">🔗 Coller un lien</button></div></div>' +
         '<div class="m-card"><h3>🧭 Repérer sans projet</h3><p class="m-hint" style="margin:0 0 4px">REPERO mobile sert aussi seul : créez des repères à votre position (nom, type, photos, liste de contrôle), puis renvoyez-les au bureau.</p><div class="m-actions"><button class="m-btn" data-act="newproj">➕ Nouveau repérage</button><button class="m-btn" data-act="demo">🧪 Essayer avec un exemple</button></div></div>' +
         '<p class="m-credit">Application développée par Matthieu Lamotte</p>';
@@ -1197,7 +1197,7 @@ function cardsAn(s) {
     }
     if (a.dr) {
         const lb = droneLabel(a.dr.lv);
-        h += acc('drone', '🚁', 'Drones', pill(lb[0], lb[1]), '<div class="al ' + (a.dr.lv >= 2 ? 'ko' : a.dr.lv === 1 ? 'warn' : 'ok') + '"><b>' + lb[0] + '</b> — repérage préliminaire à partir d\'OSM</div>' + (a.dr.r.length ? '<ul class="rp-ul">' + a.dr.r.map(r => '<li>' + E(r[1]) + '</li>').join('') + '</ul>' : '') + '<p>' + aExt(LINKS.drone(s.lat, s.lon), '🗺️ Carte officielle des restrictions', 'm-btn sm') + ' ' + aExt(LINKS.alpha(), '✈️ AlphaTango', 'm-btn sm') + '</p>' + noteH('Catégorie « ouverte » : 120 m max au-dessus du sol, pas de survol de personnes non impliquées ; les tournages professionnels relèvent souvent de la catégorie « spécifique ». <b>Seule la carte officielle fait foi.</b>'));
+        h += acc('drone', '🚁', 'Drones', pill(lb[0], lb[1]), '<div class="al ' + (a.dr.lv >= 2 ? 'ko' : a.dr.lv === 1 ? 'warn' : 'ok') + '"><b>' + lb[0] + '</b> : repérage préliminaire à partir d\'OSM</div>' + (a.dr.r.length ? '<ul class="rp-ul">' + a.dr.r.map(r => '<li>' + E(r[1]) + '</li>').join('') + '</ul>' : '') + '<p>' + aExt(LINKS.drone(s.lat, s.lon), '🗺️ Carte officielle des restrictions', 'm-btn sm') + ' ' + aExt(LINKS.alpha(), '✈️ AlphaTango', 'm-btn sm') + '</p>' + noteH('Catégorie « ouverte » : 120 m max au-dessus du sol, pas de survol de personnes non impliquées ; les tournages professionnels relèvent souvent de la catégorie « spécifique ». <b>Seule la carte officielle fait foi.</b>'));
     }
     if (a.ra) {
         const r = a.ra, lv = radioLevel(r);
@@ -1206,7 +1206,7 @@ function cardsAn(s) {
     }
     if (a.ri) {
         const R = a.ri, lb = rightsLabel(R.top), items = R.it.map(x => ({ x, r: SENS[x[0]] })).filter(o => o.r), groups = [3, 2, 1].map(l => ({ l, it: items.filter(o => o.r.lv === l) })).filter(g => g.it.length), pub = s.access === 'public' || s.access === 'mixte';
-        h += acc('rights', '⚖️', 'Droit à l\'image', pill(lb[0], lb[1]), '<div class="al ' + (R.top === 3 ? 'ko' : R.top === 2 ? 'warn' : 'ok') + '">Complexité estimée : <b>' + lb[0] + '</b>' + (R.top === 0 ? ' — aucun lieu sensible détecté autour' : '') + '</div>' +
+        h += acc('rights', '⚖️', 'Droit à l\'image', pill(lb[0], lb[1]), '<div class="al ' + (R.top === 3 ? 'ko' : R.top === 2 ? 'warn' : 'ok') + '">Complexité estimée : <b>' + lb[0] + '</b>' + (R.top === 0 ? ' : aucun lieu sensible détecté autour' : '') + '</div>' +
             groups.map(g => subH(LEVELS[g.l][0]) + g.it.map(o => '<div class="rp-rli lv' + g.l + '"><b>' + o.r.i + ' ' + E(o.x[1] || o.r.l) + '</b> <small>' + (o.x[4] ? '' : o.x[3] ? 'sur place' : fmtD(o.x[2])) + '</small><br><span>' + E(o.r.why) + '</span></div>').join('')).join('') +
             subH('À prévoir') + '<ul class="rp-ul">' + (pub ? '<li>Voie ou espace public : autorisation de la mairie (arrêté de voirie / stationnement si besoin), information de la police municipale.</li>' : '') + (s.access !== 'public' ? '<li>Lieu privé : convention d\'occupation signée (dates, horaires, remise en état, assurance) et autorisation d\'exploiter l\'image du lieu.</li>' : '') + '<li>Personnes reconnaissables : affichage de tournage, accord écrit pour toute personne isolée à l\'image ; mineurs : autorisation des parents.</li><li>Marques, œuvres et architectures protégées : masquer, cadrer de façon accessoire ou obtenir l\'accord.</li></ul>' +
             noteH('Repérage <b>indicatif</b> (lieux sensibles d\'OSM) : il ne remplace ni l\'avis d\'un juriste ni l\'autorisation du propriétaire ou du gestionnaire.'));

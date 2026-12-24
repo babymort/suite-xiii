@@ -685,7 +685,7 @@ function relanceAll(L, mark) { // une relance par personne : chaque lien est per
     const next = () => { if (i >= L.length) { o.remove(); render(); toast('✉️ ' + L.length + XN(L.length, ' relance(s) préparée(s)')); return; } const x = L[i++], me = J('xiii.deleg.me', {}), long = x.link.length >= 1700;
         if (long) { try { navigator.clipboard.writeText(x.link); } catch (e) { } }
         mark(x.id); location.href = 'mailto:' + encodeURIComponent(x.email) + '?subject=' + encodeURIComponent('Rappel — ' + nm(x.app).replace(/^\S+\s/, '') + ' à compléter') + '&body=' + encodeURIComponent('Bonjour,\n\nPetit rappel : peux-tu compléter ' + nm(x.app).replace(/^\S+\s/, '') + ' et me le renvoyer avec « 📤 Renvoyer au Master » ?\n\n' + (long ? '👉 Lien (copié) à coller ici :\n' : x.link) + '\n\nMerci !' + (me.name ? '\n' + me.name : ''));
-        o.querySelector('#rl-t').textContent = 'Relance ' + i + ' / ' + L.length + ' : ' + (x.to || x.email) + ' — envoyez l\'e-mail puis passez au suivant.'; o.querySelector('#rl-n').textContent = i < L.length ? 'Suivant ▶' : 'Terminer'; };
+        o.querySelector('#rl-t').textContent = 'Relance ' + i + ' / ' + L.length + ' : ' + (x.to || x.email) + ' : envoyez l\'e-mail puis passez au suivant.'; o.querySelector('#rl-n').textContent = i < L.length ? 'Suivant ▶' : 'Terminer'; };
     o.innerHTML = '<div class="modal-box"><h3>✉️ Relances</h3><p id="rl-t"></p><div class="mb-actions"><button id="rl-x">Arrêter</button><button class="btn-big" id="rl-n">Suivant ▶</button></div></div>'; document.body.appendChild(o);
     o.querySelector('#rl-x').onclick = () => { o.remove(); render(); }; o.querySelector('#rl-n').onclick = next; next();
 }
@@ -712,5 +712,5 @@ render();
         if (a.target === '_blank') { a.removeAttribute('target'); }
     }, true);
 })();
-</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "echanges";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-zero.js?v=2973c5baa1"></script><!-- SUITE XIII:XEXTRA:END --></body>
+</script><!-- SUITE XIII:XEXTRA:START --><script>var XIII_APP = window.XIII_APP || "echanges";</script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-base.js?v=1a4428e436"></script><!-- SUITE XIII:XEXTRA:END --></body>
 </html>

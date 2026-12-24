@@ -165,7 +165,7 @@
 </script><!-- SUITE XIII:WS:END -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Retours sur la version — POSTO XIII</title>
+<title>Retours sur la version · POSTO XIII</title>
 <style>
 :root{--bg:#f3f1ee;--panel:#fff;--fg:#1d1b19;--dim:#6d675f;--line:#ddd7cf;--acc:#b8651f;--in:#fbfaf8;--ok:#2e7d32}
 @media (prefers-color-scheme:dark){:root{--bg:#161618;--panel:#1f1f23;--fg:#f1ece6;--dim:#a39b91;--line:#34343b;--acc:#f0b378;--in:#17171a;--ok:#81c784}}
@@ -215,9 +215,9 @@ input,select,textarea{font:inherit;color:var(--fg);background:var(--in);border:1
     const parseTc = s => { const p = String(s || '').trim().split(/[:;.]/).map(Number); if (!p.length || p.some(isNaN)) return null; let h = 0, mi = 0, se = 0, fr = 0; if (p.length === 4) [h, mi, se, fr] = p; else if (p.length === 3) [h, mi, se] = p; else if (p.length === 2) [mi, se] = p; else se = p[0]; return h * 3600 + mi * 60 + se + fr / fps; };
     const KEY = 'postoClient.' + (D.id || 'x'); let L = []; try { L = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) { } };
-    document.title = 'Retours ' + (D.v || '') + (D.p ? ' — ' + D.p : '');
+    document.title = 'Retours ' + (D.v || '') + (D.p ? ' · ' + D.p : '');
     $('h-sub').textContent = 'Retours client' + (D.n ? ' · envoyé par ' + D.n : '');
-    $('h-t').textContent = (D.p ? D.p + ' — ' : '') + (D.v || 'Version');
+    $('h-t').textContent = (D.p ? D.p + ' · ' : '') + (D.v || 'Version');
     const direct = /\.(mp4|m4v|mov|webm|ogg)(\?|#|$)/i.test(D.u || '');
     m.innerHTML = '<div class="card"><p class="hint">Regardez la version, puis notez chaque remarque avec son <b>timecode</b>. Quand vous avez fini, cliquez sur <b>✉️ Envoyer les retours</b> : un e-mail tout prêt s\'ouvre. Vos retours restent enregistrés sur cet appareil en attendant.' + (D.m ? '</p><p class="hint" style="margin-top:8px;white-space:pre-wrap">💬 ' + esc(D.m) : '') + '</p></div>' +
         '<div class="card" id="vz">' + (direct ? '' : (D.u ? '<div class="row"><a class="btn main" href="' + esc(D.u) + '" target="_blank" rel="noopener">▶ Regarder la vidéo</a><span class="hint">La vidéo s\'ouvre dans un nouvel onglet : relevez le timecode affiché par le lecteur.</span></div>' : '<p class="hint">Aucun lien vidéo n\'a été joint.</p>') + '<p class="hint" style="margin-top:10px">Vous avez reçu le fichier ? <button id="pick">🎞️ Le lire ici</button> le timecode se remplira tout seul.</p><input type="file" id="file" accept="video/*" hidden>') + '<div id="pz"></div></div>' +

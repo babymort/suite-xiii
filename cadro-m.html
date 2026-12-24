@@ -125,7 +125,7 @@ input[type=range].cd-rg { width: 100%; accent-color: rgb(var(--accent)); height:
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top">
@@ -327,7 +327,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -454,7 +454,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -961,7 +961,7 @@ function exDetails(id, title, steps, open) {
 function formCadre() {
     const u = CD.used(S), sensors = [['custom', '— Personnalisé —']].concat(allSens().map(s => [s.id, (s.cat === 'Mes capteurs' ? '★ ' : '') + s.name]));
     return '<div class="cd-card"><h3>📷 Caméra</h3>' + sel('Caméra / capteur', 'sid', sensors) +
-        '<details' + (UI.open.sens ? ' open' : '') + ' data-ex="sens"><summary class="cd-hint" style="min-height:30px">Capteur : ' + nf(S.sw, 2) + ' × ' + nf(S.sh, 2) + ' mm · ' + S.srw + ' × ' + S.srh + ' · pas ' + nf(u.p * 1000, 2) + ' µm — modifier</summary><div class="cd-row" style="margin-top:8px">' +
+        '<details' + (UI.open.sens ? ' open' : '') + ' data-ex="sens"><summary class="cd-hint" style="min-height:30px">Capteur : ' + nf(S.sw, 2) + ' × ' + nf(S.sh, 2) + ' mm · ' + S.srw + ' × ' + S.srh + ' · pas ' + nf(u.p * 1000, 2) + ' µm : modifier</summary><div class="cd-row" style="margin-top:8px">' +
         num('Largeur', 'sw', { u: 'mm', step: .01 }) + num('Hauteur', 'sh', { u: 'mm', step: .01 }) + num('Photosites L', 'srw', { step: 1 }) + num('Photosites H', 'srh', { step: 1 }) +
         sel('Filtre couleur', 'cfa', [['bayer', 'Bayer'], ['3ccd', '3 capteurs'], ['mono', 'Monochrome']], { cls: 'full' }) + '</div></details></div>' +
         '<div class="cd-card"><h3>🎞️ Enregistrement</h3><div class="cd-row">' + sel('Format', 'aspect', CD_ASPECT.map(a => [a[0], a[1]]).concat(CD_ASPECT.some(a => +a[0] === +S.aspect) ? [] : [[S.aspect, nf(S.aspect, 3) + ':1']]), { cls: 'full' }) +
@@ -986,13 +986,13 @@ function outCadre() {
     h += '<div class="tiles"><div class="tile"><small>Angle horizontal</small><b>' + nf(F.h, 1) + '°</b><i>vertical ' + nf(F.v, 1) + '° · diag. ' + nf(F.d, 1) + '°</i></div><div class="tile"><small>Équivalent 36×24</small><b>' + nf(F.eq, 0) + ' mm</b><i>recadrage ' + nf(u.cf, 2) + '×</i></div>' +
         '<div class="tile"><small>Champ à ' + nf(s, 2) + ' m</small><b>' + nf(W.W, 2) + ' m</b><i>× ' + nf(W.H, 2) + ' m de haut</i></div><div class="tile"><small>Taille de plan</small><b style="font-size:15px">' + E(shot) + '</b></div>' +
         '<div class="tile"><small>Profondeur de champ</small><b>' + (isFinite(Dd.far) ? nf(Dd.far - Dd.near, 2) + ' m' : '∞') + '</b><i>' + nf(Dd.near, 2) + ' → ' + (isFinite(Dd.far) ? nf(Dd.far, 2) : '∞') + ' m</i></div><div class="tile"><small>Ouverture effective</small><b>f/' + nf(F.Ne, 1) + '</b><i>éq. plein format f/' + nf(F.eqN, 1) + '</i></div></div>';
-    h += '<div class="alert ' + (M.ok ? 'ok' : 'bad') + '"><b>' + (M.ok ? '✔ Monture' : '✕ Monture') + '</b> — ' + E(M.msg) + '</div>';
-    h += '<div class="alert ' + (M.coverOk ? 'ok' : 'bad') + '">' + (M.coverOk ? '✔ Couverture : cercle image Ø ' + nf(M.eff, 1) + ' mm ≥ diagonale utile ' + nf(u.diag, 2) + ' mm.' : '✕ Vignettage : cercle image Ø ' + nf(M.eff, 1) + ' mm < diagonale utile ' + nf(u.diag, 2) + ' mm — coins noirs.') + '</div>';
+    h += '<div class="alert ' + (M.ok ? 'ok' : 'bad') + '"><b>' + (M.ok ? '✔ Monture' : '✕ Monture') + '</b> · ' + E(M.msg) + '</div>';
+    h += '<div class="alert ' + (M.coverOk ? 'ok' : 'bad') + '">' + (M.coverOk ? '✔ Couverture : cercle image Ø ' + nf(M.eff, 1) + ' mm ≥ diagonale utile ' + nf(u.diag, 2) + ' mm.' : '✕ Vignettage : cercle image Ø ' + nf(M.eff, 1) + ' mm < diagonale utile ' + nf(u.diag, 2) + ' mm : coins noirs.') + '</div>';
     if (u.up) h += '<div class="alert warn">⚠ « Fenêtre 1:1 » demande plus de pixels que le capteur : zone limitée au capteur entier.</div>';
     h += '<figure>' + CDV.top({ hfov: F.h, s, W: W.W, near: Dd.near, far: Dd.far, subjW: .5 }) + '<figcaption>Vue de dessus : champ, plan du sujet, profondeur de champ (vert)</figcaption></figure>';
     h += '<figure>' + CDV.frame({ aspect: S.aspect, Wf: W.W, Hf: W.H, Hsub: S.subjH, camH: S.camH }) + '<figcaption>Ce que voit la caméra · zones de sécurité 90 % / 80 % · tiers</figcaption></figure>';
     h += '<figure>' + CDV.mount(M) + '<figcaption>Tirages mécaniques : l\'objectif doit se trouver à son tirage du capteur ; la différence est l\'épaisseur de bague.</figcaption></figure>';
-    h += exDetails('c1', 'Détail du calcul — cadre et angles', CD.explainCadre(SE, s), true);
+    h += exDetails('c1', 'Détail du calcul : cadre et angles', CD.explainCadre(SE, s), true);
     if (S.solve === 'focal') h += exDetails('c2', 'Détail — focale nécessaire', CD.explainFocal(S, S.s, S.subjH, S.frac), true);
     if (S.solve === 'dist') h += exDetails('c3', 'Détail — distance', CD.explainDist(S, S.wantW), true);
     h += exDetails('c4', 'Détail — monture, adaptateur, couverture', CD.explainMount(SE), false) + exDetails('c5', 'Détail — profondeur de champ', CD.explainDof(SE, s), false);
@@ -1023,7 +1023,7 @@ function outMoire() {
     const M = CD.moire(S), cls = 'l' + M.lvl;
     let h = '<div class="verdict ' + cls + '"><div class="big">r = ' + nf(M.r, 2) + '</div><div><b>Moiré : ' + M.name.toLowerCase() + '</b>' + (M.chroma ? ' · couleur possible' : '') + '<small>' + nf(M.r, 2) + ' photosites par pixel d\'écran · ' + nf(M.npx, 0) + ' px d\'écran visibles · pas image ' + nf(M.pImg * 1000, 1) + ' µm pour ' + nf(M.ps * 1000, 1) + ' µm</small></div></div>';
     h += '<figure>' + CDV.chart(M, S) + '<figcaption>Échantillonnage selon la distance (même focale)</figcaption></figure>';
-    h += '<figure><canvas id="moire-sim" class="sim"></canvas><figcaption>Simulation : ce que voit le capteur (200 × 120 photosites) — ' + (M.bayer ? 'avec mosaïque de Bayer' : 'sans mosaïque de couleur') + '</figcaption></figure>';
+    h += '<figure><canvas id="moire-sim" class="sim"></canvas><figcaption>Simulation : ce que voit le capteur (200 × 120 photosites) · ' + (M.bayer ? 'avec mosaïque de Bayer' : 'sans mosaïque de couleur') + '</figcaption></figure>';
     h += '<div class="cd-card"><h3>💡 Que faire ?</h3><ul class="recs">' + recsMoire(M).map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
     h += '<div class="cd-card"><h3>📏 Distances maximales<small>f = ' + nf(M.f, 0) + ' mm</small></h3><table class="tbl"><tr><th>Objectif</th><th>r min.</th><th>Dist. max.</th><th>Pas min. à ' + nf(S.sscr, 1) + ' m</th></tr>' + [[2, 'Nyquist'], [3, 'Confort'], [4, 'Sans moiré couleur']].map(x => '<tr><td>' + x[1] + '</td><td>' + x[0] + '</td><td><b>' + nf(M.dmin(x[0]), 2) + ' m</b></td><td>' + nf(M.pMax(x[0]), 2) + ' mm</td></tr>').join('') + '</table></div>';
     h += exDetails('m1', 'Détail du calcul — moiré', CD.explainMoire(S), false);
@@ -1172,7 +1172,7 @@ function candHtml(c, i) {
     return '<div class="cand" data-ci="' + i + '"><b>📷 ' + E(c.name || 'Capteur') + '</b><div class="cd-hint">' + E((c.src || []).join(' · ')) + '</div>' + (c.warn ? '<div class="cd-hint" style="color:var(--warn)">' + E(c.warn) + '</div>' : '') +
         '<div class="cd-row" style="margin-top:8px"><label class="m-field full"><span>Nom</span><input type="text" data-cf="name" value="' + E(c.name || '') + '"></label>' +
         ['w:Largeur (mm)', 'h:Hauteur (mm)', 'rw:Photosites L', 'rh:Photosites H'].map(x => { const [k, l] = x.split(':'); return '<label class="m-field"><span>' + l + '</span><input type="number" inputmode="decimal" step="any" data-cf="' + k + '" value="' + E(c[k] == null ? '' : +(+c[k]).toFixed(3)) + '"></label>'; }).join('') + '</div>' +
-        (c.match ? '<div class="cd-hint">Proche dans la base : <a href="#" data-takedb="' + i + '">' + E(c.match.sensor.name) + '</a> (' + nf(c.match.sensor.w, 2) + ' × ' + nf(c.match.sensor.h, 2) + ' mm) — toucher pour reprendre ses valeurs</div>' : '') +
+        (c.match ? '<div class="cd-hint">Proche dans la base : <a href="#" data-takedb="' + i + '">' + E(c.match.sensor.name) + '</a> (' + nf(c.match.sensor.w, 2) + ' × ' + nf(c.match.sensor.h, 2) + ' mm) : toucher pour reprendre ses valeurs</div>' : '') +
         '<div class="m-actions" style="margin-top:8px"><button class="m-btn primary block" data-ca="use">▶ Utiliser</button><button class="m-btn block" data-ca="save">➕ Garder</button><button class="m-btn block" data-ca="x">✕</button></div></div>';
 }
 function candUse(c, save) {
@@ -1220,7 +1220,7 @@ function render(keepVf) {
 function upd() {
     const o = $('cd-out'); if (!o) { if (UI.tab === 'vf') vfDraw(); return; }
     o.innerHTML = UI.tab === 'cadre' ? outCadre() : outMoire(); if (UI.tab === 'moire') CDV.sim($('moire-sim'), CD.moire(S), S);
-    if (UI.tab === 'cadre') { const sm = document.querySelector('[data-ex="sens"] summary'); if (sm) { const u = CD.used(S); sm.textContent = 'Capteur : ' + nf(S.sw, 2) + ' × ' + nf(S.sh, 2) + ' mm · ' + S.srw + ' × ' + S.srh + ' · pas ' + nf(u.p * 1000, 2) + ' µm — modifier'; } }
+    if (UI.tab === 'cadre') { const sm = document.querySelector('[data-ex="sens"] summary'); if (sm) { const u = CD.used(S); sm.textContent = 'Capteur : ' + nf(S.sw, 2) + ' × ' + nf(S.sh, 2) + ' mm · ' + S.srw + ' × ' + S.srh + ' · pas ' + nf(u.p * 1000, 2) + ' µm : modifier'; } }
 }
 
 // ---------- transfert bureau ↔ mobile ----------

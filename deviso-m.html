@@ -143,7 +143,7 @@ body.xm a { color: var(--accent-text); }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <div class="d-stick">
@@ -347,7 +347,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -474,7 +474,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -1724,7 +1724,7 @@ function saveProject(explicit) {
     P.updated = Date.now();
     const ok = store.set(KEY_PROJECT, JSON.stringify(P));
     try { const T = totals(); store.set('devisoXIII.summary', JSON.stringify({ name: P.name || '', version: (V() || {}).name || '', ht: Math.round(T.R.ht), ttc: Math.round(T.R.ttc), crew: Math.round(T.crew.tot), eq: Math.round(T.eq.tot), fees: Math.round(T.fees.tot), at: Date.now() })); } catch (e) { }
-    $('save-state').textContent = ok ? 'Enregistré · ' + nowHM() : '⚠️ Non enregistré (stockage indisponible) — exportez le fichier';
+    $('save-state').textContent = ok ? 'Enregistré · ' + nowHM() : '⚠️ Non enregistré (stockage indisponible) : exportez le fichier';
     if (explicit) toast(ok ? '💾 Devis enregistré dans ce navigateur' : '⚠️ Enregistrement impossible : utilisez « Exporter Fichier »');
 }
 function savePrefs() { store.set(KEY_PREFS, JSON.stringify(prefs)); }
@@ -2101,18 +2101,18 @@ function summaryText() {
         '\n👥 Équipe : ' + eur0(T.crew.tot) + ' (' + rng(T.crew.lo, T.crew.hi) + ') — ' + plural(T.crew.n, 'personne') + ', brut ' + eur0(T.crew.gross) + ' + charges ' + eur0(T.crew.charges) +
         '\n🍽️ Frais : ' + eur0(T.fees.tot) +
         '\nFrais généraux ' + P.set.fg + ' % · imprévus ' + P.set.imp + ' %' + (+P.set.marge ? ' · marge ' + P.set.marge + ' %' : '') +
-        '\n\nEstimation non contractuelle — DEVISO XIII (tarifs publics des loueurs relevés en ' + TARIFS_DATE + ', ' + CONVS[P.set.conv].s + ').\n';
+        '\n\nEstimation non contractuelle · DEVISO XIII (tarifs publics des loueurs relevés en ' + TARIFS_DATE + ', ' + CONVS[P.set.conv].s + ').\n';
 }
 function printRecap() {
     const v = V(), T = totals(v), R0 = T.R; let el = Q('#d-print'); if (!el) { el = document.createElement('div'); el.id = 'd-print'; document.body.appendChild(el); }
     const row = (a, b, c) => '<tr><td>' + a + '</td><td style="text-align:right">' + b + '</td><td style="text-align:right;color:#666">' + (c || '') + '</td></tr>';
     el.innerHTML = '<style>#d-print{display:none}@media print{body.xm>*:not(#d-print){display:none!important}#d-print{display:block!important;color:#111;background:#fff;font:12px/1.45 Arial,sans-serif;padding:0}#d-print table{width:100%;border-collapse:collapse;margin:8px 0 14px}#d-print td,#d-print th{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left}#d-print h1{font-size:20px;margin:0 0 4px}#d-print h2{font-size:13px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.08em;color:#a8662a}@page{size:A4;margin:16mm}}</style>' +
-        '<h1>Devis estimatif — ' + H(P.name || 'Projet') + (P.versions.length > 1 ? ' (' + H(v.name) + ')' : '') + '</h1><div>' + H([P.client && 'Client : ' + P.client, P.lieu, P.debut && frDate(P.debut) + (P.fin && P.fin !== P.debut ? ' → ' + frDate(P.fin) : ''), 'Établi le ' + frDate(todayISO())].filter(Boolean).join(' · ')) + '</div>' +
+        '<h1>Devis estimatif · ' + H(P.name || 'Projet') + (P.versions.length > 1 ? ' (' + H(v.name) + ')' : '') + '</h1><div>' + H([P.client && 'Client : ' + P.client, P.lieu, P.debut && frDate(P.debut) + (P.fin && P.fin !== P.debut ? ' → ' + frDate(P.fin) : ''), 'Établi le ' + frDate(todayISO())].filter(Boolean).join(' · ')) + '</div>' +
         '<h2>Matériel & location</h2><table>' + v.eq.filter(e => e.on !== false).map(e => { const x = eqCalc(e); return row(H((+e.qty || 0) + ' × ' + (e.name || (x.ref && x.ref.n) || '')), x.missing ? 'à chiffrer' : eur0(x.tot), x.missing ? '' : rng(x.lo, x.hi)); }).join('') + row('<b>Total matériel</b>', '<b>' + eur0(T.eq.tot) + '</b>', rng(T.eq.lo, T.eq.hi)) + '</table>' +
         '<h2>Équipe</h2><table>' + v.crew.filter(c => c.on !== false).map(c => { const k = crewCalc(c); return row(H(crewName(c) + (c.name ? ' — ' + (c.role || k.p.n) : '') + ' · ' + fmtDays(k.days)), k.missing ? 'à chiffrer' : eur0(k.tot), k.missing ? '' : rng(k.lo, k.hi)); }).join('') + row('<b>Total équipe</b>', '<b>' + eur0(T.crew.tot) + '</b>', rng(T.crew.lo, T.crew.hi)) + '</table>' +
         '<h2>Frais</h2><table>' + v.fees.filter(f => f.on !== false).map(f => { const c = feeCalc(f, T.eq); return row(H(c.n), eur0(c.tot), ''); }).join('') + '</table>' +
         '<h2>Total</h2><table>' + row('Sous-total', eur0(R0.st)) + row('Frais généraux ' + P.set.fg + ' %', eur0(R0.fg)) + row('Imprévus ' + P.set.imp + ' %', eur0(R0.imp)) + (+P.set.marge ? row('Marge ' + P.set.marge + ' %', eur0(R0.mg)) : '') + row('<b>Total HT</b>', '<b>' + eur0(R0.ht) + '</b>', 'fourchette ' + rng(T.L.ht, T.H.ht)) + row('TVA ' + P.set.tva + ' %', eur0(R0.tva)) + row('<b>Total TTC</b>', '<b>' + eur0(R0.ttc) + '</b>') + '</table>' +
-        (P.notes ? '<p>' + H(P.notes) + '</p>' : '') + '<p style="color:#666;font-size:10.5px">Estimation non contractuelle — DEVISO XIII (tarifs publics des loueurs relevés en ' + TARIFS_DATE + ', ' + H(CONVS[P.set.conv].s) + ').</p>';
+        (P.notes ? '<p>' + H(P.notes) + '</p>' : '') + '<p style="color:#666;font-size:10.5px">Estimation non contractuelle · DEVISO XIII (tarifs publics des loueurs relevés en ' + TARIFS_DATE + ', ' + H(CONVS[P.set.conv].s) + ').</p>';
     setTimeout(() => { try { window.print(); } catch (e) { } }, 150);
 }
 
@@ -2181,7 +2181,7 @@ main.addEventListener('click', async e => {
     else if (a === 'crew') crewSheet(id);
     else if (a === 'fee') feeSheet(id);
     else if (a === 'feeadd') { const f = { id: uid(), on: true, name: 'Frais', qty: 1, unit: 'forfait', price: 0 }; V().fees.push(f); persist(); feeSheet(f.id); }
-    else if (a === 'share') { const txt = summaryText(); if (navigator.share) { try { await navigator.share({ title: 'Devis estimatif — ' + (P.name || ''), text: txt }); } catch (err) { } } else XM.toast(await XM.copy(txt) ? '📋 Résumé copié (partage indisponible)' : '⚠️ Copie impossible'); }
+    else if (a === 'share') { const txt = summaryText(); if (navigator.share) { try { await navigator.share({ title: 'Devis estimatif · ' + (P.name || ''), text: txt }); } catch (err) { } } else XM.toast(await XM.copy(txt) ? '📋 Résumé copié (partage indisponible)' : '⚠️ Copie impossible'); }
     else if (a === 'copy') XM.toast(await XM.copy(summaryText()) ? '📋 Résumé copié : collez-le dans un message' : '⚠️ Copie impossible');
     else if (a === 'print') printRecap();
     else if (a === 'ret') sendReturn();

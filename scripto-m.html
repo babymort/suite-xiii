@@ -136,7 +136,7 @@ body.xm a { color: var(--accent-text); }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top">
@@ -334,7 +334,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -461,7 +461,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -860,7 +860,7 @@ const SCTC = (() => {
             $('#r-c').onclick = () => result(''); $('#r-top').onclick = () => { const tw = Date.now(), t = parseTC(i.value, f); if (!t) { i.style.borderColor = '#ef5350'; return; } confirm(t, f, tw, 'manuel', 'saisi à la main'); };
         });
     }
-    function setCal(n, f, tw, src) { P().tc = { fps: f[0], f: n, tw, at: Date.now(), src }; ctx.fps = f[0]; ctx.save(); mode = 'mark'; toast2('⏱️ Calé sur ' + toTC(n, f) + ' — le TC défile avec la caméra'); draw(); }
+    function setCal(n, f, tw, src) { P().tc = { fps: f[0], f: n, tw, at: Date.now(), src }; ctx.fps = f[0]; ctx.save(); mode = 'mark'; toast2('⏱️ Calé sur ' + toTC(n, f) + ' : le TC défile avec la caméra'); draw(); }
     function addMark(cat) {
         const c = cal(), f = fpsOf(c.fps), n = Math.floor(tcAt(c, Date.now())), p = P();
         const m = { id: uid(), tc: toTC(n, f), f: n, fps: c.fps, at: Date.now(), cat, note: '', photo: '', shot: (p.cur && p.cur.shot) || '', day: (p.cur && p.cur.day) || '', mod: Date.now() };
@@ -888,8 +888,8 @@ const SCTC = (() => {
     function reportHtml() {
         const p = P(), c = cal() || {}, L = p.marks.slice().sort((a, b) => a.f - b.f || a.at - b.at), day = (p.days || []).find(d => d.id === (p.cur && p.cur.day)) || {};
         const cnt = CATS.map(k => [k, L.filter(m => m.cat === k[0]).length]).filter(x => x[1]);
-        return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marqueurs TC — ' + esc(p.name || 'Script') + '</title><style>@page{size:A4;margin:12mm}body{font:11px Helvetica,Arial,sans-serif;color:#1b1b1b;margin:0}h1{font-size:18px;margin:0 0 2px}.s{color:#666;margin-bottom:10px}.k{display:inline-block;border-radius:4px;padding:1px 6px;color:#111;font-weight:700;font-size:10px;margin:0 4px 4px 0}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9.5px;text-transform:uppercase;color:#666;border-bottom:1.5px solid #222;padding:4px}td{border-bottom:1px solid #ddd;padding:6px 4px;vertical-align:top}td.tc{font:700 12px Menlo,Consolas,monospace;white-space:nowrap}img{width:110px;border-radius:4px}.ft{margin-top:12px;color:#888;font-size:9px}</style></head><body>' +
-            '<h1>⏱️ Marqueurs TC — ' + esc(p.name || 'Script') + '</h1><div class="s">' + esc([day.label, day.date ? new Date(day.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '', c.fps ? c.fps + ' i/s' : '', c.at ? 'TC calé ' + (c.src === 'ocr' ? 'par lecture du viseur' : 'à la main') + ' le ' + new Date(c.at).toLocaleString('fr-FR') : ''].filter(Boolean).join(' · ')) + ' · ' + L.length + XN(L.length, ' marqueur(s)</div>') +
+        return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marqueurs TC · ' + esc(p.name || 'Script') + '</title><style>@page{size:A4;margin:12mm}body{font:11px Helvetica,Arial,sans-serif;color:#1b1b1b;margin:0}h1{font-size:18px;margin:0 0 2px}.s{color:#666;margin-bottom:10px}.k{display:inline-block;border-radius:4px;padding:1px 6px;color:#111;font-weight:700;font-size:10px;margin:0 4px 4px 0}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9.5px;text-transform:uppercase;color:#666;border-bottom:1.5px solid #222;padding:4px}td{border-bottom:1px solid #ddd;padding:6px 4px;vertical-align:top}td.tc{font:700 12px Menlo,Consolas,monospace;white-space:nowrap}img{width:110px;border-radius:4px}.ft{margin-top:12px;color:#888;font-size:9px}</style></head><body>' +
+            '<h1>⏱️ Marqueurs TC · ' + esc(p.name || 'Script') + '</h1><div class="s">' + esc([day.label, day.date ? new Date(day.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '', c.fps ? c.fps + ' i/s' : '', c.at ? 'TC calé ' + (c.src === 'ocr' ? 'par lecture du viseur' : 'à la main') + ' le ' + new Date(c.at).toLocaleString('fr-FR') : ''].filter(Boolean).join(' · ')) + ' · ' + L.length + XN(L.length, ' marqueur(s)</div>') +
             '<div>' + cnt.map(([k, n]) => '<span class="k" style="background:' + k[2] + '">' + esc(k[1]) + ' · ' + n + '</span>').join('') + '</div>' +
             '<table><tr><th>TC caméra</th><th>Catégorie</th><th>Plan</th><th>Commentaire</th><th>Photo</th></tr>' + L.map(m => { const k = catOf(m.cat), ph = m.photo ? ctx.imgGet(m.photo) : ''; return '<tr><td class="tc">' + esc(m.tc) + '</td><td><span class="k" style="background:' + k[2] + '">' + esc(k[1]) + '</span></td><td>' + esc(shotLabel(m.shot)) + '</td><td>' + esc(m.note).replace(/\n/g, '<br>') + '</td><td>' + (ph ? '<img src="' + ph + '">' : '') + '</td></tr>'; }).join('') + '</table>' +
             '<div class="ft">SCRIPTO XIII · TC caméra en free run, recalculé depuis l\'horloge du téléphone · ' + new Date().toLocaleString('fr-FR') + '</div><script>setTimeout(function(){print()},400)<\/script></body></html>';
@@ -947,7 +947,7 @@ function listHtml() {
 function bindList() {
     QQ('[data-day]').forEach(b => b.onclick = () => { P.cur.day = b.dataset.day; const l = dayShots(); P.cur.shot = l.length ? l[l.length - 1].id : ''; persist(); render(); });
     QQ('[data-day]').forEach(b => { let t = null; b.addEventListener('touchstart', () => { t = setTimeout(() => editDay(b.dataset.day), 600); }, { passive: true }); b.addEventListener('touchend', () => clearTimeout(t)); b.ondblclick = () => editDay(b.dataset.day); });
-    const da = Q('#d-add'); if (da) da.onclick = () => { const d = scBlankDay(P); P.days.push(d); P.cur.day = d.id; P.cur.shot = ''; touch(); render(); XM.toast('➕ ' + d.label + ' — ' + scLongDate(d.date)); };
+    const da = Q('#d-add'); if (da) da.onclick = () => { const d = scBlankDay(P); P.days.push(d); P.cur.day = d.id; P.cur.shot = ''; touch(); render(); XM.toast('➕ ' + d.label + ' · ' + scLongDate(d.date)); };
     QQ('[data-s]').forEach(c => c.onclick = () => { P.cur.shot = c.dataset.s; VIEW = 'shot'; persist(); render(); if (!wide()) window.scrollTo(0, 0); });
 }
 const inp = (s, k, ph, a) => '<input type="text" data-f="' + k + '" value="' + E(s[k]) + '"' + (ph ? ' placeholder="' + E(ph) + '"' : '') + (a || '') + '>';
@@ -1010,7 +1010,7 @@ function editDay(id) {
     const x = Q('#ed-x', s); if (x) x.onclick = async () => { XM.closeSheet(); if (await XM.ask('Supprimer ' + d.label + ' ?', 'Tous ses plans seront supprimés de la tablette.', [{ label: 'Supprimer', danger: true }, 'Annuler']) !== 0) return; P.shots = P.shots.filter(s2 => s2.day !== id); P.days = P.days.filter(x2 => x2.id !== id); P = scNormalize(P); touch(); render(); IMG.gc(P); };
 }
 function editProject() {
-    const s = XM.sheet('<label class="m-field"><span>Titre de la production</span><input type="text" id="ep-n" value="' + E(P.name) + '" placeholder="NUIT BLANCHE — court métrage"></label><label class="m-field"><span>Production</span><input type="text" id="ep-c" value="' + E(P.client) + '"></label><label class="m-field"><span>Réalisation</span><input type="text" id="ep-r" value="' + E(P.director || '') + '"></label><label class="m-field"><span>Scripte</span><input type="text" id="ep-a" value="' + E(P.author) + '"></label><div class="m-actions"><button class="m-btn primary" id="ep-ok">OK</button></div>', { title: '🎬 Production' });
+    const s = XM.sheet('<label class="m-field"><span>Titre de la production</span><input type="text" id="ep-n" value="' + E(P.name) + '" placeholder="NUIT BLANCHE : court métrage"></label><label class="m-field"><span>Production</span><input type="text" id="ep-c" value="' + E(P.client) + '"></label><label class="m-field"><span>Réalisation</span><input type="text" id="ep-r" value="' + E(P.director || '') + '"></label><label class="m-field"><span>Scripte</span><input type="text" id="ep-a" value="' + E(P.author) + '"></label><div class="m-actions"><button class="m-btn primary" id="ep-ok">OK</button></div>', { title: '🎬 Production' });
     Q('#ep-ok', s).onclick = () => { P.name = Q('#ep-n', s).value.trim(); P.client = Q('#ep-c', s).value.trim(); P.director = Q('#ep-r', s).value.trim(); P.author = Q('#ep-a', s).value.trim(); touch(); XM.closeSheet(); render(); };
 }
 function imgsOf(p) { const o = {}; p.shots.forEach(s => s.photos.forEach(ph => { const d = IMG.get(ph.id); if (d) o[ph.id] = d; })); (p.marks || []).forEach(mk => { const d = mk.photo && IMG.get(mk.photo); if (d) o[mk.photo] = d; }); return o; }

@@ -164,7 +164,7 @@
 })();
 </script><!-- SUITE XIII:WS:END -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Direct — CONDUCO XIII</title>
+<title>Direct · CONDUCO XIII</title>
 <meta name="theme-color" content="#0d0c0b">
 <style>
 :root{--bg:#0d0c0b;--panel:#191715;--line:#2c2926;--fg:#f2ede6;--dim:#9b9389;--acc:#f0b378;--red:#e53935;--ok:#66bb6a;--warn:#ffb300;color-scheme:dark}
@@ -219,7 +219,7 @@ function draw() {
     const oa = $('oa'); if (!S) { oa.className = ''; oa.textContent = err ? 'HORS LIGNE' : 'CONNEXION…'; $('m').innerHTML = '<div class="wait">' + E(err || 'Connexion au direct…') + '</div>'; return; }
     const stale = Date.now() - rx > 20000, lag = !S.on ? 0 : BC ? (Date.now() - (S.at || rx)) / 1000 : ((Date.now() - rx) + (AGE != null ? AGE : Math.min(5000, Math.max(0, rx - (S.at || rx))))) / 1000;
     oa.className = stale ? '' : S.ended ? '' : S.on ? 'on' : S.paused ? 'pa' : ''; oa.textContent = stale ? 'DÉCONNECTÉ' : S.ended ? 'FIN' : S.on ? 'À L\'ANTENNE' : S.paused ? 'PAUSE' : 'STAND-BY';
-    $('pj').textContent = S.proj || 'CONDUCO XIII'; $('tb').textContent = S.tab || 'Direct'; document.title = (S.on ? '🔴 ' : '') + (S.tab || 'Direct') + ' — CONDUCO';
+    $('pj').textContent = S.proj || 'CONDUCO XIII'; $('tb').textContent = S.tab || 'Direct'; document.title = (S.on ? '🔴 ' : '') + (S.tab || 'Direct') + ' · CONDUCO';
     const it = S.item, el = it ? it.el + lag : 0, r = it ? it.dur - el : 0, warn = S.warn || 10;
     let h = '<div class="cur ' + (it && S.started && r < 0 ? 'over' : it && S.started && r <= warn ? 'warn' : '') + '"><small>' + (S.started ? 'En cours' : 'Prochain élément') + '</small><div class="t">' + (it ? (it.num ? E(it.num) + ' · ' : '') + E(it.title || '—') : '—') + '</div><div class="rm">' + (it ? (S.started ? (r >= 0 ? dur(Math.ceil(r)) : '+' + dur(Math.floor(-r))) : dur(it.dur)) : '--:--') + '</div>' + (it && it.dur ? '<div class="bar"><i style="width:' + Math.min(100, Math.max(0, el / it.dur * 100)) + '%"></i></div>' : '') + '</div>';
     const ou = S.ou || 0;

@@ -164,7 +164,7 @@
 })();
 </script><!-- SUITE XIII:WS:END -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Caisse — PACKINGO XIII</title>
+<title>Caisse · PACKINGO XIII</title>
 <meta name="theme-color" content="#1d1b19">
 <style>
 :root{--bg:#141312;--panel:#1f1d1b;--panel2:#292624;--line:#3a3632;--fg:#f2ede6;--dim:#a39b91;--acc:#f0b378;--ok:#66bb6a;--bad:#ef5350;--cc:#f0b378;color-scheme:dark}
@@ -206,7 +206,7 @@ const ub = s => { s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); whi
 const Q = new URLSearchParams(location.hash.slice(1));
 let D = null, CP = '', busy = false;
 const me = () => { try { return localStorage.getItem('xiii.case.me') || ''; } catch (e) { return ''; } };
-function head(c, pj) { document.documentElement.style.setProperty('--cc', c.color || '#f0b378'); $('code').textContent = c.code || '—'; $('nm').textContent = (c.name || '') + (c.fragile ? ' · 🍷 FRAGILE' : ''); $('pj').textContent = (pj ? pj + ' · ' : '') + 'PACKINGO XIII'; document.title = (c.code || 'Caisse') + ' — PACKINGO XIII'; }
+function head(c, pj) { document.documentElement.style.setProperty('--cc', c.color || '#f0b378'); $('code').textContent = c.code || '—'; $('nm').textContent = (c.name || '') + (c.fragile ? ' · 🍷 FRAGILE' : ''); $('pj').textContent = (pj ? pj + ' · ' : '') + 'PACKINGO XIII'; document.title = (c.code || 'Caisse') + ' · PACKINGO XIII'; }
 // ---------- hors ligne : liste contenue dans le QR ----------
 function offline() {
     let o; try { o = JSON.parse(ub(Q.get('d'))); } catch (e) { $('m').innerHTML = '<div class="empty">QR code illisible.</div>'; return; }

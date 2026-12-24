@@ -248,7 +248,7 @@ body.lib-hidden #library-panel { width: 0; border-right: none; overflow: hidden;
 #lib-main-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-panel-alt); min-width: 0; }
 #lib-search-container { padding: 8px 10px; background: var(--bg-header); border-bottom: 1px solid var(--border-soft); display: flex; gap: 6px; }
 #lib-search { flex: 1; min-width: 0; box-sizing: border-box; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 4px; padding: 5px 8px; color: var(--text-main); font-size: 12px; }
-#lib-cat-title { padding: 8px 10px 0; font-size: 11px; font-weight: bold; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+#lib-cat-title { padding: 8px 10px 0; font-size: 11px; font-weight: bold; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 #lib-target { padding: 6px 10px 0; font-size: 11px; color: var(--text-muted); }
 #lib-target b { color: var(--accent-text); }
 #lib-list { flex: 1; overflow-y: auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -269,7 +269,7 @@ body.lib-hidden #library-panel { width: 0; border-right: none; overflow: hidden;
 #ws-head { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 18px 30px 6px; flex-wrap: wrap; flex-shrink: 0; }
 #ui-watermark { position: relative; pointer-events: none; display: flex; flex-direction: column; padding: 4px 40px 10px 0; box-sizing: border-box; min-width: 0; }
 #ui-title { font-size: 40px; font-weight: bold; letter-spacing: 5px; white-space: nowrap; margin-bottom: 5px; color: var(--wm); text-shadow: 1px 1px 2px rgba(0,0,0,0.5); line-height: 1.05; }
-#ui-subtitle { font-size: 14px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: var(--wm2); text-shadow: 1px 1px 2px rgba(0,0,0,0.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+#ui-subtitle { font-size: 14px; font-weight: bold; color: var(--wm2); text-shadow: 1px 1px 2px rgba(0,0,0,0.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
 #ws-stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 8px; }
 .stat { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--text-muted); text-align: center; }
 .stat b { display: block; font-size: 16px; color: var(--text-main); font-variant-numeric: tabular-nums; }
@@ -293,17 +293,17 @@ body.lib-hidden #library-panel { width: 0; border-right: none; overflow: hidden;
 .card-b { padding: 12px 14px; }
 .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
 .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.fld > span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.fld > span { font-size: 11px; color: var(--text-muted); }
 .fld input, .fld select { width: 100%; box-sizing: border-box; }
 .fld.w2 { grid-column: span 2; }
 .fld.full { grid-column: 1 / -1; }
 .hint { font-size: 11.5px; color: var(--text-dim); line-height: 1.45; }
-.sub-h { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.sub-h { font-size: 11px; font-weight: bold; color: var(--text-dim); margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .mono { font-family: Consolas, 'Courier New', monospace; }
 .empty { color: var(--text-dim); font-size: 12.5px; padding: 14px; text-align: center; border: 1px dashed var(--border-color); border-radius: 8px; line-height: 1.5; }
 .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .key { background: rgba(var(--accent),0.08); border: 1px solid rgba(var(--accent),0.3); border-radius: 8px; padding: 9px 10px; text-align: center; }
-.key > span { display: block; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.key > span { display: block; font-size: 10.5px; color: var(--text-muted); }
 .key b { display: block; font-family: Consolas, 'Courier New', monospace; font-size: 24px; color: var(--accent-text); margin: 3px 0 1px; font-variant-numeric: tabular-nums; }
 .key small { font-size: 11px; color: var(--text-dim); }
 .key.red { background: rgba(229,57,53,0.1); border-color: rgba(229,57,53,0.55); }
@@ -336,7 +336,7 @@ body.light-theme .pill.warn { color: #b26a00; }
 
 /* ---------- Tableaux ---------- */
 .etable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.etable th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim); font-weight: 600; padding: 4px 4px 6px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+.etable th { text-align: left; font-size: 10.5px; color: var(--text-dim); font-weight: 600; padding: 4px 4px 6px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
 .etable th.r, .etable td.r { text-align: right; }
 .etable td { padding: 2px 3px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
 .etable tr:nth-child(even) td { background: var(--row-alt); }
@@ -435,7 +435,7 @@ body.light-theme .veh-h input[type=text], body.light-theme .veh-h input[type=num
 .pg-dmg { background: var(--warn); }
 .pg-miss { background: #e53935; }
 .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
-.chk-veh { grid-column: 1 / -1; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.chk-veh { grid-column: 1 / -1; font-size: 12px; font-weight: bold; color: var(--text-dim); margin-top: 8px; display: flex; align-items: center; gap: 8px; }
 .chk-veh i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .chk-case { border-left: 4px solid var(--cc, #888); }
 .chk-case.done { border-color: rgba(102,187,106,0.6); border-left-color: var(--cc, #888); }
@@ -472,15 +472,15 @@ body.light-theme .veh-h input[type=text], body.light-theme .veh-h input[type=num
 .sh-keys { display: grid; grid-template-columns: repeat(5, 1fr); }
 .sh-key { padding: 12px; text-align: center; border-right: 1px solid var(--border-soft); }
 .sh-key:last-child { border-right: none; }
-.sh-key > span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.sh-key > span { display: block; font-size: 10.5px; color: var(--text-muted); }
 .sh-key b { font-size: 22px; font-family: Consolas, 'Courier New', monospace; color: var(--accent-text); }
 .sh-key.red b { color: #ef5350; }
 .sh-sub { padding: 8px 18px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-soft); display: flex; gap: 14px; flex-wrap: wrap; }
 .sh-sec { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
-.sh-sec > h3 { margin: 0; padding: 9px 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; background: var(--bg-header); border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 8px; border-left: 4px solid var(--sc, rgb(var(--accent))); justify-content: space-between; }
+.sh-sec > h3 { margin: 0; padding: 9px 14px; font-size: 13px; background: var(--bg-header); border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 8px; border-left: 4px solid var(--sc, rgb(var(--accent))); justify-content: space-between; }
 .sh-body { padding: 12px 14px; }
 .sh-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.sh-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid var(--border-color); letter-spacing: .04em; }
+.sh-table th { text-align: left; font-size: 10.5px; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid var(--border-color); }
 .sh-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
 .sh-table td.r, .sh-table th.r { text-align: right; }
 .sh-table td.c, .sh-table th.c { text-align: center; }
@@ -490,7 +490,7 @@ body.light-theme .veh-h input[type=text], body.light-theme .veh-h input[type=num
 .box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid var(--text-dim); border-radius: 2px; vertical-align: middle; }
 .st-ok { color: var(--ok); font-weight: bold; } .st-miss { color: #ef5350; font-weight: bold; } .st-dmg { color: var(--warn); font-weight: bold; }
 .sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.sign div { border: 1px solid var(--border-color); border-radius: 6px; height: 80px; padding: 6px 10px; font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .05em; }
+.sign div { border: 1px solid var(--border-color); border-radius: 6px; height: 80px; padding: 6px 10px; font-size: 11px; color: var(--text-dim); }
 .sh-foot { text-align: center; font-size: 11px; color: var(--text-dim); padding: 6px 0 20px; }
 .rep-switch { display: flex; gap: 8px; justify-content: center; margin-bottom: 4px; flex-wrap: wrap; }
 
@@ -503,7 +503,7 @@ body.light-theme .veh-h input[type=text], body.light-theme .veh-h input[type=num
 .lb-mid { display: flex; border-bottom: 2px solid #111; }
 .lb-mid > div { flex: 1; padding: 8px 12px; border-right: 1px solid #bbb; }
 .lb-mid > div:last-child { border-right: none; }
-.lb-mid span { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: #666; }
+.lb-mid span { display: block; font-size: 9.5px; color: #666; }
 .lb-mid b { font-size: 20px; font-family: Consolas, monospace; }
 .lb-list { padding: 8px 14px; font-size: 12px; columns: 2; column-gap: 18px; flex: 1; line-height: 1.45; }
 .lb-list div { break-inside: avoid; }
@@ -535,13 +535,13 @@ body.light-theme .veh-h input[type=text], body.light-theme .veh-h input[type=num
 .xi-opts label { display: flex; gap: 7px; align-items: flex-start; cursor: pointer; line-height: 1.35; }
 .xi-wrap { max-height: 50vh; overflow: auto; border: 1px solid var(--border-color); border-radius: 8px; }
 .xi-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.xi-table th { position: sticky; top: 0; background: var(--bg-header); text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim); padding: 7px 6px; z-index: 1; }
+.xi-table th { position: sticky; top: 0; background: var(--bg-header); text-align: left; font-size: 10.5px; color: var(--text-dim); padding: 7px 6px; z-index: 1; }
 .xi-table td { padding: 4px 6px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
 .xi-table td input[type=text], .xi-table td input[type=number], .xi-table td select { font-size: 12px; padding: 4px 6px; box-sizing: border-box; }
 .xi-table td select { max-width: 150px; }
 .xi-table .hint { font-size: 10.5px; margin-top: 2px; }
 .xi-table tr.xi-off td { opacity: .4; }
-.xi-table tr.xi-sec td { background: var(--bg-panel-alt); font-weight: bold; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-text); padding: 7px 8px; }
+.xi-table tr.xi-sec td { background: var(--bg-panel-alt); font-weight: bold; font-size: 11px; color: var(--accent-text); padding: 7px 8px; }
 #toast { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(20,20,20,0.92); color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; z-index: 10001; opacity: 0; pointer-events: none; transition: 0.25s; border: 1px solid rgba(var(--accent),0.6); max-width: 80vw; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -592,11 +592,11 @@ body.light-theme #dev-credit { color: #555; text-shadow: none; }
 .cd-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; }
 .cd-card h3 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; } .cd-card h3 small { font-weight: 400; color: var(--text-dim); margin-left: auto; font-size: 11px; }
 .cd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; } .cd-row.r3 { grid-template-columns: repeat(3, 1fr); } .cd-row .full { grid-column: 1 / -1; }
-.fld { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--text-muted); } .fld > span { text-transform: uppercase; letter-spacing: .04em; font-size: 10px; }
+.fld { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--text-muted); } .fld > span { font-size: 10px; }
 .fld input, .fld select { width: 100%; box-sizing: border-box; } .fld .u { display: flex; align-items: center; gap: 6px; } .fld .u em { font-style: normal; color: var(--text-dim); font-size: 11px; white-space: nowrap; }
 .seg { display: flex; border: 1px solid var(--btn-border); border-radius: 8px; overflow: hidden; } .seg button { flex: 1; border: 0; border-radius: 0; box-shadow: none; font-size: 12px; padding: 6px 4px; } .seg button.on { background: var(--btn-bg-active); }
 .chips2 { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .chips2 button { padding: 2px 8px; font-size: 11.5px; border-radius: 99px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; } .tile { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; } .tile small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); } .tile b { font-size: 20px; color: var(--accent-text); font-variant-numeric: tabular-nums; } .tile i { display: block; font-style: normal; font-size: 11px; color: var(--text-muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; } .tile { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 10px; } .tile small { display: block; font-size: 10px; color: var(--text-dim); } .tile b { font-size: 20px; color: var(--accent-text); font-variant-numeric: tabular-nums; } .tile i { display: block; font-style: normal; font-size: 11px; color: var(--text-muted); }
 .alert { border-radius: 8px; padding: 8px 12px; font-size: 12.5px; border: 1px solid var(--border-color); background: var(--bg-panel-alt); } .alert.ok { border-color: rgba(102,187,106,.6); } .alert.warn { border-color: rgba(255,167,38,.7); background: rgba(255,167,38,.08); } .alert.bad { border-color: rgba(239,83,80,.8); background: rgba(239,83,80,.1); }
 .cdv { width: 100%; height: auto; display: block; background: var(--bg-panel-alt); border: 1px solid var(--border-color); border-radius: 8px; }
 .cd-vis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; } .cd-vis figure { margin: 0; } .cd-vis figcaption { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
@@ -605,9 +605,9 @@ details.ex li b { font-size: 13px; } .fm { font-family: Consolas, 'Courier New',
 .verdict { display: flex; align-items: center; gap: 14px; background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 12px; padding: 12px 16px; } .verdict .big { font-size: 28px; font-weight: 800; } .verdict.l0 { border-color: #66bb6a; } .verdict.l1 { border-color: #c0ca33; } .verdict.l2 { border-color: #ffa726; } .verdict.l3, .verdict.l4 { border-color: #ef5350; } .verdict small { color: var(--text-muted); display: block; font-size: 12px; }
 .sim { image-rendering: pixelated; width: 100%; max-width: 640px; aspect-ratio: 200 / 120; border: 1px solid var(--border-color); border-radius: 8px; background: #000; }
 .recs { margin: 4px 0 0; padding-left: 20px; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; } .tbl th { text-align: left; font-size: 10.5px; text-transform: uppercase; color: var(--text-dim); padding: 4px; border-bottom: 1px solid var(--border-color); } .tbl td { padding: 5px 4px; border-bottom: 1px solid var(--border-soft); } .tbl tr:hover td { background: var(--row-hover); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; } .tbl th { text-align: left; font-size: 10.5px; color: var(--text-dim); padding: 4px; border-bottom: 1px solid var(--border-color); } .tbl td { padding: 5px 4px; border-bottom: 1px solid var(--border-soft); } .tbl tr:hover td { background: var(--row-hover); }
 .lib-s { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; font-size: 12.5px; } .lib-s:hover { background: var(--row-hover); } .lib-s.on { border-color: var(--btn-border-active); background: var(--btn-bg); } .lib-s small { color: var(--text-dim); font-size: 10.5px; }
-.lib-cat { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin: 10px 4px 3px; font-weight: 700; }
+.lib-cat { font-size: 10.5px; color: var(--text-dim); margin: 10px 4px 3px; font-weight: 700; }
 .drop { border: 2px dashed var(--btn-border); border-radius: 12px; padding: 18px; text-align: center; color: var(--text-muted); } .drop.over { background: var(--btn-bg); }
 .hint { font-size: 11.5px; color: var(--text-dim); line-height: 1.45; } .hint.ok { color: var(--ok); } .hint.warn { color: var(--warn); }
 .cand { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
@@ -1222,16 +1222,16 @@ function outCadre() {
     if (S.solve === 'focal') h += '<div class="verdict l0"><div class="big">' + nf(nfc.f, 1) + ' mm</div><div>Focale à monter pour cadrer ' + nf(S.subjH, 2) + ' m sur ' + nf(S.frac * 100, 0) + ' % de la hauteur à ' + nf(S.s, 2) + ' m<small>Focale standard la plus proche : ' + CD.nearestPrime(nfc.f) + ' mm · <a href="#" data-applyf="' + nf(nfc.f, 1).replace(/\s/g, '').replace(',', '.') + '">appliquer cette focale</a></small></div></div>';
     if (S.solve === 'dist') h += '<div class="verdict l0"><div class="big">' + nf(s, 2) + ' m</div><div>Distance pour un champ de ' + nf(S.wantW, 2) + ' m de large avec ' + nf(S.f, 1) + ' mm<small><a href="#" data-applys="' + s.toFixed(3) + '">appliquer cette distance</a></small></div></div>';
     h += '<div class="tiles"><div class="tile"><small>Angle horizontal</small><b>' + nf(F.h, 1) + '°</b><i>vertical ' + nf(F.v, 1) + '° · diag. ' + nf(F.d, 1) + '°</i></div><div class="tile"><small>Focale équivalente 36×24</small><b>' + nf(F.eq, 0) + ' mm</b><i>recadrage ' + nf(u.cf, 2) + '×</i></div><div class="tile"><small>Champ à ' + nf(s, 2) + ' m</small><b>' + nf(W.W, 2) + ' m</b><i>× ' + nf(W.H, 2) + ' m de haut</i></div><div class="tile"><small>Taille de plan</small><b style="font-size:15px">' + E(shot) + '</b><i>personnage de ' + nf(S.subjH, 2) + ' m</i></div><div class="tile"><small>Profondeur de champ</small><b>' + (isFinite(D.far) ? nf(D.tot, 2) + ' m' : '∞') + '</b><i>' + nf(D.near, 2) + ' → ' + (isFinite(D.far) ? nf(D.far, 2) + ' m' : '∞') + '</i></div><div class="tile"><small>Ouverture effective</small><b>f/' + nf(F.Ne, 1) + '</b><i>éq. plein format f/' + nf(F.eqN, 1) + (F.k !== 1 ? ' · ' + (F.stops >= 0 ? '+' : '') + nf(F.stops, 1) + ' diaph.' : '') + '</i></div></div>';
-    h += '<div class="alert ' + (M.ok ? (M.coverOk ? 'ok' : 'bad') : 'bad') + '"><b>' + (M.ok ? '✔ Monture' : '✕ Monture') + '</b> — ' + E(M.msg) + '</div>';
-    h += '<div class="alert ' + (M.coverOk ? 'ok' : 'bad') + '">' + (M.coverOk ? '✔ Couverture : le cercle image (Ø ' + nf(M.eff, 1) + ' mm) couvre la zone utile (diagonale ' + nf(u.diag, 2) + ' mm).' : '✕ Vignettage : cercle image Ø ' + nf(M.eff, 1) + ' mm < diagonale utile ' + nf(u.diag, 2) + ' mm — coins noirs.') + '</div>';
+    h += '<div class="alert ' + (M.ok ? (M.coverOk ? 'ok' : 'bad') : 'bad') + '"><b>' + (M.ok ? '✔ Monture' : '✕ Monture') + '</b> · ' + E(M.msg) + '</div>';
+    h += '<div class="alert ' + (M.coverOk ? 'ok' : 'bad') + '">' + (M.coverOk ? '✔ Couverture : le cercle image (Ø ' + nf(M.eff, 1) + ' mm) couvre la zone utile (diagonale ' + nf(u.diag, 2) + ' mm).' : '✕ Vignettage : cercle image Ø ' + nf(M.eff, 1) + ' mm < diagonale utile ' + nf(u.diag, 2) + ' mm : coins noirs.') + '</div>';
     h += lensAlerts(SE, s);
     if (u.up) h += '<div class="alert warn">⚠ Le mode « fenêtre 1:1 » demande plus de pixels que le capteur n\'en a en largeur : zone limitée au capteur entier.</div>';
     h += '<div class="cd-vis"><figure>' + CDV.top({ hfov: F.h, s, W: W.W, near: D.near, far: D.far, subjW: .5 }) + '<figcaption>Vue de dessus : cône de champ, plan du sujet, profondeur de champ (vert)</figcaption></figure><figure>' + CDV.frame({ aspect: S.aspect, Wf: W.W, Hf: W.H, Hsub: S.subjH, camH: S.camH }) + '<figcaption>Ce que voit la caméra · zones de sécurité 90 % / 80 % · tiers</figcaption></figure></div>';
     h += '<figure style="margin:0">' + CDV.mount(M) + '<figcaption class="hint">Tirages mécaniques : l\'objectif doit se trouver à son tirage du capteur ; la différence est l\'épaisseur de bague.</figcaption></figure>';
-    h += exDetails('c1', 'Détail du calcul — cadre et angles', CD.explainCadre(SE, s), true);
-    if (S.solve === 'focal') h += exDetails('c2', 'Détail du calcul — focale nécessaire', CD.explainFocal(S, S.s, S.subjH, S.frac), true);
-    if (S.solve === 'dist') h += exDetails('c3', 'Détail du calcul — distance nécessaire', CD.explainDist(S, S.wantW), true);
-    h += exDetails('c4', 'Détail du calcul — monture, adaptateur, couverture', CD.explainMount(SE)) + exDetails('c5', 'Détail du calcul — profondeur de champ', CD.explainDof(SE, s));
+    h += exDetails('c1', 'Détail du calcul : cadre et angles', CD.explainCadre(SE, s), true);
+    if (S.solve === 'focal') h += exDetails('c2', 'Détail du calcul : focale nécessaire', CD.explainFocal(S, S.s, S.subjH, S.frac), true);
+    if (S.solve === 'dist') h += exDetails('c3', 'Détail du calcul : distance nécessaire', CD.explainDist(S, S.wantW), true);
+    h += exDetails('c4', 'Détail du calcul : monture, adaptateur, couverture', CD.explainMount(SE)) + exDetails('c5', 'Détail du calcul : profondeur de champ', CD.explainDof(SE, s));
     h += focusChart(SE, s);
     return h;
 }
@@ -1259,7 +1259,7 @@ function recsMoire(M) {
 function outMoire() {
     const M = CD.moire(S), cls = 'l' + M.lvl;
     let h = '<div class="verdict ' + cls + '"><div class="big">r = ' + nf(M.r, 2) + '</div><div><b>Risque de moiré : ' + M.name.toLowerCase() + '</b>' + (M.chroma ? ' · moiré de couleur possible' : '') + '<small>' + nf(M.r, 2) + ' photosites par pixel d\'écran · ' + nf(M.npx, 0) + ' pixels d\'écran visibles en largeur · pas image ' + nf(M.pImg * 1000, 1) + ' µm pour ' + nf(M.ps * 1000, 1) + ' µm de photosite' + (M.beat !== Infinity && M.lvl >= 2 ? ' · bandes d\'environ ' + nf(M.beat, 0) + ' px' : '') + '</small></div></div>';
-    h += '<div class="cd-vis"><figure>' + CDV.chart(M, S) + '<figcaption>Courbe d\'échantillonnage selon la distance (même focale)</figcaption></figure><figure><canvas id="moire-sim" class="sim"></canvas><figcaption>Simulation : ce que voit le capteur (zone de 200 × 120 photosites, 100 %) — ' + (M.bayer ? 'avec mosaïque de Bayer (couleurs parasites visibles)' : 'sans mosaïque de couleur') + '</figcaption></figure></div>';
+    h += '<div class="cd-vis"><figure>' + CDV.chart(M, S) + '<figcaption>Courbe d\'échantillonnage selon la distance (même focale)</figcaption></figure><figure><canvas id="moire-sim" class="sim"></canvas><figcaption>Simulation : ce que voit le capteur (zone de 200 × 120 photosites, 100 %) · ' + (M.bayer ? 'avec mosaïque de Bayer (couleurs parasites visibles)' : 'sans mosaïque de couleur') + '</figcaption></figure></div>';
     h += '<div class="cd-card"><h3>💡 Que faire ?</h3><ul class="recs">' + recsMoire(M).map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
     h += flickerCard();
     h += '<div class="cd-card"><h3>📏 Distances maximales de sécurité<small>f = ' + nf(M.f, 0) + ' mm</small></h3><table class="tbl"><tr><th>Objectif</th><th>r minimal</th><th>Distance max. caméra → écran</th><th>Pas d\'écran minimal à ' + nf(S.sscr, 1) + ' m</th></tr>' + [[2, 'Limite de Nyquist'], [3, 'Confortable'], [4, 'Sans moiré de couleur (Bayer)']].map(x => '<tr><td>' + x[1] + '</td><td>' + x[0] + '</td><td><b>' + nf(M.dmin(x[0]), 2) + ' m</b></td><td>' + nf(M.pMax(x[0]), 2) + ' mm</td></tr>').join('') + '</table></div>';
@@ -1271,7 +1271,7 @@ function outMoire() {
 function candHtml(c, i) {
     return '<div class="cd-card" data-ci="' + i + '"><h3>📷 ' + E(c.name || 'Capteur détecté') + '<small>' + E((c.src || []).join(' · ')) + '</small></h3>' + (c.warn ? '<p class="hint warn" style="margin:0 0 8px">' + c.warn + '</p>' : '') +
         '<div class="cand"><label class="fld" style="grid-column:1/-1"><span>Nom</span><input type="text" data-cf="name" value="' + E(c.name || '') + '"></label><label class="fld"><span>Largeur (mm)</span><input type="number" step="any" data-cf="w" value="' + E(c.w == null ? '' : +(+c.w).toFixed(3)) + '"></label><label class="fld"><span>Hauteur (mm)</span><input type="number" step="any" data-cf="h" value="' + E(c.h == null ? '' : +(+c.h).toFixed(3)) + '"></label><label class="fld"><span>Photosites L</span><input type="number" data-cf="rw" value="' + E(c.rw || '') + '"></label><label class="fld"><span>Photosites H</span><input type="number" data-cf="rh" value="' + E(c.rh || '') + '"></label><label class="fld"><span>Filtre</span><select data-cf="cfa">' + optH([['bayer', 'Bayer'], ['3ccd', '3 capteurs'], ['mono', 'Mono']], c.cfa || 'bayer') + '</select></label></div>' +
-        (c.match ? '<p class="hint">Capteur proche dans la base : <a href="#" data-usedb="' + c.match.sensor.id + '">' + E(c.match.sensor.name) + '</a> (' + nf(c.match.sensor.w, 2) + ' × ' + nf(c.match.sensor.h, 2) + ' mm) — <a href="#" data-takedb="' + i + '">reprendre ses valeurs</a></p>' : '') +
+        (c.match ? '<p class="hint">Capteur proche dans la base : <a href="#" data-usedb="' + c.match.sensor.id + '">' + E(c.match.sensor.name) + '</a> (' + nf(c.match.sensor.w, 2) + ' × ' + nf(c.match.sensor.h, 2) + ' mm) · <a href="#" data-takedb="' + i + '">reprendre ses valeurs</a></p>' : '') +
         '<div class="mb-actions" style="justify-content:flex-start"><button class="btn-big" data-ca="use">▶ Utiliser pour mes calculs</button><button data-ca="save">➕ Ajouter à mes capteurs</button><button data-ca="x">✕</button></div></div>';
 }
 function renderImport() {
@@ -1314,7 +1314,7 @@ function candUse(c, save) {
 
 // ---------- vue Plans ----------
 function addPlan() {
-    promptBox('Enregistrer le plan', 'Nom du plan (ex. « Plan 12A — invité 1 »)', 'Plan ' + (PLANS.length + 1), v => { PLANS.push({ id: uid(), name: v.trim() || 'Plan', notes: '', ts: Date.now(), S: JSON.parse(JSON.stringify(S)) }); dirty(); toast('📋 Plan enregistré'); if (VIEW === 'plans') renderAll(); });
+    promptBox('Enregistrer le plan', 'Nom du plan (ex. « Plan 12A : invité 1 »)', 'Plan ' + (PLANS.length + 1), v => { PLANS.push({ id: uid(), name: v.trim() || 'Plan', notes: '', ts: Date.now(), S: JSON.parse(JSON.stringify(S)) }); dirty(); toast('📋 Plan enregistré'); if (VIEW === 'plans') renderAll(); });
 }
 function planRow(p, i) {
     const q = Object.assign(CD.defaults(), p.S), SE = q.solve === 'focal' ? Object.assign({}, q, { f: CD.needFocal(q, q.s, q.subjH, q.frac).f }) : q, s = q.solve === 'dist' ? CD.distFor(q, q.wantW).s : q.s, F = CD.fov(SE), W = CD.field(SE, s), D = CD.dof(SE, s);
@@ -1348,7 +1348,7 @@ function renderHead() {
     $('ws-stats').innerHTML = [[nf(F.h, 1) + '°', 'angle H'], [nf(F.eq, 0), 'mm éq. 36×24'], [PLANS.length, 'plans'], [MY.length, 'capteurs perso']].map(x => '<div class="stat"><b>' + x[0] + '</b>' + x[1] + '</div>').join('');
 }
 function openGuide() {
-    modal('<h3>📖 CADRO XIII — guide<span class="close-x" onclick="closeModal()">✕</span></h3>' +
+    modal('<h3>📖 CADRO XIII : guide<span class="close-x" onclick="closeModal()">✕</span></h3>' +
         '<h4>🎯 Cadre</h4><ul><li>Choisissez le <b>capteur</b> de la caméra (liste de gauche ou menu) ou saisissez-le, le format et la résolution enregistrés, puis l\'<b>optique</b> : montures, adaptateur, couverture, focale, ouverture.</li><li>Trois questions possibles : <b>Champ visible</b> (focale et distance connues), <b>Quelle focale ?</b> (taille du sujet et distance) ou <b>Quelle distance ?</b> (largeur de champ voulue).</li><li>Les visuels se mettent à jour en direct ; chaque résultat a son <b>🧮 détail du calcul</b> avec les formules et vos valeurs.</li><li>La monture est vérifiée : bague passive possible ou non (tirage mécanique), réducteurs / doubleurs, <b>vignettage</b> si l\'objectif ne couvre pas le capteur.</li></ul>' +
         '<h4>🔬 Moiré</h4><ul><li>Renseignez l\'écran (pas du mur LED, ou taille et définition d\'un écran), la caméra et les distances. CADRO compare le pas des pixels d\'écran <b>sur le capteur</b> au pas des photosites : <b>r</b> = photosites par pixel d\'écran. Il faut r ≥ 2 (Nyquist), r ≥ 4 pour éviter le moiré de couleur avec un capteur Bayer.</li><li>La <b>simulation</b> montre le motif tel que l\'échantillonne le capteur, la courbe donne le risque selon la distance, et les conseils proposent distance, pas d\'écran, flou, etc.</li></ul>' +
         '<h4>📥 Importer une cellule</h4><ul><li>Onglet Importer : fichier JSON / CSV de capteurs, <b>photo JPEG</b> (données EXIF : plan focal, focale équivalente) ou texte de fiche technique. Vérifiez puis « Utiliser » ou « Ajouter à mes capteurs ».</li></ul>' +
@@ -1399,7 +1399,7 @@ function lensOf() { return S.lens ? CD_LENSES.find(x => x.id === S.lens) : null;
 function lensAlerts(SE, s) {
     const L = lensOf(); if (!L) return ''; let h = '';
     const f = +SE.f, mod = CD_LENS_MOD(L, f), near = L.focals.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a);
-    if (L.focals.indexOf(f) < 0 && !/^z/.test(L.id) && L.id !== 'b4') h += '<div class="alert warn">⚠ ' + E(L.name) + ' : pas de ' + nf(f, 1) + ' mm dans la série — focale la plus proche : <b>' + near + ' mm</b> <a href="#" data-applyf="' + near + '">appliquer</a></div>';
+    if (L.focals.indexOf(f) < 0 && !/^z/.test(L.id) && L.id !== 'b4') h += '<div class="alert warn">⚠ ' + E(L.name) + ' : pas de ' + nf(f, 1) + ' mm dans la série : focale la plus proche : <b>' + near + ' mm</b> <a href="#" data-applyf="' + near + '">appliquer</a></div>';
     else if (/^z|^b4/.test(L.id) && (f < L.focals[0] - .01 || f > L.focals[L.focals.length - 1] + .01)) h += '<div class="alert bad">✕ ' + E(L.name) + ' : ' + nf(f, 1) + ' mm hors de la plage du zoom (' + L.focals[0] + '–' + L.focals[L.focals.length - 1] + ' mm)</div>';
     if (+S.N < L.t - .01) h += '<div class="alert bad">✕ Ouverture f/' + nf(S.N, 1) + ' impossible : la série ouvre au mieux à T' + nf(L.t, 1) + '.</div>';
     if (mod && s < mod) h += '<div class="alert bad">✕ Sujet à ' + nf(s, 2) + ' m : sous la mise au point minimale du ' + nf(f, 0) + ' mm (≈ ' + nf(mod, 2) + ' m). Reculez ou prenez une bonnette / un objectif macro.</div>';
@@ -1411,7 +1411,7 @@ function focusChart(SE, s) {
     const L = lensOf(), mod = L ? CD_LENS_MOD(L, +SE.f) : 0, D0 = CD.dof(SE, 1e6), H = D0.H || D0.hyper || null;
     const ds = [0.3, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 7, 10, 15, 20].filter(d => !mod || d >= mod * .999);
     const rows = ds.map(d => { const D = CD.dof(SE, d); return '<tr' + (Math.abs(d - s) < .13 ? ' class="fc-now"' : '') + '><td><b>' + nf(d, 2) + ' m</b></td><td>' + nf(D.near, 2) + ' m</td><td>' + (isFinite(D.far) ? nf(D.far, 2) + ' m' : '∞') + '</td><td>' + (isFinite(D.far) ? nf((D.far - D.near) * 100, 0) + ' cm' : '∞') + '</td></tr>'; }).join('');
-    return '<details class="ex" data-ex="fc"' + (OPEN.fc ? ' open' : '') + '><summary>🎯 Tableau de point — ' + nf(SE.f, 0) + ' mm à f/' + nf(SE.N * CD.kOf(SE), 1) + '</summary><table class="tbl" style="margin-top:8px"><tr><th>Mise au point</th><th>Net à partir de</th><th>Net jusqu\'à</th><th>Profondeur</th></tr>' + rows + '</table><p class="hint">Même cercle de confusion que le calcul de profondeur de champ (diagonale ÷ ' + S.coc + ')' + ' · hyperfocale ' + nf(D0.H, 2) + ' m (net de H/2 à l\'infini)' + (mod ? ' · lignes sous la mise au point minimale de l\'objectif masquées' : '') + '. Distances mesurées depuis le plan du capteur (repère ⊖ de la caméra).</p></details>';
+    return '<details class="ex" data-ex="fc"' + (OPEN.fc ? ' open' : '') + '><summary>🎯 Tableau de point · ' + nf(SE.f, 0) + ' mm à f/' + nf(SE.N * CD.kOf(SE), 1) + '</summary><table class="tbl" style="margin-top:8px"><tr><th>Mise au point</th><th>Net à partir de</th><th>Net jusqu\'à</th><th>Profondeur</th></tr>' + rows + '</table><p class="hint">Même cercle de confusion que le calcul de profondeur de champ (diagonale ÷ ' + S.coc + ')' + ' · hyperfocale ' + nf(D0.H, 2) + ' m (net de H/2 à l\'infini)' + (mod ? ' · lignes sous la mise au point minimale de l\'objectif masquées' : '') + '. Distances mesurées depuis le plan du capteur (repère ⊖ de la caméra).</p></details>';
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-applyf]'); if (!a) return; e.preventDefault(); setK('f', a.dataset.applyf, true); });
 
@@ -1587,7 +1587,7 @@ const XM = (() => {
         const ov = document.createElement('div'); ov.id = 'xm-d-ov'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10060;display:flex;align-items:center;justify-content:center;';
         ov.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:90vh;overflow-y:auto;border-radius:10px;border:1px solid var(--border-color,#444);padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.5);font-size:13.5px;font-family:inherit;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border-color,#444);padding-bottom:8px;"><b style="font-size:15px;">' + title + '</b><span data-x style="cursor:pointer;font-weight:bold;color:var(--text-muted,#aaa);padding:0 4px;">✕</span></div><div class="xm-d">' + html + '</div></div>';
         ov.addEventListener('mousedown', e => { if (e.target === ov) ov.remove(); }); document.body.appendChild(ov); $('[data-x]', ov).onclick = () => ov.remove();
-        const s = $('.xm-d', ov); s.ov = ov; if (!document.getElementById('xm-d-css')) { const st = document.createElement('style'); st.id = 'xm-d-css'; st.textContent = '#xm-d-ov .m-qr{background:#fff;border-radius:10px;padding:6px;width:min(100%,340px);margin:6px auto}#xm-d-ov .m-qr svg{display:block;width:100%;height:auto}#xm-d-ov .m-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#xm-d-ov .m-actions>*{flex:1 1 130px}#xm-d-ov .m-btn{padding:9px 12px;font-size:13.5px;border-radius:8px;border:1px solid var(--btn-border,rgba(240,179,120,.35));background:var(--btn-bg,rgba(240,179,120,.12));color:inherit;cursor:pointer;font-weight:600}#xm-d-ov .m-btn.primary{border-color:rgba(240,179,120,.85);background:rgba(240,179,120,.28)}#xm-d-ov .m-hint{font-size:12px;color:var(--text-dim,#888);line-height:1.45}#xm-d-ov .m-card{border:1px solid var(--border-color,#444);border-radius:8px;padding:10px 12px;background:var(--bg-panel-alt,#252525);margin:10px 0}#xm-d-ov .m-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim,#888);margin:16px 2px 6px}'; document.head.appendChild(st); }
+        const s = $('.xm-d', ov); s.ov = ov; if (!document.getElementById('xm-d-css')) { const st = document.createElement('style'); st.id = 'xm-d-css'; st.textContent = '#xm-d-ov .m-qr{background:#fff;border-radius:10px;padding:6px;width:min(100%,340px);margin:6px auto}#xm-d-ov .m-qr svg{display:block;width:100%;height:auto}#xm-d-ov .m-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#xm-d-ov .m-actions>*{flex:1 1 130px}#xm-d-ov .m-btn{padding:9px 12px;font-size:13.5px;border-radius:8px;border:1px solid var(--btn-border,rgba(240,179,120,.35));background:var(--btn-bg,rgba(240,179,120,.12));color:inherit;cursor:pointer;font-weight:600}#xm-d-ov .m-btn.primary{border-color:rgba(240,179,120,.85);background:rgba(240,179,120,.28)}#xm-d-ov .m-hint{font-size:12px;color:var(--text-dim,#888);line-height:1.45}#xm-d-ov .m-card{border:1px solid var(--border-color,#444);border-radius:8px;padding:10px 12px;background:var(--bg-panel-alt,#252525);margin:10px 0}#xm-d-ov .m-sec{font-size:11px;font-weight:700;color:var(--text-dim,#888);margin:16px 2px 6px}'; document.head.appendChild(st); }
         return s;
     }
     // ---------- réception : lien (#mx=…), fichier ou lien collé ----------
@@ -1613,7 +1613,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -1740,7 +1740,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -1850,7 +1850,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "cadro"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=3ef1d45101"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -1858,21 +1858,21 @@ var XQT = window.XQT || (() => {
 const XAI = (() => {
     const KEY = 'xiii.ai';
     const P = {
-        anthropic: { n: 'Claude (Anthropic)', kind: 'anthropic', url: 'https://api.anthropic.com/v1/messages', vision: true, models: [['claude-sonnet-5-5', 'Claude Sonnet — recommandé'], ['claude-opus-5-5', 'Claude Opus — le plus précis'], ['claude-haiku-5-5', 'Claude Haiku — rapide et économique']], ph: 'sk-ant-…',
-            tuto: ['Ouvrez <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com → API Keys</a> et créez un compte.', 'Ajoutez un moyen de paiement dans <b>Billing</b> (quelques euros de crédit suffisent pour des centaines de requêtes).', '<b>Create Key</b>, nommez-la « SUITE XIII », copiez la clé <code>sk-ant-…</code> et collez-la ci-dessous.'], note: 'Excellent pour lire des croquis et rédiger en français. Clé API payante à l\'usage : l\'abonnement Claude Pro / Max ne s\'utilise pas ici (règle d\'Anthropic) — avec un abonnement, utilisez plutôt 🔌 le connecteur SUITE XIII dans Claude.ai.' },
-        gemini: { n: 'Gemini (Google)', kind: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models/', vision: true, models: [['gemini-flash-latest', 'Gemini Flash (toujours la dernière version) — recommandé'], ['gemini-pro-latest', 'Gemini Pro (dernière version) — le plus précis'], ['gemini-flash-lite-latest', 'Gemini Flash-Lite — très économique']], ph: 'AIza…',
+        anthropic: { n: 'Claude (Anthropic)', kind: 'anthropic', url: 'https://api.anthropic.com/v1/messages', vision: true, models: [['claude-sonnet-5-5', 'Claude Sonnet : recommandé'], ['claude-opus-5-5', 'Claude Opus : le plus précis'], ['claude-haiku-5-5', 'Claude Haiku : rapide et économique']], ph: 'sk-ant-…',
+            tuto: ['Ouvrez <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com → API Keys</a> et créez un compte.', 'Ajoutez un moyen de paiement dans <b>Billing</b> (quelques euros de crédit suffisent pour des centaines de requêtes).', '<b>Create Key</b>, nommez-la « SUITE XIII », copiez la clé <code>sk-ant-…</code> et collez-la ci-dessous.'], note: 'Excellent pour lire des croquis et rédiger en français. Clé API payante à l\'usage : l\'abonnement Claude Pro / Max ne s\'utilise pas ici (règle d\'Anthropic) : avec un abonnement, utilisez plutôt 🔌 le connecteur SUITE XIII dans Claude.ai.' },
+        gemini: { n: 'Gemini (Google)', kind: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models/', vision: true, models: [['gemini-flash-latest', 'Gemini Flash (toujours la dernière version) : recommandé'], ['gemini-pro-latest', 'Gemini Pro (dernière version) : le plus précis'], ['gemini-flash-lite-latest', 'Gemini Flash-Lite : très économique']], ph: 'AIza…',
             tuto: ['Ouvrez <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com → Get API key</a> avec votre compte Google.', '<b>Create API key</b> (choisissez ou créez un projet Google Cloud), puis copiez la clé <code>AIza…</code>.', 'Collez-la ci-dessous. Une offre gratuite (avec limites de débit) permet de tester ; activez la facturation du projet pour un usage intensif.'], note: 'Offre gratuite généreuse pour démarrer. En gratuit, Google peut utiliser les requêtes pour améliorer ses modèles : évitez d\'y envoyer des informations confidentielles.' },
-        openai: { n: 'ChatGPT (OpenAI)', kind: 'openai', url: 'https://api.openai.com/v1/chat/completions', vision: true, models: [['gpt-4.1', 'GPT-4.1 — recommandé'], ['gpt-4.1-mini', 'GPT-4.1 mini — économique'], ['gpt-4o', 'GPT-4o'], ['gpt-4o-mini', 'GPT-4o mini']], ph: 'sk-…',
+        openai: { n: 'ChatGPT (OpenAI)', kind: 'openai', url: 'https://api.openai.com/v1/chat/completions', vision: true, models: [['gpt-4.1', 'GPT-4.1 : recommandé'], ['gpt-4.1-mini', 'GPT-4.1 mini : économique'], ['gpt-4o', 'GPT-4o'], ['gpt-4o-mini', 'GPT-4o mini']], ph: 'sk-…',
             tuto: ['Ouvrez <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com → API keys</a> (différent de l\'abonnement ChatGPT Plus).', 'Ajoutez du crédit dans <b>Settings → Billing</b>.', '<b>Create new secret key</b>, copiez la clé <code>sk-…</code> et collez-la ci-dessous.'], note: 'L\'abonnement ChatGPT ne donne pas accès à l\'API : le crédit API est séparé.' },
-        mistral: { n: 'Mistral AI (France)', kind: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', vision: true, models: [['mistral-medium-latest', 'Mistral Medium — recommandé (lit les images)'], ['mistral-large-latest', 'Mistral Large'], ['pixtral-large-latest', 'Pixtral Large — spécialiste des images'], ['mistral-small-latest', 'Mistral Small — économique']], ph: 'clé Mistral',
+        mistral: { n: 'Mistral AI (France)', kind: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', vision: true, models: [['mistral-medium-latest', 'Mistral Medium : recommandé (lit les images)'], ['mistral-large-latest', 'Mistral Large'], ['pixtral-large-latest', 'Pixtral Large : spécialiste des images'], ['mistral-small-latest', 'Mistral Small : économique']], ph: 'clé Mistral',
             tuto: ['Ouvrez <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai → API Keys</a>.', 'Choisissez une offre (une offre d\'essai gratuite existe), puis <b>Create new key</b>.', 'Copiez la clé et collez-la ci-dessous.'], note: 'Service européen, hébergé en Europe.' },
-        openrouter: { n: 'Connexion en un clic (Claude, Gemini, ChatGPT… via OpenRouter)', kind: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', vision: true, models: [['openrouter/auto', 'Automatique — le meilleur modèle pour chaque demande']], ph: 'sk-or-…',
+        openrouter: { n: 'Connexion en un clic (Claude, Gemini, ChatGPT… via OpenRouter)', kind: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', vision: true, models: [['openrouter/auto', 'Automatique : le meilleur modèle pour chaque demande']], ph: 'sk-or-…',
             tuto: ['Créez un compte sur <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai → Keys</a>.', 'Ajoutez du crédit (<b>Credits</b>), puis <b>Create Key</b>.', 'Collez la clé ci-dessous et choisissez n\'importe quel modèle de leur catalogue (nom exact visible sur openrouter.ai/models).'], note: 'Une seule clé pour des centaines de modèles (Claude, GPT, Gemini, Llama, Mistral…).' },
-        groq: { n: 'Groq (très rapide)', kind: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', vision: true, models: [['meta-llama/llama-4-scout-17b-16e-instruct', 'Llama 4 Scout — lit les images'], ['llama-3.3-70b-versatile', 'Llama 3.3 70B — texte']], ph: 'gsk_…',
+        groq: { n: 'Groq (très rapide)', kind: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', vision: true, models: [['meta-llama/llama-4-scout-17b-16e-instruct', 'Llama 4 Scout : lit les images'], ['llama-3.3-70b-versatile', 'Llama 3.3 70B : texte']], ph: 'gsk_…',
             tuto: ['Ouvrez <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com → API Keys</a>.', '<b>Create API Key</b> (offre gratuite avec limites).', 'Collez la clé ci-dessous.'], note: 'Gratuit pour tester, réponses quasi instantanées ; modèles open source, un peu moins précis sur les croquis.' },
         deepseek: { n: 'DeepSeek', kind: 'openai', url: 'https://api.deepseek.com/chat/completions', vision: false, models: [['deepseek-chat', 'DeepSeek Chat']], ph: 'sk-…',
             tuto: ['Ouvrez <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com → API keys</a>.', 'Ajoutez du crédit, créez une clé.', 'Collez-la ci-dessous.'], note: 'Texte uniquement : ne lit pas les images (croquis → synoptique indisponible).' },
-        ollama: { n: 'Ollama (IA locale, hors ligne)', kind: 'openai', url: 'http://localhost:11434/v1/chat/completions', vision: true, nokey: true, editUrl: true, models: [['qwen2.5vl', 'Qwen 2.5 VL — lit les images'], ['llama3.2-vision', 'Llama 3.2 Vision'], ['gemma3', 'Gemma 3'], ['mistral-small3.1', 'Mistral Small 3.1']], ph: '',
+        ollama: { n: 'Ollama (IA locale, hors ligne)', kind: 'openai', url: 'http://localhost:11434/v1/chat/completions', vision: true, nokey: true, editUrl: true, models: [['qwen2.5vl', 'Qwen 2.5 VL : lit les images'], ['llama3.2-vision', 'Llama 3.2 Vision'], ['gemma3', 'Gemma 3'], ['mistral-small3.1', 'Mistral Small 3.1']], ph: '',
             tuto: ['Installez <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a> sur votre ordinateur, puis téléchargez un modèle : <code>ollama pull qwen2.5vl</code>.', 'Autorisez la page à l\'appeler : définissez la variable d\'environnement <code>OLLAMA_ORIGINS=*</code> puis relancez Ollama (Windows : Paramètres système → Variables d\'environnement ; Mac : <code>launchctl setenv OLLAMA_ORIGINS "*"</code>).', 'Laissez l\'adresse <code>http://localhost:11434/v1/chat/completions</code> et choisissez le modèle téléchargé.'], note: 'Gratuit, privé, fonctionne sans internet ; il faut un ordinateur puissant (idéalement une carte graphique récente). Le navigateur peut demander l\'autorisation d\'accéder au réseau local.' },
         custom: { n: 'Autre service compatible OpenAI', kind: 'openai', url: '', vision: true, editUrl: true, models: [], ph: 'clé (si nécessaire)',
             tuto: ['Renseignez l\'adresse « chat/completions » de votre service (ex. LM Studio <code>http://localhost:1234/v1/chat/completions</code>, Azure, xAI, Together, Perplexity…).', 'Collez la clé si le service en demande une, et le nom exact du modèle.', 'Le service doit autoriser les appels depuis un navigateur (CORS).'], note: '' }
@@ -1989,7 +1989,7 @@ const XAI = (() => {
             if (!j.key) throw new Error(j.error && j.error.message || 'refus');
             const c = load(); c.p = 'openrouter'; c.keys.openrouter = j.key; c.models.openrouter = 'openrouter/auto'; save(c);
             try { const m = await bestModel(cur(), pk.fam); if (m) { const c2 = load(); c2.models.openrouter = m; save(c2); } } catch (e) { }
-            note('✅ IA connectée (' + label() + ') — prête dans toute la SUITE XIII.');
+            note('✅ IA connectée (' + label() + ') : prête dans toute la SUITE XIII.');
         } catch (e) { note('❌ Connexion IA interrompue : ' + e.message); }
     }
     function note(t) { const n = document.createElement('div'); n.textContent = t; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;background:#1d1a17;color:#f3ede6;border:1px solid #f0b429;border-radius:10px;padding:12px 16px;font:14px "Segoe UI",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)'; (document.body || document.documentElement).appendChild(n); setTimeout(() => n.remove(), 6000); }
@@ -2005,7 +2005,7 @@ const XAI = (() => {
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     function openSettings(onDone) {
         const old = document.getElementById('xai-ov'); if (old) old.remove();
-        if (!document.getElementById('xai-css')) { const st = document.createElement('style'); st.id = 'xai-css'; st.textContent = '.xai-hero{border:1px solid rgba(240,180,41,.55);background:linear-gradient(135deg,rgba(240,180,41,.16),rgba(240,180,41,.04));border-radius:14px;padding:14px;margin:6px 0 12px}.xai-hero b{font-size:15px}.xai-hero p{margin:6px 0 10px;font-size:13px;opacity:.9}.xai-hero small{display:block;margin-top:8px;opacity:.65;font-size:11.5px}.xai-fam{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xai-fam button{padding:10px 6px;border-radius:10px;border:1px solid rgba(240,180,41,.5);background:rgba(0,0,0,.25);color:inherit;font-weight:700;cursor:pointer}.xai-fam button:hover{background:#f0b429;color:#1b1406}@media(max-width:520px){.xai-fam{grid-template-columns:1fr 1fr}}#xai-adv{margin:4px 0 8px}#xai-adv>summary{cursor:pointer;opacity:.85;margin:6px 0}#xai-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font:13px "Segoe UI",Tahoma,sans-serif;color:#eee}#xai-box{background:#26262b;border:1px solid #444;border-radius:12px;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#xai-box h3{margin:0 0 4px;display:flex;justify-content:space-between;font-size:17px}#xai-box h3 span{cursor:pointer;color:#999}#xai-box .sub{color:#aaa;margin:0 0 12px;line-height:1.5}#xai-box label{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#999}#xai-box input,#xai-box select{font:13px "Segoe UI",sans-serif;background:#3a3a40;color:#fff;border:1px solid #555;border-radius:6px;padding:8px 10px;text-transform:none;letter-spacing:0}#xai-box .row{display:flex;gap:8px;align-items:flex-end}#xai-box .row>*{flex:1}#xai-box .tuto{background:#1e1e22;border:1px solid #3a3a40;border-left:4px solid rgb(240,179,120);border-radius:8px;padding:10px 14px;margin:10px 0}#xai-box .tuto ol{margin:6px 0;padding-left:20px;line-height:1.6}#xai-box .tuto a{color:rgb(240,179,120)}#xai-box code{background:#333;padding:1px 5px;border-radius:4px;font-size:12px}#xai-box .note{color:#bbb;font-size:12px;margin:6px 0 0}#xai-box .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}#xai-box button{font:600 13px "Segoe UI",sans-serif;color:#fff;background:#3a3a40;border:1px solid #555;border-radius:8px;padding:8px 14px;cursor:pointer}#xai-box button.ok{background:rgba(240,179,120,.35);border-color:rgb(240,179,120)}#xai-box button:hover{border-color:rgb(240,179,120)}#xai-st{margin-top:8px;min-height:18px;font-size:12.5px}#xai-st.ok{color:#81c784}#xai-st.ko{color:#ef9a9a}#xai-box details{margin-top:10px;color:#bbb}#xai-box details li{margin:3px 0;line-height:1.5}'; document.head.appendChild(st); }
+        if (!document.getElementById('xai-css')) { const st = document.createElement('style'); st.id = 'xai-css'; st.textContent = '.xai-hero{border:1px solid rgba(240,180,41,.55);background:linear-gradient(135deg,rgba(240,180,41,.16),rgba(240,180,41,.04));border-radius:14px;padding:14px;margin:6px 0 12px}.xai-hero b{font-size:15px}.xai-hero p{margin:6px 0 10px;font-size:13px;opacity:.9}.xai-hero small{display:block;margin-top:8px;opacity:.65;font-size:11.5px}.xai-fam{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xai-fam button{padding:10px 6px;border-radius:10px;border:1px solid rgba(240,180,41,.5);background:rgba(0,0,0,.25);color:inherit;font-weight:700;cursor:pointer}.xai-fam button:hover{background:#f0b429;color:#1b1406}@media(max-width:520px){.xai-fam{grid-template-columns:1fr 1fr}}#xai-adv{margin:4px 0 8px}#xai-adv>summary{cursor:pointer;opacity:.85;margin:6px 0}#xai-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;font:13px "Segoe UI",Tahoma,sans-serif;color:#eee}#xai-box{background:#26262b;border:1px solid #444;border-radius:12px;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#xai-box h3{margin:0 0 4px;display:flex;justify-content:space-between;font-size:17px}#xai-box h3 span{cursor:pointer;color:#999}#xai-box .sub{color:#aaa;margin:0 0 12px;line-height:1.5}#xai-box label{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:11px;color:#999}#xai-box input,#xai-box select{font:13px "Segoe UI",sans-serif;background:#3a3a40;color:#fff;border:1px solid #555;border-radius:6px;padding:8px 10px;text-transform:none;letter-spacing:0}#xai-box .row{display:flex;gap:8px;align-items:flex-end}#xai-box .row>*{flex:1}#xai-box .tuto{background:#1e1e22;border:1px solid #3a3a40;border-left:4px solid rgb(240,179,120);border-radius:8px;padding:10px 14px;margin:10px 0}#xai-box .tuto ol{margin:6px 0;padding-left:20px;line-height:1.6}#xai-box .tuto a{color:rgb(240,179,120)}#xai-box code{background:#333;padding:1px 5px;border-radius:4px;font-size:12px}#xai-box .note{color:#bbb;font-size:12px;margin:6px 0 0}#xai-box .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}#xai-box button{font:600 13px "Segoe UI",sans-serif;color:#fff;background:#3a3a40;border:1px solid #555;border-radius:8px;padding:8px 14px;cursor:pointer}#xai-box button.ok{background:rgba(240,179,120,.35);border-color:rgb(240,179,120)}#xai-box button:hover{border-color:rgb(240,179,120)}#xai-st{margin-top:8px;min-height:18px;font-size:12.5px}#xai-st.ok{color:#81c784}#xai-st.ko{color:#ef9a9a}#xai-box details{margin-top:10px;color:#bbb}#xai-box details li{margin:3px 0;line-height:1.5}'; document.head.appendChild(st); }
         const c = load(); let p = c.p || 'gemini';
         const ov = document.createElement('div'); ov.id = 'xai-ov'; document.body.appendChild(ov);
         const render = () => {
@@ -2014,17 +2014,17 @@ const XAI = (() => {
                 (() => { const on = c.p === 'openrouter' && c.keys.openrouter; return '<div class="xai-hero"><b>' + (on ? '✅ IA connectée' : '🔐 Connectez votre IA en un clic') + '</b><p>' + (on ? 'Modèle actuel : <code>' + esc(c.models.openrouter || 'openrouter/auto') + '</code>. Changez de famille à tout moment :' : 'Choisissez votre IA, connectez-vous avec un compte (Google, e-mail…) : aucune clé à copier. Un seul compte donne accès à Claude, Gemini et ChatGPT (quelques euros de crédit). 🆓 Gratuit : modèles gratuits, sans carte bancaire, avec un nombre de demandes limité par jour.') + '</p><div class="xai-fam">' + [['claude', 'Claude', '🟠'], ['gemini', 'Gemini', '🔷'], ['chatgpt', 'ChatGPT', '🟢'], ['free', 'Gratuit', '🆓']].map(f => '<button data-fam="' + f[0] + '">' + f[2] + ' ' + f[1] + '</button>').join('') + '</div><small>Connexion sécurisée via OpenRouter : votre compte, votre crédit ; la clé reste dans ce navigateur.</small></div>'; })() +
                 '<details id="xai-adv"' + (c.p && c.p !== 'openrouter' ? ' open' : '') + '><summary>⚙️ Avancé : utiliser ma propre clé API (Anthropic, Google AI Studio, OpenAI, Mistral, IA locale…)</summary>' +
                 '<label>Service<select id="xai-p">' + ORDER.map(k => '<option value="' + k + '"' + (k === p ? ' selected' : '') + '>' + esc(P[k].n) + '</option>').join('') + '</select></label>' +
-                '<div class="tuto"><b>Comment obtenir l\'accès — ' + esc(d.n) + '</b><ol>' + d.tuto.map(t => '<li>' + t + '</li>').join('') + '</ol>' + (d.note ? '<p class="note">💡 ' + d.note + '</p>' : '') + (d.vision ? '' : '<p class="note">⚠️ Ce service ne lit pas les images.</p>') + '</div>' +
+                '<div class="tuto"><b>Comment obtenir l\'accès · ' + esc(d.n) + '</b><ol>' + d.tuto.map(t => '<li>' + t + '</li>').join('') + '</ol>' + (d.note ? '<p class="note">💡 ' + d.note + '</p>' : '') + (d.vision ? '' : '<p class="note">⚠️ Ce service ne lit pas les images.</p>') + '</div>' +
                 (d.editUrl ? '<label>Adresse de l\'API<input id="xai-u" value="' + esc(c.urls[p] || d.url) + '" placeholder="https://…/v1/chat/completions"></label>' : '') +
                 '<div class="row">' + (d.nokey ? '' : '<label>Clé API<input id="xai-k" type="password" autocomplete="off" placeholder="' + esc(d.ph) + '" value="' + esc(c.keys[p] || '') + '"></label>') +
                 '<label>Modèle<input id="xai-m" list="xai-ml" value="' + esc(c.models[p] || (d.models[0] && d.models[0][0]) || '') + '" placeholder="nom exact du modèle"><datalist id="xai-ml">' + d.models.map(m => '<option value="' + esc(m[0]) + '">' + esc(m[1]) + '</option>').join('') + '</datalist></label></div>' +
-                '<p class="note">Modèles suggérés : ' + (d.models.map(m => '<code>' + esc(m[0]) + '</code> ' + esc(m[1].split(' — ')[1] || '')).join(' · ') || '—') + '. Vous pouvez taper le nom de tout modèle plus récent proposé par le service.</p>' +
+                '<p class="note">Modèles suggérés : ' + (d.models.map(m => '<code>' + esc(m[0]) + '</code> ' + esc(m[1].split(/ (?:—|·|:) /)[1] || '')).join(' · ') || '—') + '. Vous pouvez taper le nom de tout modèle plus récent proposé par le service.</p>' +
                 '<p><button data-detect>🔄 Détecter les modèles disponibles</button></p></details>' +
                 '<div id="xai-st"></div>' +
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) : sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -2032,7 +2032,7 @@ const XAI = (() => {
             ov.querySelector('[data-off]').onclick = () => { c.p = ''; save(c); st('IA personnelle désactivée.', 'ok'); };
             ov.querySelector('[data-test]').onclick = async () => {
                 grab(); const saved = load(); c.p = p; save(c); st('Test en cours…', '');
-                try { const t = await ask('Réponds uniquement par le mot : OK'); st('✅ Connexion réussie avec ' + label() + ' — réponse : « ' + esc(t.trim().slice(0, 40)) + ' »', 'ok'); }
+                try { const t = await ask('Réponds uniquement par le mot : OK'); st('✅ Connexion réussie avec ' + label() + ' · réponse : « ' + esc(t.trim().slice(0, 40)) + ' »', 'ok'); }
                 catch (e) { save(saved); st('❌ ' + esc(e.message === 'NO_AI' ? 'Renseignez la clé et le modèle.' : e.message), 'ko'); }
             };
         };
@@ -2125,7 +2125,7 @@ body.presentation-mode #xs-gear,body.exporting #xs-gear,body.xs-hide-gear #xs-ge
 #xs-panel .xs-item:last-child{border-bottom:0}#xs-panel .xs-item:hover{color:var(--accent-text,#f0b378)}
 #xs-panel .xs-item .i{width:24px;text-align:center;font-size:17px}#xs-panel .xs-item .g{flex:1}#xs-panel .xs-item small{display:block;color:var(--text-dim,#888);font-size:11.5px}
 #xs-panel table.xs-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
-#xs-panel table.xs-t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim,#888);text-align:left;padding:3px 3px;font-weight:600}
+#xs-panel table.xs-t th{font-size:10.5px;color:var(--text-dim,#888);text-align:left;padding:3px 3px;font-weight:600}
 #xs-panel table.xs-t td{padding:3px 3px;vertical-align:middle}#xs-panel table.xs-t input{width:100%;padding:4px 5px;font-size:12.5px}
 #xs-panel table.xs-t input[type=number]{width:100%;text-align:right}#xs-panel table.xs-t .x{cursor:pointer;color:var(--text-dim,#888);padding:0 4px}
 #xs-panel .xs-foot{border-top:1px solid var(--border-color,#444);padding:10px 16px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-dim,#888)}
@@ -2198,7 +2198,7 @@ body.presentation-mode #xs-gear,body.exporting #xs-gear,body.xs-hide-gear #xs-ge
         const items = (arr) => arr.filter(Boolean).map((it, i) => '<button type="button" class="xs-item" data-run="' + i + '"><span class="i">' + it.icon + '</span><span class="g">' + esc(it.label) + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span><span>›</span></button>').join('');
         const help = (c.help || []).filter(Boolean).concat((window.XSET_HELP || []).filter(x => !(c.help || []).some(h => h && h.label === x.label))).concat(typeof XTOUR !== 'undefined' ? [{ icon: '🧭', label: 'Visite guidée', sub: 'Revoir le tutoriel interactif de l\'interface', run: () => setTimeout(() => XTOUR.start(true), 250) }] : []), tools = (c.tools || []).filter(Boolean);
         ov.innerHTML = '<div id="xs-panel" role="dialog" aria-label="Paramètres"><div class="xs-h"><span style="font-size:20px">⚙️</span><b>Paramètres<small>' + esc(c.title || '') + ' XIII' + (c.version ? ' · ' + esc(c.version) : '') + '</small></b><button type="button" class="xs-x" data-close aria-label="Fermer">✕</button></div><div class="xs-b">' +
-            (typeof XAI !== 'undefined' ? '<details class="xs-sec" data-sec="ia"' + (XAI.configured() ? '' : ' open') + '><summary>🤖 Intelligence artificielle <small>' + esc(XAI.configured() ? '✅ ' + XAI.label() : 'non connectée') + '</small></summary><div class="xs-in"><button type="button" class="xs-item" data-xai><span class="i">🤖</span><span class="g">' + (XAI.configured() ? 'Changer d\'IA ou de modèle' : 'Connecter mon IA en un clic') + '<small>Claude, Gemini ou ChatGPT avec votre compte — ou votre propre clé API</small></span><span>›</span></button></div></details>' : '') +
+            (typeof XAI !== 'undefined' ? '<details class="xs-sec" data-sec="ia"' + (XAI.configured() ? '' : ' open') + '><summary>🤖 Intelligence artificielle <small>' + esc(XAI.configured() ? '✅ ' + XAI.label() : 'non connectée') + '</small></summary><div class="xs-in"><button type="button" class="xs-item" data-xai><span class="i">🤖</span><span class="g">' + (XAI.configured() ? 'Changer d\'IA ou de modèle' : 'Connecter mon IA en un clic') + '<small>Claude, Gemini ou ChatGPT avec votre compte : ou votre propre clé API</small></span><span>›</span></button></div></details>' : '') +
             '<details class="xs-sec" data-sec="aff"><summary>🎨 Affichage</summary><div class="xs-in">' +
             '<div class="xs-f"><label>Thème</label><div class="xs-c"><span class="xs-seg"><button type="button" data-theme="dark" class="' + (th === 'dark' ? 'on' : '') + '">🌙 Sombre</button><button type="button" data-theme="light" class="' + (th === 'light' ? 'on' : '') + '">☀️ Clair</button></span></div></div>' +
             '<div class="xs-f"><label>Même thème pour toute la suite<small>Les autres outils XIII adoptent ce thème à leur ouverture.</small></label><div class="xs-c"><label class="xs-sw"><input type="checkbox" data-global' + (s.globalTheme ? ' checked' : '') + '><span></span></label></div></div>' +
@@ -2366,7 +2366,7 @@ var XRED = (function () {
         if (ch) { try { dirty(); renderAll(); } catch (e) { } }
     }
     XSET.init({
-        app: 'cadro', title: 'CADRO', version: 'v1.74',
+        app: 'cadro', title: 'CADRO', version: 'v1.75',
         css: '#content{padding-bottom:70px}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
@@ -2413,7 +2413,7 @@ const XUNDO = (() => {
     function doUndo() { check(); if (!undo.length) { msg(big ? 'Historique désactivé : projet trop volumineux' : 'Rien à annuler'); return; } redo.push(last); rAt.push({ at: lastAt }); apply(undo.pop()); lastAt = (uAt.pop() || {}).at || Date.now(); msg('↶ Annulé'); }
     function doRedo() { if (!redo.length) { msg('Rien à rétablir'); return; } undo.push(last); uAt.push({ at: lastAt }); apply(redo.pop()); lastAt = (rAt.pop() || {}).at || Date.now(); msg('↷ Rétabli'); }
     function msg(m) { try { if (typeof toast === 'function') toast(m); } catch (e) { } }
-    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
+    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' · ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' · ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
     // ---------- versions nommées (dans ce navigateur) ----------
     const VK = () => 'xiii.versions.' + app;
     const vList = () => { try { return JSON.parse(localStorage.getItem(VK()) || '[]'); } catch (e) { return []; } };
@@ -2426,7 +2426,7 @@ const XUNDO = (() => {
             const l = vList();
             o.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:84vh;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#444);padding:18px;font-size:13px">' +
                 '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">🕘 Historique et versions</b><span id="xu-x" style="cursor:pointer;font-size:18px">✕</span></div>' +
-                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
+                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;color:var(--text-dim,#999);padding:4px 6px">Étapes : cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
                 '<div style="display:flex;gap:6px;margin-bottom:12px"><input id="xu-n" type="text" placeholder="Nom de la version (ex. « V2 après repérage »)" style="flex:1"><button id="xu-s">📌 Enregistrer cette version</button></div>' +
                 (l.length ? l.slice().reverse().map(v => '<div style="display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--border-color,#444);border-radius:6px;margin-bottom:6px"><div style="flex:1;min-width:0"><b>' + esc(v.n) + '</b><br><small style="color:var(--text-dim,#999)">' + new Date(v.ts).toLocaleString('fr-FR') + ' · ' + Math.max(1, Math.round(v.d.length / 1024)) + ' Ko</small></div><button data-r="' + v.id + '">↩ Revenir</button><button data-d="' + v.id + '" title="Supprimer">🗑</button></div>').join('') : '<p style="color:var(--text-dim,#999)">Aucune version enregistrée pour cet outil.</p>') + '</div>';
             o.querySelector('#xu-x').onclick = () => o.remove();
@@ -2461,7 +2461,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('cadro'), 600) : setTimeout(() => XUNDO.init('cadro'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=d7f86287a6"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=c09477d87f"></script><script src="lib/core-03.js?v=0c36139d28"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -2491,7 +2491,7 @@ var XPRS = window.XPRS || (() => {
     }
     // par personne : { by: [apps] }
     function people(S) { S = S || state(); const P = {}; Object.keys(S).forEach(a => S[a].forEach(x => { const o = P[x.by] = P[x.by] || { by: x.by, apps: [], e: false }; o.apps.push({ app: a, e: x.e, w: x.w }); o.e = o.e || x.e; })); return Object.values(P).sort((a, b) => a.by.localeCompare(b.by)); }
-    function stack(L, max) { max = max || 3; return L.slice(0, max).map(x => '<i class="xprs-a' + (x.e ? ' ed' : '') + '" style="background:' + col(x.by) + '" title="' + esc(x.by + (x.w ? ' — ' + x.w : '') + (x.e ? ' · ✏️ modifie' : ' · 👁️ consulte')) + '">' + esc(ini(x.by)) + '</i>').join('') + (L.length > max ? '<i class="xprs-a more" title="' + esc(L.slice(max).map(x => x.by).join(', ')) + '">+' + (L.length - max) + '</i>' : ''); }
+    function stack(L, max) { max = max || 3; return L.slice(0, max).map(x => '<i class="xprs-a' + (x.e ? ' ed' : '') + '" style="background:' + col(x.by) + '" title="' + esc(x.by + (x.w ? ' · ' + x.w : '') + (x.e ? ' · ✏️ modifie' : ' · 👁️ consulte')) + '">' + esc(ini(x.by)) + '</i>').join('') + (L.length > max ? '<i class="xprs-a more" title="' + esc(L.slice(max).map(x => x.by).join(', ')) + '">+' + (L.length - max) + '</i>' : ''); }
     // ---------- signal instantané ----------
     let lastSig = 0, lastIn = 0, sigEd = false;
     function send(bye) {
@@ -2511,7 +2511,7 @@ var XPRS = window.XPRS || (() => {
         if (APP !== 'index') return; const appOf = a => ((a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() || '').replace(/\.html$/, '');
         document.querySelectorAll('main a.card[href]').forEach(a => { const k = appOf(a), L = S[k] || []; let b = a.querySelector('.xprs-c');
             if (!L.length) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'xprs-c'; if (getComputedStyle(a).position === 'static') a.style.position = 'relative'; a.appendChild(b); }
-            const h = stack(L, 3); if (b.innerHTML !== h) b.innerHTML = h; b.title = L.map(x => x.by + (x.e ? ' (modifie)' : '')).join(', ') + ' — dans ' + name(k); });
+            const h = stack(L, 3); if (b.innerHTML !== h) b.innerHTML = h; b.title = L.map(x => x.by + (x.e ? ' (modifie)' : '')).join(', ') + ' : dans ' + name(k); });
     }
     function start(S) {
         const n = people(S).length, b = document.getElementById('xst-online'); if (b) b.textContent = n ? n + ' en ligne' : '';
@@ -2549,7 +2549,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('cadro');
 
-</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=4f3f7c14e5"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -2588,7 +2588,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=a10bee04de"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -2667,7 +2667,7 @@ const XDASH = (() => {
         if (k === 'msg') { if (!C.msg && !M) return ''; return W(C.msg ? '<div class="xd-msg">' + esc(C.msg).replace(/\n/g, '<br>') + '</div>' : '<p class="xd-e">Aucun message. ⚙️ pour écrire un message affiché à toute l\'équipe.</p>', 'xd-msgc'); }
         if (k === 'toM') { if (M || !linked()) return ''; return W('<textarea id="xd-tm" rows="3" placeholder="Une question, une info pour le Master…"></textarea><div class="xd-row"><button class="xd-l" id="xd-tm-go">✉️ Envoyer</button><small id="xd-tm-st"></small></div>'); }
         if (k === 'day') { const D = csDay(); if (!D) return W('<p class="xd-e">Aucune journée à venir dans CALL SHEETO.</p><a class="xd-l" href="callsheeto.html">Ouvrir CALL SHEETO →</a>'); const t = D.d.times || {}, L = (D.d.locations || [])[0];
-            return W('<b class="xd-t" style="font-size:16px">' + esc(fr(D.d.date)) + (D.d.name ? ' · ' + esc(D.d.name) : '') + '</b><div class="xd-cd"><b>' + esc(t.general || '—') + '</b><span>convocation générale' + (t.pat ? '<br>PAT ' + esc(t.pat) : '') + (t.wrap ? ' · fin ' + esc(t.wrap) : '') + '</span></div>' + (L ? '<div class="xd-m">📍 ' + esc(L.name || '') + (L.address ? ' — ' + esc(L.address) : '') + '</div>' : '') + '<a class="xd-l" href="callsheeto.html">Ouvrir la feuille →</a>'); }
+            return W('<b class="xd-t" style="font-size:16px">' + esc(fr(D.d.date)) + (D.d.name ? ' · ' + esc(D.d.name) : '') + '</b><div class="xd-cd"><b>' + esc(t.general || '—') + '</b><span>convocation générale' + (t.pat ? '<br>PAT ' + esc(t.pat) : '') + (t.wrap ? ' · fin ' + esc(t.wrap) : '') + '</span></div>' + (L ? '<div class="xd-m">📍 ' + esc(L.name || '') + (L.address ? ' · ' + esc(L.address) : '') + '</div>' : '') + '<a class="xd-l" href="callsheeto.html">Ouvrir la feuille →</a>'); }
         if (k === 'meteo') { const D = csDay(), L = D && (D.d.locations || []).find(l => l.lat != null && l.lon != null); if (!L) return W('<p class="xd-e">Ajoutez un lieu géolocalisé dans la feuille de service (CALL SHEETO) pour voir la météo et l\'heure dorée.</p>'); return W('<div id="xd-wx" data-lat="' + L.lat + '" data-lon="' + L.lon + '" data-d="' + esc(D.d.date) + '" data-n="' + esc(L.name || '') + '"><p class="xd-e">Chargement de la météo…</p></div>'); }
         if (k === 'clock') { const Z = [['Paris', 'Europe/Paris'], ['Londres', 'Europe/London'], ['New York', 'America/New_York'], ['Tokyo', 'Asia/Tokyo']]; return W('<div class="xd-clk">' + Z.map(z => '<div><small>' + z[0] + '</small><b data-tz="' + z[1] + '">' + new Date().toLocaleTimeString('fr-FR', { timeZone: z[1], hour: '2-digit', minute: '2-digit' }) + '</b></div>').join('') + '</div>'); }
         if (k === 'notes') return W('<textarea id="xd-nt" rows="4" placeholder="Pense-bête personnel (reste sur ce poste)…" style="width:100%;box-sizing:border-box">' + esc(J('xiii.dash.notes', '') || '') + '</textarea>');
@@ -2753,7 +2753,7 @@ const XDASH = (() => {
         if (document.getElementById('xd-drv')) drive();
     }
     async function team() {
-        const box = document.getElementById('xd-team'); if (!box) return; const r = await api('msg_list'); if (!r.ok) { box.innerHTML = '<p class="xd-e">⚠️ ' + esc(r.err || 'Drive injoignable') + (r.err === 'action' ? ' — recollez le script Google v12' : '') + '</p>'; return; }
+        const box = document.getElementById('xd-team'); if (!box) return; const r = await api('msg_list'); if (!r.ok) { box.innerHTML = '<p class="xd-e">⚠️ ' + esc(r.err || 'Drive injoignable') + (r.err === 'action' ? ' : recollez le script Google v12' : '') + '</p>'; return; }
         const L = r.msgs || []; box.innerHTML = L.length ? L.slice(0, 6).map(m => '<div class="xd-r' + (m.lu ? '' : ' xd-new') + '"><span><b>' + esc(m.nom) + '</b> : ' + esc(m.txt) + '</span><small>' + new Date(m.ts).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (m.lu ? '' : ' · <a href="#" data-lu="' + m.ts + '">✓ marquer lu</a>') + '</small></div>').join('') : '<p class="xd-e">Aucun message de l\'équipe.</p>';
         box.querySelectorAll('[data-lu]').forEach(a => a.onclick = async e => { e.preventDefault(); await api('msg_read', { ts: +a.dataset.lu }); team(); });
     }
@@ -2816,14 +2816,14 @@ const XDASH = (() => {
     }
     function css() {
         const s = document.createElement('style'); s.id = 'xd-css';
-        s.textContent = '.xd-c{position:relative}.xd-rs{position:absolute;right:4px;bottom:4px;width:12px;height:12px;cursor:ew-resize;opacity:0;transition:opacity .15s;border-right:2px solid rgba(240,180,41,.8);border-bottom:2px solid rgba(240,180,41,.8);border-radius:0 0 4px 0}.xd-c:hover .xd-rs{opacity:1}#xd-dash{max-width:1100px;margin:14px auto;font:13.5px/1.4 "Segoe UI",system-ui,sans-serif}.xd-g{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-auto-flow:row dense}.xd-s2{grid-column:span 2}.xd-s3{grid-column:span 3}@media(max-width:820px){.xd-g{grid-template-columns:repeat(2,minmax(0,1fr))}.xd-s3{grid-column:span 2}}@media(max-width:560px){.xd-g{grid-template-columns:1fr}.xd-s2,.xd-s3{grid-column:auto}}.xd-c{background:var(--bg-panel,rgba(40,38,34,.92));border:1px solid var(--border-color,rgba(128,128,128,.3));border-radius:14px;padding:12px 14px;min-width:0}.xd-c h4{margin:0 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim,#a8a39b)}' +
+        s.textContent = '.xd-c{position:relative}.xd-rs{position:absolute;right:4px;bottom:4px;width:12px;height:12px;cursor:ew-resize;opacity:0;transition:opacity .15s;border-right:2px solid rgba(240,180,41,.8);border-bottom:2px solid rgba(240,180,41,.8);border-radius:0 0 4px 0}.xd-c:hover .xd-rs{opacity:1}#xd-dash{max-width:1100px;margin:14px auto;font:13.5px/1.4 "Segoe UI",system-ui,sans-serif}.xd-g{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-auto-flow:row dense}.xd-s2{grid-column:span 2}.xd-s3{grid-column:span 3}@media(max-width:820px){.xd-g{grid-template-columns:repeat(2,minmax(0,1fr))}.xd-s3{grid-column:span 2}}@media(max-width:560px){.xd-g{grid-template-columns:1fr}.xd-s2,.xd-s3{grid-column:auto}}.xd-c{background:var(--bg-panel,rgba(40,38,34,.92));border:1px solid var(--border-color,rgba(128,128,128,.3));border-radius:14px;padding:12px 14px;min-width:0}.xd-c h4{margin:0 0 8px;font-size:12px;color:var(--text-dim,#a8a39b)}' +
             '.xd-proj{border-color:rgba(240,179,120,.55)}.xd-t{display:block;font-size:19px;color:var(--accent-text,#f0b378)}.xd-m{color:var(--text-dim,#a8a39b);margin:2px 0 8px}.xd-cd{display:flex;gap:12px;align-items:center;margin:6px 0 10px}.xd-cd b{font-size:30px;font-weight:800;color:var(--accent-text,#f0b378)}.xd-cd span{color:var(--text-dim,#a8a39b);font-size:12.5px}.xd-l{font:inherit;background:none;border:0;color:var(--accent-text,#f0b378);cursor:pointer;padding:0;font-weight:600}' +
             '.xd-r{display:flex;flex-direction:column;padding:6px 8px;border-radius:8px;color:inherit;text-decoration:none}.xd-r:hover{background:rgba(240,179,120,.1)}.xd-r small{color:var(--text-dim,#a8a39b);font-size:11.5px}.xd-r small.ok{color:#81c784}.xd-r small.ko{color:#ffb74d}.xd-r.late small{color:#ef9a9a}.xd-r span{overflow:hidden;text-overflow:ellipsis}.xd-e{color:var(--text-dim,#a8a39b);font-size:12.5px;margin:4px 0}.xd-sub{margin:8px 0 2px;font-size:11.5px;color:var(--text-dim,#a8a39b)}' +
             '.xd-p{font-style:normal;font-size:10.5px;padding:0 6px;border-radius:8px}.xd-p.r{background:rgba(255,183,77,.25)}.xd-p.o{background:rgba(129,199,132,.25)}.xd-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.xd-tools a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--border-color,rgba(128,128,128,.3));border-radius:10px;color:inherit;text-decoration:none;font-size:11.5px;font-weight:600;text-align:center}.xd-tools a span{font-size:20px}.xd-tools a small{color:var(--text-dim,#a8a39b);font-weight:400}.xd-tools a:hover{border-color:#f0b378}';
         s.textContent += '.xd-c{position:relative}.xd-gear{position:absolute;top:8px;right:8px;opacity:0;transition:opacity .15s;background:var(--bg-panel-alt,#2c2c31);border:1px solid var(--border-color,#555);border-radius:8px;cursor:pointer;font-size:13px;padding:2px 6px;color:inherit}.xd-c:hover .xd-gear,.xd-gear:focus{opacity:1}' +
             '#xd-pop{width:330px;max-height:70vh;overflow:auto;background:var(--bg-menu,#232327);color:var(--text-main,#eee);border:1px solid var(--border-color,#555);border-radius:12px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);font:13px/1.45 "Segoe UI",system-ui,sans-serif}#xd-pop p{margin:8px 0 4px;color:var(--text-dim,#aaa)}.xd-ph{display:flex;justify-content:space-between;align-items:center}.xd-ph button{background:none;border:0;color:inherit;cursor:pointer}.xd-ck{display:flex;gap:7px;align-items:center;padding:2px 0}.xd-scroll{max-height:180px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px 8px}.xd-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.xd-ok{font-weight:700}' +
             '.xd-ic{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;vertical-align:-3px}.xd-ic img{max-width:18px;max-height:18px;border-radius:4px}.xd-add{border-style:dashed!important;opacity:.75}.xd-add .xd-l{display:block;margin:4px 0}.xd-msg{font-size:15px;line-height:1.5;padding:4px 2px}.xd-msgc{border-color:rgba(240,179,120,.55)}.xd-new{border-left:3px solid #f0b378}#xd-tm{width:100%;box-sizing:border-box;border-radius:8px;padding:8px;font:inherit;background:var(--bg-input,#1f1f23);color:inherit;border:1px solid var(--border-color,#444)}';
-        s.textContent += '.xd-hd{display:flex;align-items:center;gap:8px;margin:0 2px 8px;color:var(--text-dim,#a8a39b);font-size:12px;letter-spacing:.08em;text-transform:uppercase}#xd-plus{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-color,#555);background:var(--bg-panel-alt,#2c2c31);color:var(--accent-text,#f0b378);font-size:17px;line-height:1;cursor:pointer;padding:0}#xd-plus:hover{border-color:var(--accent-text,#f0b378)}' +
+        s.textContent += '.xd-hd{display:flex;align-items:center;gap:8px;margin:0 2px 8px;color:var(--text-dim,#a8a39b);font-size:12px;}#xd-plus{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-color,#555);background:var(--bg-panel-alt,#2c2c31);color:var(--accent-text,#f0b378);font-size:17px;line-height:1;cursor:pointer;padding:0}#xd-plus:hover{border-color:var(--accent-text,#f0b378)}' +
             '#xd-gal{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}#xd-gal .xg-b{background:var(--bg-menu,#232327);color:var(--text-main,#eee);border:1px solid var(--border-color,#555);border-radius:14px;padding:16px;width:min(760px,100%);max-height:88vh;overflow:auto;font:13px/1.45 "Segoe UI",system-ui,sans-serif}' +
             '.xg-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.xg-i{border:1px solid var(--border-color,#555);border-radius:12px;padding:8px;background:var(--bg-panel,#2a2824)}.xg-i.off{opacity:.5}.xg-i.drag{opacity:.3}.xg-h{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-weight:600}.xg-h label{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;flex:1;cursor:pointer;margin:0!important;text-align:left}.xd-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:2px 0 6px}.xd-bar i{display:block;height:100%}.xd-clk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.xd-clk div{display:flex;flex-direction:column}.xd-clk small{color:var(--text-dim,#a8a39b);font-size:11px}.xd-clk b{font-size:22px;font-variant-numeric:tabular-nums}.xd-s2 .xd-clk,.xd-s3 .xd-clk{grid-template-columns:repeat(4,1fr)}.xg-sz{display:flex;gap:2px;margin-left:auto;flex:none}.xg-sz button{background:transparent;border:1px solid var(--border-color,#555);color:var(--text-dim,#aaa);border-radius:5px;font-size:9px;padding:2px 4px;cursor:pointer;letter-spacing:-1px}.xg-sz button.on{background:#f0b378;color:#1a1a1a;border-color:#f0b378}.xg-t{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #f0b378;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#1a1a1a;background:#f0b378}.xg-i.off .xg-t{background:transparent}.xg-dr{cursor:grab;color:var(--text-dim,#888)}.xg-pv{pointer-events:none;max-height:150px;overflow:hidden;transform-origin:top left;font-size:12px;-webkit-mask-image:linear-gradient(#000 75%,transparent)}.xg-pv .xd-c{margin:0;padding:8px}.xg-pv .xd-gear{display:none}';
         document.head.appendChild(s);
@@ -2838,7 +2838,7 @@ const XDASH = (() => {
 
 XDASH.init('cadro');
 
-</script><script src="lib/core-06.js?v=ff489f1791"></script><script>// =====================================================================
+</script><script src="lib/core-06.js?v=df8fc84a5c"></script><script>// =====================================================================
 //  SUITE XIII — XPUB : 🌐 lien public toujours à jour (lecture seule) pour n'importe quel outil
 //  Le Master publie l'outil sur le ☁️ Drive du projet ; chaque modification est republiée automatiquement.
 //  Toute personne ayant le lien (sans compte ni invitation) ouvre l'outil en lecture seule, mis à jour toutes les
@@ -2887,7 +2887,7 @@ const XPUB = (() => {
         o.querySelector('.xpb-x').onclick = () => o.remove(); o.addEventListener('mousedown', e => { if (e.target === o) o.remove(); });
         const on = o.querySelector('#xpb-on'); if (on) on.onchange = async () => { if (on.checked) { setMe({ on: true, k: (m && m.k) || rnd() }); const r = await publish(true); if (r && r.ok === false) say('🌐 Publication impossible : ' + (r.err === 'action' || r.err === 'app' ? 'script Google à mettre à jour (v8)' : r.err)); } else if (m) { await unpublish(m); setMe(Object.assign(m, { on: false })); } chip(); panel(); };
         const cp = o.querySelector('#xpb-cp'); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(link(me())); say('📋 Lien copié'); } catch (e) { } };
-        const ml = o.querySelector('#xpb-ml'); if (ml) ml.onclick = () => { location.href = 'mailto:?subject=' + encodeURIComponent((document.title || '').split(' - ')[0] + ' — lien toujours à jour') + '&body=' + encodeURIComponent('Bonjour,\n\nVoici le lien, toujours à jour (lecture seule) :\n' + link(me()) + '\n'); };
+        const ml = o.querySelector('#xpb-ml'); if (ml) ml.onclick = () => { location.href = 'mailto:?subject=' + encodeURIComponent((document.title || '').split(' - ')[0] + ' : lien toujours à jour') + '&body=' + encodeURIComponent('Bonjour,\n\nVoici le lien, toujours à jour (lecture seule) :\n' + link(me()) + '\n'); };
     }
     function chip() { ['xpb-btn', 'xsh-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('xpb-live', !!(me() && me().on)); }); }
     function shareMenu(e, btn) {
@@ -2933,7 +2933,7 @@ const XPUB = (() => {
             // 🔗 Partager et 🌐 Lien public : un seul bouton, qui propose les deux façons de partager
             const sh = document.getElementById('xsh-btn');
             if (sh && !sh.dataset.xpb) { sh.dataset.xpb = '1'; sh.title = 'Partager : envoyer vers un outil ou DOSSIER, lien instantané (QR, page autonome) ou lien public toujours à jour'; sh.onclick = e => shareMenu(e, sh); chip(); }
-            else if (!sh && !document.getElementById('xpb-btn')) { const host = document.getElementById('xb-file') || document.getElementById('xb-tool'); if (host) { const b2 = document.createElement('button'); b2.id = 'xpb-btn'; b2.title = '🌐 Lien public toujours à jour (lecture seule, sans compte) — via le Drive du projet'; b2.innerHTML = '<span class="btn-icon">🔗</span><span class="btn-label">Partager</span>'; b2.onclick = panel; host.appendChild(b2); chip(); } }
+            else if (!sh && !document.getElementById('xpb-btn')) { const host = document.getElementById('xb-file') || document.getElementById('xb-tool'); if (host) { const b2 = document.createElement('button'); b2.id = 'xpb-btn'; b2.title = '🌐 Lien public toujours à jour (lecture seule, sans compte) : via le Drive du projet'; b2.innerHTML = '<span class="btn-icon">🔗</span><span class="btn-label">Partager</span>'; b2.onclick = panel; host.appendChild(b2); chip(); } }
             setInterval(() => { const m = me(); if (m && m.on) publish(false); }, 10000);
         };
         const tryGo = n => { if (!document.getElementById('xsh-btn') && !document.getElementById('xb-file') && !document.getElementById('xb-tool') && n < 30) { setTimeout(() => tryGo(n + 1), 300); return; } go(); }; // la barre commune peut arriver un peu plus tard
@@ -2965,8 +2965,8 @@ const XCALEV = (() => {
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel · ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel · ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -2987,7 +2987,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script src="lib/core-08.js?v=8fc7ae713c"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=c7be276ad0"></script><script src="lib/core-08.js?v=5c295cdf67"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -3099,7 +3099,7 @@ const XVIT = (() => {
         css(); let ov = document.getElementById('xvt'); if (!ov) { ov = document.createElement('div'); ov.id = 'xvt'; document.body.appendChild(ov); ov.addEventListener('mousedown', e => { if (e.target === ov) close(); }); }
         const s = st(), f = fiche() || {}, pl = secPlan(), mo = J('moodoXIII.project', null);
         const sizeK = s.docs.filter(d => d.on).reduce((a, d) => a + (d.size || 0), 0);
-        ov.innerHTML = '<div class="xvt-box"><div class="xvt-h"><b>🌐 Vitrine à commenter — ' + esc(f.title || 'Projet') + '</b><button data-prev>👁 Aperçu</button><button data-x>✕</button></div>' +
+        ov.innerHTML = '<div class="xvt-box"><div class="xvt-h"><b>🌐 Vitrine à commenter · ' + esc(f.title || 'Projet') + '</b><button data-prev>👁 Aperçu</button><button data-x>✕</button></div>' +
             '<p class="xvt-d">Une page en lecture seule pour votre client ou votre diffuseur : il consulte, commente chaque partie, valide ✓ ou demande une modification. Seul ce que vous cochez est publié ; les contacts de l’équipe restent masqués par défaut. <i>Pour ouvrir au client les outils eux-mêmes, mis à jour en direct : 👥 Équipe › Liens & QR › Vitrine client.</i></p>' +
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
@@ -3128,7 +3128,7 @@ const XVIT = (() => {
         const lc = q('[data-local]'); if (lc) lc.onclick = local;
         const cp = q('[data-copy]'); if (cp) cp.onclick = async () => { const i = q('.xvt-link input'); try { await navigator.clipboard.writeText(i.value); cp.textContent = '✓'; } catch (e) { i.select(); document.execCommand('copy'); } };
         const op = q('[data-open]'); if (op) op.onclick = () => window.open(st().url || urlOf(st()), '_blank');
-        const sh = q('[data-share]'); if (sh) sh.onclick = () => navigator.share({ title: (f.title || 'Projet') + ' — vitrine', text: s.msg || 'La vitrine du projet', url: st().url || urlOf(st()) }).catch(() => { });
+        const sh = q('[data-share]'); if (sh) sh.onclick = () => navigator.share({ title: (f.title || 'Projet') + ' : vitrine', text: s.msg || 'La vitrine du projet', url: st().url || urlOf(st()) }).catch(() => { });
         const up = q('[data-unpub]'); if (up) up.onclick = async () => { if (!confirm('Dépublier la vitrine ? Le lien ne fonctionnera plus et les commentaires du client seront supprimés.')) return; await unpublish(); open(); };
         if (s.id) { const rf = q('[data-refresh]'); rf.onclick = () => loadComments(ov); loadComments(ov); }
         async function local() { save(); try { const code = await packed(); const v = await (await fetch(base() + 'projet.html', { cache: 'no-store' })).text(); const page = v.replace('/*XVT_EMBED*/', 'window.XVT_EMBED=' + JSON.stringify(code) + ';'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([page], { type: 'text/html' })); a.download = ('Vitrine ' + (f.title || 'projet')).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_') + '.html'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { alert('Page impossible : ' + e.message); } }
@@ -3168,12 +3168,12 @@ const XVIT = (() => {
         }
         if (typeof XSHARE !== 'undefined') hookShare();
         window.XSET_HELP = window.XSET_HELP || []; if (!window.XSET_HELP.some(x => x.k === 'xvt')) window.XSET_HELP.push({ k: 'xvt', icon: '🌐', label: 'Vitrine à commenter (client)', sub: 'Planning, intentions et documents en lecture seule, avec commentaires', run: () => setTimeout(open, 150) });
-        const mo = new MutationObserver(() => { const g = document.querySelector('#xpj-g .xpj-types'); if (!g || document.getElementById('xvt-fiche')) return; const s = st(); const b = document.createElement('button'); b.id = 'xvt-fiche'; b.type = 'button'; b.textContent = '🌐 Vitrine à commenter' + (s.id ? ' — publiée' : ''); b.style.cssText = 'margin:6px 0 2px;padding:9px 14px;border-radius:12px;border:1px solid #64b5f6;background:rgba(100,181,246,.12);color:inherit;font-weight:700;cursor:pointer;width:100%';
+        const mo = new MutationObserver(() => { const g = document.querySelector('#xpj-g .xpj-types'); if (!g || document.getElementById('xvt-fiche')) return; const s = st(); const b = document.createElement('button'); b.id = 'xvt-fiche'; b.type = 'button'; b.textContent = '🌐 Vitrine à commenter' + (s.id ? ' : publiée' : ''); b.style.cssText = 'margin:6px 0 2px;padding:9px 14px;border-radius:12px;border:1px solid #64b5f6;background:rgba(100,181,246,.12);color:inherit;font-weight:700;cursor:pointer;width:100%';
             b.onclick = () => { const sv = document.getElementById('xpj-save'); if (sv) sv.click(); setTimeout(() => { try { XPROJET.close(); } catch (e) { } open(); }, 200); }; (document.getElementById('xck-fiche') || document.getElementById('xmd-fiche') || g).insertAdjacentElement('afterend', b); });
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' · ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -3537,8 +3537,8 @@ var SYNODB = (() => {
     // ================= DÉPORTS & EXTENDEURS =================
     E('ext', 'Générique', 'Extendeur HDBaseT — Émetteur', ['HDMI IN', 'Alim DC IN'], ['HDMI LOOP OUT', 'RJ45 HDBaseT OUT']);
     E('ext', 'Générique', 'Extendeur HDBaseT — Récepteur', ['RJ45 HDBaseT IN'], ['HDMI OUT']);
-    E('ext', 'Générique', 'Extendeur HDMI sur IP — Émetteur', ['HDMI IN', 'Alim DC IN'], ['HDMI LOOP OUT', 'RJ45 Réseau OUT']);
-    E('ext', 'Générique', 'Extendeur HDMI sur IP — Récepteur', ['RJ45 Réseau IN', 'Alim DC IN'], ['HDMI OUT']);
+    E('ext', 'Générique', 'Extendeur HDMI sur IP · Émetteur', ['HDMI IN', 'Alim DC IN'], ['HDMI LOOP OUT', 'RJ45 Réseau OUT']);
+    E('ext', 'Générique', 'Extendeur HDMI sur IP · Récepteur', ['RJ45 Réseau IN', 'Alim DC IN'], ['HDMI OUT']);
     E('ext', 'Générique', 'Déport SDI fibre — Émetteur', ['SDI IN', 'Alim DC IN'], ['SDI LOOP OUT', 'Fibre Optique OUT']);
     E('ext', 'Générique', 'Déport SDI fibre — Récepteur', ['Fibre Optique IN', 'Alim DC IN'], ['SDI OUT 1', 'SDI OUT 2']);
     E('ext', 'Générique', 'Déport HDMI fibre (câble AOC)', ['HDMI IN'], ['HDMI OUT']);
@@ -4051,7 +4051,7 @@ const XIMG = (() => {
         '#ximg-ov .xcr{font-size:12px;color:var(--text-dim,#aaa)}#ximg-ov .xbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#ximg-ov button{font:inherit;font-size:12.5px;color:inherit;background:rgba(240,179,120,.16);border:1px solid rgba(240,179,120,.55);border-radius:8px;padding:6px 10px;cursor:pointer}' +
         '#ximg-ov .xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}#ximg-ov .xc{border:1px solid var(--border-color,#444);border-radius:9px;padding:5px;cursor:pointer;font-size:11px;background:rgba(255,255,255,.03)}#ximg-ov .xc:hover{border-color:#f0b378}#ximg-ov .xc img{width:100%;height:96px;object-fit:contain;background:#fff;border-radius:6px}#ximg-ov .xc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ximg-ov .ok{color:#66bb6a}#ximg-ov .ko{color:#ef9a5a}';
     document.head.appendChild(css);
-    const thumb = (it, cls) => { const im = document.createElement('img'); im.className = 'ximg-t ' + (cls || ''); im.alt = ''; im.loading = 'lazy'; im.src = X.src(it); im.dataset.xk = X.key(it); im.__it = it; im.title = '🖼️ Image de l\'appareil (cliquer pour changer)'; im.onclick = e => { e.stopPropagation(); e.preventDefault(); manager(it); }; X.best(it).then(b => { if (b.src !== im.src) im.src = b.src; if (b.kind === 'free') im.title = 'Photo : ' + (b.by || 'auteur inconnu') + ' · ' + (b.lic || '') + ' · ' + (b.from || '') + ' — cliquer pour changer'; else if (b.kind === 'user') im.title = 'Votre photo — cliquer pour changer'; }); return im; };
+    const thumb = (it, cls) => { const im = document.createElement('img'); im.className = 'ximg-t ' + (cls || ''); im.alt = ''; im.loading = 'lazy'; im.src = X.src(it); im.dataset.xk = X.key(it); im.__it = it; im.title = '🖼️ Image de l\'appareil (cliquer pour changer)'; im.onclick = e => { e.stopPropagation(); e.preventDefault(); manager(it); }; X.best(it).then(b => { if (b.src !== im.src) im.src = b.src; if (b.kind === 'free') im.title = 'Photo : ' + (b.by || 'auteur inconnu') + ' · ' + (b.lic || '') + ' · ' + (b.from || '') + ' : cliquer pour changer'; else if (b.kind === 'user') im.title = 'Votre photo : cliquer pour changer'; }); return im; };
     X.thumb = thumb;
     // ---------- gestionnaire de photo d'un appareil ----------
     async function manager(it) {
@@ -4218,7 +4218,7 @@ const XCAT = (() => {
             const mo = o.querySelector('.xcat-more'); if (mo) mo.onclick = () => { lim += 120; draw(); };
             const byId = new Map(db.items.map(x => [x.id, x]));
             o.querySelectorAll('.xcat-it').forEach(r => { const it = byId.get(r.dataset.id); const b = r.querySelector('button');
-                b.onclick = () => { if (a) { let m = null; try { m = a.run(it); } catch (e) { console.warn('XCAT', e); m = '⚠️ Insertion impossible dans cet écran'; } try { toast(m || '⚠️ Insertion impossible ici'); } catch (e) { } } else { try { navigator.clipboard.writeText(name(it) + (it.notes ? ' — ' + it.notes : '')); toast('📋 Copié'); } catch (e) { } } }; });
+                b.onclick = () => { if (a) { let m = null; try { m = a.run(it); } catch (e) { console.warn('XCAT', e); m = '⚠️ Insertion impossible dans cet écran'; } try { toast(m || '⚠️ Insertion impossible ici'); } catch (e) { } } else { try { navigator.clipboard.writeText(name(it) + (it.notes ? ' · ' + it.notes : '')); toast('📋 Copié'); } catch (e) { } } }; });
         };
         o.innerHTML = '<div class="xcat-box"><div class="xcat-h"><b>🗃️ Catalogue matériel</b><span class="xcat-n">' + db.items.length + XN(db.items.length, ' équipement(s)</span><a href="catalogue.html" target="_blank">Ouvrir le volet ↗</a><span class="xcat-x">✕</span></div><div class="xcat-f"><input class="xcat-q" placeholder="🔍 marque, modèle, connectique…" autofocus><select class="xcat-s"><option value="">Toutes les familles</option>') + CATS.map(c => '<option value="' + c[0] + '">' + c[2] + ' ' + c[1] + '</option>').join('') + '</select></div><div class="xcat-l"></div>' + (a ? '' : '<p class="xcat-e">Cet outil n\'a pas d\'insertion directe : copiez la fiche.</p>') + '</div>';
         o.querySelector('.xcat-x').onclick = () => o.remove(); o.addEventListener('mousedown', e => { if (e.target === o) o.remove(); });
@@ -4240,67 +4240,24 @@ XCAT.initTool('cadro');
 <!-- SUITE XIII:SETTINGS:END -->
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "cadro";</script>
-<script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=e64180fc35"></script>
-<script src="lib/suite-digest.js?v=7b5d99073a"></script>
-<script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=c40336a74a"></script>
-<script src="lib/suite-trad.js?v=c29d303be3"></script>
-<script src="lib/suite-mcp.js?v=86272b0398"></script>
-<script src="lib/suite-zzbar.js?v=227fc2012e"></script>
-<script src="lib/suite-a11y2.js?v=42c49a6a4b"></script>
-<script src="lib/suite-sobre.js?v=21dc837de1"></script>
-<script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
-<script src="lib/suite-ident.js?v=c9630e21d3"></script>
-<script src="lib/suite-topbar.js?v=a56303ea41"></script>
-<script src="lib/suite-sectors.js?v=c373ac4d31"></script>
-<script src="lib/suite-focus.js?v=4c5df42ea0"></script>
-<script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
-<script src="lib/suite-empty.js?v=e843f6ba9f"></script>
-<script src="lib/suite-dock.js?v=7fc38f35b1"></script>
-<script src="lib/suite-libtab.js?v=93b6932f63"></script>
-<script src="lib/suite-type.js?v=c58a339c69"></script>
-<script src="lib/suite-density.js?v=4f4b5dc8e1"></script>
-<script src="lib/suite-trayopt.js?v=7ea261ada0"></script>
-<script src="lib/suite-tabman.js?v=def6ee12e7"></script>
-<script src="lib/suite-motion.js?v=08ee5e08bd"></script>
-<script src="lib/suite-color.js?v=abfbae0698"></script>
-<script src="lib/suite-barcfg.js?v=d806d05895"></script>
-<script src="lib/suite-ctheme.js?v=021d94f6c7"></script>
-<script src="lib/suite-projpage.js?v=f2c3586bc7"></script>
-<script src="lib/suite-kmap.js?v=d4b0728a57"></script>
-<script src="lib/suite-toolcfg.js?v=fd32e11e59"></script>
-<script src="lib/suite-anim.js?v=ef4d6e163a"></script>
-<script src="lib/suite-pident.js?v=5b3081c164"></script>
-<script src="lib/suite-prof.js?v=fe0aa2c813"></script>
-<script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
-<script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
-<script src="lib/cadro-live.js?v=cdde0e6761"></script>
-<script src="lib/cadro-scopes.js?v=dfeac2be58"></script>
+<script src="lib/commun-1.js?v=1ca8b852e5"></script>
+<script src="lib/commun-2.js?v=aca491dc0f"></script>
+<script src="lib/commun-3.js?v=bf0673e9c6"></script>
+<script src="lib/commun-4.js?v=23b35a45ab"></script>
+<script src="lib/commun-5.js?v=cc0912293c"></script>
+<script src="lib/commun-6.js?v=33f507f2d7"></script>
+<script src="lib/commun-7.js?v=87274a852d"></script>
+<script src="lib/commun-8.js?v=cec1e525c0"></script>
+<script src="lib/commun-9.js?v=432c53869e"></script>
+<script src="lib/commun-10.js?v=3f1acbc60c"></script>
+<script src="lib/commun-11.js?v=6b71fbc6f4"></script>
+<script src="lib/commun-12.js?v=bdaaf4c962"></script>
+<script src="lib/cadro-live.js?v=4feb213b04"></script>
+<script src="lib/cadro-scopes.js?v=13cd5b09a3"></script>
 <script src="lib/cadro-expo.js?v=c31f27c790"></script>
 <script src="lib/cadro-view.js?v=c3669a88d4"></script>
-<script src="lib/cadro-grade.js?v=76d9bc9e49"></script>
-<script src="lib/cadro-capture.js?v=556e793dd5"></script>
-<script src="lib/suite-emoji.js?v=39eccf87a9"></script>
-<script src="lib/suite-wins.js?v=1aaaafabb1"></script>
-<script src="lib/suite-legible.js?v=be709ab9ee"></script>
-<script src="lib/suite-xlsx.js?v=d10c45e84c"></script>
-<script src="lib/suite-guides.js?v=faa1351d54"></script>
-<script src="lib/suite-narrow.js?v=277f22f9e1"></script>
-<script src="lib/suite-alert.js?v=9437e08ee1"></script>
-<script src="lib/suite-zero.js?v=2973c5baa1"></script>
-<script src="lib/suite-calm.js?v=ea1201a587"></script>
-<script src="lib/suite-xlsxcsv.js?v=cb6af165d3"></script>
-<script src="lib/suite-picto.js?v=901ca3aec6"></script>
-<script src="lib/suite-paper.js?v=0288b7cb1e"></script>
-<script src="lib/suite-quiet.js?v=9aa0589aea"></script>
-<script src="lib/suite-statbar.js?v=6b8fb7a0ce"></script>
-<script src="lib/suite-labels.js?v=208b28fbd1"></script>
-<script src="lib/suite-unslop.js?v=8d27f57673"></script>
-<script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
-<script src="lib/suite-more.js?v=3d20ec74e7"></script>
-<script src="lib/suite-tip.js?v=42f04b1e01"></script>
+<script src="lib/cadro-grade.js?v=60991e1ad3"></script>
+<script src="lib/cadro-capture.js?v=9fdd5ca87f"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

@@ -232,7 +232,7 @@ body.light-theme .cx-onair { background: #f3dede; color: #a05050; }
 
 </style>
 <link rel="icon" type="image/png" href="xiii-icon-192.png">
-<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><script src="lib/suite-unslop.js?v=8d27f57673"></script><!-- SUITE XIII:MEXTRA:END -->
+<!-- SUITE XIII:MEXTRA:START --><script src="lib/suite-sobre-m.js?v=474365830e"></script><script src="lib/suite-emoji.js?v=39eccf87a9"></script><script src="lib/suite-mpolish.js?v=770a148293"></script><script src="lib/suite-alert.js?v=9437e08ee1"></script><!-- SUITE XIII:MEXTRA:END -->
 </head>
 <body class="xm">
 <header class="m-top" id="cx-top">
@@ -478,7 +478,7 @@ const XM = (() => {
     function desktopPanel(cfg) {
         const s = host('<p class="m-hint" style="margin:0 0 10px">Emportez ce projet sur le téléphone : ouvrez la <b>version mobile</b> de ' + esc(cfg.title) + ' en scannant un QR code, en ouvrant un lien ou en important un fichier.</p>' +
             '<div class="m-actions" style="margin-top:0"><button class="m-btn primary" id="xm-go">📱 Envoyer vers le mobile</button><button class="m-btn" id="xm-open">↗ Ouvrir la version mobile ici</button></div>' +
-            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile — ' + esc(cfg.title), false);
+            (cfg.apply ? '<div class="m-sec">Récupérer ce qui a été fait sur le mobile</div><div class="m-actions" style="margin-top:0"><button class="m-btn" id="xm-ifile">📂 Importer un fichier</button><button class="m-btn" id="xm-ilink">🔗 Coller un lien</button></div><p class="m-hint" style="margin:8px 2px 0">' + (cfg.returnNote || 'Sur le mobile, « Renvoyer au bureau » produit le fichier ou le lien à importer ici.') + '</p>' : ''), '📱 Version mobile · ' + esc(cfg.title), false);
         const q = id => $(id, s.ov);
         q('#xm-go').onclick = () => { s.ov.remove(); send({ app: cfg.app, page: cfg.page, title: cfg.title, name: cfg.name, make: cfg.make, note: cfg.note, empty: cfg.empty }); };
         q('#xm-open').onclick = async () => { const d = cfg.make(); if (d == null) { toast(cfg.empty || 'Rien à envoyer'); return; } s.ov.remove(); window.open(await link(cfg.page, envelope(cfg.app, 'project', typeof cfg.name === 'function' ? cfg.name() : cfg.name, d)), '_blank'); };
@@ -605,7 +605,7 @@ var XQT = window.XQT || (() => {
         catch (e) { m.querySelector('#xq-st').textContent = '⚠️ Caméra inaccessible : autorisez la caméra pour ce site.'; return; }
         let det; try { det = await detector(); } catch (e) { m.querySelector('#xq-st').textContent = '⚠️ ' + e.message; return; }
         const st = m.querySelector('#xq-st'), bar = m.querySelector('.bar i'), grid = m.querySelector('.grid');
-        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' — gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
+        const paint = () => { const got = S.parts.filter(Boolean).length; bar.style.width = Math.round(got / S.n * 100) + '%'; st.textContent = (S.meta ? S.meta.n + ' · ' : '') + got + ' / ' + S.n + ' morceaux' + (got < S.n ? ' : gardez le téléphone pointé, les manquants repassent' : ''); if (S.n <= 600) { if (grid.children.length !== S.n) grid.innerHTML = '<span></span>'.repeat(S.n); S.parts.forEach((p, i) => { if (p) grid.children[i].className = 'ok'; }); } };
         const tick = async () => {
             if (!alive) return;
             if (v.readyState >= 2) { let L = []; try { L = await det(v); } catch (e) { }
@@ -875,7 +875,7 @@ function buildLive() {
         sh = `<div class="cx-shots"><button class="sn" id="b-sp" aria-label="Plan précédent" ${r.shotIdx <= 0 ? 'disabled' : ''}>◀</button>${box(s, 'pgm', r.shotIdx, it.shots.length)}${ns ? box(ns, 'pvw', r.shotIdx + 1, it.shots.length) : nIt ? box(nIt, 'pvw', 0, next.shots.length, ' · SUIVANT') : box(null, 'pvw')}<button class="sn" id="b-sn" aria-label="Plan suivant" ${r.shotIdx >= it.shots.length - 1 ? 'disabled' : ''}>▶</button></div>`;
     } else if (itemCams(it).length || it.source) {
         const src = source(it.source);
-        sh = `<div class="cx-sub" style="justify-content:flex-start">${src ? `<span>Source <b>${esc(src.code)}${src.name ? ' — ' + esc(src.name) : ''}</b></span>` : ''}${itemCams(it).length ? `<span>Caméras <b>${itemCams(it).map(camLabel).join(' ')}</b></span>` : ''}</div>`;
+        sh = `<div class="cx-sub" style="justify-content:flex-start">${src ? `<span>Source <b>${esc(src.code)}${src.name ? ' · ' + esc(src.name) : ''}</b></span>` : ''}${itemCams(it).length ? `<span>Caméras <b>${itemCams(it).map(camLabel).join(' ')}</b></span>` : ''}</div>`;
     }
     $('#cx-shots').innerHTML = sh;
     const b1 = $('#b-sp'), b2 = $('#b-sn'); if (b1) b1.onclick = () => doShot(-1); if (b2) b2.onclick = () => doShot(1);
@@ -893,7 +893,7 @@ function buildLive() {
     // démarrage programmé (stand-by uniquement)
     const st = $('#cx-start');
     if (!r.started && !r.ended) {
-        if (r.armedAt) st.innerHTML = `<div class="st armed"><label>⏱ Top antenne programmé à <b>${fmtClock(new Date(r.armedAt).getHours() * 3600 + new Date(r.armedAt).getMinutes() * 60 + new Date(r.armedAt).getSeconds())}</b> — dans <b id="st-in">…</b></label><button class="m-btn" id="st-off">Annuler la programmation</button></div>`;
+        if (r.armedAt) st.innerHTML = `<div class="st armed"><label>⏱ Top antenne programmé à <b>${fmtClock(new Date(r.armedAt).getHours() * 3600 + new Date(r.armedAt).getMinutes() * 60 + new Date(r.armedAt).getSeconds())}</b> : dans <b id="st-in">…</b></label><button class="m-btn" id="st-off">Annuler la programmation</button></div>`;
         else st.innerHTML = `<div class="st"><label for="st-time">Programmer le top à</label><input type="text" inputmode="numeric" autocomplete="off" id="st-time" placeholder="hh:mm:ss" value="${fmtClock(parseClock(tab().start) ?? 0)}"><button class="m-btn primary" id="st-on">⏱ Programmer</button></div>`;
         const so = $('#st-off'); if (so) so.onclick = disarm;
         const sn = $('#st-on'); if (sn) sn.onclick = () => { const v = parseClock($('#st-time').value); if (v == null) return XM.toast('Heure invalide'); arm(v); };
@@ -904,7 +904,7 @@ function buildLive() {
     go.textContent = r.ended ? '🏁 TERMINÉ' : !r.started ? '🔴 TOP ANTENNE' : next ? '▶ SUIVANT' : '🏁 TERMINER'; go.disabled = !!r.ended;
     $('#b-prev').disabled = !prevPlayable(r.curId); const pa = $('#b-pause'); pa.disabled = !r.started || r.ended; pa.classList.toggle('on', r.paused);
     pa.innerHTML = (r.paused ? '▶' : '⏸') + '<span>' + (r.paused ? 'REPRISE' : 'PAUSE') + '</span>';
-    $('#cx-sub').textContent = (S.P.name ? S.P.name + ' — ' : '') + tab().name;
+    $('#cx-sub').textContent = (S.P.name ? S.P.name + ' · ' : '') + tab().name;
     updateLive();
 }
 // mises à jour rapides (chaque tick) : textes et couleurs seulement
@@ -959,7 +959,7 @@ function openDetails(id) {
     if (it.notes) h += `<div class="cx-dsec">📝 Notes</div><div class="cx-box">${esc(it.notes)}</div>`;
     if (tal.length) h += `<div class="cx-dsec">👥 Intervenants</div><div class="m-list" style="margin:0">${tal.map(x => `<div class="m-row" style="padding:9px 12px"><span style="width:10px;height:10px;border-radius:50%;background:${esc(x.color)};flex:none"></span><span class="grow"><b>${esc(x.name)}</b>${x.role ? `<small>${esc(x.role)}</small>` : ''}</span>${x.mic ? `<span class="m-pill">🎤 ${esc(x.mic)}</span>` : ''}</div>`).join('')}</div>`;
     if (cams.length) h += `<div class="cx-dsec">🎥 Caméras</div><div>${cams.map(x => `<span class="cx-chipcam"><i style="background:${esc(x.color)}">C${x.num}</i>${esc(x.name)}${x.op ? ' · ' + esc(x.op) : ''}${x.optic ? ' · ' + esc(x.optic) : ''}${x.pos ? ' · ' + esc(x.pos) : ''}</span>`).join('')}</div>`;
-    if (it.shots.length) h += `<div class="cx-dsec">🎞️ Découpage (${it.shots.length} plans)</div><div class="cx-box" style="padding:4px 12px">${it.shots.map((s, i) => { const cm = cam(s.cam); return `<div class="cx-pl${isCur && r.shotIdx === i ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx"><b style="color:${cm ? esc(cm.color) : 'inherit'}">${cm ? 'C' + cm.num : '—'}</b> ${esc(s.plan)}${s.move && s.move !== 'Fixe' ? ' · ' + esc(s.move) : ''}${s.desc ? ' — ' + esc(s.desc) : ''}${s.cue ? `<small>Top : ${esc(s.cue)}</small>` : ''}</span><span class="du">${fmtDur(tt[i].dur)}${tt[i].auto ? ' ~' : ''}</span></div>`; }).join('')}</div>`;
+    if (it.shots.length) h += `<div class="cx-dsec">🎞️ Découpage (${it.shots.length} plans)</div><div class="cx-box" style="padding:4px 12px">${it.shots.map((s, i) => { const cm = cam(s.cam); return `<div class="cx-pl${isCur && r.shotIdx === i ? ' on' : ''}"><span class="no">${i + 1}</span><span class="tx"><b style="color:${cm ? esc(cm.color) : 'inherit'}">${cm ? 'C' + cm.num : '—'}</b> ${esc(s.plan)}${s.move && s.move !== 'Fixe' ? ' · ' + esc(s.move) : ''}${s.desc ? ' · ' + esc(s.desc) : ''}${s.cue ? `<small>Top : ${esc(s.cue)}</small>` : ''}</span><span class="du">${fmtDur(tt[i].dur)}${tt[i].auto ? ' ~' : ''}</span></div>`; }).join('')}</div>`;
     const reg = []; if (src) reg.push(['📼 Source', `${src.code}${src.name ? ' — ' + src.name : ''}${src.kind ? ' (' + src.kind + ')' : ''}`]); if (it.audio) reg.push(['🎚️ Son', it.audio]); if (it.light) reg.push(['💡 Lumière', it.light]);
     if (it.gfx.length) reg.push(['🏷️ Habillage', it.gfx.map(g => (GFX_ICO[g.kind] || '') + ' ' + g.kind + ' : ' + g.text + (g.at ? ' (' + g.at + ')' : '')).join('\n')]);
     if (reg.length) h += `<div class="cx-dsec">🎛️ Régie &amp; moyens</div><div class="cx-box">${reg.map(x => `<div style="margin:3px 0"><b>${x[0]}</b><br>${esc(x[1])}</div>`).join('')}</div>`;
@@ -1012,7 +1012,7 @@ function renderLog() {
         h += '<div class="cx-rows">' + rows.map(it => { const a = r.asrun[it.id], row = c.rows[it.id], ty = typeOf(it.type), live = r.curId === it.id && r.started && !r.ended;
             const d = a ? Math.round(a.dur - (+it.dur || 0)) : 0, col = Math.abs(d) < 2 ? 'var(--ok)' : d > 0 ? '#ff6b6b' : '#4fc3f7', dd = a ? Math.round(dayDelta(a.clock, row.start)) : 0;
             return `<button class="cx-row${a ? '' : ' done'}${live ? ' cur' : ''}${it.status === 'cut' ? ' cut' : ''}${it.reserve ? ' res' : ''}" data-id="${it.id}" style="--col:${esc(itemColor(it))};${a || live ? '' : 'opacity:.55'}"><span class="n">${esc(row.num)}</span><span class="ico">${ty.ico}</span><span class="g"><b>${esc(it.title)}</b><small>${a ? `prévu ${fmtClock(row.start)} · réel ${fmtClock(a.clock)} (${fmtGap(dd)})` : live ? 'à l\'antenne…' : 'non diffusé'}</small></span><span class="t">${a ? `<b>${fmtDur(a.dur)}</b><small style="color:${col}">${fmtGap(d)}</small>` : `<b style="color:var(--text-dim)">${fmtDur(it.dur)}</b><small>prévu</small>`}</span></button>`; }).join('') + '</div>';
-        if (r.log.length) h += `<div class="m-sec">Événements</div><div class="m-card" style="padding:6px 12px">${r.log.slice().reverse().slice(0, 80).map(e => { const it = e.id && byId(e.id); const d = new Date(e.t); return `<div class="cx-ev"><i>${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}</i><span>${EV[e.e] || e.e}${it ? ' — ' + esc(it.title) : ''}${e.txt ? ' ' + esc(e.txt) : ''}</span></div>`; }).join('')}</div>`;
+        if (r.log.length) h += `<div class="m-sec">Événements</div><div class="m-card" style="padding:6px 12px">${r.log.slice().reverse().slice(0, 80).map(e => { const it = e.id && byId(e.id); const d = new Date(e.t); return `<div class="cx-ev"><i>${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}</i><span>${EV[e.e] || e.e}${it ? ' · ' + esc(it.title) : ''}${e.txt ? ' ' + esc(e.txt) : ''}</span></div>`; }).join('')}</div>`;
         h += `<div class="m-actions"><button class="m-btn" id="lg-csv">📄 Exporter l'as-run (CSV)</button><button class="m-btn primary" id="lg-ret">📤 Renvoyer au bureau</button></div><p class="m-hint" style="margin:8px 2px 0">Au bureau, les heures réelles s'ajoutent à la colonne « Réel » du conducteur et à l'export « As-run » ; le conducteur lui-même n'est pas modifié.</p>`;
     }
     el.innerHTML = h;
@@ -1054,7 +1054,7 @@ function setView(v) {
     if (v === 'live') buildLive(); if (v === 'list') { renderList.scrolled = 0; renderList(); } if (v === 'log') renderLog();
 }
 function updateTabsBadge() { $('#cx-pick').hidden = !S || S.P.tabs.length < 2; }
-function updateHeader() { $('#cx-sub').textContent = S ? (S.P.name ? S.P.name + ' — ' : '') + tab().name : 'Conducteur mobile'; updateTabsBadge(); wakeBadge(); }
+function updateHeader() { $('#cx-sub').textContent = S ? (S.P.name ? S.P.name + ' · ' : '') + tab().name : 'Conducteur mobile'; updateTabsBadge(); wakeBadge(); }
 async function switchTab(i) {
     if (i === S.P.active) { XM.closeSheet(); return; }
     const r = run(); if (r.started && !r.ended) { const k = await XM.ask('Changer de conducteur ?', 'Un direct est en cours sur « ' + esc(tab().name) + ' ». Il reste en pause logique : ses heures sont conservées.', ['Changer', 'Rester']); if (k !== 0) return; }
