@@ -1,7 +1,14 @@
 {
- "version": "9.23",
+ "version": "9.24",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.24",
+   "lignes": [
+    "Bannières de biome dans la salle de départ de chaque étage : 22 emblèmes, animées par le vent",
+    "Le même emblème sur les trappes et la mini-carte"
+   ]
+  },
   {
    "version": "9.23",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "Pierre solide, bois et poterie cassables : les décors ne se confondent plus",
     "Blocs de pierre à la couleur de chaque biome"
-   ]
-  },
-  {
-   "version": "9.19",
-   "lignes": [
-    "208 synergies d’arme : chaque style réagit à sa façon à 12 effets de tir",
-    "Moteur d’attaque réécrit ; une orbe de plus frappe l’ennemi collé à toi"
    ]
   }
  ]

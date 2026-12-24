@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.23';
+const VERSION = '9.24';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -16926,7 +16926,7 @@ const LUM_BIOMES = {
   'VILLAGE ENGLOUTI':      { amb: [0.36, 0.44, 0.52], sc: '#ffc870', mote: '#9ad8ff', grade: [0.94, 1.0, 1.08] },
   'CAVERNES DE LAVE':      { amb: [0.42, 0.28, 0.22], sc: '#ff8a3d', grade: [1.1, 0.95, 0.86] },
   'BIBLIOTHÈQUE INFINIE':  { amb: [0.46, 0.40, 0.32], sc: '#ffd890', mote: '#fff0b0', grade: [1.05, 1.0, 0.9] },
-  'TOMBEAU DES SABLES':    { amb: [0.58, 0.50, 0.38], sc: '#ffcf6a', rays: 0.12, grade: [1.08, 1.02, 0.86] },
+  'TOMBEAU DES SABLES':    { amb: [0.44, 0.41, 0.36], sc: '#ffcf6a', rays: 0.12, grade: [1.02, 0.98, 0.88] },   // v9.24 : le sable éblouissait
   'JARDINS SUSPENDUS':     { amb: [0.50, 0.56, 0.44], sc: '#fff0a0', mote: '#e8ff9a', rays: 0.12, grade: [0.98, 1.05, 0.94] },
   'L’ENVERS DU DÉCOR':     { amb: [0.30, 0.26, 0.40], sc: '#ff7ad8', mote: '#9ad8ff', grade: [1.02, 0.94, 1.1] },
 };
@@ -17741,7 +17741,7 @@ function biomeIdNow(run = G.run) { return run && biomeMode(run) ? run.biomes[tie
   _de.apply(this, arguments);
   const room = G.run.room; if (!room || !room.exits) return;
   for (const o of room.exits) { const s = biomeIcone(o.to); if (!s) continue; const X = Math.round(o.x), Y = Math.round(o.y), w = textWidth(biomeName(o.to));
-    x.drawImage(s, Math.round(X - w / 2 - 2 - s.width), Y + 10); }
+    x.drawImage(s, Math.round(X - w / 2 - 4 - s.width), Y + 8); }
 }; }
 // arrivée dans un nouveau biome : l'icône encadre « NOUVEAU BIOME »
 onHook('renderAfter', x => {
@@ -18725,6 +18725,189 @@ onHook('play', dt => { const run = G.run; if (B923.ray) { B923.ray.t -= dt || 0;
   } catch (e) { logErr('spectacle923', e); }
   return r;
 }; }
+
+// ====================================================================
+// v9.24 : bannières de biome dans la salle de départ de chaque étage.
+// Un emblème par biome (22), une coupe de tissu, deux couleurs. Un seul dessin par bannière : le vent décale ses lignes, il n'y a pas d'images d'animation.
+// Le même emblème sert sur la mini-carte, sur les trappes de choix de route et à l'arrivée dans un biome.
+// ====================================================================
+const EMB924 = {
+  oub: ['....###....', '...#####...', '..#######..', '..#######..', '..#######..', '...#####...', '....###....', '....###....', '...#####...', '...#####...', '..#######..'],   // trou de serrure
+  geo: ['..#######..', '.#########.', '.##.#.#.##.', '.##.#.#.##.', '.##.#.#.##.', '.#########.', '.##.#.#.##.', '.##.#.#.##.', '.##.#.#.##.', '.#########.', '...........'],   // fenêtre à barreaux
+  bou: ['.....#.....', '....###....', '....###....', '...#####...', '..#######..', '..##.####..', '..##..###..', '...#####...', '...........', '.##..##..##', '##..##..##.'],   // goutte et vase
+  ego: ['.......##..', '.......###.', '..######.##', '.##########', '#########..', '#########..', '#.##..##...', '#..........', '##..####...', '.####..##..', '...........'],   // rat
+  min: ['..#####....', '....#####..', '......####.', '.....#####.', '....###.###', '...###...##', '..###....##', '.###......#', '###........', '##.........', '...........'],   // pioche
+  for: ['#...#...#..', '##..#..##.#', '.##.#.##.##', '..#####.##.', '...######..', '....###....', '....###....', '....##.....', '....###....', '...#####...', '..##.#.##..'],   // arbre mort
+  mar: ['...#####...', '..#######..', '.##.####.#.', '####.######', '#########.#', '###########', '....###....', '....###....', '...####....', '...#####...', '...........'],   // champignon
+  gar: ['##...#...##', '###..#..###', '###########', '###########', '###..#..###', '##...#...##', '.....#.....', '.....#.....', '.....#.....', '....###....', '.....#.....'],   // hache double
+  oss: ['..#######..', '.#########.', '###########', '##..###..##', '##..###..##', '#####.#####', '.####.####.', '..#######..', '..#.#.#.#..', '..#.#.#.#..', '...........'],   // crâne
+  tou: ['.....#.....', '..#..#..#..', '...#####...', '..##...##..', '.##..#..##.', '##..###..##', '.##..#..##.', '..##...##..', '...#####...', '..#..#..#..', '.....#.....'],   // œil
+  frg: ['..#..#..#..', '...#.#.#...', '...........', '#########..', '.##########', '..########.', '....####...', '....####...', '...######..', '..########.', '...........'],   // enclume
+  cha: ['...#####...', '..#.....#..', '...#####...', '#....#....#', '##..###..##', '###.###.###', '.#########.', '..#######..', '....###....', '.....#.....', '...........'],   // ailes et auréole
+  abi: ['#.........#', '##.......##', '##.......##', '###.###.###', '.#########.', '.#..###..#.', '.##..#..##.', '..#######..', '...#.#.#...', '....###....', '.....#.....'],   // démon
+  tre: ['...........', '#....#....#', '##..###..##', '##..###..##', '###########', '###########', '#.##.#.##.#', '###########', '###########', '...........', '...........'],   // couronne
+  sce: ['...#####...', '..#.....#..', '.#.##.##.#.', '#..##.##..#', '#...###...#', '#...###...#', '#...###...#', '#..##.##..#', '.#.##.##.#.', '..#.....#..', '...#####...'],   // sceau
+  cat: ['.##.....##.', '####...####', '.####.####.', '...#####...', '....###....', '....###....', '...#####...', '.####.####.', '####...####', '.##.....##.', '...........'],   // os croisés
+  vil: ['...........', '...####...#', '.#######.##', '##.########', '########.##', '.######...#', '...####....', '...........', '##..##..##.', '..##..##..#', '...........'],   // poisson
+  lav: ['.....#.....', '....##.....', '....###....', '..#.####...', '.##.#####..', '.#########.', '.####.####.', '.###...###.', '.###...###.', '..###.###..', '...#####...'],   // flamme
+  bib: ['...........', '.####.####.', '#####.#####', '#####.#####', '#####.#####', '#####.#####', '#####.#####', '#####.#####', '.####.####.', '.....#.....', '...........'],   // livre ouvert
+  des: ['....###....', '....###....', '....###....', '...........', '.....#.....', '....##.....', '...###.#...', '..####.##..', '.#####.###.', '######.####', '...........'],   // soleil et pyramide
+  jar: ['..#..#..#..', '..##.#.##..', '..#######..', '..#######..', '...#####...', '....###....', '.....#.....', '.##..#..##.', '..##.#.##..', '...#####...', '.....#.....'],   // tulipe
+  env: ['###########', '###########', '#...###...#', '##.#####.##', '###########', '#####.#####', '##.#####.##', '.##.....##.', '.###...###.', '..#######..', '....###....'],   // masque de théâtre
+};
+//            tissu      ombre      emblème    ombre      galon      coupe
+const TISSU924 = {
+  oub: ['#8f4029', '#62232f', '#fdf7ed', '#d3bfa9', '#f0b429', 'queue'], geo: ['#4a5a3a', '#314152', '#d8e0a0', '#97a86a', '#b6cbcf', 'droit'], bou: ['#417089', '#314152', '#cae6f5', '#72a8c8', '#97da3f', 'pointe'],
+  ego: ['#3d734f', '#314152', '#d3e0a8', '#8fae5a', '#ee8e2e', 'dechire'], min: ['#5d3a2a', '#3a2420', '#facb3e', '#c07a2a', '#d3bfa9', 'franges'], for: ['#7a8a5a', '#4a5a3a', '#3a2420', '#2a1a18', '#fdf7ed', 'dechire'],
+  mar: ['#4a3a5a', '#2a1d3a', '#97da3f', '#4ba747', '#d3bfa9', 'pointe'], gar: ['#9f294e', '#62232f', '#d3bfa9', '#8f7a63', '#34343f', 'queue'], oss: ['#34453f', '#26302e', '#fdf7ed', '#b6cbb8', '#72d6ce', 'dechire'],
+  tou: ['#3a2a52', '#2a1d3a', '#e0a8ff', '#9a6ad0', '#da4e38', 'pointe'], frg: ['#34343f', '#222230', '#ee8e2e', '#da4e38', '#facb3e', 'queue'], cha: ['#41607f', '#2f4a66', '#fdf7ed', '#cae6f5', '#facb3e', 'pointe'],
+  abi: ['#222222', '#141014', '#da4e38', '#8f2029', '#8f4029', 'queue'], tre: ['#62232f', '#3a1a20', '#facb3e', '#ee8e2e', '#facb3e', 'franges'], sce: ['#34345a', '#222240', '#b8b0ff', '#7a70d0', '#fdf7ed', 'droit'],
+  cat: ['#3a3a4e', '#282838', '#d3cfe0', '#9a96b0', '#6a4a8a', 'dechire'], vil: ['#2f5a6a', '#243f50', '#facb3e', '#d08a3a', '#cae6f5', 'dechire'], lav: ['#3a2420', '#241614', '#facb3e', '#ee6a2e', '#da4e38', 'queue'],
+  bib: ['#6a4a2a', '#483020', '#fdf0cc', '#d8b884', '#9f294e', 'franges'], des: ['#e0b878', '#b58a50', '#8f4029', '#62232f', '#417089', 'droit'], jar: ['#4ba747', '#3d734f', '#fdf7ed', '#f7a0b8', '#facb3e', 'pointe'], env: ['#6a1f3a', '#421428', '#fdf7ed', '#d0a8c8', '#facb3e', 'droit'],
+};
+const L924 = 17, H924 = 23, M924 = 3;   // tissu : 17 × 23 pixels, marge de chaque côté pour le vent
+const bord924 = { queue: i => H924 - 5 + Math.round(Math.abs(i - 8) * 0.62), pointe: i => H924 - Math.round(Math.abs(i - 8) * 0.75), droit: i => H924 - 2, franges: i => (i % 2 ? H924 - 3 : H924), dechire: i => H924 - [1, 0, 3, 5, 2, 0, 1, 4, 6, 3, 0, 1, 2, 5, 4, 1, 3][i] };
+const TOILE924 = {};
+// les trois tons d'une bannière : normal, éclairé, dans le pli. C'est la même image, éclaircie ou assombrie.
+function toile924(id, inverse) {
+  const cle = id + (inverse ? '-' : '+'); if (TOILE924[cle]) return TOILE924[cle]; const T = TISSU924[id], E = EMB924[id]; let [a, b, c, d, g, coupe] = T; if (inverse) { const nuit = lumOf(c) < 90; [a, b, c, d] = nuit ? [mel924(c, a, 0.34), mel924(d, b, 0.3), mel924(a, '#fdf7ed', 0.45), a] : [mel924(c, a, 0.22), mel924(d, b, 0.3), a, b]; }   // autour : tissu et emblème échangés
+  const mk1 = f => { const cv = mk(L924 + M924 * 2, H924 + 2), x = cv.getContext('2d'), P = (i, j, col) => { x.fillStyle = f ? mel924(col, f > 0 ? '#fff0d0' : '#120a14', Math.abs(f)) : col; x.fillRect(i + M924, j, 1, 1); }, bas = i => bord924[coupe](i);
+    for (let i = 0; i < L924; i++) { const h = bas(i); for (let j = 0; j < h; j++) { const arete = i === 0 || i === L924 - 1, fin = j >= h - 1 || (i > 0 && j >= bas(i - 1)) || (i < L924 - 1 && j >= bas(i + 1));
+      P(i, j, coupe === 'franges' && j >= H924 - 3 ? g : fin && coupe !== 'dechire' ? '#222222' : j === 1 || (coupe !== 'dechire' && j === h - 2 && h > 4) ? g : arete ? b : i > L924 - 4 || (coupe === 'dechire' && j > h - 4) ? b : a); } }
+    E.forEach((r, j) => [...r].forEach((k, i) => { if (k !== '#') return; const vide = (u, v) => !E[v] || E[v][u] !== '#'; P(i + 3, j + 4, vide(i, j + 1) || vide(i + 1, j) ? d : c); }));
+    if (coupe === 'dechire') for (const [i, j] of [[2, 16], [3, 17], [13, 3], [14, 3]]) x.clearRect(i + M924, j, 1, 1);
+    return cv; };
+  return (TOILE924[cle] = [mk1(0), mk1(0.16), mk1(-0.24), recolor(mk1(0), () => [8, 5, 10])]);
+}
+function mel924(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), u = p(a), v = p(b); return '#' + u.map((q, i) => Math.round(q + (v[i] - q) * k).toString(16).padStart(2, '0')).join(''); }
+const biome924 = run => { const n = run && run.chapter && run.chapter.name; return Object.keys(BIOMES).find(k => CHAPTERS[BIOMES[k].ch] && CHAPTERS[BIOMES[k].ch].name === n) || 'oub'; };
+// deux grandes bannières encadrent la porte, deux autres plus loin, couleurs inversées
+const PLACE924 = [[101, false], [171, false], [66, true], [206, true]], SOUFFLE924 = [0, 0, 0, 0], HAUT924 = 9;
+const depart924 = room => !!room && room.type === 'start';
+// ---------- le vent : chaque ligne du tissu glisse un peu plus que celle du dessus ----------
+function banniere924(x, id, cx, y0, inverse, n, vent, t) {
+  const S = toile924(id, inverse), w = S[0].width, X = cx - (w >> 1), dep = [];
+  for (let j = 0; j <= H924; j++) { const k = Math.pow(j / H924, 1.25), ph = j * 0.36 - t * (2.6 + vent * 1.6) + n * 1.9; dep.push([Math.round(k * (Math.sin(ph) * (1.1 + vent * 1.5) + Math.sin(t * 0.9 + n) * 0.7)), Math.cos(ph) * k * (1 + vent)]); }
+  x.globalAlpha = 0.4; for (let j = 0; j <= H924; j++) x.drawImage(S[3], 0, j, w, 1, X + dep[j][0] + 2, y0 + j + 1, w, 1);   // ombre sur le mur
+  x.globalAlpha = 1; for (let j = 0; j <= H924; j++) x.drawImage(S[dep[j][1] > 0.42 ? 1 : dep[j][1] < -0.42 ? 2 : 0], 0, j, w, 1, X + dep[j][0], y0 + j, w, 1);
+  const l = (L924 >> 1) + 2; x.fillStyle = '#222222'; x.fillRect(cx - l - 1, y0 - 2, l * 2 + 3, 3); x.fillStyle = '#b58057'; x.fillRect(cx - l, y0 - 1, l * 2 + 1, 1); x.fillStyle = TISSU924[id][4]; x.fillRect(cx - l - 1, y0 - 2, 2, 3); x.fillRect(cx + l, y0 - 2, 2, 3);   // tringle et embouts
+}
+onHook('sol', x => {
+  const run = G.run; if (!run || !depart924(run.room)) return; const id = biome924(run), base = (calm() ? 0 : 0.25) + (run.meteo === 'tempete' ? 0.8 : 0);
+  PLACE924.forEach(([cx, inv], n) => banniere924(x, id, cx, HAUT924, inv, n, base + SOUFFLE924[n], LUM.t));
+});
+// passer en courant sous une bannière la fait claquer
+onHook('play', dt => {
+  const run = G.run, p = run && run.player; if (!dt || !p || !depart924(run.room)) return; const v = Math.hypot(p.vx || 0, p.vy || 0);
+  PLACE924.forEach(([cx], n) => { const pres = Math.abs(p.x - cx) < 22 && p.y < IY0 + 34 ? clamp(v / 80, 0, 1.4) : 0; SOUFFLE924[n] += (pres - SOUFFLE924[n]) * Math.min(1, dt * (pres > SOUFFLE924[n] ? 9 : 1.4)); });
+});
+// un peu de lumière sur les bannières ; les anciens décors de mur de cette salle leur laissent la place
+{ const _lg = lumGather; lumGather = function (run) { const g = _lg.apply(this, arguments); if (depart924(run.room)) for (const cx of [101, 171]) g.lights.push([cx, HAUT924 + 14, 58, 26, 0.62, 0.58, 0.5, false]); return g; }; }
+{ const _rb = roomBg; roomBg = function (room) {
+  if (!depart924(room)) return _rb.apply(this, arguments); const rien = [0, 1, 2, 3].map(() => mk(16, 16)), b = X72.banner, h = X72.hole, sets = {}; X72.banner = rien; X72.hole = rien.slice(0, 2);
+  for (const k in TILESETS) { sets[k] = TILESETS[k]; TILESETS[k] = () => Object.assign(sets[k](), { banner: rien, hole: rien.slice(0, 2) }); }
+  try { return _rb.apply(this, arguments); } finally { X72.banner = b; X72.hole = h; Object.assign(TILESETS, sets); room.founts = []; }
+}; }
+// ---------- le même emblème en petit : mini-carte, trappes, arrivée ----------
+const PETIT924 = {};
+biomeIcone = function (id) {
+  if (PETIT924[id] !== undefined) return PETIT924[id]; if (!BIOMES[id] || !EMB924[id]) return (PETIT924[id] = null); const E = EMB924[id], T = TISSU924[id], c = mk(13, 13), x = c.getContext('2d'), plein = (i, j) => !!E[j] && E[j][i] === '#', clair = lumOf(T[2]) > 90 ? [T[2], T[3]] : [T[0], T[1]];
+  for (let j = -1; j < 12; j++) for (let i = -1; i < 12; i++) { if (plein(i, j)) x.fillStyle = plein(i, j + 1) && plein(i + 1, j) ? clair[0] : clair[1]; else if (plein(i + 1, j) || plein(i - 1, j) || plein(i, j + 1) || plein(i, j - 1)) x.fillStyle = '#222222'; else continue; x.fillRect(i + 1, j + 1, 1, 1); }
+  return (PETIT924[id] = c);
+};
+
+// ====================================================================
+// v9.24 : SALLE TEST des biomes refaits (Oubliettes seulement). Rien ne change dans le jeu tant que BEAU924.on est faux :
+// seule la page d'essai l'allume (window.CAVO_ESSAI). Une fois le style validé, chaque biome aura son entrée dans BEAU924.biomes.
+// Idée du style : ne plus teindre toute la salle d'une couleur. Ombres froides, lumières chaudes, et une salle composée :
+// dalles de tailles différentes, passage usé vers les portes, bords humides, mur avec piliers, fenêtre, chaînes et traits de prisonnier.
+// ====================================================================
+const BEAU924 = {
+  on: typeof window !== 'undefined' && !!window.CAVO_ESSAI,
+  biomes: {
+    'OUBLIETTES': {
+      amb: [0.38, 0.37, 0.46], sc: '#ff9f45', torche: 0.62, grade: [1.05, 0.99, 0.95], lune: '#9ab8ff',
+      joint: '#241c2a', sol: [['#3b3848', '#565266'], ['#48404b', '#685c68'], ['#564a50', '#7e6c6c'], ['#675650', '#947c6e'], ['#776356', '#ac9078']],   // du bord humide au passage usé
+      mur: ['#1d1824', '#4a3e48', '#74625f', '#ac9080'], haut: ['#52464f', '#8a7670', '#c8ac90'], mousse: ['#3c5a48', '#6a8c54'], paille: ['#8a6a3a', '#cfa858'],
+    },
+  },
+};
+const beau924 = room => BEAU924.on && room && G.run && G.run.chapter && !/devil|angel|secret/.test(room.type) ? BEAU924.biomes[G.run.chapter.name] || null : null;
+const R924 = (x, a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+// ---------- sol : on pose de grandes dalles, puis on bouche avec des petites ----------
+function sol924(x, room, D, rng) {
+  const N = COLS * ROWS, pris = new Uint8Array(N), libre = (a, b) => a < COLS && b < ROWS && !pris[b * COLS + a] && room.tiles[b * COLS + a] !== T_PIT, cx = (COLS - 1) / 2, cy = (ROWS - 1) / 2, P = Object.keys(room.doors).filter(d => !room.doors[d].hidden).map(doorCellOf);
+  const usure = (a, b) => { let d = 9; for (const [u, v] of P) { const L = Math.hypot(cx - u, cy - v) || 1, k = clamp(((a - u) * (cx - u) + (b - v) * (cy - v)) / (L * L), 0, 1); d = Math.min(d, Math.hypot(a - u - (cx - u) * k, b - v - (cy - v) * k)); } return d; };
+  for (let b = 0; b < ROWS; b++) for (let a = 0; a < COLS; a++) {
+    if (!libre(a, b)) continue; let w = 1, h = 1; const r = rng.next();
+    if (r < 0.2 && libre(a + 1, b) && libre(a, b + 1) && libre(a + 1, b + 1)) w = h = 2; else if (r < 0.42 && libre(a + 1, b)) w = 2; else if (r < 0.54 && libre(a, b + 1)) h = 2;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) pris[(b + j) * COLS + a + i] = 1;
+    const mx = a + (w - 1) / 2, my = b + (h - 1) / 2, bord = Math.min(mx, my, COLS - 1 - mx, ROWS - 1 - my), n = clamp(Math.round(2.1 + clamp(1.7 - usure(mx, my), -0.4, 1.7) * 1.05 - (bord < 0.8 ? 1 : 0) + rng.range(-0.8, 0.7)), 0, 4), [f, l] = D.sol[n];
+    const X = IX0 + a * 16, Y = IY0 + b * 16, W1 = w * 16, H1 = h * 16; R924(x, X, Y, W1, H1, f);
+    // joint en haut et à gauche, arête claire en bas et à droite (comme les dalles 0x72), avec des manques
+    for (let i = 0; i < W1; i++) { if (rng.chance(0.86)) R924(x, X + i, Y, 1, 1, D.joint); if (rng.chance(0.82)) R924(x, X + i, Y + H1 - 1, 1, 1, l); } for (let j = 0; j < H1; j++) { if (rng.chance(0.86)) R924(x, X, Y + j, 1, 1, D.joint); if (rng.chance(0.82)) R924(x, X + W1 - 1, Y + j, 1, 1, l); }
+    R924(x, X, Y, 2, 1, D.joint); R924(x, X, Y, 1, 2, D.joint);
+    // grain : quelques éclats, jamais de points isolés ; une fissure de temps en temps
+    const e = D.sol[Math.max(0, n - 1)][0]; for (let q = 0; q < w * h; q++) if (rng.chance(0.4)) { const u = X + rng.int(3, W1 - 6), v = Y + rng.int(3, H1 - 5), k = rng.int(2, 3); R924(x, u, v, k, 1, e); R924(x, u + 1, v + 1, k - 1, 1, e); }
+    if (rng.chance(0.13)) { let u = X + rng.int(3, W1 - 5), v = Y + 1; for (let q = 0; q < rng.int(6, 11) && v < Y + H1 - 2; q++) { R924(x, u, v, 1, 1, D.joint); if (rng.chance(0.5)) R924(x, u + 1, v, 1, 1, l); if (rng.chance(0.6)) u = clamp(u + (rng.chance(0.5) ? 1 : -1), X + 1, X + W1 - 3); v++; } }
+    // mousse dans les joints des bords humides
+    if (bord < 1.2 && n < 2 && rng.chance(0.6)) for (let q = 0; q < 3; q++) { const u = X + rng.int(0, W1 - 5), k = rng.int(2, 5); R924(x, u, Y, k, 1, D.mousse[0]); R924(x, u + 1, Y + 1, Math.max(1, k - 2), 1, D.mousse[rng.chance(0.4) ? 1 : 0]); }
+  }
+  // de la paille et des os dans les coins : à plat, sombres, pour ne pas ressembler à un objet
+  for (let q = 0; q < Math.round(N / 22); q++) { const a = rng.chance(0.5) ? rng.int(0, 1) : COLS - 1 - rng.int(0, 1), b = rng.int(0, ROWS - 1); if (room.tiles[b * COLS + a] !== T_FLOOR) continue; const X = IX0 + a * 16 + 3, Y = IY0 + b * 16 + 4;
+    for (let k = 0; k < 9; k++) { const u = X + rng.int(0, 10), v = Y + rng.int(0, 8), c = D.paille[rng.chance(0.35) ? 1 : 0]; if (rng.chance(0.5)) R924(x, u, v, 3, 1, c); else { R924(x, u, v, 1, 1, c); R924(x, u + 1, v + 1, 1, 1, c); } } }
+  // une grille d'écoulement, loin des portes
+  if (room.type !== 'start') for (let q = 0; q < 20; q++) { const a = rng.int(2, COLS - 3), b = rng.int(1, ROWS - 2); if (room.tiles[b * COLS + a] !== T_FLOOR || usure(a, b) < 1.4) continue; const X = IX0 + a * 16 + 2, Y = IY0 + b * 16 + 3; R924(x, X, Y, 12, 10, D.joint); R924(x, X + 1, Y + 1, 10, 8, '#100c14'); for (let i = 0; i < 3; i++) { R924(x, X + 2 + i * 3, Y + 1, 2, 8, D.mur[1]); R924(x, X + 2 + i * 3, Y + 1, 1, 8, D.mur[2]); } R924(x, X, Y + 9, 12, 1, D.sol[1][1]); break; }
+}
+// ---------- façade : assises de pierres, piliers, fenêtre à barreaux, chaînes, traits comptés sur le mur ----------
+function facade924(x, room, D, rng, deco) {
+  const [m0, m1, m2, m3] = D.mur; R924(x, 0, 0, RW, 32, m0);
+  for (let j = 0, y = 14; y < 27; j++, y += 5) for (let u = -(j % 2) * 6 - rng.int(0, 3); u < RW;) { const w = rng.int(8, 14); R924(x, u, y, w - 1, 4, m1); R924(x, u, y, w - 1, 1, rng.chance(0.75) ? m2 : m1); if (rng.chance(0.2)) R924(x, u + 2, y + 2, 3, 1, m0); if (rng.chance(0.1)) R924(x, u + 1, y + 1, w - 3, 2, m2); u += w; }
+  // dessus du mur et corniche
+  R924(x, 0, 0, RW, 11, '#0e0a12'); for (let u = 0; u < RW;) { const w = rng.int(7, 12); R924(x, u, 11, w - 1, 3, D.haut[1]); R924(x, u, 11, w - 1, 1, D.haut[2]); R924(x, u + w - 1, 11, 1, 3, m0); u += w; } R924(x, 0, 14, RW, 1, '#120d18');
+  // soubassement
+  for (let u = 0; u < RW;) { const w = rng.int(11, 17); R924(x, u, 27, w - 1, 5, m1); R924(x, u, 27, w - 1, 1, m3); R924(x, u + w - 1, 27, 1, 5, m0); if (rng.chance(0.4)) { const k = rng.int(3, 7); R924(x, u + 1, 27, k, 1, D.mousse[1]); R924(x, u + 1, 28, k - 1, 1, D.mousse[0]); R924(x, u + 2, 29, 1, rng.int(1, 2), D.mousse[0]); } u += w; } R924(x, 0, 31, RW, 1, m0);
+  if (bigRoom(room) || !deco) return; room.beau924 = { lune: [] };
+  const pil = u => { R924(x, u - 1, 11, 10, 21, m0); R924(x, u, 15, 8, 12, m1); R924(x, u + 1, 15, 2, 12, m2); R924(x, u + 2, 15, 1, 12, m3); R924(x, u - 1, 11, 10, 4, D.haut[1]); R924(x, u - 1, 11, 10, 1, D.haut[2]); R924(x, u - 1, 14, 10, 1, m0); R924(x, u - 1, 27, 10, 5, D.haut[0]); R924(x, u - 1, 27, 10, 1, D.haut[2]); };
+  const depart = room.type === 'start'; for (const u of depart ? [35, 229] : [35, 104, 160, 229]) pil(u); if (depart) return;   // les bannières occupent le mur de la salle de départ
+  const fenetre = u => { R924(x, u - 1, 15, 14, 12, m0); R924(x, u, 14, 12, 1, D.haut[1]); R924(x, u, 16, 12, 10, '#27365e'); R924(x, u + 1, 16, 10, 5, '#4a6aa8'); R924(x, u + 3, 16, 5, 3, '#a8c8f4'); for (let i = 1; i < 12; i += 3) { R924(x, u + i, 15, 1, 12, '#17121c'); } R924(x, u, 20, 12, 1, '#17121c'); R924(x, u - 1, 26, 14, 1, D.haut[2]); room.beau924.lune.push(u + 6); };
+  const chaine = u => { for (const [d, h] of [[0, 9], [7, 6]]) { R924(x, u + d, 15, 1, 1, m3); for (let j = 0; j < h; j++) R924(x, u + d + (j % 2), 16 + j, 1, 1, j % 2 ? '#8a8a96' : '#5d5d6e'); R924(x, u + d - 1, 16 + h, 3, 1, '#8a8a96'); R924(x, u + d - 1, 17 + h, 1, 2, '#5d5d6e'); R924(x, u + d + 1, 17 + h, 1, 2, '#5d5d6e'); } };
+  const traits = u => { for (let g = 0; g < 3; g++) { const X = u + g * 7, n = g < 2 ? 4 : rng.int(1, 3); for (let i = 0; i < n; i++) R924(x, X + i, 18, 1, 5, '#b8a69c'); if (g < 2) for (let i = 0; i < 6; i++) R924(x, X - 1 + i, 22 - Math.round(i * 0.7), 1, 1, '#b8a69c'); } };
+  const g = rng.chance(0.5); fenetre(g ? 58 : 204); (rng.chance(0.5) ? chaine : traits)(g ? 206 : 58); if (rng.chance(0.5)) chaine(g ? 92 : 174);
+}
+// ---------- bords vus d'en haut : une rangée de pierres de couronnement, puis le noir ----------
+function bords924(x, D, rng) {
+  const [c0, c1, c2] = D.haut, noir = (a, b, w, h) => R924(x, a, b, w, h, '#0b0810'); noir(0, IY0, IX0, RH); noir(IX1, IY0, RW, RH); noir(0, IY1, RW, RH);
+  const pierre = (a, b, w, h) => { R924(x, a, b, w, h, c0); R924(x, a, b, w, 1, c1); R924(x, a, b, 1, h, c1); };
+  for (let y = 14; y < IY1 + 9;) { const h = rng.int(8, 13); for (const [a, l] of [[IX0 - 9, IX0 - 1], [IX1, IX1]]) { pierre(a, y, 9, Math.min(h - 1, IY1 + 9 - y)); R924(x, l, y, 1, Math.min(h - 1, IY1 + 9 - y), c2); } y += h; }
+  for (let u = IX0 - 9; u < IX1 + 9;) { const w = Math.min(rng.int(9, 15), IX1 + 9 - u); pierre(u, IY1, w - 1, 9); R924(x, u, IY1, w - 1, 1, c2); u += w; }
+  // au-delà : quelques assises qui se perdent dans le noir (tramé, sans dégradé lisse)
+  for (let k = 0; k < 90; k++) { const v = rng.int(0, 2), t = rng.int(0, 10); let a, b; if (v < 2) { a = v ? IX1 + 10 + t : IX0 - 12 - t; b = rng.int(IY0, RH); } else { a = rng.int(0, RW); b = IY1 + 11 + t; } R924(x, a, b, rng.int(2, 5), 1, t < 5 ? '#221b28' : '#16111b'); }
+  // ombre portée du mur du fond et des côtés : deux niveaux tramés
+  for (let j = 0; j < 9; j++) for (let i = 0; i < IX1 - IX0; i++) if (j < 3 || (j < 6 && (i + j) % 2) || (j >= 6 && (i + j * 2) % 4 === 0)) { x.fillStyle = 'rgba(16,10,24,0.62)'; x.fillRect(IX0 + i, IY0 + j, 1, 1); }
+  for (let j = 9; j < IY1 - IY0; j++) for (const i of [0, 1, 2]) if (i < 1 || (i < 2 && j % 2) || (i === 2 && j % 4 === 0)) { x.fillStyle = 'rgba(16,10,24,0.55)'; x.fillRect(IX0 + i, IY0 + j, 1, 1); x.fillRect(IX1 - 1 - i, IY0 + j, 1, 1); }
+}
+const POINTES924 = {};
+const pointes924 = D => POINTES924[D.joint] || (POINTES924[D.joint] = recolor(X72.spikes[3], (r, g, b) => (r === 0x48 && g === 0x3b) || (r === 0x77 && g === 0x5c) ? [0, 0, 0, 0] : r === 0x22 && g === 0x22 ? hexRgb(D.joint) : null));   // les pointes seules : le sol dessous est celui de la salle
+{ const _rb = renderRoomBg; renderRoomBg = function (room, ch, rng) {
+  const D = beau924(room); if (!D) return _rb.apply(this, arguments); const c = mk(RW, RH), x = c.getContext('2d'); room.founts = []; facade924(x, room, D, rng, true); sol924(x, room, D, rng); bords924(x, D, rng);
+  for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) { const t = room.tiles[ty * COLS + tx], X = IX0 + tx * TILE, Y = IY0 + ty * TILE, trou = (a, b) => { const u = tx + a, v = ty + b; return u >= 0 && v >= 0 && u < COLS && v < ROWS && room.tiles[v * COLS + u] === T_PIT; };
+    if (t === T_SPIKE) { x.drawImage(pointes924(D), X, Y); continue; } if (t !== T_PIT) continue; R924(x, X, Y, 16, 16, '#08060b');
+    if (!trou(0, -1)) { R924(x, X, Y, 16, 7, D.mur[0]); for (let k = 0; k < 2; k++) for (let i = 0; i < 2; i++) { R924(x, X + i * 8 + (k ? 3 : 0), Y + 1 + k * 3, k && i ? 5 : 7, 2, D.mur[1]); } R924(x, X, Y - 1, 16, 1, D.haut[1]); }
+    if (!trou(-1, 0)) R924(x, X, Y, 1, 16, D.haut[0]); if (!trou(1, 0)) R924(x, X + 15, Y, 1, 16, D.haut[0]); if (!trou(0, 1)) R924(x, X, Y + 15, 16, 1, D.haut[1]); }
+  return c;
+}; }
+{ const _ds = decorSol; decorSol = function (c, room) { return beau924(room) ? undefined : _ds.apply(this, arguments); }; }   // ces taches salissaient le sol : inutiles ici
+{ const _lb = lumBiome; lumBiome = function (run) { const D = run && beau924(run.room); return D || _lb.apply(this, arguments); }; }
+// clair de lune : une lumière froide au sol sous la fenêtre et un rayon où flotte la poussière
+{ const _lg = lumGather; lumGather = function (run) { const g = _lg.apply(this, arguments), D = beau924(run.room), B = D && run.room.beau924; if (D && D.torche) { const c = hex90(D.sc), v = 0.93 + 0.07 * Math.sin(LUM.t * 9); for (const u of lumSconces(run.room)) g.lights.push([u, IY0 + 14, 84, 26, c[0] * D.torche * v, c[1] * D.torche * v, c[2] * D.torche * v, false]); }   // chaque torche fait une vraie flaque de lumière
+  if (B) for (const u of B.lune) { const c = hex90(D.lune); g.lights.push([u, IY0 - 10, 46, 20, c[0] * 0.7, c[1] * 0.7, c[2] * 0.7, false], [u + 16, IY0 + 34, 58, 30, c[0] * 0.85, c[1] * 0.85, c[2] * 0.85, false]); } return g; }; }
+onHook('sol', x => {
+  const run = G.run, room = run && run.room, D = beau924(room), B = D && room.beau924; if (!B) return;
+  for (const u of B.lune) { x.fillStyle = 'rgba(150,185,255,0.13)'; for (let j = 0; j < 44; j++) { const y = 24 + j, a = u - 5 + Math.round(j * 0.42), w = 11 + Math.round(j * 0.22); x.fillRect(a, y, w, 1); if (j > 6 && j < 40) x.fillRect(a + 3, y, w - 6, 1); }
+    for (let k = 0; k < 7; k++) { const q = (LUM.t * 0.05 + r916(k, 3)) % 1, X = u - 2 + Math.round(q * 18 + r916(k, 5) * 9 + Math.sin(LUM.t * 0.7 + k) * 2), Y = 28 + Math.round(q * 40); x.globalAlpha = 0.75 * Math.sin(q * Math.PI); x.fillStyle = '#dce8ff'; x.fillRect(X, Y, 1, 1); } x.globalAlpha = 1; }
+});
+function essai924(on) { BEAU924.on = on; if (!G.run) return; for (const r of G.run.rooms.values()) { r.bg = null; delete r.beau924; } if (G.run.room) G.run.room.bg = roomBg(G.run.room); }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
