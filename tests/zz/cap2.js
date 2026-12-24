@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const L=process.argv.slice(2);for(const a of L){const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2,locale:'fr-FR',serviceWorkers:'block'});await X.route(c);await X.prep(c,a);const p=await c.newPage();p.on('dialog',d=>d.accept().catch(()=>{}));try{await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(4000);await p.evaluate(()=>{window.XSET_HELP.find(x=>x.k==='xmd').run()});await p.waitForTimeout(1500);
+console.log(a,await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^\W*Charger l.exemple/.test(x.textContent)).pop();e&&e.click();return !!e}));await p.waitForTimeout(6500);
+await p.addStyleTag({content:'#xstat-m{visibility:hidden!important}'});
+if(a==='syno')await p.evaluate(()=>{currentZoom=.8;applyZoom();const n=[...document.querySelectorAll('.node:not(#legend-box):not(#ip-box)')].find(x=>/lang/i.test(x.textContent));const x=parseFloat(n.style.left),y=parseFloat(n.style.top);wsContainer.scrollLeft=(x-760)*.8;wsContainer.scrollTop=(y-60)*.8});
+if(a==='callsheeto')await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/^\W*Aperçu/.test(x.textContent));e&&e.click()});
+await p.waitForTimeout(1500);await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.screenshot({path:'cap/'+a+'.png'});
+if(a==='callsheeto'){const q=await c.newPage();await q.setViewportSize({width:390,height:844});for(const m of ['callsheeto-m','jour']){await q.goto('http://localhost:8765/'+m+'.html');await q.waitForTimeout(3500);await q.screenshot({path:'cap/'+m+'.png'})}}
+if(a==='conduco'){const q=await c.newPage();await q.setViewportSize({width:390,height:844});await q.goto('http://localhost:8765/conduco-m.html');await q.waitForTimeout(3500);await q.screenshot({path:'cap/conduco-m.png'})}
+}catch(e){console.log(a,e.message.slice(0,120))}await c.close()}await b.close()})()

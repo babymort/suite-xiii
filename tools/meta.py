@@ -5,11 +5,12 @@ R='/home/claude/suite-xiii/'; U='https://suite-xiii.netlify.app/'
 core=open('/home/claude/xiii-src/core/core-01.js',encoding='utf-8').read()
 D={m.group(1):(m.group(2),m.group(3).replace("\\'","'")) for m in re.finditer(r"^        (\w+): \{ n: '([^']+)', i: '((?:[^'\\]|\\.)*)'",core,re.M)}
 D['index']=D['espace']=('SUITE XIII','Une trentaine d’outils pour préparer, organiser, tourner et livrer un projet audiovisuel, dans le navigateur, sans installation.')
+D['decouvrir']=('Préparez le tournage une fois, tous vos documents suivent','Plan, synoptique, devis, feuille de service, conducteur : les outils de production audiovisuelle de SUITE XIII partagent la même fiche projet, dans le navigateur.')
 D['notes']=('Notes de mise à jour de SUITE XIII','Les nouveautés de la suite, saison par saison.')
 D['legal']=('Informations légales de SUITE XIII','Éditeur, hébergement et données personnelles.')
 # pages reçues par lien : le nom du projet reste privé, l'aperçu dit seulement de quoi il s'agit
 SH={'voir':('Document partagé','Un document de tournage vous est partagé avec SUITE XIII.'),'vitrine':('Projet partagé','Suivez l’avancement du projet avec SUITE XIII.'),'posto-client':('Montage à valider','Regardez le montage et laissez vos retours.'),'arrivee':('Arrivée sur le tournage','Signalez votre arrivée en un geste.'),'direct':('Suivi du direct','Le direct, vu depuis votre écran.'),'equipe':('Rejoindre l’équipe','L’application de l’équipe de tournage.'),'deleg':('Tâche confiée','Une partie du projet vous est confiée.'),'documents':('Documents à signer','Lisez et signez vos documents.'),'jour':('La journée de tournage','Horaires, lieux et contacts du jour.')}
-PUB=['index','notes','legal']
+PUB=['index','decouvrir','notes','legal']
 esc=lambda s:html.escape(s,quote=True); n=0
 for f in sorted(glob.glob(R+'*.html')):
     a=os.path.basename(f)[:-5]; s=open(f,encoding='utf-8').read(); o=s

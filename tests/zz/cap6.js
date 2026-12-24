@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const mk=async(a,vp,m)=>{const c=await b.newContext({viewport:vp,deviceScaleFactor:2,isMobile:!!m,hasTouch:!!m,locale:'fr-FR',serviceWorkers:'block'});await X.route(c);await X.prep(c,a);await c.addInitScript(()=>{try{localStorage['xiii.tips.off']='1'}catch(e){}});const p=await c.newPage();p.on('dialog',d=>d.accept().catch(()=>{}));await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(4000);return p};
+const ex=async p=>{await p.evaluate(()=>{window.XSET_HELP.find(x=>x.k==='xmd').run()});await p.waitForTimeout(1500);await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^\W*Charger l.exemple/.test(x.textContent)).pop();e&&e.click()});await p.waitForTimeout(6000)};
+const HIDE='#top-bar,#toolbar,#library-panel,#minimap-panel,#plv-bar,#xstat,#fixed-legend,[class*=libtab],[id*=libtab],#ui-watermark,.xst,#xlt{display:none!important}';
+let p=await mk('conduco-m',{width:390,height:844},1);await p.evaluate(()=>[...document.querySelectorAll('button')].find(x=>/Essayer avec un exemple/.test(x.textContent)).click());await p.waitForTimeout(3000);await p.screenshot({path:'cap/conduco-m.png'});await p.context().close();
+await b.close()})()

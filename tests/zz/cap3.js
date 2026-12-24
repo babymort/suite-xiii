@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const X=require('./xenv');
+(async()=>{const b=await chromium.launch();const mk=async(a,vp,m)=>{const c=await b.newContext({viewport:vp,deviceScaleFactor:2,isMobile:!!m,hasTouch:!!m,locale:'fr-FR',serviceWorkers:'block'});await X.route(c);await X.prep(c,a);const p=await c.newPage();p.on('dialog',d=>d.accept().catch(()=>{}));await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(4000);return p};
+const ex=async p=>{await p.evaluate(()=>{window.XSET_HELP.find(x=>x.k==='xmd').run()});await p.waitForTimeout(1500);await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/^\W*Charger l.exemple/.test(x.textContent)).pop();e&&e.click()});await p.waitForTimeout(6000)};
+let p=await mk('plano',{width:1600,height:1000});await ex(p);console.log(await p.evaluate(()=>JSON.stringify(V())+' '+JSON.stringify(contentBBox(true))+' '+typeof draw+typeof render));
+await p.addStyleTag({content:'#top-bar,#toolbar,#library-panel,#minimap-panel,#plv-bar,#xstat,#fixed-legend,#xlib-tab,.xlibtab,#ui-watermark,[id*=scale],[id*=legend],.xrs{display:none!important}'});await p.waitForTimeout(500);
+await p.evaluate(()=>{const v=V();v.z*=2.75;const q=contentBBox(true);window.__fit=(z,cx,cy,sx,sy)=>{const v=V();v.z=z;v.x=sx-cx*z;v.y=sy-cy*z;(typeof render==='function'?render:draw)()}});
+await p.screenshot({path:'cap/h0.png'});await b.close()})()

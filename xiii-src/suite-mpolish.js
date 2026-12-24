@@ -30,3 +30,11 @@
     const go = () => { unify(); new MutationObserver(() => { clearTimeout(go.t); go.t = setTimeout(unify, 120); }).observe(document.body, { childList: true, subtree: true }); };
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
+
+// arrivée depuis la page de présentation : l'exemple s'ouvre sans appui de plus (l'outil déjà rempli n'est pas touché, son écran vide n'est pas affiché)
+(function () {
+    let t = 0; try { t = +localStorage.getItem('xiii.want.mob') || 0; localStorage.removeItem('xiii.want.mob'); } catch (e) { }
+    if (!t || Date.now() - t > 30000) return;
+    let n = 0; const go = () => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /^\W*Essayer avec un exemple/.test(x.textContent)); if (b) b.click(); else if (++n < 20) setTimeout(go, 300); };
+    if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300));
+})();
