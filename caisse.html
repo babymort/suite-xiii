@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
@@ -209,7 +211,7 @@ function head(c, pj) { document.documentElement.style.setProperty('--cc', c.colo
 function offline() {
     let o; try { o = JSON.parse(ub(Q.get('d'))); } catch (e) { $('m').innerHTML = '<div class="empty">QR code illisible.</div>'; return; }
     head({ code: o.c, name: o.n, color: o.k, fragile: o.f }, o.p);
-    $('st').innerHTML = '<span>' + o.i.length + ' ligne(s)</span><span>liste seule (hors ligne)</span>'; $('bar').parentNode.style.display = 'none';
+    $('st').innerHTML = '<span>' + o.i.length + XN(o.i.length, ' ligne(s)</span><span>liste seule (hors ligne)</span>'); $('bar').parentNode.style.display = 'none';
     $('m').innerHTML = o.i.map(x => '<div class="it"><span class="q">' + esc(x[0]) + '×</span><span class="n">' + esc(x[1]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span></div>').join('') || '<div class="empty">Caisse vide.</div>';
     $('note').textContent = 'Liste imprimée le ' + (o.t || '') + '. Pour pointer depuis ce QR, reliez PACKINGO au ☁️ Drive du projet et réimprimez les étiquettes.';
 }
@@ -226,12 +228,12 @@ function draw() {
     $('cps').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { CP = b.dataset.cp; draw(); });
     const m = D.checks[CP] || {}, ok = c.items.filter(i => m[i.id] && m[i.id].s === 'ok').length, miss = c.items.filter(i => m[i.id] && m[i.id].s === 'miss').length, seal = m['c:' + c.id];
     $('bar').style.width = (c.items.length ? ok / c.items.length * 100 : 0) + '%';
-    $('st').innerHTML = '<span>' + ok + ' / ' + c.items.length + ' pointé(s)' + (miss ? ' · <b style="color:var(--bad)">' + miss + ' manquant(s)</b>' : '') + '</span><span>' + (seal ? '🔒 caisse fermée ' + esc(seal.t || '') : '') + '</span>';
+    $('st').innerHTML = '<span>' + ok + ' / ' + c.items.length + XN(c.items.length, ' pointé(s)') + (miss ? ' · <b style="color:var(--bad)">' + miss + XN(miss, ' manquant(s)</b>') : '') + '</span><span>' + (seal ? '🔒 caisse fermée ' + esc(seal.t || '') : '') + '</span>';
     $('m').innerHTML = c.items.map(i => { const s = m[i.id]; return '<div class="it ' + (s ? s.s : '') + '"><span class="q">' + esc(i.qty) + '×</span><span class="n">' + esc(i.name) + (i.sn ? '<small>' + esc(i.sn) + '</small>' : '') + (s ? '<span class="w">' + (s.s === 'ok' ? '✓' : '✗') + ' ' + esc(s.t || '') + (s.by ? ' · ' + esc(s.by) : '') + '</span>' : '') + '</span><span class="b"><button class="bm" data-i="' + i.id + '" data-s="miss" aria-label="Manquant">✗</button><button class="bo" data-i="' + i.id + '" data-s="ok" aria-label="Rangé">✓</button></span></div>'; }).join('') || '<div class="empty">Caisse vide.</div>';
     $('m').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const cur = (D.checks[CP] || {})[b.dataset.i]; set(b.dataset.i, cur && cur.s === b.dataset.s ? '' : b.dataset.s); });
     $('foot').innerHTML = '<button id="all">✓ Tout pointer</button><button id="seal">' + (seal ? '🔓 Rouvrir la caisse' : '🔒 Fermer la caisse') + '</button><button id="who">👤 ' + esc(me() || 'Votre nom') + '</button>';
     $('all').onclick = async () => { for (const i of c.items) if (!((D.checks[CP] || {})[i.id] || {}).s) await set(i.id, 'ok', true); draw(); };
-    $('seal').onclick = () => { if (!seal && ok < c.items.length && !confirm((c.items.length - ok) + ' article(s) non pointé(s). Fermer quand même ?')) return; set('c:' + c.id, seal ? '' : 'seal'); };
+    $('seal').onclick = () => { if (!seal && ok < c.items.length && !confirm((c.items.length - ok) + XN(c.items.length - ok, ' article(s) non pointé(s). Fermer quand même ?'))) return; set('c:' + c.id, seal ? '' : 'seal'); };
     $('who').onclick = () => { const n = prompt('Votre nom (apparaît dans PACKINGO) :', me()); if (n != null) { try { localStorage.setItem('xiii.case.me', n.trim()); } catch (e) { } draw(); } };
     $('note').textContent = 'Relié à l\'onglet ✅ Vérification de PACKINGO par le ☁️ Drive du projet.';
 }

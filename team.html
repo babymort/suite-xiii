@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ÉQUIPE XIII - Gestion de l'équipe</title>
 <style>
@@ -214,7 +216,7 @@ function rMem() {
     const M = members(), q = F.q.toLowerCase();
     const cnt = k => M.filter(x => !x.off && (k === '' ? !SECS(x.secteur).length : SECS(x.secteur).includes(k))).length;
     const L = M.filter(x => (F.sec === '*' || (F.sec === '' ? !SECS(x.secteur).length : SECS(x.secteur).includes(F.sec))) && (!q || x.nom.toLowerCase().includes(q))).sort((a, b) => (!!a.off - !!b.off) || a.nom.localeCompare(b.nom));
-    let h = '<div class="card"><h2>👥 Membres <small>' + M.filter(x => !x.off).length + ' actif(s)</small><span style="margin-left:auto"></span><input id="q" placeholder="🔍 Rechercher" value="' + esc(F.q) + '" style="width:180px"><button class="pri" data-go="new">➕ Nouveau membre</button></h2>' +
+    let h = '<div class="card"><h2>👥 Membres <small>' + M.filter(x => !x.off).length + XN(M.filter(x => !x.off).length, ' actif(s)</small><span style="margin-left:auto"></span><input id="q" placeholder="🔍 Rechercher" value="') + esc(F.q) + '" style="width:180px"><button class="pri" data-go="new">➕ Nouveau membre</button></h2>' +
         '<div class="bar"><button class="chip' + (F.sec === '*' ? ' on' : '') + '" data-f="*">Tous<small>' + M.filter(x => !x.off).length + '</small></button>' + TEAMS.map(t => '<button class="chip' + (F.sec === t[0] ? ' on' : '') + '" data-f="' + esc(t[0]) + '">' + esc(t[1]) + '<small>' + cnt(t[0]) + '</small></button>').join('') + '<button class="chip' + (F.sec === '' ? ' on' : '') + '" data-f="">Sans secteur<small>' + cnt('') + '</small></button></div>';
     if (!L.length) h += '<div class="empty">' + (M.length ? 'Personne dans ce filtre.' : 'Personne pour l\'instant : créez un membre ou partagez le lien général (📲 Liens & QR).') + '</div>';
     else h += '<table><tr><th>Nom</th><th>Secteurs</th><th>Droit</th><th class="hide-s">Outils</th><th class="hide-s">Fin d\'accès</th><th style="width:90px"></th></tr>' + L.map(x => '<tr data-t="' + esc(x.tok) + '" class="' + (x.off ? 'off' : '') + '"><td><div class="who"><span class="av" style="background:' + col(x.nom) + '">' + esc(ini(x.nom)) + '</span><input class="nm" value="' + esc(String(x.nom).replace(/ \(app\)$/, '')) + '" title="Cliquez pour renommer"' + (x.off ? ' disabled' : '') + '></div></td>' +
@@ -279,7 +281,7 @@ function rSec() {
     document.querySelectorAll('tr[data-i]').forEach(tr => { const i = +tr.dataset.i;
         tr.querySelector('.sn').oninput = e => { TEAMS[i] = [TEAMS[i][0], e.target.value]; };
         tr.querySelector('.up').onclick = () => { const t = TEAMS.splice(i, 1)[0]; TEAMS.splice(i - 1, 0, t); rSec(); };
-        tr.querySelector('.del').onclick = async () => { const k = TEAMS[i][0], n = members().filter(x => SECS(x.secteur).includes(k)); if (!confirm('Supprimer le secteur « ' + TEAMS[i][1] + ' »' + (n.length ? ' (retiré de ' + n.length + ' membre(s))' : '') + ' ?')) return; TEAMS.splice(i, 1); for (const x of n) await set(x.tok, { secteur: SECS(x.secteur).filter(y => y !== k) }); await saveTeams(); rSec(); };
+        tr.querySelector('.del').onclick = async () => { const k = TEAMS[i][0], n = members().filter(x => SECS(x.secteur).includes(k)); if (!confirm('Supprimer le secteur « ' + TEAMS[i][1] + ' »' + (n.length ? ' (retiré de ' + n.length + XN(n.length, ' membre(s))') : '') + ' ?')) return; TEAMS.splice(i, 1); for (const x of n) await set(x.tok, { secteur: SECS(x.secteur).filter(y => y !== k) }); await saveTeams(); rSec(); };
     });
     $('nsa').onclick = () => { const v = $('ns').value.trim(); if (!v) return; let k = v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20) || 's' + Date.now().toString(36); while (TEAMS.some(t => t[0] === k)) k += '2'; TEAMS.push([k, v]); rSec(); };
     $('ns').onkeydown = e => { if (e.key === 'Enter') $('nsa').click(); };
@@ -337,7 +339,7 @@ function rEnd() {
     const cb = () => [...document.querySelectorAll('.e-c')];
     if ($('e-all')) { $('e-all').onclick = () => cb().forEach(c => c.checked = true); $('e-none').onclick = () => cb().forEach(c => c.checked = false); }
     if ($('e-no')) $('e-no').onclick = () => go('mem');
-    if ($('e-go')) $('e-go').onclick = async () => { const T = cb().filter(c => c.checked).map(c => c.value); if (!T.length) { toast('Personne n\'est coché'); return; } if (!confirm('Mettre fin à ' + T.length + ' accès ?')) return; $('e-go').disabled = true; let n = 0; for (const t of T) if (await set(t, { off: true })) n++; toast('🚫 ' + n + ' accès retiré(s)'); go('mem'); };
+    if ($('e-go')) $('e-go').onclick = async () => { const T = cb().filter(c => c.checked).map(c => c.value); if (!T.length) { toast('Personne n\'est coché'); return; } if (!confirm('Mettre fin à ' + T.length + ' accès ?')) return; $('e-go').disabled = true; let n = 0; for (const t of T) if (await set(t, { off: true })) n++; toast('🚫 ' + n + XN(n, ' accès retiré(s)')); go('mem'); };
 }
 // ---------- 📺 écrans kiosque : réglages dans le ☁️ Drive (kiosk_cfg), appliqués en direct sur l'écran ----------
 const KP = [['jour', '🎥 Mode tournage'], ['planno', '📊 Planning de production'], ['callsheeto', '📋 Feuille de service'], ['transporto', '🚐 Transports'], ['calendrier', '🗓️ Calendrier'], ['conduco', '🎬 Conducteur'], ['syno', '🔀 Synoptique'], ['plano', '📐 Plan au sol'], ['documents', '📂 Documents du dossier']];

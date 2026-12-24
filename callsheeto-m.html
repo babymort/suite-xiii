@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="CALL SHEETO XIII"><meta property="og:description" content="Préparez la feuille de service : équipe, horaires, lieux, accès, contacts d&#x27;urgence, météo."><meta property="og:url" content="https://suite-xiii.netlify.app/callsheeto-m.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Préparez la feuille de service : équipe, horaires, lieux, accès, contacts d&#x27;urgence, météo."><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -758,7 +760,7 @@ function buildPatch() {
 function countChanges() { const p = buildPatch(); return p ? p.count : 0; }
 function badge() {
     const n = S ? countChanges() : 0, b = $('#cs-ret'); b.hidden = !n; $('#cs-retn').textContent = n;
-    b.title = n + ' modification(s) à renvoyer au bureau';
+    b.title = n + XN(n, ' modification(s) à renvoyer au bureau');
 }
 
 // ---------- Météo (Open-Meteo, facultative : nécessite du réseau) ----------
@@ -1068,7 +1070,7 @@ async function onEnv(env, via) {
     if (env.kind !== 'project') { XM.toast('⚠️ Cet envoi est un retour de modifications, pas une feuille de service'); return; }
     const d = env.data;
     if (!d || !Array.isArray(d.days) || !d.days.length) throw new Error('Envoi vide : aucune journée');
-    if (S && !S.example) { const n = countChanges(); if (n) { const i = await XM.ask('Remplacer la feuille ?', `Le téléphone contient <b>${n} modification(s)</b> non renvoyée(s). La nouvelle feuille les remplacera.`, [{ label: 'Remplacer', danger: true }, 'Annuler']); if (i !== 0) return; } }
+    if (S && !S.example) { const n = countChanges(); if (n) { const i = await XM.ask('Remplacer la feuille ?', `Le téléphone contient <b>${n}${XN(n, ` modification(s)</b> non renvoyée(s). La nouvelle feuille les remplacera.`)}`, [{ label: 'Remplacer', danger: true }, 'Annuler']); if (i !== 0) return; } }
     adopt(d, env.name, false); render(); XM.toast('✓ Feuille reçue : ' + (S.meta.name || S.name || 'projet') + ' (' + S.days.length + ' journée' + (S.days.length > 1 ? 's' : '') + ')', 3500);
 }
 function sendReturn() {
@@ -1079,7 +1081,7 @@ function sendReturn() {
 function openMenu() {
     const items = [];
     if (S) { items.push({ icon: '📋', label: 'Copier la feuille en texte', sub: 'Convocations et programme, pour un SMS ou un mail', run: async () => XM.toast(await XM.copy(sheetText()) ? '📋 Texte copié' : '⚠️ Copie impossible') });
-        items.push({ icon: '🗑️', label: 'Effacer la feuille du téléphone', sub: countChanges() ? countChanges() + ' modification(s) non renvoyée(s)' : '', run: async () => { if ((await XM.ask('Effacer la feuille ?', 'Elle sera supprimée de ce téléphone' + (countChanges() ? ', <b>avec ses modifications non renvoyées</b>' : '') + '.', [{ label: 'Effacer', danger: true }, 'Annuler'])) === 0) { XM.drop(APP); S = null; render(); } } }); }
+        items.push({ icon: '🗑️', label: 'Effacer la feuille du téléphone', sub: countChanges() ? countChanges() + XN(countChanges(), ' modification(s) non renvoyée(s)') : '', run: async () => { if ((await XM.ask('Effacer la feuille ?', 'Elle sera supprimée de ce téléphone' + (countChanges() ? ', <b>avec ses modifications non renvoyées</b>' : '') + '.', [{ label: 'Effacer', danger: true }, 'Annuler'])) === 0) { XM.drop(APP); S = null; render(); } } }); }
     XM.menu({ app: APP, deskPage: 'callsheeto.html', items, onImport: onEnv, sendReturn: S ? sendReturn : null });
 }
 

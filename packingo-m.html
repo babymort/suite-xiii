@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="PACKINGO XIII"><meta property="og:description" content="Organisez le colisage et le chargement : flight cases, matériel, poids, volumes, sorties et retours."><meta property="og:url" content="https://suite-xiii.netlify.app/packingo-m.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Organisez le colisage et le chargement : flight cases, matériel, poids, volumes, sorties et retours."><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -610,7 +612,7 @@ function buildPatch(withPh) {
     if (S.standalone) { out.standalone = true; out.prod = S.prod; out.newCps = S.cps; }
     return out;
 }
-function badge() { let n = 0; try { const p = S ? buildPatch(false) : null; n = p ? p.count : 0; } catch (e) { } const b = $('#pk-ret'); b.hidden = !n; $('#pk-retn').textContent = n; b.title = n + ' changement(s) à renvoyer au bureau'; }
+function badge() { let n = 0; try { const p = S ? buildPatch(false) : null; n = p ? p.count : 0; } catch (e) { } const b = $('#pk-ret'); b.hidden = !n; $('#pk-retn').textContent = n; b.title = n + XN(n, ' changement(s) à renvoyer au bureau'); }
 
 // ---------- Actions de pointage ----------
 function setRec(cpId, iid, rec) {
@@ -631,7 +633,7 @@ function checkCase(cid) {
 }
 function toggleSeal(cid) {
     const cp = curCp().id, m = cpMap(cp), k = 'c:' + cid; vib(14);
-    if (m[k]) delete m[k]; else { const s = caseStats(cp, caseOf(cid)); if (s.pend) XM.toast('🔒 Case fermé alors que ' + s.pend + ' élément(s) ne sont pas pointés', 3200); m[k] = { sealed: 1, t: nowHM() }; }
+    if (m[k]) delete m[k]; else { const s = caseStats(cp, caseOf(cid)); if (s.pend) XM.toast('🔒 Case fermé alors que ' + s.pend + XN(s.pend, ' élément(s) ne sont pas pointés'), 3200); m[k] = { sealed: 1, t: nowHM() }; }
     persist(); render();
 }
 function detail(iid) {
@@ -786,14 +788,14 @@ function addCaseSheet() {
 async function onEnv(env, via) {
     if (env.kind !== 'project') { XM.toast('⚠️ Cet envoi est un retour de pointages, pas une liste de colisage'); return; }
     const d = env.data; if (!d || !Array.isArray(d.cases)) throw new Error('Envoi vide : aucune liste de colisage');
-    if (S && !S.example) { let n = 0; try { n = (buildPatch(false) || {}).count || 0; } catch (e) { } if (n) { const i = await XM.ask('Remplacer la liste ?', `Le téléphone contient <b>${n} changement(s)</b> non renvoyé(s). La nouvelle liste les remplacera.`, [{ label: 'Remplacer', danger: true }, 'Annuler']); if (i !== 0) return; } }
+    if (S && !S.example) { let n = 0; try { n = (buildPatch(false) || {}).count || 0; } catch (e) { } if (n) { const i = await XM.ask('Remplacer la liste ?', `Le téléphone contient <b>${n}${XN(n, ` changement(s)</b> non renvoyé(s). La nouvelle liste les remplacera.`)}`, [{ label: 'Remplacer', danger: true }, 'Annuler']); if (i !== 0) return; } }
     phClear(); S = normalize(d, env.name); UI.tab = 'chk'; UI.f = 'all'; UI.q = ''; UI.col = {}; persist(); render();
     XM.toast('✓ Liste reçue : ' + (S.prod.name || S.name || 'projet') + ' · ' + S.cases.length + ' cases', 3500);
 }
 async function sendReturn() {
     if (!S) { XM.toast('Aucune liste chargée'); return; }
     let withPh = false; const nph = Object.keys(S.checks).reduce((a, cp) => a + Object.keys(S.checks[cp]).filter(k => S.checks[cp][k].ph && PH.get(cp + '|' + k)).length, 0);
-    if (nph) { const i = await XM.ask('Photos', `<b>${nph} photo(s)</b> sont jointes à vos pointages. Les envoyer au bureau ? (par fichier : trop lourd pour un QR code)`, ['Avec les photos', 'Sans les photos (léger)']); if (i < 0) return; withPh = i === 0; }
+    if (nph) { const i = await XM.ask('Photos', `<b>${nph}${XN(nph, ` photo(s)</b> sont jointes à vos pointages. Les envoyer au bureau ? (par fichier : trop lourd pour un QR code)`)}`, ['Avec les photos', 'Sans les photos (léger)']); if (i < 0) return; withPh = i === 0; }
     XM.send({ app: APP, page: 'packingo.html', title: 'PACKINGO', kind: 'return', name: S.prod.name || S.name, make: () => buildPatch(withPh), empty: 'Aucun changement à renvoyer',
         note: 'Sur l\'ordinateur : ouvrez PACKINGO XIII, touchez 📱 puis « Importer un fichier » ou « Coller un lien ». Seuls vos pointages (états, notes' + (withPh ? ', photos' : '') + ') et ajouts sont fusionnés ; le reste du projet n\'est pas touché.' });
 }
@@ -807,7 +809,7 @@ function openMenu() {
 async function resetCp() {
     const cp = curCp(), n = Object.keys(S.checks[cp.id] || {}).length;
     if (!n) { XM.toast('Rien à remettre à zéro'); return; }
-    if ((await XM.ask('Remise à zéro ?', `Les <b>${n} pointage(s)</b> de « ${esc(cp.name)} » seront effacés (notes et photos comprises).`, [{ label: 'Remettre à zéro', danger: true }, 'Annuler'])) !== 0) return;
+    if ((await XM.ask('Remise à zéro ?', `Les <b>${n}${XN(n, ` pointage(s)</b> de « `)}${esc(cp.name)} » seront effacés (notes et photos comprises).`, [{ label: 'Remettre à zéro', danger: true }, 'Annuler'])) !== 0) return;
     delete S.checks[cp.id]; phClear(cp.id + '|'); persist(); render(); XM.toast('↺ Contrôle remis à zéro');
 }
 

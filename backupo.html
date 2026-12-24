@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="BACKUPO XIII"><meta property="og:description" content="Estimez l&#x27;espace disque des rushes et tracez chaque déchargement de carte (checksums, caméras, dossiers)."><meta property="og:url" content="https://suite-xiii.netlify.app/backupo.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Estimez l&#x27;espace disque des rushes et tracez chaque déchargement de carte (checksums, caméras, dossiers)."><meta name="robots" content="index,follow"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
@@ -862,7 +864,7 @@ function renderTabs() {
         const risk = entries.some(e => e.status === 'recue' || e.status === 'copie' || e.status === 'erreur');
         const t = document.createElement('div'); t.className = 'tab' + (d.id === P.curDay ? ' active' : '');
         t.innerHTML = '<div class="tab-content"><span class="tab-title" title="' + esc(frDateLong(d.date)) + '">J' + d.n + '<small>' + esc(frDate(d.date).slice(0, 5)) + (d.label ? ' · ' + esc(d.label) : '') + '</small>' +
-            (entries.length ? '<span class="tab-dot" style="background:' + (risk ? '#ef5350' : '#66bb6a') + '" title="' + entries.length + ' carte(s)' + (risk ? ' — des cartes ne sont pas encore sécurisées' : ' — tout est vérifié') + '"></span>' : '') +
+            (entries.length ? '<span class="tab-dot" style="background:' + (risk ? '#ef5350' : '#66bb6a') + '" title="' + entries.length + XN(entries.length, ' carte(s)') + (risk ? ' — des cartes ne sont pas encore sécurisées' : ' — tout est vérifié') + '"></span>' : '') +
             '</span><span class="tab-btn" title="Modifier la journée">✎</span>' + (P.days.length > 1 ? '<span class="tab-btn" title="Supprimer la journée">✕</span>' : '') + '</div>';
         const [title, edit, del] = t.querySelectorAll('.tab-title, .tab-btn');
         title.onclick = () => { P.curDay = d.id; dirty(); renderAll(); };
@@ -891,7 +893,7 @@ function editDay(id) {
 }
 function deleteDay(id) {
     const d = dayOf(id), n = P.log.filter(e => e.day === id).length;
-    confirmBox('Supprimer J' + d.n + ' ?', n ? '<b>' + n + ' entrée(s) du journal</b> sont rattachées à cette journée et seront supprimées. Exportez le rapport avant si besoin.' : 'Cette journée ne contient aucune carte.', 'Supprimer', () => {
+    confirmBox('Supprimer J' + d.n + ' ?', n ? '<b>' + n + XN(n, ' entrée(s) du journal</b> sont rattachées à cette journée et seront supprimées. Exportez le rapport avant si besoin.') : 'Cette journée ne contient aucune carte.', 'Supprimer', () => {
         P.days = P.days.filter(x => x.id !== id); P.log = P.log.filter(e => e.day !== id);
         P.days.forEach((x, i) => x.n = i + 1);
         if (P.curDay === id) P.curDay = P.days[P.days.length - 1].id;
@@ -1012,7 +1014,7 @@ function dupCam(id) { const c = camOf(id); const n = Object.assign({}, c, { id: 
 function delCam(id) {
     const c = camOf(id), n = P.log.filter(e => e.cam === id).length;
     const go = () => { P.cams = P.cams.filter(x => x.id !== id); dirty(); renderAll(); };
-    if (n) confirmBox('Supprimer la caméra ' + c.letter + ' ?', n + ' carte(s) du journal y sont rattachées : elles resteront dans le journal sous « caméra supprimée ».', 'Supprimer', go, true); else go();
+    if (n) confirmBox('Supprimer la caméra ' + c.letter + ' ?', n + XN(n, ' carte(s) du journal y sont rattachées : elles resteront dans le journal sous « caméra supprimée ».'), 'Supprimer', go, true); else go();
 }
 function moveCam(id, d) { const i = P.cams.findIndex(c => c.id === id), j = i + d; if (j < 0 || j >= P.cams.length) return; [P.cams[i], P.cams[j]] = [P.cams[j], P.cams[i]]; dirty(); renderContent(); }
 
@@ -1025,7 +1027,7 @@ function renderEstimation() {
     const T = totals(), E = P.est;
     let h = '<div class="grid">';
     // --- Dispositif
-    h += '<div class="card span2"><div class="card-h"><span class="ch-t">🎥 Dispositif caméras &amp; sources <small>' + P.cams.length + ' source(s) · débits calculés selon codec × résolution × cadence</small></span>' +
+    h += '<div class="card span2"><div class="card-h"><span class="ch-t">🎥 Dispositif caméras &amp; sources <small>' + P.cams.length + XN(P.cams.length, ' source(s) · débits calculés selon codec × résolution × cadence</small></span>') +
         '<span class="btn-group"><button class="btn-sm" onclick="addCam()">➕ Source</button>' + (prefs.libHidden ? '<button class="btn-sm" onclick="toggleLibrary()">📚 Bibliothèque</button>' : '') + '</span></div><div class="card-b">';
     if (!P.cams.length) {
         h += '<div class="empty">Aucune caméra pour l\'instant.<br>Choisissez vos modèles dans la bibliothèque à gauche (ARRI, RED, Sony, Canon, Blackmagic, enregistreurs, son...)<br>ou chargez le projet <b>📐 Exemple</b> (concert multicam).</div>';
@@ -1148,7 +1150,7 @@ function recommendations(T) {
     else out.push('<div class="alert ok">✅ ' + E.copies + ' copies : règle 3-2-1 respectée si une copie quitte le plateau chaque soir (shuttle, LTO ou cloud).</div>');
     if (T.disksPerCopy > 0) {
         const daysPerDisk = T.dayGB > 0 ? T.usableTB * 1000 / T.dayGB : Infinity;
-        out.push('<div class="alert info">💽 Un disque de ' + nf(E.diskTB, E.diskTB % 1 ? 1 : 0) + ' To (' + nf(T.usableTB, 1) + ' To utiles) contient ' + (daysPerDisk >= 1 ? '≈ ' + nf(daysPerDisk, 1) + ' journée(s)' : 'moins d\'une journée (' + nf(daysPerDisk * 100, 0) + ' %)') + ' de rushes. Prévoyez ' + T.disksTotal + ' disque(s) + 1 de secours.</div>');
+        out.push('<div class="alert info">💽 Un disque de ' + nf(E.diskTB, E.diskTB % 1 ? 1 : 0) + ' To (' + nf(T.usableTB, 1) + ' To utiles) contient ' + (daysPerDisk >= 1 ? '≈ ' + nf(daysPerDisk, 1) + XN(nf(daysPerDisk, 1), ' journée(s)') : 'moins d\'une journée (' + nf(daysPerDisk * 100, 0) + ' %)') + ' de rushes. Prévoyez ' + T.disksTotal + XN(T.disksTotal, ' disque(s) + 1 de secours.</div>'));
     }
     const peak = T.MBs;
     if (peak > 1000) out.push('<div class="alert info">📡 Débit cumulé de ' + nf(peak) + ' Mo/s si toutes les sources tournent en même temps : en multicam live, préférez un stockage partagé ou des enregistreurs dédiés par groupe de caméras.</div>');
@@ -1302,7 +1304,7 @@ async function startOffload() {
         return confirmBox('Roll déjà déchargé', 'Le roll <b>' + esc(OFF.roll) + '</b> existe déjà dans le journal (' + statusOf(dup.status)[1] + '). Continuer quand même ? Les fichiers déjà présents avec la même taille seront revérifiés au lieu d\'être recopiés.', 'Continuer', () => { OFF._dupOk = true; startOffload(); });
     }
     OFF._dupOk = false;
-    if (dests.length < (+P.prod.copiesReq || 1)) toast('⚠️ ' + dests.length + ' destination(s) seulement : ' + P.prod.copiesReq + ' copies vérifiées sont exigées avant formatage', 4200);
+    if (dests.length < (+P.prod.copiesReq || 1)) toast('⚠️ ' + dests.length + XN(dests.length, ' destination(s) seulement : ') + P.prod.copiesReq + ' copies vérifiées sont exigées avant formatage', 4200);
     const algo = P.prod.algo || 'xxh64';
     const segs = folderSegments(cam, OFF.roll.trim(), OFF.card.trim());
     const entry = {
@@ -1394,7 +1396,7 @@ async function startOffload() {
         entry.dur = Math.round((Date.now() - tStart) / 1000);
         entry.skipped = skipped;
         entry.status = errors.length ? 'erreur' : OFF.verify ? 'verifiee' : 'copie';
-        if (entry.status === 'verifiee') try { XIFTTT.fire('xiii_rushes_ok', P.prod.name || P.name || '', 'Roll ' + entry.roll + (entry.card ? ' · carte ' + entry.card : ''), entry.dests.length + ' copie(s) vérifiée(s)'); } catch (e) { }
+        if (entry.status === 'verifiee') try { XIFTTT.fire('xiii_rushes_ok', P.prod.name || P.name || '', 'Roll ' + entry.roll + (entry.card ? ' · carte ' + entry.card : ''), entry.dests.length + XN(entry.dests.length, ' copie(s) vérifiée(s)')); } catch (e) { }
         if (!OFF.verify) entry.notes = (entry.notes ? entry.notes + ' · ' : '') + 'Copie sans relecture de vérification';
         if (entry.status === 'verifiee' && okCount(entry) < (+P.prod.copiesReq || 1)) entry.notes = (entry.notes ? entry.notes + ' · ' : '') + 'Copies vérifiées insuffisantes (' + okCount(entry) + '/' + P.prod.copiesReq + ')';
         OFF.result = { ok: !errors.length && OFF.verify, entry, errors, dests: dests.map(d => d.name), skipped };
@@ -1522,8 +1524,8 @@ function verifyResultHtml(R) {
     const n = k => R.rows.filter(r => r.st === k).length;
     const ok = n('ok'), bad = R.rows.filter(r => !['ok', 'en trop', 'non vérifiable'].includes(r.st)).length;
     const bytes = R.rows.filter(r => r.st === 'ok').reduce((s, r) => s + r.size, 0);
-    let h = '<div class="bigok ' + (R.fatal || bad ? 'ko' : 'ok') + '">' + (R.fatal ? '⛔ ' + esc(R.fatal) : bad ? '⛔ ' + bad + ' fichier(s) en défaut sur ' + (ok + bad) + ' — NE PAS FORMATER la source' : '✅ ' + ok + ' fichier(s) identiques · ' + fmtBytes(bytes) + ' · ' + algoLabel(R.algo)) + '</div>';
-    h += '<p class="hint">' + esc(R.title || '') + (R.dur ? ' · ' + fmtDur(R.dur) : '') + (n('en trop') ? ' · ' + n('en trop') + ' fichier(s) présents uniquement dans la copie' : '') + (n('non vérifiable') ? ' · ' + n('non vérifiable') + ' checksum(s) dans un algorithme non pris en charge' : '') + '</p>';
+    let h = '<div class="bigok ' + (R.fatal || bad ? 'ko' : 'ok') + '">' + (R.fatal ? '⛔ ' + esc(R.fatal) : bad ? '⛔ ' + bad + XN(bad, ' fichier(s) en défaut sur ') + (ok + bad) + ' — NE PAS FORMATER la source' : '✅ ' + ok + XN(ok, ' fichier(s) identiques · ') + fmtBytes(bytes) + ' · ' + algoLabel(R.algo)) + '</div>';
+    h += '<p class="hint">' + esc(R.title || '') + (R.dur ? ' · ' + fmtDur(R.dur) : '') + (n('en trop') ? ' · ' + n('en trop') + XN(n('en trop'), ' fichier(s) présents uniquement dans la copie') : '') + (n('non vérifiable') ? ' · ' + n('non vérifiable') + XN(n('non vérifiable'), ' checksum(s) dans un algorithme non pris en charge') : '') + '</p>';
     const shown = R.rows.filter(r => r.st !== 'ok').concat(R.rows.filter(r => r.st === 'ok')).slice(0, 400);
     h += '<div class="res-table"><table><thead><tr><th>État</th><th>Fichier</th><th>Taille</th><th>Checksum</th></tr></thead><tbody>' + shown.map(r =>
         '<tr><td><span class="pill ' + (r.st === 'ok' ? 'ok' : ['en trop', 'non vérifiable'].includes(r.st) ? 'pending' : 'ko') + '">' + esc(r.st) + '</span></td><td class="p">' + esc(r.path) + '</td><td>' + fmtBytes(r.size) + '</td><td class="h">' + esc(r.h1 || '') + (r.h2 && r.h2 !== r.h1 ? ' ≠ ' + esc(r.h2) : '') + '</td></tr>').join('') + '</tbody></table></div>';
@@ -1619,8 +1621,8 @@ function renderOffload() {
 }
 function offloadResultHtml(R) {
     const e = R.entry;
-    let h = '<div class="bigok ' + (R.ok ? 'ok' : 'ko') + '">' + (R.ok ? '✅ Roll ' + esc(e.roll) + ' sécurisé : ' + e.files + ' fichiers · ' + fmtBytes(e.bytes) + ' · ' + okCount(e) + ' copie(s) vérifiée(s)' : '⛔ Roll ' + esc(e.roll) + ' : ' + esc(R.fatal || (R.errors.length ? R.errors.length + ' anomalie(s)' : 'copies non vérifiées')) + ' — NE PAS FORMATER') + '</div>';
-    h += '<p class="hint">Durée ' + fmtDur(e.dur) + (e.dur ? ' · ' + nf(e.bytes / e.dur / 1e6, 0) + ' Mo/s de données sources' : '') + (R.skipped ? ' · ' + R.skipped + ' fichier(s) déjà présents revérifiés sans recopie' : '') + (e.fp ? ' · empreinte du roll <span class="mono">' + e.fp + '</span>' : '') + '</p>';
+    let h = '<div class="bigok ' + (R.ok ? 'ok' : 'ko') + '">' + (R.ok ? '✅ Roll ' + esc(e.roll) + ' sécurisé : ' + e.files + ' fichiers · ' + fmtBytes(e.bytes) + ' · ' + okCount(e) + XN(okCount(e), ' copie(s) vérifiée(s)') : '⛔ Roll ' + esc(e.roll) + ' : ' + esc(R.fatal || (R.errors.length ? R.errors.length + XN(R.errors.length, ' anomalie(s)') : 'copies non vérifiées')) + ' — NE PAS FORMATER') + '</div>';
+    h += '<p class="hint">Durée ' + fmtDur(e.dur) + (e.dur ? ' · ' + nf(e.bytes / e.dur / 1e6, 0) + ' Mo/s de données sources' : '') + (R.skipped ? ' · ' + R.skipped + XN(R.skipped, ' fichier(s) déjà présents revérifiés sans recopie') : '') + (e.fp ? ' · empreinte du roll <span class="mono">' + e.fp + '</span>' : '') + '</p>';
     h += '<div class="pills">' + e.dests.filter(d => d.st !== 'na').map(d => '<span class="pill ' + d.st + '">' + (d.st === 'ok' ? '✔' : d.st === 'ko' ? '✖' : '…') + ' ' + esc(d.name) + '</span>').join('') + '</div>';
     if (R.errors && R.errors.length) h += '<div class="res-table"><table><thead><tr><th>Copie</th><th>Fichier</th><th>Problème</th></tr></thead><tbody>' + R.errors.slice(0, 200).map(x => '<tr><td>' + esc(x.dest) + '</td><td class="p">' + esc(x.path) + '</td><td><span class="pill ko">' + esc(x.why) + '</span></td></tr>').join('') + '</tbody></table></div>';
     if (R.ok && okCount(e) >= (+P.prod.copiesReq || 1)) h += '<p class="hint">La carte peut être rendue à l\'équipe caméra pour formatage. Passez-la en « Rendue / formatée » dans le journal au moment où vous la rendez.</p>';
@@ -1644,7 +1646,7 @@ const isAtRisk = e => e.status === 'recue' || e.status === 'copie' || e.status =
 function setLog(id, k, v) {
     const e = P.log.find(x => x.id === id); if (!e) return;
     if (k === 'status' && v === 'formatee' && (e.status !== 'verifiee' || okCount(e) < (+P.prod.copiesReq || 1))) {
-        const why = e.status !== 'verifiee' ? 'Cette carte n\'est pas marquée « Copies vérifiées »' : 'Seulement ' + okCount(e) + ' copie(s) vérifiée(s) sur ' + P.prod.copiesReq + ' exigées';
+        const why = e.status !== 'verifiee' ? 'Cette carte n\'est pas marquée « Copies vérifiées »' : 'Seulement ' + okCount(e) + XN(okCount(e), ' copie(s) vérifiée(s) sur ') + P.prod.copiesReq + ' exigées';
         confirmBox('⛔ Formatage non sécurisé', '<b>' + why + '.</b><br><br>Formater maintenant peut faire perdre définitivement les rushes du roll <b>' + esc(e.roll) + '</b>. Ne continuez que si vous avez vérifié les copies par un autre moyen.', 'Je confirme, la carte peut être formatée', () => { e.status = 'formatee'; e.notes = (e.notes ? e.notes + ' · ' : '') + 'Formatage forcé ' + nowHM(); dirty(); renderAll(); }, true);
         renderContent(); return;
     }
@@ -1736,9 +1738,9 @@ function renderLog() {
         '<label class="fld w2"><span>Modèle de dossier</span><input type="text" class="mono" value="' + esc(P.prod.template) + '" onchange="setProd(\'template\',this.value)" title="Jetons : {PROD} {JOUR} {DATE} {CAM} {ROLL} {CARTE} {MODELE} {DIT} — « / » crée des sous-dossiers"></label>' +
         '</div><p class="hint">Jetons du modèle : <span class="mono">{PROD} {JOUR} {DATE} {CAM} {ROLL} {CARTE} {MODELE} {DIT}</span> — « / » crée des sous-dossiers. Exemple actuel : <span class="mono">' + esc(folderSegments(P.cams[0], P.cams[0] ? nextRoll(P.cams[0]) : 'A001', 'CF1').join('/')) + '</span></p></div></div>';
     // Tableau des cartes
-    h += '<div class="card span2"><div class="card-h"><span class="ch-t">🗂️ Tableau des cartes <small>dernier état connu de chaque carte physique</small></span>' + (risk.length ? '<span class="pill ko">⛔ ' + risk.length + ' roll(s) non sécurisé(s)</span>' : all.length ? '<span class="pill ok">✔ Tout est sécurisé</span>' : '') + '</div><div class="card-b">' + cardBoard() + '</div></div>';
+    h += '<div class="card span2"><div class="card-h"><span class="ch-t">🗂️ Tableau des cartes <small>dernier état connu de chaque carte physique</small></span>' + (risk.length ? '<span class="pill ko">⛔ ' + risk.length + XN(risk.length, ' roll(s) non sécurisé(s)</span>') : all.length ? '<span class="pill ok">✔ Tout est sécurisé</span>' : '') + '</div><div class="card-b">' + cardBoard() + '</div></div>';
     // Journal
-    h += '<div class="card span2"><div class="card-h"><span class="ch-t">📋 Journal de déchargement <small>' + L.length + ' entrée(s) · ' + fmtBytes(L.reduce((s, e) => s + (+e.bytes || 0), 0)) + '</small></span><span class="btn-group">' +
+    h += '<div class="card span2"><div class="card-h"><span class="ch-t">📋 Journal de déchargement <small>' + L.length + XN(L.length, ' entrée(s) · ') + fmtBytes(L.reduce((s, e) => s + (+e.bytes || 0), 0)) + '</small></span><span class="btn-group">' +
         '<select onchange="prefs.logFilter=this.value;savePrefs();renderContent()"><option value="day"' + (prefs.logFilter === 'day' ? ' selected' : '') + '>Journée J' + curDay().n + '</option><option value="all"' + (prefs.logFilter === 'all' ? ' selected' : '') + '>Toutes les journées</option></select>' +
         '<select onchange="prefs.logCam=this.value;savePrefs();renderContent()"><option value="">Toutes caméras</option>' + P.cams.map(c => '<option value="' + c.id + '"' + (prefs.logCam === c.id ? ' selected' : '') + '>' + esc(c.letter + ' · ' + c.name) + '</option>').join('') + '</select>' +
         '<select onchange="prefs.logStatus=this.value;savePrefs();renderContent()"><option value="">Tous états</option><option value="risk"' + (prefs.logStatus === 'risk' ? ' selected' : '') + '>⛔ Non sécurisés</option>' + STATUSES.map(s => '<option value="' + s[0] + '"' + (prefs.logStatus === s[0] ? ' selected' : '') + '>' + s[2] + ' ' + s[1] + '</option>').join('') + '</select>' +
@@ -1764,7 +1766,7 @@ function renderLog() {
                 '<td><input type="text" value="' + esc(e.notes) + '" onchange="setLog(\'' + e.id + '\',\'notes\',this.value)" placeholder="…" style="min-width:140px"></td>' +
                 '<td class="act">' + (e.list || (e.errors && e.errors.length) ? '<span onclick="entryDetail(\'' + e.id + '\')" title="Détail des fichiers et checksums">📄</span>' : '') + '<span onclick="delEntry(\'' + e.id + '\')" title="Supprimer">🗑</span></td></tr>';
         });
-        h += '</tbody></table></div><p class="hint">Cliquez sur une copie pour changer son état (… à faire → ✔ vérifiée → ✖ en échec → – non utilisée). Une carte ne passe en « Copies vérifiées » qu\'avec ' + P.prod.copiesReq + ' copie(s) ✔.</p>';
+        h += '</tbody></table></div><p class="hint">Cliquez sur une copie pour changer son état (… à faire → ✔ vérifiée → ✖ en échec → – non utilisée). Une carte ne passe en « Copies vérifiées » qu\'avec ' + P.prod.copiesReq + XN(P.prod.copiesReq, ' copie(s) ✔.</p>');
     }
     h += '</div></div></div>';
     return h;
@@ -1816,7 +1818,7 @@ function renderReport() {
     const T = totals();
     let h = '<div class="no-print" style="max-width:1100px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select onchange="repScope=this.value;renderContent()"><option value="day"' + (repScope === 'day' ? ' selected' : '') + '>Rapport de la journée J' + d.n + '</option><option value="all"' + (repScope === 'all' ? ' selected' : '') + '>Rapport de tout le tournage</option></select><button onclick="window.print()">🖨️ Imprimer / PDF</button><button onclick="exportText()">✉️ Texte</button><span class="hint">Dans la fenêtre d\'impression, choisissez « Enregistrer au format PDF ».</span></div>';
     h += '<div class="sheet"><div class="sh-hero"><div class="sh-band"><div><div class="sh-brand">BACKUPO XIII · RAPPORT DE DÉCHARGEMENT</div><div class="sh-prod">' + esc(P.prod.name || 'Projet sans nom') + '</div>' + (P.prod.client ? '<div style="color:#ccc;font-size:13px">' + esc(P.prod.client) + '</div>' : '') + '</div>' +
-        '<div class="sh-day"><b>' + (repScope === 'day' ? 'Journée J' + d.n : 'Tournage complet') + '</b><span>' + (repScope === 'day' ? esc(frDateLong(d.date)) + (d.label ? ' · ' + esc(d.label) : '') : P.days.length + ' journée(s) · ' + esc(frDate(P.days[0].date)) + ' → ' + esc(frDate(P.days[P.days.length - 1].date))) + '</span></div></div>' +
+        '<div class="sh-day"><b>' + (repScope === 'day' ? 'Journée J' + d.n : 'Tournage complet') + '</b><span>' + (repScope === 'day' ? esc(frDateLong(d.date)) + (d.label ? ' · ' + esc(d.label) : '') : P.days.length + XN(P.days.length, ' journée(s) · ') + esc(frDate(P.days[0].date)) + ' → ' + esc(frDate(P.days[P.days.length - 1].date))) + '</span></div></div>' +
         '<div class="sh-keys"><div class="sh-key"><span>Rolls</span><b>' + L.length + '</b></div><div class="sh-key"><span>Fichiers</span><b>' + nf(files) + '</b></div><div class="sh-key"><span>Volume</span><b>' + fmtBytes(bytes) + '</b></div>' +
         '<div class="sh-key"><span>Vérifiés</span><b>' + L.filter(e => e.status === 'verifiee' || e.status === 'formatee').length + '</b></div><div class="sh-key' + (risk.length ? ' red' : '') + '"><span>Non sécurisés</span><b>' + risk.length + '</b></div></div>' +
         '<div class="sh-sub"><span>👤 DIT : <b>' + esc(P.prod.dit || '—') + '</b></span>' + (P.prod.lieu ? '<span>📍 ' + esc(P.prod.lieu) + '</span>' : '') + '<span>🔐 ' + algoLabel(P.prod.algo) + ' · ' + P.prod.copiesReq + ' copies vérifiées exigées</span><span>💽 Copies : ' + esc(P.dests.join(' · ')) + '</span></div></div>';
@@ -1830,7 +1832,7 @@ function renderReport() {
         L.map(e => { const c = camOf(e.cam); return '<tr class="' + (isAtRisk(e) ? 'ko' : '') + '">' + (repScope === 'all' ? '<td>J' + ((dayOf(e.day) || {}).n || '?') + '</td>' : '') + '<td class="mono">' + esc(e.time) + '</td><td>' + (c ? '<span class="camchip" style="background:' + esc(c.color) + '">' + esc(c.letter) + '</span>' : '?') + '</td><td class="mono"><b>' + esc(e.roll) + '</b></td><td>' + esc(e.card) + '</td><td class="r">' + nf(e.files) + '</td><td class="r">' + fmtBytes(e.bytes) + '</td><td class="mono">' + esc(e.first) + (e.last && e.last !== e.first ? ' → ' + esc(e.last) : '') + '</td><td class="mono">' + algoLabel(e.algo) + (e.fp ? '<br>' + esc(e.fp) : '') + '</td><td><div class="pills">' + e.dests.filter(x => x.st !== 'na').map(x => '<span class="pill ' + x.st + '">' + ({ ok: '✔', ko: '✖', pending: '…' })[x.st] + ' ' + esc(x.name) + '</span>').join('') + '</div></td><td>' + statusOf(e.status)[2] + ' ' + esc(statusOf(e.status)[1]) + (e.notes ? '<br><span class="hint">' + esc(e.notes) + '</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">Aucun roll pour cette période.</div>') + '</div></div>';
     // Anomalies
     const anomalies = L.filter(e => isAtRisk(e) || (e.errors && e.errors.length));
-    h += '<div class="sh-sec"><h3>⚠️ Anomalies et points ouverts</h3><div class="sh-body">' + (anomalies.length ? '<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">' + anomalies.map(e => '<li><b>' + esc(e.roll) + '</b> (' + esc((camOf(e.cam) || {}).letter || '?') + ', carte ' + esc(e.card || '—') + ') : ' + esc(statusOf(e.status)[1]) + (e.errors && e.errors.length ? ' · ' + e.errors.length + ' fichier(s) en défaut' : '') + (e.notes ? ' · ' + esc(e.notes) : '') + '</li>').join('') + '</ul>' : '<div class="alert ok">✅ Aucune anomalie : tous les rolls de la période sont sécurisés.</div>') + '</div></div>';
+    h += '<div class="sh-sec"><h3>⚠️ Anomalies et points ouverts</h3><div class="sh-body">' + (anomalies.length ? '<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6">' + anomalies.map(e => '<li><b>' + esc(e.roll) + '</b> (' + esc((camOf(e.cam) || {}).letter || '?') + ', carte ' + esc(e.card || '—') + ') : ' + esc(statusOf(e.status)[1]) + (e.errors && e.errors.length ? ' · ' + e.errors.length + XN(e.errors.length, ' fichier(s) en défaut') : '') + (e.notes ? ' · ' + esc(e.notes) : '') + '</li>').join('') + '</ul>' : '<div class="alert ok">✅ Aucune anomalie : tous les rolls de la période sont sécurisés.</div>') + '</div></div>';
     // Stockage
     const cum = P.log.reduce((s, e) => s + (+e.bytes || 0), 0);
     h += '<div class="sh-sec"><h3>💽 Stockage</h3><div class="sh-body"><table class="sh-table"><tbody><tr><td>Volume déchargé depuis le début du tournage (1 copie)</td><td class="r"><b>' + fmtBytes(cum) + '</b></td></tr><tr><td>Estimation totale du tournage (1 copie, ' + T.days + ' j)</td><td class="r">' + fmtGB(T.totalGB) + '</td></tr><tr><td>Consommé par rapport à l\'estimation</td><td class="r">' + (T.totalGB ? nf(cum / (T.totalGB * 1e9) * 100, 0) + ' %' : '—') + '</td></tr><tr><td>Capacité utile d\'un disque ' + nf(P.est.diskTB, 1) + ' To (marge ' + P.est.margin + ' %)</td><td class="r">' + nf(T.usableTB, 2) + ' To</td></tr></tbody></table></div></div>';
@@ -1841,8 +1843,8 @@ function renderReport() {
 function exportText() {
     const d = curDay(), L = logEntries(repScope), risk = L.filter(isAtRisk);
     let t = 'BACKUPO XIII — ' + (P.prod.name || 'Projet') + '\n' + (repScope === 'day' ? 'Journée J' + d.n + ' · ' + frDateLong(d.date) : 'Tournage complet') + '\nDIT : ' + (P.prod.dit || '—') + '\n\n';
-    t += L.length + ' roll(s) · ' + nf(L.reduce((s, e) => s + (+e.files || 0), 0)) + ' fichiers · ' + fmtBytes(L.reduce((s, e) => s + (+e.bytes || 0), 0)) + '\n';
-    t += risk.length ? '⛔ ' + risk.length + ' roll(s) NON sécurisé(s)\n' : '✅ Tous les rolls sont sécurisés (' + P.prod.copiesReq + ' copies vérifiées, ' + algoLabel(P.prod.algo) + ')\n';
+    t += L.length + XN(L.length, ' roll(s) · ') + nf(L.reduce((s, e) => s + (+e.files || 0), 0)) + ' fichiers · ' + fmtBytes(L.reduce((s, e) => s + (+e.bytes || 0), 0)) + '\n';
+    t += risk.length ? '⛔ ' + risk.length + XN(risk.length, ' roll(s) NON sécurisé(s)\n') : '✅ Tous les rolls sont sécurisés (' + P.prod.copiesReq + ' copies vérifiées, ' + algoLabel(P.prod.algo) + ')\n';
     t += '\n';
     L.forEach(e => { const c = camOf(e.cam) || {}; t += (e.time || '') + '  ' + (c.letter || '?') + '  ' + e.roll + '  ' + fmtBytes(e.bytes) + '  ' + e.dests.filter(x => x.st !== 'na').map(x => (x.st === 'ok' ? '✔' : x.st === 'ko' ? '✖' : '…') + x.name).join(' ') + '  ' + statusOf(e.status)[1] + (e.notes ? ' — ' + e.notes : '') + '\n'; });
     modal('<h3>Rapport texte<span class="close-x" onclick="closeModal()">✕</span></h3><textarea id="txt-rep" style="min-height:300px;font-family:Consolas,monospace;font-size:12px">' + esc(t) + '</textarea><div class="mb-actions"><button onclick="copyTxt()">📋 Copier</button><button onclick="download($(\'txt-rep\').value,\'BACKUPO_rapport.txt\')">⬇️ .txt</button><button onclick="location.href=\'mailto:?subject=\'+encodeURIComponent(\'Rapport de déchargement \'+(P.prod.name||\'\'))+\'&body=\'+encodeURIComponent($(\'txt-rep\').value)">✉️ E-mail</button></div>', 'wide');
@@ -1866,8 +1868,8 @@ function renderStats() {
         '<div class="stat" title="Débit cumulé si toutes les sources enregistrent en même temps"><b>' + nf(T.MBs) + '</b>Mo/s cumulés</div>' +
         '<div class="stat"><b>' + fmtGB(T.dayGB) + '</b>estimé / jour</div>' +
         '<div class="stat"><b>' + fmtGB(T.allGB) + '</b>total ' + T.copies + ' copies</div>' +
-        '<div class="stat" title="Déchargé sur la journée en cours"><b>' + fmtBytes(dayL.reduce((s, e) => s + (+e.bytes || 0), 0)) + '</b>J' + curDay().n + ' · ' + dayL.length + ' roll(s)</div>' +
-        '<div class="stat ' + (risk.length ? 'red' : P.log.length ? 'ok' : '') + '" style="cursor:pointer" onclick="prefs.logFilter=\'all\';prefs.logStatus=\'risk\';setView(\'log\')" title="Rolls reçus, en cours ou en erreur — cliquer pour les voir"><b>' + (risk.length ? '⛔ ' + risk.length : P.log.length ? '✔ 0' : '0') + '</b>non sécurisé(s)</div>';
+        '<div class="stat" title="Déchargé sur la journée en cours"><b>' + fmtBytes(dayL.reduce((s, e) => s + (+e.bytes || 0), 0)) + '</b>J' + curDay().n + ' · ' + dayL.length + XN(dayL.length, ' roll(s)</div>') +
+        '<div class="stat ' + (risk.length ? 'red' : P.log.length ? 'ok' : '') + '" style="cursor:pointer" onclick="prefs.logFilter=\'all\';prefs.logStatus=\'risk\';setView(\'log\')" title="Rolls reçus, en cours ou en erreur — cliquer pour les voir"><b>' + (risk.length ? '⛔ ' + risk.length : P.log.length ? '✔ 0' : '0') + XN(risk.length ? '⛔ ' + risk.length : P.log.length ? '✔ 0' : '0', '</b>non sécurisé(s)</div>');
     const d = curDay();
     $('ui-subtitle').textContent = (P.prod.name ? P.prod.name + ' — ' : '') + 'J' + d.n + ' · ' + frDateLong(d.date) + (d.label ? ' · ' + d.label : '');
 }
@@ -2320,7 +2322,7 @@ const XBook = (() => {
                 .sort((a, b) => DEPTS.findIndex(x => x[0] === a.dept) - DEPTS.findIndex(x => x[0] === b.dept) || (a.name || '').localeCompare(b.name || '', 'fr'));
             document.getElementById('xb-n').textContent = '(' + list.length + ' contact' + (list.length > 1 ? 's' : '') + ')';
             [...sel].forEach(id => { if (!list.some(c => c.id === id)) sel.delete(id); });
-            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + ' sélectionné(s)' : 'Cochez des contacts puis choisissez une action') : '';
+            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + XN(sel.size, ' sélectionné(s)') : 'Cochez des contacts puis choisissez une action') : '';
             document.getElementById('xb-all').checked = vis.length > 0 && vis.every(c => sel.has(c.id));
             const box = document.getElementById('xb-list');
             if (!vis.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-dim,#888);padding:40px 10px;line-height:1.6;">' + (list.length ? 'Aucun résultat.' : 'L\'annuaire est vide.<br>Ajoutez un contact, importez un CSV / vCard, ou envoyez une équipe depuis CALL SHEETO ou DOSSIER XIII.') + '</div>'; return; }
@@ -2364,7 +2366,7 @@ const XBook = (() => {
         document.getElementById('xb-imp').onclick = () => document.getElementById('xb-cfile').click(); // ZZ « Zéro plantage » : l'identifiant xb-file était déjà pris par la barre du haut (l'import ne s'ouvrait plus)
         document.getElementById('xb-cfile').onchange = async e => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s). Les contacts importés sont sélectionnés.'); }
+            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s). Les contacts importés sont sélectionnés.')); }
             catch (err) { alert('⚠️ Import impossible : ' + (err.message || err)); }
         };
         document.getElementById('xb-cexp').onclick = () => { // ZZ : xb-exp était aussi le bouton Exporter de l'outil
@@ -2634,7 +2636,7 @@ const XProj = (() => {
             file.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (err) { }
                 if (o && o.format === 'xiii-link' && o.kind === 'project') { inp.value = ''; const f = receive(o); if (f) { toast('🎬 Fiche projet « ' + (f.title || 'sans nom') + ' » importée'); open(f.id); } return; }
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s) dans l\'annuaire XIII', 4000); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s) dans l\'annuaire XIII'), 4000); return; }
                 pass = true; try { inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { pass = false; }
             });
         }, true);
@@ -2759,7 +2761,7 @@ const XProj = (() => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
             try {
                 const o = JSON.parse(await f.text());
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + ' contact(s) ajouté(s) à l\'annuaire XIII.'); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + XN(r.added, ' contact(s) ajouté(s) à l\'annuaire XIII.')); return; }
                 const g = o && o.format === 'xiii-link' ? receive(o) : null;
                 if (!g) throw new Error('ce fichier ne contient pas de fiche projet XIII');
                 cur = g; draw(); toast('🎬 Fiche « ' + (g.title || 'sans nom') + ' » importée');
@@ -2866,11 +2868,11 @@ function xbRender() {
     };
     modal('<h3>📥 Sources reçues — ' + esc(src.app || 'SYNO XIII') + (src.project && src.project.name ? ' · « ' + esc(src.project.name) + ' »' : '') + '<span class="close-x" onclick="closeModal()">✕</span></h3>' +
         '<p class="hint" style="margin-top:0">Cochez ce qui enregistre réellement des rushes à décharger. Le préréglage donne le codec, la résolution et la carte : ajustez-les ensuite dans le tableau du dispositif.</p>' +
-        (canReplace ? '<div class="xb-opts"><label><input type="radio" name="xb-dest" value="add"' + (XB.dest === 'add' ? ' checked' : '') + '> Ajouter au dispositif (' + P.cams.length + ' source(s))</label><label><input type="radio" name="xb-dest" value="new"' + (XB.dest === 'new' ? ' checked' : '') + '> Remplacer le dispositif</label></div>' : '') +
+        (canReplace ? '<div class="xb-opts"><label><input type="radio" name="xb-dest" value="add"' + (XB.dest === 'add' ? ' checked' : '') + '> Ajouter au dispositif (' + P.cams.length + XN(P.cams.length, ' source(s))</label><label><input type="radio" name="xb-dest" value="new"') + (XB.dest === 'new' ? ' checked' : '') + '> Remplacer le dispositif</label></div>' : '') +
         '<div class="table-wrap" style="max-height:52vh;overflow:auto"><table class="etable"><thead><tr><th></th><th>Source (nom dans BACKUPO)</th><th>Préréglage</th></tr></thead><tbody>' + rows.map(line).join('') + '</tbody></table></div>' +
         '<div id="xb-sum" class="hint" style="margin-top:10px"></div>' +
         '<div class="mb-actions"><button onclick="closeModal()">Annuler</button><button class="btn-big" id="xb-go">🎥 Ajouter au dispositif</button></div>', 'wide');
-    const sum = () => { const n = XB.rows.filter(r => r.on && r.name.trim()).length; $('xb-sum').innerHTML = n ? '<b>' + n + ' source(s)</b> seront ajoutées avec les lettres ' + esc(xbLetters(n).join(', ')) + '.' : 'Aucune source cochée.'; $('xb-go').disabled = !n; };
+    const sum = () => { const n = XB.rows.filter(r => r.on && r.name.trim()).length; $('xb-sum').innerHTML = n ? '<b>' + n + XN(n, ' source(s)</b> seront ajoutées avec les lettres ') + esc(xbLetters(n).join(', ')) + '.' : 'Aucune source cochée.'; $('xb-go').disabled = !n; };
     document.querySelectorAll('#modal [data-f]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
         const r = XB.rows[+el.dataset.i], f = el.dataset.f;
         if (f === 'on') { r.on = el.checked; el.closest('tr').classList.toggle('xb-off', !r.on); }
@@ -2902,13 +2904,13 @@ function xbApply() {
     if (XB.src.id) xbDrop(XB.src.id);
     const fiche = XB.src.fiche;
     closeModal(); dirty(); setView('est'); renderAll();
-    toast('🎥 ' + rows.length + ' source(s) ajoutée(s) depuis ' + (XB.src.app || 'SYNO XIII') + ' — vérifiez codecs et heures de rushes', 5000);
+    toast('🎥 ' + rows.length + XN(rows.length, ' source(s) ajoutée(s) depuis ') + (XB.src.app || 'SYNO XIII') + ' — vérifiez codecs et heures de rushes', 5000);
     if (fiche) setTimeout(() => { try { if (!(P.xiiiProjet && P.xiiiProjet.id !== fiche.id)) XProj.adopt(fiche, 'auto'); else XProj.merge(fiche); } catch (e) { } }, 2800);
 }
 function xbOpenImport() {
     const pend = xbOutbox();
     modal('<h3>📥 Sources depuis SYNO XIII<span class="close-x" onclick="closeModal()">✕</span></h3>' +
-        (pend.length ? '<div class="sub-h" style="margin-top:0">Reçu de SYNO XIII</div>' + pend.slice().reverse().map(x => '<div class="xb-pend"><div><b>🔀 ' + esc(x.project && x.project.name ? x.project.name : (x.app || 'SYNO XIII')) + '</b><div class="hint">' + (x.sources || []).length + ' source(s) · ' + esc(new Date(x.ts || Date.now()).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</div></div><button class="btn-sm" onclick="xbImportPending(\'' + esc(x.id) + '\')">Importer</button></div>').join('') : '') +
+        (pend.length ? '<div class="sub-h" style="margin-top:0">Reçu de SYNO XIII</div>' + pend.slice().reverse().map(x => '<div class="xb-pend"><div><b>🔀 ' + esc(x.project && x.project.name ? x.project.name : (x.app || 'SYNO XIII')) + '</b><div class="hint">' + (x.sources || []).length + XN((x.sources || []).length, ' source(s) · ') + esc(new Date(x.ts || Date.now()).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</div></div><button class="btn-sm" onclick="xbImportPending(\'' + esc(x.id) + '\')">Importer</button></div>').join('') : '') +
         '<div class="empty" style="cursor:pointer;margin-top:10px" onclick="$(\'xb-jfile\').click()">📂 <b>Choisir un fichier Suite XIII</b> (Sources_BACKUPO_….xiii.json)</div>' +
         '<input type="file" id="xb-jfile" accept=".json" style="display:none">' +
         '<p class="hint">Dans SYNO XIII : <b>📋 Export Matériel → 💾 Envoyer vers BACKUPO</b>. Les caméras qui enregistrent, les enregistreurs (HyperDeck, Atomos, Ki Pro, ISO…) et les enregistreurs son deviennent des sources, avec codec, résolution et carte.</p>' +
@@ -3049,7 +3051,7 @@ function xbImportPending(id) { const d = xbOutbox().find(x => x.id === id); if (
         const D = disks();
         return '<div class="card" id="bkq-disks"><div class="card-h"><span class="ch-t">💽 Remplissage des disques <small>capacité saisie · volume écrit d\'après le journal</small></span></div><div class="card-b"><table class="etable bkq-t"><thead><tr><th>Copie</th><th class="r">Capacité (To)</th><th class="r">Déjà occupé avant (Go)</th><th>Remplissage</th><th class="r">Libre</th><th>Prévision</th></tr></thead><tbody>' +
             P.dests.map((n, i) => { const d = D[i], cap = +d.capTB * TB, used = (+d.usedGB || 0) * GB + written(i), pc = cap ? used / cap * 100 : 0, free = cap ? cap - used : null, pd = perDay(i), days = free != null && pd ? free / pd : null; const cl = pc >= 95 ? '#ef5350' : pc >= 80 ? '#ffb74d' : '#66bb6a';
-                return '<tr><td><b>' + E(n) + '</b></td><td class="r"><input type="number" step="0.5" min="0" value="' + E(d.capTB) + '" data-dk="' + i + '|capTB" style="width:80px"></td><td class="r"><input type="number" min="0" value="' + E(d.usedGB) + '" data-dk="' + i + '|usedGB" style="width:90px"></td><td style="min-width:160px">' + (cap ? '<div class="bkq-bar"><i style="width:' + Math.min(100, pc) + '%;background:' + cl + '"></i></div><small>' + fmtBytes(used) + ' · ' + Math.round(pc) + ' %</small>' : '<small class="hint">indiquez la capacité</small>') + '</td><td class="r"' + (free != null && free < 0 ? ' style="color:#ef5350"' : '') + '>' + (free != null ? fmtBytes(Math.max(0, free)) : '—') + '</td><td>' + (days != null ? (days < 1 ? '<b style="color:#ef5350">⛔ plein avant la fin de la prochaine journée</b>' : days < 2.5 ? '<b style="color:#ffb74d">⚠️ plein dans ~' + Math.floor(days) + ' jour(s)</b>' : '≈ ' + Math.floor(days) + ' jours de tournage (' + fmtBytes(pd) + ' / jour)') : '<small class="hint">—</small>') + '</td></tr>'; }).join('') + '</tbody></table><p class="hint">Alerte à 80 % puis 95 %. Avant chaque déchargement, BACKUPO vérifie que la carte tient sur chaque disque choisi.</p></div></div>';
+                return '<tr><td><b>' + E(n) + '</b></td><td class="r"><input type="number" step="0.5" min="0" value="' + E(d.capTB) + '" data-dk="' + i + '|capTB" style="width:80px"></td><td class="r"><input type="number" min="0" value="' + E(d.usedGB) + '" data-dk="' + i + '|usedGB" style="width:90px"></td><td style="min-width:160px">' + (cap ? '<div class="bkq-bar"><i style="width:' + Math.min(100, pc) + '%;background:' + cl + '"></i></div><small>' + fmtBytes(used) + ' · ' + Math.round(pc) + ' %</small>' : '<small class="hint">indiquez la capacité</small>') + '</td><td class="r"' + (free != null && free < 0 ? ' style="color:#ef5350"' : '') + '>' + (free != null ? fmtBytes(Math.max(0, free)) : '—') + '</td><td>' + (days != null ? (days < 1 ? '<b style="color:#ef5350">⛔ plein avant la fin de la prochaine journée</b>' : days < 2.5 ? '<b style="color:#ffb74d">⚠️ plein dans ~' + Math.floor(days) + XN(Math.floor(days), ' jour(s)</b>') : '≈ ' + Math.floor(days) + ' jours de tournage (' + fmtBytes(pd) + ' / jour)') : '<small class="hint">—</small>') + '</td></tr>'; }).join('') + '</tbody></table><p class="hint">Alerte à 80 % puis 95 %. Avant chaque déchargement, BACKUPO vérifie que la carte tient sur chaque disque choisi.</p></div></div>';
     }
     function alerts() { return P.dests.map((n, i) => { const d = disks()[i], cap = +d.capTB * TB; if (!cap) return null; const pc = ((+d.usedGB || 0) * GB + written(i)) / cap * 100; return pc >= 80 ? { n, pc } : null; }).filter(Boolean); }
     // ---------- contrôle qualité ----------
@@ -3083,13 +3085,13 @@ function xbImportPending(id) { const d = xbOutbox().find(x => x.id === id); if (
     }
     async function runQC(entry, files) {
         const L = files.filter(f => PLAY.test(f.name)); if (!L.length) { toast('Aucun fichier lisible par le navigateur (MP4, MOV H.264/H.265, WAV…) : les formats RAW / ProRes / MXF se contrôlent dans le logiciel du constructeur'); return; }
-        const o = document.createElement('div'); o.className = 'bkq-ov'; o.innerHTML = '<div class="bkq-box"><b>🔎 Contrôle qualité — ' + E(entry ? entry.roll : 'dossier') + '</b><p class="hint">Lecture de 8 extraits par fichier : images noires, son absent, saturation. ' + L.length + ' fichier(s) lisible(s)' + (files.length > L.length ? ' sur ' + files.length : '') + '.</p><div class="progress"><div id="bkq-bar"></div></div><p id="bkq-cur" class="hint"></p><div id="bkq-res"></div><div class="mb-actions"><button id="bkq-stop">Arrêter</button></div></div>';
+        const o = document.createElement('div'); o.className = 'bkq-ov'; o.innerHTML = '<div class="bkq-box"><b>🔎 Contrôle qualité — ' + E(entry ? entry.roll : 'dossier') + '</b><p class="hint">Lecture de 8 extraits par fichier : images noires, son absent, saturation. ' + L.length + XN(L.length, ' fichier(s) lisible(s)') + (files.length > L.length ? ' sur ' + files.length : '') + '.</p><div class="progress"><div id="bkq-bar"></div></div><p id="bkq-cur" class="hint"></p><div id="bkq-res"></div><div class="mb-actions"><button id="bkq-stop">Arrêter</button></div></div>';
         document.body.appendChild(o); let stop = false; o.querySelector('#bkq-stop').onclick = () => { if (stop || o.dataset.done) o.remove(); stop = true; };
         const res = [];
         for (let i = 0; i < L.length && !stop; i++) { o.querySelector('#bkq-cur').textContent = (i + 1) + ' / ' + L.length + ' · ' + L[i].name; const r = await qcFile(L[i]); r.path = L[i].rel || L[i].name; res.push(r); o.querySelector('#bkq-bar').style.width = ((i + 1) / L.length * 100) + '%'; o.querySelector('#bkq-res').innerHTML = qcTable(res); }
         o.dataset.done = 1; o.querySelector('#bkq-stop').textContent = 'Fermer'; o.querySelector('#bkq-cur').textContent = stop ? 'Contrôle interrompu.' : 'Contrôle terminé.';
-        if (entry) { entry.qc = { at: Date.now(), res: res.map(r => ({ p: r.path, f: r.flags || [], e: r.err || '', db: r.audioDb, pk: r.peakDb, l: r.luma })), n: files.length }; const bad = res.filter(r => r.flags && r.flags.length); if (bad.length) entry.notes = (entry.notes ? entry.notes + ' · ' : '') + 'QC : ' + bad.length + ' fichier(s) à vérifier'; saveProject(false); }
-        toast('🔎 ' + res.filter(r => r.ok).length + ' OK · ' + res.filter(r => r.flags && r.flags.length).length + ' à vérifier · ' + res.filter(r => r.err).length + ' non lisible(s)');
+        if (entry) { entry.qc = { at: Date.now(), res: res.map(r => ({ p: r.path, f: r.flags || [], e: r.err || '', db: r.audioDb, pk: r.peakDb, l: r.luma })), n: files.length }; const bad = res.filter(r => r.flags && r.flags.length); if (bad.length) entry.notes = (entry.notes ? entry.notes + ' · ' : '') + 'QC : ' + bad.length + XN(bad.length, ' fichier(s) à vérifier'); saveProject(false); }
+        toast('🔎 ' + res.filter(r => r.ok).length + ' OK · ' + res.filter(r => r.flags && r.flags.length).length + ' à vérifier · ' + res.filter(r => r.err).length + XN(res.filter(r => r.err).length, ' non lisible(s)'));
     }
     function qcTable(R) { return '<table class="etable bkq-t"><thead><tr><th>Fichier</th><th>Image</th><th>Son</th><th>Verdict</th></tr></thead><tbody>' + R.map(r => '<tr><td class="mono">' + E(r.path) + '</td><td>' + (r.err ? '' : r.hasV ? 'luma ' + r.luma + (r.black ? ' · ' + r.black + '/' + r.n + ' noir' : '') : '—') + '</td><td>' + (r.err || r.audioDb == null ? '' : r.audioDb + ' dB · crête ' + r.peakDb + ' dB') + '</td><td>' + (r.err ? '<span class="hint">' + E(r.err) + '</span>' : r.ok ? '<b style="color:#66bb6a">✓ OK</b>' : '<b style="color:#ef5350">⚠️ ' + E(r.flags.join(', ')) + '</b>') + '</td></tr>').join('') + '</tbody></table>'; }
     window.bkqLast = async () => { const e = OFF.result && OFF.result.entry; const F = []; for (const f of (OFF.files || [])) { try { const file = await f.h.getFile(); file.rel = f.path; F.push(file); } catch (x) { } } if (!F.length) { toast('Fichiers de la carte plus accessibles : contrôlez un dossier de copie'); return; } runQC(e, F); };
@@ -3148,16 +3150,16 @@ function xbImportPending(id) { const d = xbOutbox().find(x => x.id === id); if (
         const sg = (P.signs || {})[D.scope.all ? 'all' : 'd:' + curDay().id] || {};
         const RL = [['dit', 'DIT / data manager'], ['op', 'Chef opérateur / 1er assistant'], ['prod', 'Production / post-production']];
         return '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Rapport assurance - ' + E(D.prod.name) + '</title><style>body{font:10.5px/1.4 Arial,Helvetica,sans-serif;color:#111;margin:12mm}h1{font-size:18px;margin:0}h2{font-size:12.5px;margin:16px 0 5px;border-bottom:1.5px solid #111;padding-bottom:2px;text-transform:uppercase;letter-spacing:.04em}.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #111;padding-bottom:8px}.k{color:#666}.att{background:#f4f4f4;border-left:4px solid #111;padding:8px 10px;margin:10px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:3px 4px;text-align:left;vertical-align:top}th{background:#eee;font-size:9px;text-transform:uppercase}.m{font-family:Consolas,monospace;font-size:9px;word-break:break-all}.kp{display:flex;gap:6px;margin:8px 0}.kp div{border:1px solid #bbb;padding:5px 8px;flex:1}.kp b{display:block;font-size:15px}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg div{border:1px solid #bbb;min-height:70px;padding:5px}.sg img{height:46px;display:block}.seal{border:2px solid #111;padding:8px;margin-top:12px}.ax{page-break-before:always}.ax td{font-size:8.5px}</style>' +
-            '<div class="hd"><div><div class="k">RAPPORT DE DÉCHARGEMENT DES RUSHES — ATTESTATION POUR L\'ASSURANCE</div><h1>' + E(D.prod.name || 'Production') + '</h1>' + E(D.prod.client) + '</div><div style="text-align:right">' + (D.scope.all ? 'Tournage complet · ' + D.scope.days + ' journée(s)' : 'Journée J' + D.scope.day + ' · ' + E(D.scope.date)) + (D.prod.lieu ? '<br>' + E(D.prod.lieu) : '') + '<br>Édité le ' + new Date(D.generated).toLocaleString('fr-FR') + '</div></div>' +
+            '<div class="hd"><div><div class="k">RAPPORT DE DÉCHARGEMENT DES RUSHES — ATTESTATION POUR L\'ASSURANCE</div><h1>' + E(D.prod.name || 'Production') + '</h1>' + E(D.prod.client) + '</div><div style="text-align:right">' + (D.scope.all ? 'Tournage complet · ' + D.scope.days + XN(D.scope.days, ' journée(s)') : 'Journée J' + D.scope.day + ' · ' + E(D.scope.date)) + (D.prod.lieu ? '<br>' + E(D.prod.lieu) : '') + '<br>Édité le ' + new Date(D.generated).toLocaleString('fr-FR') + '</div></div>' +
             '<table style="margin-top:8px"><tr><th>Assureur</th><th>N° de police</th><th>Courtier</th><th>Responsable des données (DIT)</th><th>Algorithme de contrôle</th><th>Copies vérifiées exigées</th></tr><tr><td>' + E(D.assur.insurer || '—') + '</td><td>' + E(D.assur.policy || '—') + '</td><td>' + E(D.assur.broker || '—') + '</td><td>' + E(D.prod.dit || '—') + '</td><td>' + E(algoLabel(D.prod.algo)) + '</td><td>' + D.prod.copiesReq + '</td></tr></table>' +
             '<div class="kp"><div>Rolls<b>' + D.rolls.length + '</b></div><div>Fichiers<b>' + tf.toLocaleString('fr-FR') + '</b></div><div>Volume<b>' + fmtBytes(tb) + '</b></div><div>Vérifiés<b>' + ok + ' / ' + D.rolls.length + '</b></div><div>Incidents<b>' + bad.length + '</b></div></div>' +
-            '<div class="att">Le soussigné atteste que les supports listés ci-dessous ont été copiés sur ' + D.prod.copiesReq + ' destination(s) distincte(s) au moins et que chaque copie a été relue et comparée, fichier par fichier, à la somme de contrôle calculée à la lecture de la carte source (' + E(algoLabel(D.prod.algo)) + '). Un fichier MHL a été écrit sur chaque destination. Seuls les rolls marqués « ✔ Vérifié » peuvent être formatés.</div>' +
+            '<div class="att">Le soussigné atteste que les supports listés ci-dessous ont été copiés sur ' + D.prod.copiesReq + XN(D.prod.copiesReq, ' destination(s) distincte(s) au moins et que chaque copie a été relue et comparée, fichier par fichier, à la somme de contrôle calculée à la lecture de la carte source (') + E(algoLabel(D.prod.algo)) + '). Un fichier MHL a été écrit sur chaque destination. Seuls les rolls marqués « ✔ Vérifié » peuvent être formatés.</div>' +
             '<h2>Rolls déchargés</h2><table><tr><th>Caméra</th><th>Roll / carte</th><th>Début</th><th>Fin</th><th>Durée</th><th>Fichiers</th><th>Volume</th><th>Copies</th><th>Statut</th><th>Opérateur</th><th>Empreinte du roll</th></tr>' +
             D.rolls.map(r => { const s = st(r.status); return '<tr><td>' + E(r.cam) + '</td><td><b>' + E(r.roll) + '</b>' + (r.card ? '<br>' + E(r.card) : '') + (r.src ? '<br><span class="k">' + E(r.src) + '</span>' : '') + '</td><td>' + E(r.start) + '</td><td>' + E(r.end) + '</td><td>' + (r.dur ? hms(r.dur) : '—') + '</td><td>' + r.files + (r.first ? '<br><span class="k">' + E(r.first) + ' → ' + E(r.last) + '</span>' : '') + '</td><td>' + fmtBytes(r.bytes) + '</td><td>' + r.dests.map(d => (d.st === 'ok' ? '✔ ' : d.st === 'ko' ? '✗ ' : '… ') + E(d.name)).join('<br>') + '</td><td style="color:' + s[1] + ';font-weight:700">' + s[0] + '</td><td>' + E(r.op) + '</td><td class="m">' + E(r.algo) + '<br>' + E(r.fp || '—') + '</td></tr>'; }).join('') + '</table>' +
-            '<h2>Incidents et réserves</h2>' + (bad.length || D.rolls.some(r => r.notes) ? '<ul>' + D.rolls.filter(r => r.notes || r.errors || !/verifiee|formatee/.test(r.status)).map(r => '<li><b>' + E(r.roll) + '</b> — ' + st(r.status)[0] + (r.errors ? ' · ' + r.errors + ' fichier(s) en erreur' : '') + (r.notes ? ' · ' + E(r.notes) : '') + '</li>').join('') + '</ul>' : '<p>Aucun incident : toutes les copies ont été vérifiées.</p>') +
+            '<h2>Incidents et réserves</h2>' + (bad.length || D.rolls.some(r => r.notes) ? '<ul>' + D.rolls.filter(r => r.notes || r.errors || !/verifiee|formatee/.test(r.status)).map(r => '<li><b>' + E(r.roll) + '</b> — ' + st(r.status)[0] + (r.errors ? ' · ' + r.errors + XN(r.errors, ' fichier(s) en erreur') : '') + (r.notes ? ' · ' + E(r.notes) : '') + '</li>').join('') + '</ul>' : '<p>Aucun incident : toutes les copies ont été vérifiées.</p>') +
             '<h2>Visas</h2><div class="sg">' + RL.map(([k, l]) => '<div><span class="k">' + l + '</span>' + (sg[k] ? '<img src="' + sg[k].img + '"><b>' + E(sg[k].name) + '</b> · ' + new Date(sg[k].at).toLocaleString('fr-FR') : '<br><br><span class="k">Nom, date, signature</span>') + '</div>').join('') + '</div>' +
             '<div class="seal"><b>🔒 Sceau du rapport (SHA-256)</b><div class="m" style="font-size:11px;margin:3px 0">' + E(D.seal) + '</div><span class="k">Empreinte de l\'ensemble des données de ce rapport (rolls, sommes de contrôle, visas). Le fichier de preuve .json fourni avec ce rapport permet de vérifier dans BACKUPO (🛡️ › Vérifier une preuve) que rien n\'a été modifié. Code court : <b>' + E(D.seal.slice(0, 4).toUpperCase() + '-' + D.seal.slice(4, 8).toUpperCase() + '-' + D.seal.slice(8, 12).toUpperCase()) + '</b></span></div>' +
-            (annex ? '<div class="ax"><h2>Annexe — liste des fichiers et sommes de contrôle</h2>' + D.rolls.filter(r => r.list.length).map(r => '<p><b>' + E(r.roll) + '</b> · ' + r.list.length + ' fichier(s) · ' + E(r.algo) + '</p><table><tr><th>Fichier</th><th>Taille (octets)</th><th>Somme de contrôle</th></tr>' + r.list.map(x => '<tr><td class="m">' + E(x[0]) + '</td><td>' + x[1] + '</td><td class="m">' + E(x[2]) + '</td></tr>').join('') + '</table>').join('') + (D.rolls.some(r => !r.list.length) ? '<p class="k">Les rolls saisis à la main ou importés sans liste détaillée n\'ont pas d\'annexe : leurs MHL restent sur les disques.</p>' : '') + '</div>' : '') + '</html>';
+            (annex ? '<div class="ax"><h2>Annexe — liste des fichiers et sommes de contrôle</h2>' + D.rolls.filter(r => r.list.length).map(r => '<p><b>' + E(r.roll) + '</b> · ' + r.list.length + XN(r.list.length, ' fichier(s) · ') + E(r.algo) + '</p><table><tr><th>Fichier</th><th>Taille (octets)</th><th>Somme de contrôle</th></tr>' + r.list.map(x => '<tr><td class="m">' + E(x[0]) + '</td><td>' + x[1] + '</td><td class="m">' + E(x[2]) + '</td></tr>').join('') + '</table>').join('') + (D.rolls.some(r => !r.list.length) ? '<p class="k">Les rolls saisis à la main ou importés sans liste détaillée n\'ont pas d\'annexe : leurs MHL restent sur les disques.</p>' : '') + '</div>' : '') + '</html>';
     }
     const dl = (txt, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
     const base = () => String(P.prod.name || 'backupo').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, ' ').trim().replace(/\s+/g, '_') + '_assurance_' + (repScope === 'day' ? 'J' + curDay().n : 'tournage');
@@ -3169,7 +3171,7 @@ function xbImportPending(id) { const d = xbOutbox().find(x => x.id === id); if (
             '<p class="hint">Attestation au format attendu par les assureurs et les productions : horaires, opérateur, empreintes de chaque roll, copies vérifiées par disque, incidents, visas signés et liste des fichiers en annexe. Le rapport est scellé (SHA-256) et accompagné d\'un fichier de preuve.</p>' +
             '<div class="bk-as-g"><label>Assureur<input data-k="insurer" value="' + E(a.insurer) + '" placeholder="ex. Hiscox, AXA, Circles Group"></label><label>N° de police<input data-k="policy" value="' + E(a.policy) + '"></label><label>Courtier<input data-k="broker" value="' + E(a.broker) + '"></label></div>' +
             '<label style="display:block;margin:8px 0"><input type="checkbox" id="bk-as-ax"' + (a.annex !== false ? ' checked' : '') + '> Annexe : liste des fichiers et sommes de contrôle</label>' +
-            '<p>' + L.length + ' roll(s)' + (risk ? ' · <b style="color:#ef5350">⚠️ ' + risk + ' non sécurisé(s) : signalé(s) en réserve</b>' : ' · ✔ tous vérifiés') + ' · ' + (Object.keys(sg).length ? '✍️ ' + Object.keys(sg).length + ' visa(s)' : '<span style="color:#ffb74d">✍️ aucun visa — <a href="#" id="bk-as-sg">signer</a></span>') + (P.prod.dit ? '' : ' · <span style="color:#ffb74d">nom du DIT non renseigné</span>') + '</p>' +
+            '<p>' + L.length + XN(L.length, ' roll(s)') + (risk ? ' · <b style="color:#ef5350">⚠️ ' + risk + XN(risk, ' non sécurisé(s) : signalé(s) en réserve</b>') : ' · ✔ tous vérifiés') + ' · ' + (Object.keys(sg).length ? '✍️ ' + Object.keys(sg).length + XN(Object.keys(sg).length, ' visa(s)') : '<span style="color:#ffb74d">✍️ aucun visa — <a href="#" id="bk-as-sg">signer</a></span>') + (P.prod.dit ? '' : ' · <span style="color:#ffb74d">nom du DIT non renseigné</span>') + '</p>' +
             '<div class="bk-as-b"><button id="bk-as-vf" style="margin-right:auto">🔍 Vérifier une preuve</button><button id="bk-as-pf">⬇️ Preuve (.json)</button><button id="bk-as-ht">⬇️ HTML</button><button id="bk-as-pr" class="ok">🖨️ Imprimer / PDF</button></div></div>';
         document.body.appendChild(o); const q = s => o.querySelector(s);
         q('#bk-as-x').onclick = () => o.remove();
@@ -3599,7 +3601,7 @@ var XQT = window.XQT || (() => {
         if (matches) opts.unshift({ k: 'upd', label: '🔄 Mettre à jour ' + matches + ' source' + (matches > 1 ? 's' : '') + ' existante' + (matches > 1 ? 's' : '') + (items.length > matches ? ' + ajouter ' + (items.length - matches) : '') });
         if (canReplace) opts.push({ k: 'rep', label: '♻️ Remplacer le dispositif', danger: true });
         opts.push({ k: 'est', label: '⚙️ Seulement les paramètres' });
-        const sum = '<b>' + esc(d.name || env.name || 'Estimatif mobile') + '</b> — ' + items.length + ' source' + (items.length > 1 ? 's' : '') + ', ' + (d.est && d.est.days || '?') + ' j, ' + (d.est && d.est.copies || '?') + ' copie(s)' + (r.allGB ? ' · estimé sur mobile : <b>' + fmtGB(r.allGB) + '</b>, ' + r.disksTotal + ' disque(s) de ' + r.diskTB + ' To' : '') +
+        const sum = '<b>' + esc(d.name || env.name || 'Estimatif mobile') + '</b> — ' + items.length + ' source' + (items.length > 1 ? 's' : '') + ', ' + (d.est && d.est.days || '?') + ' j, ' + (d.est && d.est.copies || '?') + XN(d.est && d.est.copies || '?', ' copie(s)') + (r.allGB ? ' · estimé sur mobile : <b>' + fmtGB(r.allGB) + '</b>, ' + r.disksTotal + XN(r.disksTotal, ' disque(s) de ') + r.diskTB + ' To' : '') +
             '.<br>Dispositif actuel : ' + P.cams.length + ' source' + (P.cams.length > 1 ? 's' : '') + (P.log.length ? ' (journal en cours : le dispositif ne peut pas être remplacé)' : '') + '. Les paramètres (jours, copies, disques, station…) sont repris dans tous les cas. Aucune caméra n\'est supprimée sans votre accord.';
         choose('📱 Estimatif reçu du mobile', sum, opts, k => {
             if (k === 'rep') { P.cams = []; }
@@ -3613,7 +3615,7 @@ var XQT = window.XQT || (() => {
             applyEst(d.est);
             dirty(); setView('est'); renderAll();
             const T = totals();
-            toast('📱 Estimatif appliqué : ' + P.cams.length + ' source(s) · ' + fmtGB(T.allGB) + ' à prévoir (' + T.disksTotal + ' disque(s))' + ((k === 'upd' || k === 'rep') && r.allGB && Math.abs(T.allGB - r.allGB) / r.allGB > 0.02 ? ' — écart avec le mobile (' + fmtGB(r.allGB) + ') : sources du dispositif non reprises par le mobile' : ''), 7000);
+            toast('📱 Estimatif appliqué : ' + P.cams.length + XN(P.cams.length, ' source(s) · ') + fmtGB(T.allGB) + ' à prévoir (' + T.disksTotal + XN(T.disksTotal, ' disque(s))') + ((k === 'upd' || k === 'rep') && r.allGB && Math.abs(T.allGB - r.allGB) / r.allGB > 0.02 ? ' — écart avec le mobile (' + fmtGB(r.allGB) + ') : sources du dispositif non reprises par le mobile' : ''), 7000);
         });
         return '';
     }
@@ -3634,7 +3636,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "backupo"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -3808,7 +3810,7 @@ const XAI = (() => {
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + ' modèle(s) trouvé(s) — sélectionné : <code>' + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -4267,7 +4269,7 @@ var XRED = (function () {
 
     ready = true;
     XSET.init({
-        app: 'backupo', title: 'BACKUPO', version: 'v73',
+        app: 'backupo', title: 'BACKUPO', version: 'v74',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // tableaux (type list) sur toute la largeur du panneau, bouton « ＋ » dessous
@@ -4372,7 +4374,7 @@ const XUNDO = (() => {
     function doUndo() { check(); if (!undo.length) { msg(big ? 'Historique désactivé : projet trop volumineux' : 'Rien à annuler'); return; } redo.push(last); rAt.push({ at: lastAt }); apply(undo.pop()); lastAt = (uAt.pop() || {}).at || Date.now(); msg('↶ Annulé'); }
     function doRedo() { if (!redo.length) { msg('Rien à rétablir'); return; } undo.push(last); uAt.push({ at: lastAt }); apply(redo.pop()); lastAt = (rAt.pop() || {}).at || Date.now(); msg('↷ Rétabli'); }
     function msg(m) { try { if (typeof toast === 'function') toast(m); } catch (e) { } }
-    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + ' étape(s)' : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + ' étape(s)' : ''); } }
+    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
     // ---------- versions nommées (dans ce navigateur) ----------
     const VK = () => 'xiii.versions.' + app;
     const vList = () => { try { return JSON.parse(localStorage.getItem(VK()) || '[]'); } catch (e) { return []; } };
@@ -4385,7 +4387,7 @@ const XUNDO = (() => {
             const l = vList();
             o.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:84vh;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#444);padding:18px;font-size:13px">' +
                 '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">🕘 Historique et versions</b><span id="xu-x" style="cursor:pointer;font-size:18px">✕</span></div>' +
-                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + ' étape(s) à annuler · ' + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
+                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
                 '<div style="display:flex;gap:6px;margin-bottom:12px"><input id="xu-n" type="text" placeholder="Nom de la version (ex. « V2 après repérage »)" style="flex:1"><button id="xu-s">📌 Enregistrer cette version</button></div>' +
                 (l.length ? l.slice().reverse().map(v => '<div style="display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--border-color,#444);border-radius:6px;margin-bottom:6px"><div style="flex:1;min-width:0"><b>' + esc(v.n) + '</b><br><small style="color:var(--text-dim,#999)">' + new Date(v.ts).toLocaleString('fr-FR') + ' · ' + Math.max(1, Math.round(v.d.length / 1024)) + ' Ko</small></div><button data-r="' + v.id + '">↩ Revenir</button><button data-d="' + v.id + '" title="Supprimer">🗑</button></div>').join('') : '<p style="color:var(--text-dim,#999)">Aucune version enregistrée pour cet outil.</p>') + '</div>';
             o.querySelector('#xu-x').onclick = () => o.remove();
@@ -4420,7 +4422,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('backupo'), 600) : setTimeout(() => XUNDO.init('backupo'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -4508,7 +4510,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('backupo');
 
-</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -4547,7 +4549,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -4635,10 +4637,10 @@ const XDASH = (() => {
             return W('<div class="xd-cd"><b>' + pc + ' %</b><span>dépensé : ' + eur(dep) + '<br>devis : ' + eur(S2.ht) + ' HT</span></div><div class="xd-bar"><i style="width:' + pc + '%;background:' + (dep > S2.ht ? '#e57373' : pc > 85 ? '#ffb74d' : '#81c784') + '"></i></div><div class="xd-m">Reste ' + eur(S2.ht - dep) + (S2.version ? ' · version ' + esc(S2.version) : '') + '</div><a class="xd-l" href="deviso.html">Détail →</a>'); }
         if (k === 'matos') { const P2 = J('packingoXIII.project', null); if (!P2 || !(P2.cases || []).length) return W('<p class="xd-e">Aucune liste de colisage dans PACKINGO.</p>');
             const cp = (P2.cps || []).find(c => c.id === P2.curCp) || (P2.cps || [])[0], ck = (cp && (P2.checks || {})[cp.id]) || {}; let n = 0, ok = 0, miss = 0, dmg = 0; P2.cases.forEach(c => (c.items || []).forEach(i => { n++; const s3 = (ck[i.id] || {}).s; if (s3 === 'ok') ok++; else if (s3 === 'miss') miss++; else if (s3 === 'dmg') dmg++; }));
-            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + ' manquant(s) ' : '') + (dmg ? '⚠️ ' + dmg + ' abîmé(s) ' : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>'); }
+            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + XN(miss, ' manquant(s) ') : '') + (dmg ? '⚠️ ' + dmg + XN(dmg, ' abîmé(s) ') : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + XN(P2.cases.length, ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>')); }
         if (k === 'rush') { const P2 = J('backupoXIII.project', null), L = (P2 && P2.log) || []; if (!L.length) return W('<p class="xd-e">Aucune carte enregistrée dans BACKUPO.</p>');
             const c = st => L.filter(x => x.status === st).length, by = L.reduce((a, x) => a + (+x.bytes || 0), 0), go = by / 1e9;
-            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + ' formatée(s)' : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
+            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + XN(c('formatee'), ' formatée(s)') : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
         if (k === 'post') { const P2 = J('postoXIII.project', null), V = ((P2 && P2.versions) || []).filter(v => v.status === 'sent' || v.status === 'notes'); if (!P2) return W('<p class="xd-e">Aucun projet POSTO.</p>');
             return W(V.length ? V.slice(0, 5).map(v => '<a class="xd-r" href="posto.html"><span>' + esc(v.label || v.name || 'Version') + '</span><small class="' + (v.status === 'notes' ? 'ko' : '') + '">' + (v.status === 'notes' ? 'Retours reçus' : 'Envoyée · en attente du client') + '</small></a>').join('') : '<p class="xd-e">Aucune version en attente de validation.</p>'); }
         if (k === 'online') { if (!linked()) return W('<p class="xd-e">Reliez le projet au ☁️ Drive pour voir qui travaille en ce moment.</p>'); return W('<div id="xd-onl"><p class="xd-e">Chargement…</p></div>'); }
@@ -4918,14 +4920,14 @@ const XCALEV = (() => {
     function events(off) { off = off || {};
     const E = [], add = (src, d0, d1, title, det, time, warn) => { d0 = isoOf(d0); if (!d0) return; d1 = isoOf(d1) || d0; if (d1 < d0) d1 = d0; E.push({ src, d0, d1, title, det: det || '', time: time || '', warn: !!warn, id: src + ':' + d0 + ':' + title }); };
     const pl = J('plannoXIII.project'); if (pl) (pl.tasks || []).forEach(t => add('planno', t.start, t.end, (t.ms ? '◆ ' : '') + t.name, [t.phase, (t.who || []).join(', '), t.status === 'done' ? 'fait' : ''].filter(Boolean).join(' · '), '', t.status !== 'done' && isoOf(t.end) < today()));
-    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + ' personne(s)' : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
+    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + XN(d.crew.length, ' personne(s)') : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
     const cd = J('conducoXIII.project'); if (cd) (cd.tabs || []).forEach(t => t.date && add('conduco', t.date, t.date, '🔴 ' + (t.name || 'Conducteur'), cd.name || '', t.start || ''));
     const rp = J('reperoXIII.project'); if (rp) (rp.spots || []).forEach(s => [s.date].concat(s.wxDays || []).filter(Boolean).forEach(d => add('repero', d, d, '📍 ' + (s.name || 'Lieu'), [s.address, s.city].filter(Boolean).join(', '))));
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + ' équipement(s) · demande de prêt'); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + ' équipement(s)'); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + ' unité(s)')); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -4946,7 +4948,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script>// =====================================================================
 //  BACKUPO XIII → ENCODO XIII : proxys après déchargement (Phase AE)
 //  Après un roll sécurisé : « 🎞️ Proxies dans ENCODO » (et option automatique). Les fichiers vidéo de la carte
 //  sont transmis à ENCODO (même navigateur), qui les convertit en ProRes Proxy.
@@ -4963,7 +4965,7 @@ const XCALEV = (() => {
         const roll = (OFF.result && OFF.result.entry && OFF.result.entry.roll) || '';
         const BI = new BroadcastChannel('xiii-encodo-in'); let ok = false, opened = false;
         const go = () => BI.postMessage({ t: 'add', files: F, preset: 'prproxy', auto: true, from: 'BACKUPO' + (roll ? ' · roll ' + roll : '') });
-        BI.onmessage = e => { const d = e.data || {}; if (d.t === 'ready' && !ok) { ok = true; go(); } if (d.t === 'got') { say('🎞️ ' + F.length + ' fichier(s) envoyés à ENCODO : proxys ProRes en cours'); BI.close(); } };
+        BI.onmessage = e => { const d = e.data || {}; if (d.t === 'ready' && !ok) { ok = true; go(); } if (d.t === 'got') { say('🎞️ ' + F.length + XN(F.length, ' fichier(s) envoyés à ENCODO : proxys ProRes en cours')); BI.close(); } };
         BI.postMessage({ t: 'ping' }); setTimeout(() => { if (!ok && !opened) { opened = true; openEnc(); } }, 600);
         setTimeout(() => { if (!ok) { say('⚠️ ENCODO ne répond pas : ouvrez ENCODO puis cliquez à nouveau sur « Proxies »'); try { BI.close(); } catch (e) { } } }, 25000);
     }
@@ -4981,7 +4983,7 @@ const XCALEV = (() => {
 })();
 
 
-</script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
+</script><script src="lib/core-08.js?v=0d5607a0e5"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -5098,8 +5100,8 @@ const XVIT = (() => {
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
             '<label class="xvt-k" style="padding-left:22px"><input type="checkbox" data-contacts' + (s.contacts ? ' checked' : '') + '> afficher e-mails et téléphones de l’équipe</label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + ' étape(s) de PLANNO' : 'PLANNO est vide') + '</small></label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + ' planche(s) de MOODO, images comprises' : 'MOODO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + XN(pl.phases.reduce((a, p) => a + p.tasks.length, 0), ' étape(s) de PLANNO') : 'PLANNO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + XN(mo.boards.length, ' planche(s) de MOODO, images comprises') : 'MOODO est vide') + '</small></label>' +
             '<h4 style="margin-top:10px">📎 Documents des outils <span><button data-collect>⚡ Récupérer depuis les outils…</button></span></h4>' +
             (s.docs.length ? s.docs.map(d => '<div class="xvt-r"><input type="checkbox" data-on="' + d.id + '"' + (d.on ? ' checked' : '') + '><span>' + esc(d.title) + ' <small>' + esc(NAMES[d.app] || d.app) + ' · ' + (d.kind === 'pdf' ? 'PDF' : d.kind === 'img' ? 'image' : 'page') + ' · ' + Math.round((d.size || 0) * 0.75 / 1024) + ' Ko</small></span><button class="x" data-up="' + d.id + '" title="Monter">↑</button><button class="x" data-del="' + d.id + '" title="Retirer">✕</button></div>').join('') : '<p class="xvt-d">Aucun document. Ajoutez-en depuis « 🔗 Partager » de n’importe quel outil (bouton « 🌐 Ajouter à la vitrine »), ou récupérez-les ici d’un clic.</p>') +
             (sizeK > 6e6 ? '<p class="xvt-w">⚠️ Documents lourds (' + Math.round(sizeK * 0.75 / 1048576) + ' Mo) : la publication peut être lente.</p>' : '') + '</section>' +
@@ -5146,7 +5148,7 @@ const XVIT = (() => {
         box.querySelector('[data-back]').onclick = () => open();
         box.querySelector('[data-go]').onclick = async e => { e.target.disabled = true; const L = [...box.querySelectorAll('[data-c]:checked')].map(c => c.dataset.c); let ok = 0;
             for (const a of L) { const sp = box.querySelector('[data-st="' + a + '"]'); sp.textContent = '⏳'; const r = await frame(a); if (r.ok && r.doc) { const n = st(); n.docs.filter(d => d.app === a).forEach(d => dput(d.id, null)); n.docs = n.docs.filter(d => d.app !== a); W(KS, n); await addDoc(r.doc); ok++; sp.textContent = '✅'; } else { sp.textContent = '⚠️'; sp.title = r.msg || ''; } }
-            e.target.textContent = '✅ ' + ok + ' document(s) ajouté(s)'; setTimeout(() => open(), 900); };
+            e.target.textContent = '✅ ' + ok + XN(ok, ' document(s) ajouté(s)'); setTimeout(() => open(), 900); };
     }
     // ---------- dans les outils : bouton « 🌐 Ajouter à la vitrine » de la fenêtre Partager ; mode invisible ----------
     function hookShare() {
@@ -5167,7 +5169,7 @@ const XVIT = (() => {
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + '</b> retour(s) · ' + (nw ? '<b style="color:#64b5f6">' + nw + ' nouveau(x)</b> · ' : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -5177,10 +5179,10 @@ XVIT.init();
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "backupo";</script>
 <script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=bb931eb755"></script>
-<script src="lib/suite-digest.js?v=811851bc66"></script>
+<script src="lib/suite-scen.js?v=e64180fc35"></script>
+<script src="lib/suite-digest.js?v=7b5d99073a"></script>
 <script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=46c7c12b95"></script>
+<script src="lib/suite-aichat.js?v=c40336a74a"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
@@ -5192,8 +5194,8 @@ XVIT.init();
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=e01e38777b"></script>
+<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
+<script src="lib/suite-empty.js?v=dfc70ec998"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>

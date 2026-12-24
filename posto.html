@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- META:START --><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
@@ -1018,7 +1020,7 @@ function addVersion() {
     const v = { id: uid(), label: 'V' + n, date: today(), status: 'wip', url: '', tc0: last ? last.tc0 : '01:00:00:00', notes: '', comments: [] };
     P.versions.push(v); CUR = v.id; dirty(); if (prefs.view !== 'versions') setView('versions'); else versionsRender(); setTimeout(() => { const i = $('v-label'); if (i) { i.focus(); i.select(); } }, 30);
 }
-function delVersion() { const v = vOf(); if (!v || !confirm('Supprimer ' + (v.label || 'cette version') + ' et ses ' + v.comments.length + ' retour(s) ?')) return; P.versions = P.versions.filter(x => x !== v); CUR = null; dirty(); versionsRender(); }
+function delVersion() { const v = vOf(); if (!v || !confirm('Supprimer ' + (v.label || 'cette version') + ' et ses ' + v.comments.length + XN(v.comments.length, ' retour(s) ?'))) return; P.versions = P.versions.filter(x => x !== v); CUR = null; dirty(); versionsRender(); }
 // ---- coller des retours ----
 function guessCat(t) { const s = fold(t); if (/sous.?titr|srt/.test(s)) return 'st'; if (/\b(son|mix|niveau|musique|voix|bruit|ambiance|souffle)\b/.test(s)) return 'son'; if (/etalo|couleur|teinte|contraste|lumino|sature|peau/.test(s)) return 'etalo'; if (/titre|synthe|gfx|vfx|logo|carton|bandeau|habillage/.test(s)) return 'gfx'; if (/coupe|plan|raccord|rythme|longueur|monter|enlever|deplacer|trop long/.test(s)) return 'montage'; return 'autre'; }
 function parsePaste(txt) {
@@ -1037,7 +1039,7 @@ function openPaste(client) {
     const o = document.createElement('div'); o.className = 'modal-overlay'; o.innerHTML = '<div class="modal-box"><h3>' + (client ? '📥 Retours du client' : '📋 Coller des retours dans ' + esc(v.label)) + '<span class="close-x">✕</span></h3>' + (client ? '<p class="hint">Copiez tout le texte de l\'e-mail envoyé par le client et collez-le ici : les retours sont reconnus avec leur timecode, leur type et la bonne version.</p>' : '') + '<p class="hint"' + (client ? ' hidden' : '') + '>Une remarque par ligne, commençant par un timecode : « 01:23 trop long », « 00:01:23:12 – logo flou », « [12:04] son trop fort ». La catégorie est devinée (son, étalo, titres…).</p><textarea id="pa-t" rows="10" style="width:100%;box-sizing:border-box" placeholder="00:12 enlever le plan de coupe\n01:05 musique trop forte sous l\'interview\n02:30 étalo : peau trop orange"></textarea><label class="fld" style="margin-top:8px">De<input id="pa-w" value="' + esc(client ? 'Client' : prefs.who || '') + '" placeholder="Client, réalisateur…"></label><p class="hint" id="pa-n"></p><div class="mb-actions"><button class="close-x">Annuler</button><button class="btn-big" id="pa-ok">Ajouter</button></div></div>';
     document.body.appendChild(o); const close = () => o.remove(); o.querySelectorAll('.close-x').forEach(b => b.onclick = close);
     const t = $('pa-t'), target = L => P.versions.find(x => L.version && fold(x.label) === fold(L.version)) || v; t.oninput = () => { const L = parsePaste(t.value), n = L.length; if (L.who) $('pa-w').value = L.who; $('pa-n').textContent = n ? n + ' retour' + (n > 1 ? 's' : '') + ' reconnu' + (n > 1 ? 's' : '') + ' → ' + target(L).label : ''; }; t.focus();
-    $('pa-ok').onclick = () => { const L = parsePaste(t.value); if (!L.length) { toast('Aucun timecode reconnu'); return; } const who = $('pa-w').value.trim(); v = target(L); CUR = v.id; L.forEach(x => v.comments.push({ id: uid(), tc: x.tc, text: x.text, cat: x.cat || guessCat(x.text), who, done: false, ts: Date.now() })); if (v.status !== 'ok') v.status = 'notes'; close(); dirty(); setView('versions'); toast('✅ ' + L.length + ' retour(s) ajouté(s) à ' + v.label); };
+    $('pa-ok').onclick = () => { const L = parsePaste(t.value); if (!L.length) { toast('Aucun timecode reconnu'); return; } const who = $('pa-w').value.trim(); v = target(L); CUR = v.id; L.forEach(x => v.comments.push({ id: uid(), tc: x.tc, text: x.text, cat: x.cat || guessCat(x.text), who, done: false, ts: Date.now() })); if (v.status !== 'ok') v.status = 'notes'; close(); dirty(); setView('versions'); toast('✅ ' + L.length + XN(L.length, ' retour(s) ajouté(s) à ') + v.label); };
 }
 // ---- partager au client ----
 const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -1072,7 +1074,7 @@ function stepsHtml() {
 function pushPlanno() {
     let pl = J('plannoXIII.project'); if (!pl || !Array.isArray(pl.tasks)) pl = { app: 'PLANNO XIII', v: 1, name: P.name || '', tasks: [], updated: Date.now() };
     let n = 0, u = 0; P.steps.forEach(s => { const st = s.start || s.due || today(), en = s.due && s.due >= st ? s.due : st; let t = pl.tasks.find(x => x.src === 'posto:' + s.id); if (!t) { t = { id: uid(), phase: 'post', who: [], src: 'posto:' + s.id }; pl.tasks.push(t); n++; } else u++; Object.assign(t, { name: s.name, start: st, end: en, status: s.status === 'done' ? 'done' : s.status === 'wip' ? 'wip' : 'todo', note: s.who ? 'Par : ' + s.who : (t.note || '') }); });
-    pl.updated = Date.now(); try { localStorage.setItem('plannoXIII.project', JSON.stringify(pl)); toast('📅 PLANNO : ' + n + ' créée(s), ' + u + ' mise(s) à jour'); } catch (e) { toast('⚠️ Envoi impossible'); }
+    pl.updated = Date.now(); try { localStorage.setItem('plannoXIII.project', JSON.stringify(pl)); toast('📅 PLANNO : ' + n + XN(n, ' créée(s), ') + u + XN(u, ' mise(s) à jour')); } catch (e) { toast('⚠️ Envoi impossible'); }
 }
 // ---- livrables ----
 function delivHtml() {
@@ -1108,7 +1110,7 @@ function exportEdl() {
     const t0 = parseTc(v.tc0 || '01:00:00:00') || 0, L = v.comments.filter(c => !c.done).sort((a, b) => a.tc - b.tc); if (!L.length) { toast('Tous les retours sont traités'); return; }
     let s = 'TITLE: ' + (P.name || 'POSTO') + ' ' + (v.label || '') + '\r\nFCM: NON-DROP FRAME\r\n\r\n';
     L.forEach((c, i) => { const a = tcStr(t0 + c.tc), b = tcStr(t0 + c.tc + 1 / P.fps); s += String(i + 1).padStart(3, '0') + '  001      V     C        ' + a + ' ' + b + ' ' + a + ' ' + b + '  \r\n |C:' + EDLC[c.cat || 'autre'] + ' |M:' + (cat(c.cat)[1] + ' — ' + c.text + (c.who ? ' (' + c.who + ')' : '')).replace(/[|\r\n]+/g, ' ') + ' |D:1\r\n\r\n'; });
-    dl(fname(P.name + '_' + (v.label || '')) + '_marqueurs.edl', s, 'text/plain'); toast('🎞️ ' + L.length + ' marqueur(s) — Resolve : clic droit sur la timeline › Timelines › Import › Timeline Markers from EDL');
+    dl(fname(P.name + '_' + (v.label || '')) + '_marqueurs.edl', s, 'text/plain'); toast('🎞️ ' + L.length + XN(L.length, ' marqueur(s) — Resolve : clic droit sur la timeline › Timelines › Import › Timeline Markers from EDL'));
 }
 function reportHtml(onlyOpen) {
     const fi = fiche(), title = P.name || (fi && fi.title) || 'Projet';
@@ -1590,7 +1592,7 @@ function GMD(CFG) {
             else if (x._new) { const o = Object.assign(c.add ? c.add(P, {}) : {}, x); delete o._new; L.push(o); add++; }
         }));
         try { if (typeof dirty === 'function') dirty(); } catch (e) { } try { if (typeof saveProject === 'function') saveProject(false); } catch (e) { } try { if (typeof renderAll === 'function') renderAll(); else if (typeof render === 'function') render(); } catch (e) { }
-        return '📱 Retour du mobile fusionné : ' + mod + ' modifié(s), ' + add + ' ajouté(s)';
+        return '📱 Retour du mobile fusionné : ' + mod + XN(mod, ' modifié(s), ') + add + XN(add, ' ajouté(s)');
     }
     function openMobile() {
         try { if (typeof saveProject === 'function') saveProject(false); } catch (e) { }
@@ -1610,7 +1612,7 @@ GMD(GMCFG.posto);})();
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "posto"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -1784,7 +1786,7 @@ const XAI = (() => {
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + ' modèle(s) trouvé(s) — sélectionné : <code>' + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -2120,7 +2122,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof CATS === 'undefined') return;
     function apply(S) { if (S.fps && P) P.fps = +S.fps; try { render(); } catch (e) { } }
     XSET.init({
-        app: 'posto', title: 'POSTO', version: 'v1.56',
+        app: 'posto', title: 'POSTO', version: 'v1.57',
         sections: [{ id: 'aff', icon: '🎞️', title: 'Post-production', open: true, desc: 'Retours au timecode → marqueurs EDL pour DaVinci Resolve / Premiere ; étapes → PLANNO.', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'versions', options: [['versions', 'Versions & retours'], ['steps', 'Étapes'], ['deliv', 'Livrables']] }, { k: 'fps', label: 'Images par seconde (timecode)', type: 'select', def: '25', options: [['25', '25'], ['24', '24'], ['30', '30'], ['50', '50']] }] }],
         apply
     });
@@ -2150,7 +2152,7 @@ const XUNDO = (() => {
     function doUndo() { check(); if (!undo.length) { msg(big ? 'Historique désactivé : projet trop volumineux' : 'Rien à annuler'); return; } redo.push(last); rAt.push({ at: lastAt }); apply(undo.pop()); lastAt = (uAt.pop() || {}).at || Date.now(); msg('↶ Annulé'); }
     function doRedo() { if (!redo.length) { msg('Rien à rétablir'); return; } undo.push(last); uAt.push({ at: lastAt }); apply(redo.pop()); lastAt = (rAt.pop() || {}).at || Date.now(); msg('↷ Rétabli'); }
     function msg(m) { try { if (typeof toast === 'function') toast(m); } catch (e) { } }
-    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + ' étape(s)' : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + ' étape(s)' : ''); } }
+    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
     // ---------- versions nommées (dans ce navigateur) ----------
     const VK = () => 'xiii.versions.' + app;
     const vList = () => { try { return JSON.parse(localStorage.getItem(VK()) || '[]'); } catch (e) { return []; } };
@@ -2163,7 +2165,7 @@ const XUNDO = (() => {
             const l = vList();
             o.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:84vh;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#444);padding:18px;font-size:13px">' +
                 '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">🕘 Historique et versions</b><span id="xu-x" style="cursor:pointer;font-size:18px">✕</span></div>' +
-                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + ' étape(s) à annuler · ' + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
+                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
                 '<div style="display:flex;gap:6px;margin-bottom:12px"><input id="xu-n" type="text" placeholder="Nom de la version (ex. « V2 après repérage »)" style="flex:1"><button id="xu-s">📌 Enregistrer cette version</button></div>' +
                 (l.length ? l.slice().reverse().map(v => '<div style="display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--border-color,#444);border-radius:6px;margin-bottom:6px"><div style="flex:1;min-width:0"><b>' + esc(v.n) + '</b><br><small style="color:var(--text-dim,#999)">' + new Date(v.ts).toLocaleString('fr-FR') + ' · ' + Math.max(1, Math.round(v.d.length / 1024)) + ' Ko</small></div><button data-r="' + v.id + '">↩ Revenir</button><button data-d="' + v.id + '" title="Supprimer">🗑</button></div>').join('') : '<p style="color:var(--text-dim,#999)">Aucune version enregistrée pour cet outil.</p>') + '</div>';
             o.querySelector('#xu-x').onclick = () => o.remove();
@@ -2198,7 +2200,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('posto'), 600) : setTimeout(() => XUNDO.init('posto'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -2286,7 +2288,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('posto');
 
-</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -2325,7 +2327,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -2413,10 +2415,10 @@ const XDASH = (() => {
             return W('<div class="xd-cd"><b>' + pc + ' %</b><span>dépensé : ' + eur(dep) + '<br>devis : ' + eur(S2.ht) + ' HT</span></div><div class="xd-bar"><i style="width:' + pc + '%;background:' + (dep > S2.ht ? '#e57373' : pc > 85 ? '#ffb74d' : '#81c784') + '"></i></div><div class="xd-m">Reste ' + eur(S2.ht - dep) + (S2.version ? ' · version ' + esc(S2.version) : '') + '</div><a class="xd-l" href="deviso.html">Détail →</a>'); }
         if (k === 'matos') { const P2 = J('packingoXIII.project', null); if (!P2 || !(P2.cases || []).length) return W('<p class="xd-e">Aucune liste de colisage dans PACKINGO.</p>');
             const cp = (P2.cps || []).find(c => c.id === P2.curCp) || (P2.cps || [])[0], ck = (cp && (P2.checks || {})[cp.id]) || {}; let n = 0, ok = 0, miss = 0, dmg = 0; P2.cases.forEach(c => (c.items || []).forEach(i => { n++; const s3 = (ck[i.id] || {}).s; if (s3 === 'ok') ok++; else if (s3 === 'miss') miss++; else if (s3 === 'dmg') dmg++; }));
-            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + ' manquant(s) ' : '') + (dmg ? '⚠️ ' + dmg + ' abîmé(s) ' : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>'); }
+            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + XN(miss, ' manquant(s) ') : '') + (dmg ? '⚠️ ' + dmg + XN(dmg, ' abîmé(s) ') : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + XN(P2.cases.length, ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>')); }
         if (k === 'rush') { const P2 = J('backupoXIII.project', null), L = (P2 && P2.log) || []; if (!L.length) return W('<p class="xd-e">Aucune carte enregistrée dans BACKUPO.</p>');
             const c = st => L.filter(x => x.status === st).length, by = L.reduce((a, x) => a + (+x.bytes || 0), 0), go = by / 1e9;
-            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + ' formatée(s)' : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
+            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + XN(c('formatee'), ' formatée(s)') : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
         if (k === 'post') { const P2 = J('postoXIII.project', null), V = ((P2 && P2.versions) || []).filter(v => v.status === 'sent' || v.status === 'notes'); if (!P2) return W('<p class="xd-e">Aucun projet POSTO.</p>');
             return W(V.length ? V.slice(0, 5).map(v => '<a class="xd-r" href="posto.html"><span>' + esc(v.label || v.name || 'Version') + '</span><small class="' + (v.status === 'notes' ? 'ko' : '') + '">' + (v.status === 'notes' ? 'Retours reçus' : 'Envoyée · en attente du client') + '</small></a>').join('') : '<p class="xd-e">Aucune version en attente de validation.</p>'); }
         if (k === 'online') { if (!linked()) return W('<p class="xd-e">Reliez le projet au ☁️ Drive pour voir qui travaille en ce moment.</p>'); return W('<div id="xd-onl"><p class="xd-e">Chargement…</p></div>'); }
@@ -2696,14 +2698,14 @@ const XCALEV = (() => {
     function events(off) { off = off || {};
     const E = [], add = (src, d0, d1, title, det, time, warn) => { d0 = isoOf(d0); if (!d0) return; d1 = isoOf(d1) || d0; if (d1 < d0) d1 = d0; E.push({ src, d0, d1, title, det: det || '', time: time || '', warn: !!warn, id: src + ':' + d0 + ':' + title }); };
     const pl = J('plannoXIII.project'); if (pl) (pl.tasks || []).forEach(t => add('planno', t.start, t.end, (t.ms ? '◆ ' : '') + t.name, [t.phase, (t.who || []).join(', '), t.status === 'done' ? 'fait' : ''].filter(Boolean).join(' · '), '', t.status !== 'done' && isoOf(t.end) < today()));
-    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + ' personne(s)' : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
+    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + XN(d.crew.length, ' personne(s)') : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
     const cd = J('conducoXIII.project'); if (cd) (cd.tabs || []).forEach(t => t.date && add('conduco', t.date, t.date, '🔴 ' + (t.name || 'Conducteur'), cd.name || '', t.start || ''));
     const rp = J('reperoXIII.project'); if (rp) (rp.spots || []).forEach(s => [s.date].concat(s.wxDays || []).filter(Boolean).forEach(d => add('repero', d, d, '📍 ' + (s.name || 'Lieu'), [s.address, s.city].filter(Boolean).join(', '))));
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + ' équipement(s) · demande de prêt'); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + ' équipement(s)'); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + ' unité(s)')); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -2724,7 +2726,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script src="lib/core-08.js?v=0d5607a0e5"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -2841,8 +2843,8 @@ const XVIT = (() => {
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
             '<label class="xvt-k" style="padding-left:22px"><input type="checkbox" data-contacts' + (s.contacts ? ' checked' : '') + '> afficher e-mails et téléphones de l’équipe</label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + ' étape(s) de PLANNO' : 'PLANNO est vide') + '</small></label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + ' planche(s) de MOODO, images comprises' : 'MOODO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + XN(pl.phases.reduce((a, p) => a + p.tasks.length, 0), ' étape(s) de PLANNO') : 'PLANNO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + XN(mo.boards.length, ' planche(s) de MOODO, images comprises') : 'MOODO est vide') + '</small></label>' +
             '<h4 style="margin-top:10px">📎 Documents des outils <span><button data-collect>⚡ Récupérer depuis les outils…</button></span></h4>' +
             (s.docs.length ? s.docs.map(d => '<div class="xvt-r"><input type="checkbox" data-on="' + d.id + '"' + (d.on ? ' checked' : '') + '><span>' + esc(d.title) + ' <small>' + esc(NAMES[d.app] || d.app) + ' · ' + (d.kind === 'pdf' ? 'PDF' : d.kind === 'img' ? 'image' : 'page') + ' · ' + Math.round((d.size || 0) * 0.75 / 1024) + ' Ko</small></span><button class="x" data-up="' + d.id + '" title="Monter">↑</button><button class="x" data-del="' + d.id + '" title="Retirer">✕</button></div>').join('') : '<p class="xvt-d">Aucun document. Ajoutez-en depuis « 🔗 Partager » de n’importe quel outil (bouton « 🌐 Ajouter à la vitrine »), ou récupérez-les ici d’un clic.</p>') +
             (sizeK > 6e6 ? '<p class="xvt-w">⚠️ Documents lourds (' + Math.round(sizeK * 0.75 / 1048576) + ' Mo) : la publication peut être lente.</p>' : '') + '</section>' +
@@ -2889,7 +2891,7 @@ const XVIT = (() => {
         box.querySelector('[data-back]').onclick = () => open();
         box.querySelector('[data-go]').onclick = async e => { e.target.disabled = true; const L = [...box.querySelectorAll('[data-c]:checked')].map(c => c.dataset.c); let ok = 0;
             for (const a of L) { const sp = box.querySelector('[data-st="' + a + '"]'); sp.textContent = '⏳'; const r = await frame(a); if (r.ok && r.doc) { const n = st(); n.docs.filter(d => d.app === a).forEach(d => dput(d.id, null)); n.docs = n.docs.filter(d => d.app !== a); W(KS, n); await addDoc(r.doc); ok++; sp.textContent = '✅'; } else { sp.textContent = '⚠️'; sp.title = r.msg || ''; } }
-            e.target.textContent = '✅ ' + ok + ' document(s) ajouté(s)'; setTimeout(() => open(), 900); };
+            e.target.textContent = '✅ ' + ok + XN(ok, ' document(s) ajouté(s)'); setTimeout(() => open(), 900); };
     }
     // ---------- dans les outils : bouton « 🌐 Ajouter à la vitrine » de la fenêtre Partager ; mode invisible ----------
     function hookShare() {
@@ -2910,7 +2912,7 @@ const XVIT = (() => {
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + '</b> retour(s) · ' + (nw ? '<b style="color:#64b5f6">' + nw + ' nouveau(x)</b> · ' : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -2945,7 +2947,7 @@ const XDER = (() => {
         }));
         const gone = R().filter(r => !out.find(x => x.id === r.id) && (r.done || r.mnote)).map(r => Object.assign(r, { gone: true })); // prises retirées par la scripte : gardées si le monteur les a traitées
         P.rushes = out.concat(gone); P.scriptoSync = Date.now(); P.scriptoName = S.name || '';
-        if (nw || ch || !quiet) { dirty(); if (!quiet || nw || ch) toast('🎞️ SCRIPTO : ' + (nw ? nw + ' nouvelle(s) prise(s)' : '') + (nw && ch ? ', ' : '') + (ch ? ch + ' mise(s) à jour' : '') + (!nw && !ch ? 'déjà à jour' : '')); }
+        if (nw || ch || !quiet) { dirty(); if (!quiet || nw || ch) toast('🎞️ SCRIPTO : ' + (nw ? nw + XN(nw, ' nouvelle(s) prise(s)') : '') + (nw && ch ? ', ' : '') + (ch ? ch + XN(ch, ' mise(s) à jour') : '') + (!nw && !ch ? 'déjà à jour' : '')); }
         return nw + ch;
     }
     function importFile() {
@@ -2985,7 +2987,7 @@ const XDER = (() => {
     const base = () => String(P.name || 'derushage').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\- ]+/g, ' ').trim().replace(/\s+/g, '_') || 'derushage';
     const dl = (txt, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
     const cmt = r => [r.note, r.mnote ? 'Montage : ' + r.mnote : '', r.pnotes ? 'Plan : ' + r.pnotes : ''].filter(Boolean).join(' | ');
-    function withClip() { const L = R().filter(r => !r.gone), n = L.filter(r => !r.clip).length; if (n) toast('ℹ️ ' + n + ' prise(s) sans nom de clip : exportées, mais elles ne se rattacheront pas automatiquement aux rushes'); return L.sort((a, b) => key(a).localeCompare(key(b))); }
+    function withClip() { const L = R().filter(r => !r.gone), n = L.filter(r => !r.clip).length; if (n) toast('ℹ️ ' + n + XN(n, ' prise(s) sans nom de clip : exportées, mais elles ne se rattacheront pas automatiquement aux rushes')); return L.sort((a, b) => key(a).localeCompare(key(b))); }
     function resolveCsv() {
         const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', L = withClip();
         const rows = [['File Name', 'Scene', 'Shot', 'Take', 'Good Take', 'Comments', 'Description', 'Keywords', 'Shoot Day', 'Flags']].concat(L.map(r => [r.clip, r.seq, r.plan, r.take, r.st === 'ok' ? '1' : '0', cmt(r), r.shot, [tk(r.st)[2], r.star ? 'Retenue' : '', r.done ? 'Dérushée' : ''].filter(Boolean).join(', '), r.day, r.star ? 'Green' : r.st === 'ng' || r.st === 'fd' ? 'Red' : r.st === 'ok' ? 'Blue' : '']));
@@ -3001,7 +3003,7 @@ const XDER = (() => {
         const rows = L.map(r => { const pk = r.seq + '/' + r.plan; let h = ''; if (pk !== lastP) { lastP = pk; h += '<tr class="p"><td colspan="6">Séq. ' + E(r.seq) + ' · Plan ' + E(r.plan) + ' — ' + E([r.shot, r.decor].filter(Boolean).join(' · ')) + (r.pnotes ? '<br><small>' + E(r.pnotes) + '</small>' : '') + '</td></tr>'; }
             return h + '<tr><td>' + tk(r.st)[1] + ' ' + E(r.take) + (r.star ? ' ★' : '') + '</td><td>' + E(r.clip) + '</td><td>' + E(r.dur) + '</td><td>' + E(r.note) + '</td><td>' + E(r.mnote) + '</td><td>' + (r.done ? '☑' : '☐') + '</td></tr>'; }).join('');
         const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(fr);
-        fr.srcdoc = '<!doctype html><meta charset="utf-8"><title>Dérushage - ' + E(P.name || '') + '</title><style>body{font:11.5px/1.4 Arial,sans-serif;margin:12mm}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:3px 5px;text-align:left;vertical-align:top}th{font-size:10px;text-transform:uppercase;color:#777}tr.p td{background:#f3efe9;font-weight:700;padding-top:7px}small{font-weight:400;color:#666}</style><h1>Liste de dérushage — ' + E(P.name || '') + '</h1><p>' + L.length + ' prise(s) · ✔ cerclée · ~ moyenne · ✗ NG · ★ retenue au montage</p><table><tr><th>Prise</th><th>Clip</th><th>Durée</th><th>Note scripte</th><th>Note montage</th><th>Dérushée</th></tr>' + rows + '</table>';
+        fr.srcdoc = '<!doctype html><meta charset="utf-8"><title>Dérushage - ' + E(P.name || '') + '</title><style>body{font:11.5px/1.4 Arial,sans-serif;margin:12mm}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:3px 5px;text-align:left;vertical-align:top}th{font-size:10px;text-transform:uppercase;color:#777}tr.p td{background:#f3efe9;font-weight:700;padding-top:7px}small{font-weight:400;color:#666}</style><h1>Liste de dérushage — ' + E(P.name || '') + '</h1><p>' + L.length + XN(L.length, ' prise(s) · ✔ cerclée · ~ moyenne · ✗ NG · ★ retenue au montage</p><table><tr><th>Prise</th><th>Clip</th><th>Durée</th><th>Note scripte</th><th>Note montage</th><th>Dérushée</th></tr>') + rows + '</table>';
         fr.onload = () => { fr.contentWindow.print(); setTimeout(() => fr.remove(), 1500); };
     }
     function css() {
@@ -3049,7 +3051,7 @@ XDER.init();
     function check(x) {
         const C = (x.copies || []).filter(c => c.sup !== 'client'), R = [], t = today();
         const sups = new Set(C.map(c => c.sup)), off = C.some(c => /hors site|externe|coffre|cloud|bureau|domicile|client/i.test(c.where || '') || c.sup === 'cloud');
-        if (C.length < 3) R.push(['⚠️', C.length + ' copie(s) sur 3 conseillées']); if (sups.size < 2 && C.length) R.push(['⚠️', 'un seul type de support']); if (C.length && !off) R.push(['⚠️', 'aucune copie hors site']);
+        if (C.length < 3) R.push(['⚠️', C.length + XN(C.length, ' copie(s) sur 3 conseillées')]); if (sups.size < 2 && C.length) R.push(['⚠️', 'un seul type de support']); if (C.length && !off) R.push(['⚠️', 'aucune copie hors site']);
         if (!C.length) R.push(['⛔', 'aucune copie archivée']);
         if (x.keep && x.keep < t) R.push(['⏳', 'durée de conservation atteinte le ' + frD(x.keep)]);
         C.forEach(c => { const life = sup(c.sup)[2]; if (c.date && life < 99) { const lim = new Date(c.date + 'T12:00'); lim.setFullYear(lim.getFullYear() + life); if (lim.toISOString().slice(0, 10) < t) R.push(['🔁', sup(c.sup)[1] + ' de ' + c.date.slice(0, 4) + ' : migrer vers un support récent']); } });
@@ -3060,7 +3062,7 @@ XDER.init();
     function importAll() {
         const have = new Set(A().map(x => x.src).filter(Boolean)); let n = 0;
         (P.deliv || []).forEach(d => { const k = 'deliv:' + d.id; if (have.has(k)) return; A().push({ id: Math.random().toString(36).slice(2, 10), cat: 'master', name: d.name || 'Livrable', fmt: d.spec || '', size: '', sum: '', copies: d.to ? [{ sup: 'client', where: d.to, label: '', date: d.done || '' }] : [], to: d.to || '', dlv: d.done || '', keep: '', note: '', src: k }); n++; });
-        try { const B = JSON.parse(localStorage.getItem('backupoXIII.project') || 'null'); if (B && Array.isArray(B.log)) { const cams = {}; (B.cams || []).forEach(c => cams[c.id] = (c.letter ? c.letter + ' · ' : '') + (c.name || '')); B.log.filter(e => e.status === 'verifiee' || e.status === 'formatee').forEach(e => { const k = 'bk:' + e.id; if (have.has(k)) return; A().push({ id: Math.random().toString(36).slice(2, 10), cat: 'rush', name: 'Rushes ' + e.roll + (cams[e.cam] ? ' — ' + cams[e.cam] : ''), fmt: (e.files || 0) + ' fichier(s)', size: e.bytes ? fmtB(e.bytes) : '', sum: e.fp ? (e.algo || 'xxh64') + ' ' + e.fp : '', copies: (e.dests || []).filter(d => d.st === 'ok').map(d => ({ sup: /lto/i.test(d.name) ? 'lto' : /cloud|drive|s3/i.test(d.name) ? 'cloud' : /nas|serveur|raid/i.test(d.name) ? 'nas' : /ssd/i.test(d.name) ? 'ssd' : 'hdd', where: '', label: d.name, date: '' })), to: '', dlv: '', keep: '', note: 'Repris de BACKUPO (copies vérifiées)', src: k }); n++; }); } } catch (e) { }
+        try { const B = JSON.parse(localStorage.getItem('backupoXIII.project') || 'null'); if (B && Array.isArray(B.log)) { const cams = {}; (B.cams || []).forEach(c => cams[c.id] = (c.letter ? c.letter + ' · ' : '') + (c.name || '')); B.log.filter(e => e.status === 'verifiee' || e.status === 'formatee').forEach(e => { const k = 'bk:' + e.id; if (have.has(k)) return; A().push({ id: Math.random().toString(36).slice(2, 10), cat: 'rush', name: 'Rushes ' + e.roll + (cams[e.cam] ? ' — ' + cams[e.cam] : ''), fmt: (e.files || 0) + XN(e.files || 0, ' fichier(s)'), size: e.bytes ? fmtB(e.bytes) : '', sum: e.fp ? (e.algo || 'xxh64') + ' ' + e.fp : '', copies: (e.dests || []).filter(d => d.st === 'ok').map(d => ({ sup: /lto/i.test(d.name) ? 'lto' : /cloud|drive|s3/i.test(d.name) ? 'cloud' : /nas|serveur|raid/i.test(d.name) ? 'nas' : /ssd/i.test(d.name) ? 'ssd' : 'hdd', where: '', label: d.name, date: '' })), to: '', dlv: '', keep: '', note: 'Repris de BACKUPO (copies vérifiées)', src: k }); n++; }); } } catch (e) { }
         return n;
     }
     // ---------- vue ----------
@@ -3110,7 +3112,7 @@ XDER.init();
     }
     function bindV() {
         const c = $('content'); if (!c.querySelector('.ar')) return;
-        c.querySelectorAll('[data-a]').forEach(b => { const a = b.dataset.a; if (a === 'q') b.oninput = () => { FQ = b.value; clearTimeout(bindV.t); bindV.t = setTimeout(() => { render(); const i = $('content').querySelector('[data-a=q]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); }; else if (a === 'c') b.onchange = () => { FC = b.value; render(); }; else b.onclick = () => ({ add: () => edit(), imp: () => { const n = importAll(); dirty(); render(); toast(n ? '↻ ' + n + ' élément(s) repris' : 'Rien de nouveau (livrables POSTO, rolls vérifiés BACKUPO)'); }, bord: bordereau, csv })[a](); });
+        c.querySelectorAll('[data-a]').forEach(b => { const a = b.dataset.a; if (a === 'q') b.oninput = () => { FQ = b.value; clearTimeout(bindV.t); bindV.t = setTimeout(() => { render(); const i = $('content').querySelector('[data-a=q]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); }; else if (a === 'c') b.onchange = () => { FC = b.value; render(); }; else b.onclick = () => ({ add: () => edit(), imp: () => { const n = importAll(); dirty(); render(); toast(n ? '↻ ' + n + XN(n, ' élément(s) repris') : 'Rien de nouveau (livrables POSTO, rolls vérifiés BACKUPO)'); }, bord: bordereau, csv })[a](); });
         c.querySelectorAll('tr[data-id]').forEach(tr => { tr.querySelector('[data-e]').onclick = () => edit(tr.dataset.id); tr.ondblclick = () => edit(tr.dataset.id); });
     }
     const st = document.createElement('style'); st.textContent = '.ar{padding:6px 2px}.ar-top{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}.ar-k{display:flex;gap:8px;flex-wrap:wrap}.ar-k>div{background:var(--bg-panel-alt);border-radius:10px;padding:7px 12px;min-width:110px}.ar-k b{font-size:18px;display:block}.ar-k span{font-size:11.5px;color:var(--text-dim)}.ar-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ar-b{font:inherit;font-size:12.5px;color:inherit;background:var(--bg-panel-alt,#2c2c31);border:1px solid var(--border-color,#45454b);border-radius:7px;padding:4px 10px;cursor:pointer}.ar-b.ok{background:rgba(240,179,120,.25);border-color:rgba(240,179,120,.7)}' +
@@ -3128,10 +3130,10 @@ XDER.init();
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "posto";</script>
 <script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=bb931eb755"></script>
-<script src="lib/suite-digest.js?v=811851bc66"></script>
+<script src="lib/suite-scen.js?v=e64180fc35"></script>
+<script src="lib/suite-digest.js?v=7b5d99073a"></script>
 <script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=46c7c12b95"></script>
+<script src="lib/suite-aichat.js?v=c40336a74a"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
@@ -3143,8 +3145,8 @@ XDER.init();
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=e01e38777b"></script>
+<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
+<script src="lib/suite-empty.js?v=dfc70ec998"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>

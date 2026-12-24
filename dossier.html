@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="DOSSIER XIII"><meta property="og:description" content="Rassemblez tout le projet en un dossier de production / dossier technique, avec les documents envoyés par les autres outils."><meta property="og:url" content="https://suite-xiii.netlify.app/dossier.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Rassemblez tout le projet en un dossier de production / dossier technique, avec les documents envoyés par les autres outils."><meta name="robots" content="index,follow"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
@@ -813,7 +815,7 @@ const XBook = (() => {
                 .sort((a, b) => DEPTS.findIndex(x => x[0] === a.dept) - DEPTS.findIndex(x => x[0] === b.dept) || (a.name || '').localeCompare(b.name || '', 'fr'));
             document.getElementById('xb-n').textContent = '(' + list.length + ' contact' + (list.length > 1 ? 's' : '') + ')';
             [...sel].forEach(id => { if (!list.some(c => c.id === id)) sel.delete(id); });
-            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + ' sélectionné(s)' : 'Cochez des contacts puis choisissez une action') : '';
+            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + XN(sel.size, ' sélectionné(s)') : 'Cochez des contacts puis choisissez une action') : '';
             document.getElementById('xb-all').checked = vis.length > 0 && vis.every(c => sel.has(c.id));
             const box = document.getElementById('xb-list');
             if (!vis.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-dim,#888);padding:40px 10px;line-height:1.6;">' + (list.length ? 'Aucun résultat.' : 'L\'annuaire est vide.<br>Ajoutez un contact, importez un CSV / vCard, ou envoyez une équipe depuis CALL SHEETO ou DOSSIER XIII.') + '</div>'; return; }
@@ -857,7 +859,7 @@ const XBook = (() => {
         document.getElementById('xb-imp').onclick = () => document.getElementById('xb-cfile').click(); // ZZ « Zéro plantage » : l'identifiant xb-file était déjà pris par la barre du haut (l'import ne s'ouvrait plus)
         document.getElementById('xb-cfile').onchange = async e => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s). Les contacts importés sont sélectionnés.'); }
+            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s). Les contacts importés sont sélectionnés.')); }
             catch (err) { alert('⚠️ Import impossible : ' + (err.message || err)); }
         };
         document.getElementById('xb-cexp').onclick = () => { // ZZ : xb-exp était aussi le bouton Exporter de l'outil
@@ -1127,7 +1129,7 @@ const XProj = (() => {
             file.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (err) { }
                 if (o && o.format === 'xiii-link' && o.kind === 'project') { inp.value = ''; const f = receive(o); if (f) { toast('🎬 Fiche projet « ' + (f.title || 'sans nom') + ' » importée'); open(f.id); } return; }
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s) dans l\'annuaire XIII', 4000); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s) dans l\'annuaire XIII'), 4000); return; }
                 pass = true; try { inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { pass = false; }
             });
         }, true);
@@ -1252,7 +1254,7 @@ const XProj = (() => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
             try {
                 const o = JSON.parse(await f.text());
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + ' contact(s) ajouté(s) à l\'annuaire XIII.'); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + XN(r.added, ' contact(s) ajouté(s) à l\'annuaire XIII.')); return; }
                 const g = o && o.format === 'xiii-link' ? receive(o) : null;
                 if (!g) throw new Error('ce fichier ne contient pas de fiche projet XIII');
                 cur = g; draw(); toast('🎬 Fiche « ' + (g.title || 'sans nom') + ' » importée');
@@ -2021,7 +2023,7 @@ function setupRte(s) {
     btns.forEach(([h, t, fn]) => { const b = document.createElement('button'); b.innerHTML = h; b.title = t; b.onmousedown = e => e.preventDefault(); b.onclick = fn; bar.appendChild(b); });
     const sp = document.createElement('span'); sp.className = 'sp'; bar.appendChild(sp);
     const ai = document.createElement('button'); ai.innerHTML = '✨ Brouillon IA'; ai.title = 'Rédiger un premier jet avec l\'IA à partir de vos notes et des infos du dossier'; ai.onclick = () => openAiDraft(s); bar.appendChild(ai);
-    const sync = () => { s.text = cleanEditorHtml(ed.innerHTML); $('wc').textContent = wordCount(ed.innerHTML) ? plural(wordCount(ed.innerHTML), 'mot') + ' · ≈ ' + Math.max(1, Math.ceil(wordCount(ed.innerHTML) / 450)) + ' page(s)' : ''; dirty(); };
+    const sync = () => { s.text = cleanEditorHtml(ed.innerHTML); $('wc').textContent = wordCount(ed.innerHTML) ? plural(wordCount(ed.innerHTML), 'mot') + ' · ≈ ' + Math.max(1, Math.ceil(wordCount(ed.innerHTML) / 450)) + XN(Math.max(1, Math.ceil(wordCount(ed.innerHTML) / 450)), ' page(s)') : ''; dirty(); };
     ed.addEventListener('input', sync);
     ed.addEventListener('paste', e => {
         const html = e.clipboardData.getData('text/html'); const txt = e.clipboardData.getData('text/plain');
@@ -2030,7 +2032,7 @@ function setupRte(s) {
         else document.execCommand('insertHTML', false, esc(txt).split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join(''));
         sync();
     });
-    $('wc').textContent = wordCount(s.text) ? plural(wordCount(s.text), 'mot') + ' · ≈ ' + Math.max(1, Math.ceil(wordCount(s.text) / 450)) + ' page(s)' : '';
+    $('wc').textContent = wordCount(s.text) ? plural(wordCount(s.text), 'mot') + ' · ≈ ' + Math.max(1, Math.ceil(wordCount(s.text) / 450)) + XN(Math.max(1, Math.ceil(wordCount(s.text) / 450)), ' page(s)') : '';
 }
 // Ne garde que les balises utiles (titres, paragraphes, listes, gras/italique, tableaux simples)
 function sanitizeHtml(html) {
@@ -2302,7 +2304,7 @@ function renderTeam(c) {
     $('tm-add').onclick = () => { P.team.push({ id: uid(), name: '', role: '', cat: 'technicien', phone: '', email: '', address: '' }); dirty(); draw(); drawMatrix(); const ins = tb.querySelectorAll('input[data-f=role]'); if (ins.length) ins[ins.length - 1].focus(); };
     $('tm-sort').onclick = () => { P.team = sortedTeam(P.team); dirty(); draw(); };
     $('tm-book').onclick = () => openBookForTeam();
-    $('tm-push').onclick = () => { if (!P.team.length) { toast('Équipe vide'); return; } const r = XBook.mergeMany(P.team.filter(m => m.name).map(teamToContact), true); toast('📤 Annuaire XIII : ' + r.added + ' ajouté(s), ' + r.updated + ' mis à jour'); };
+    $('tm-push').onclick = () => { if (!P.team.length) { toast('Équipe vide'); return; } const r = XBook.mergeMany(P.team.filter(m => m.name).map(teamToContact), true); toast('📤 Annuaire XIII : ' + r.added + XN(r.added, ' ajouté(s), ') + r.updated + ' mis à jour'); };
     $('tm-csv').onclick = () => {
         const rows = [['Catégorie', 'Fonction', 'Nom', 'Téléphone', 'E-mail', 'Adresse']].concat(sortedTeam(P.team).map(m => [CATS[m.cat].label, m.role, m.name, m.phone, m.email, m.address]));
         download(new Blob(['﻿' + rows.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(';')).join('\r\n')], { type: 'text/csv' }), 'Equipe_' + safeName(P.name) + '.csv');
@@ -3965,7 +3967,7 @@ function openSendTeamToRessourco() {
                 '<p class="hint">Dans les options de chaque élément du sommaire : « Diffusion ». <a href="#" id="dg-sug">Suggérer automatiquement</a> (synoptique, plans, matériel, feuilles de service, contrats… → technique).</p>', 'wide');
             $('dg-x').onclick = () => { closeModal(); res(null); };
             document.querySelectorAll('.dp-vers [data-v]').forEach(b => b.onclick = () => { const up = $('dg-up') && $('dg-up').checked; closeModal(); res({ v: b.dataset.v, up }); });
-            $('dg-sug').onclick = e => { e.preventDefault(); let n = 0; allSections(P).forEach(({ s }) => { if (!s.aud && TECH_RX.test(s.title)) { s.aud = 'tech'; n++; } }); dirty(); renderTree(); toast(n ? '🔧 ' + plural(n, 'élément') + ' marqué(s) « technique »' : 'Aucun élément technique reconnu'); closeModal(); res('again'); };
+            $('dg-sug').onclick = e => { e.preventDefault(); let n = 0; allSections(P).forEach(({ s }) => { if (!s.aud && TECH_RX.test(s.title)) { s.aud = 'tech'; n++; } }); dirty(); renderTree(); toast(n ? '🔧 ' + plural(n, 'élément') + XN(plural(n, 'élément'), ' marqué(s) « technique »') : 'Aucun élément technique reconnu'); closeModal(); res('again'); };
         });
         if (choice === 'again') return startGenerate();
         if (!choice) return;
@@ -4143,7 +4145,7 @@ function openSendTeamToRessourco() {
         let h = '<div class="wrap"><div class="sec-head"><span class="sec-num">🏛️</span><div style="flex:1"><div style="font-size:22px;font-weight:bold">' + esc(F.name) + '</div><div class="hint">' + esc(F.org || '') + (F.url ? ' · <a href="' + esc(F.url) + '" target="_blank" rel="noopener">site officiel ↗</a>' : '') + ' · ' + esc(F.note) + '</div></div><div class="sec-tools"><select id="dc-sel">' + cands().map(x => '<option value="' + x.id + '"' + (x === C ? ' selected' : '') + '>' + esc(fundOf(x).org || 'Aide') + ' — ' + esc(fundOf(x).name.slice(0, 40)) + '</option>').join('') + '<option value="+">➕ Nouvelle candidature…</option></select></div></div>';
         h += '<div class="card" style="margin-bottom:14px"><div class="card-b"><div class="fgrid"><label class="fld"><span>Date limite de dépôt</span><input type="date" id="dc-dl" value="' + esc(C.deadline || '') + '"></label><label class="fld"><span>Commission / session</span><input type="text" id="dc-ses" value="' + esc(C.session || '') + '" placeholder="Ex. 2e session, commission de juin"></label><label class="fld"><span>Statut</span><select id="dc-st">' + ST.map(s => '<option value="' + s[0] + '"' + (s[0] === (C.status || 'prep') ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select></label><label class="fld"><span>Montant demandé (€)</span><input type="number" id="dc-amt" value="' + esc(C.amount || '') + '"></label><label class="fld"><span>Budget total (€)</span><span style="display:flex;gap:4px"><input type="number" id="dc-bud" value="' + esc(C.budget || '') + '">' + (S.dv && S.dv.ht ? '<button id="dc-dv" style="white-space:nowrap;font-size:11px" title="Reprendre le total HT du devis DEVISO « ' + esc(S.dv.name || '') + ' »">💶 DEVISO ' + eur(S.dv.ht) + '</button>' : '') + '</span></label><label class="fld"><span>N° de dossier / identifiant</span><input type="text" id="dc-ref" value="' + esc(C.ref || '') + '"></label></div>' +
             '<div class="alerts" style="margin-top:12px">' + (d == null ? '<div class="alert info">📅 Renseignez la date limite pour suivre l\'échéance.</div>' : d < 0 ? '<div class="alert' + (C.status === 'prep' ? ' red' : '') + '">📅 Date limite passée (' + frDate(C.deadline) + ').</div>' : '<div class="alert' + (d <= 7 ? ' red' : d <= 21 ? '' : ' ok') + '">📅 ' + (d === 0 ? 'Dépôt aujourd\'hui' : 'J−' + d + ' avant le dépôt') + ' (' + frDate(C.deadline) + ').</div>') +
-            '<div class="alert' + (reqOk === req.length ? ' ok' : ' red') + '">' + (reqOk === req.length ? '✓ Toutes les pièces requises sont prêtes' : '❗ ' + (req.length - reqOk) + ' pièce(s) requise(s) à compléter') + ' — ' + ok + ' / ' + stx.length + ' au total.</div></div></div></div>';
+            '<div class="alert' + (reqOk === req.length ? ' ok' : ' red') + '">' + (reqOk === req.length ? '✓ Toutes les pièces requises sont prêtes' : '❗ ' + (req.length - reqOk) + XN(req.length - reqOk, ' pièce(s) requise(s) à compléter')) + ' — ' + ok + ' / ' + stx.length + ' au total.</div></div></div></div>';
         h += '<div class="card" style="margin-bottom:14px"><div class="card-h" style="display:flex;align-items:center;gap:8px"><b>📋 Pièces attendues</b><span class="hint" style="flex:1">Repères indicatifs : vérifiez la liste exacte dans le règlement et le formulaire en ligne de l\'organisme.</span><button id="dc-add" class="btn-big">➕ Ajouter les pièces manquantes</button></div><div class="card-b"><div class="chk">' +
             stx.map(x => '<div class="chk-row" data-p="' + x.p.id + '" style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--border-soft)"><span>' + ico[x.st] + '</span><span style="flex:1"><b>' + esc(x.p.def[0]) + '</b>' + (x.p.r ? '' : ' <small class="hint">(facultatif)</small>') + '<br><small class="hint">' + esc(x.f ? '→ « ' + x.f.s.title + ' » · ' + lab[x.st] : lab[x.st]) + (x.p.def[2] ? ' · ' + x.p.def[2] : '') + '</small></span>' + (x.p.def[3] ? '<a href="' + x.p.def[3] + '.html" target="_blank" class="btn" title="Préparer dans l\'outil de la suite puis l\'envoyer à DOSSIER">↗ ' + x.p.def[3].toUpperCase() + '</a>' : '') + '<select data-map title="Associer à un autre élément du dossier"><option value="">' + (x.f ? 'auto' : '—') + '</option>' + allSections().map(y => '<option value="' + y.s.id + '"' + ((C.map || {})[x.p.id] === y.s.id ? ' selected' : '') + '>' + esc(y.s.title.slice(0, 40)) + '</option>').join('') + '</select>' + (x.f ? '<button data-go title="Ouvrir l\'élément">→</button>' : '<button data-one title="Ajouter cet élément">➕</button>') + '</div>').join('') + '</div></div></div>';
         const T = finTotals(C);
@@ -4167,7 +4169,7 @@ function openSendTeamToRessourco() {
         $('dc-notes').onchange = e => { C.notes = e.target.value; dirty(); };
         $('dc-sel').onchange = e => { if (e.target.value === '+') { $('content').innerHTML = '<div class="wrap">' + pickerHtml() + '</div>'; bindPicker(); return; } P.ui.cand = e.target.value; dirty(); renderContent(); };
         const dv = $('dc-dv'); if (dv) dv.onclick = () => { C.budget = suite().dv.ht; dirty(); renderContent(); toast('💶 Budget repris de DEVISO'); };
-        $('dc-add').onclick = () => { const n = addMissing(C); renderContent(); toast(n ? '➕ ' + n + ' élément(s) ajouté(s) dans « ' + (chapFor(C).title) + ' »' : '✓ Rien à ajouter'); };
+        $('dc-add').onclick = () => { const n = addMissing(C); renderContent(); toast(n ? '➕ ' + n + XN(n, ' élément(s) ajouté(s) dans « ') + (chapFor(C).title) + ' »' : '✓ Rien à ajouter'); };
         document.querySelectorAll('.chk-row[data-p]').forEach(r => { const id = r.dataset.p;
             r.querySelector('[data-map]').onchange = e => { C.map = C.map || {}; if (e.target.value) C.map[id] = e.target.value; else delete C.map[id]; dirty(); renderContent(); };
             const g = r.querySelector('[data-go]'); if (g) g.onclick = () => { const f = match(C, piecesOf(C).find(p => p.id === id)); if (f) selectNode(f.s.id); };
@@ -4273,7 +4275,7 @@ const XVIS = (() => {
             if (r.ok) { lastSig = sig; set('ok', n); } else set('err', r.err);
         } catch (e) { set('err', 'net'); } finally { busy = false; }
     }
-    function set(s, m) { st = { s, m }; const b = document.getElementById('vis-st'); if (b) b.textContent = s === 'ok' ? '☁️ ' + m + ' élément(s) visibles par l\'équipe' : s === 'err' ? '⚠️ Publication : ' + ({ net: 'Drive injoignable', action: 'script Google à mettre à jour', admin: 'réservé au Master' }[m] || m) : ''; }
+    function set(s, m) { st = { s, m }; const b = document.getElementById('vis-st'); if (b) b.textContent = s === 'ok' ? '☁️ ' + m + XN(m, ' élément(s) visibles par l\'équipe') : s === 'err' ? '⚠️ Publication : ' + ({ net: 'Drive injoignable', action: 'script Google à mettre à jour', admin: 'réservé au Master' }[m] || m) : ''; }
     const soon = () => { clearTimeout(T); T = setTimeout(() => publish(false), 4000); };
     function init() {
         if (typeof renderSection !== 'function') return;
@@ -4377,7 +4379,7 @@ document.querySelectorAll('.pano').forEach(function(p){var x=0,d=null,v=0;functi
             '<p class="xw-h">Partage : déposez le fichier sur Google Drive, WeTransfer ou Netlify et envoyez le lien.' + (drive ? '' : ' Avec le ☁️ Drive du projet relié, vous pouvez aussi rendre les éléments visibles à l\'équipe (réglage 👥 de chaque élément).') + '</p></div>';
         o.querySelector('.xw-x').onclick = () => o.remove(); o.addEventListener('mousedown', e => { if (e.target === o) o.remove(); });
         const st = o.querySelector('#xw-st'), total = P.chapters.filter(c => c.included).reduce((a, c) => a + c.sections.filter(s => s.included).length, 0);
-        const make = async () => { st.textContent = '⏳ Préparation…'; const r = await build(k => st.textContent = '⏳ ' + k + ' / ' + total); st.textContent = '✓ ' + r.n + ' élément(s)' + (r.skipped.length ? ' · ' + r.skipped.length + ' fichier(s) trop lourd(s) non inclus' : ''); return r; };
+        const make = async () => { st.textContent = '⏳ Préparation…'; const r = await build(k => st.textContent = '⏳ ' + k + ' / ' + total); st.textContent = '✓ ' + r.n + XN(r.n, ' élément(s)') + (r.skipped.length ? ' · ' + r.skipped.length + XN(r.skipped.length, ' fichier(s) trop lourd(s) non inclus') : ''); return r; };
         o.querySelector('#xw-pv').onclick = async () => { const r = await make(), w = window.open('', '_blank'); if (!w) { say('Fenêtre bloquée par le navigateur'); return; } w.document.open(); w.document.write(page(r.title, r.inner)); w.document.close(); };
         o.querySelector('#xw-dl').onclick = async () => {
             const r = await make(), pw = o.querySelector('#xw-pw').value, html = pw ? await locked(r.title, r.inner, pw) : page(r.title, r.inner);
@@ -4413,7 +4415,7 @@ const XDM = (() => {
         try {
             const g = await api('get', { app: 'dossier_m', since: -1 }); let D = {}; try { D = JSON.parse(((g.data || {}).m) || '{}'); } catch (e) { }
             let got = 0; (D.edits || []).forEach(e => { for (const ch of P.chapters) { const s = (ch.sections || []).find(x => x.id === e.id); if (s && s.text !== e.x) { s.text = e.x; got++; } } });
-            if (got) { try { persist(); } catch (e) { try { saveProject(false); } catch (x) { } } try { toast('📱 ' + got + ' texte(s) rempli(s) depuis l\'application équipe'); } catch (e) { } }
+            if (got) { try { persist(); } catch (e) { try { saveProject(false); } catch (x) { } } try { toast('📱 ' + got + XN(got, ' texte(s) rempli(s) depuis l\'application équipe')); } catch (e) { } }
             const S = secs(), sig = JSON.stringify([S, PDF, P.cover && P.cover.title]);
             if (sig !== lastSig || got || (D.edits || []).length) { D = { title: (P.cover && P.cover.title) || P.name || '', secs: S, pdf: PDF || D.pdf || null, edits: [], at: Date.now() }; const r = await api('put', { app: 'dossier_m', base: g.rev || 0, data: { m: JSON.stringify(D) }, sum: '📚 dossier pour l\'application' }); if (r.ok) lastSig = sig; }
         } catch (e) { } finally { busy = false; }
@@ -4957,7 +4959,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "dossier"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -5131,7 +5133,7 @@ const XAI = (() => {
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + ' modèle(s) trouvé(s) — sélectionné : <code>' + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -5614,7 +5616,7 @@ var XRED = (function () {
     // ---------- paramètres ----------
     const cvf = (k, label, ph, hint) => ({ k: 'cv_' + k, label, hint, type: 'text', def: '', placeholder: ph });
     XSET.init({
-        app: 'dossier', title: 'DOSSIER', version: 'v79',
+        app: 'dossier', title: 'DOSSIER', version: 'v80',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         // écran peu haut : l'aperçu collant de la page de garde (≈ 500 px) dépassait sous le badge Netlify et cachait « Générer »
         css: '@media (max-height: 900px) { .cover-prev { position: static; } }',
@@ -5717,7 +5719,7 @@ const XUNDO = (() => {
     function doUndo() { check(); if (!undo.length) { msg(big ? 'Historique désactivé : projet trop volumineux' : 'Rien à annuler'); return; } redo.push(last); rAt.push({ at: lastAt }); apply(undo.pop()); lastAt = (uAt.pop() || {}).at || Date.now(); msg('↶ Annulé'); }
     function doRedo() { if (!redo.length) { msg('Rien à rétablir'); return; } undo.push(last); uAt.push({ at: lastAt }); apply(redo.pop()); lastAt = (rAt.pop() || {}).at || Date.now(); msg('↷ Rétabli'); }
     function msg(m) { try { if (typeof toast === 'function') toast(m); } catch (e) { } }
-    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + ' étape(s)' : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + ' étape(s)' : ''); } }
+    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
     // ---------- versions nommées (dans ce navigateur) ----------
     const VK = () => 'xiii.versions.' + app;
     const vList = () => { try { return JSON.parse(localStorage.getItem(VK()) || '[]'); } catch (e) { return []; } };
@@ -5730,7 +5732,7 @@ const XUNDO = (() => {
             const l = vList();
             o.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:84vh;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#444);padding:18px;font-size:13px">' +
                 '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">🕘 Historique et versions</b><span id="xu-x" style="cursor:pointer;font-size:18px">✕</span></div>' +
-                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + ' étape(s) à annuler · ' + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
+                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
                 '<div style="display:flex;gap:6px;margin-bottom:12px"><input id="xu-n" type="text" placeholder="Nom de la version (ex. « V2 après repérage »)" style="flex:1"><button id="xu-s">📌 Enregistrer cette version</button></div>' +
                 (l.length ? l.slice().reverse().map(v => '<div style="display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--border-color,#444);border-radius:6px;margin-bottom:6px"><div style="flex:1;min-width:0"><b>' + esc(v.n) + '</b><br><small style="color:var(--text-dim,#999)">' + new Date(v.ts).toLocaleString('fr-FR') + ' · ' + Math.max(1, Math.round(v.d.length / 1024)) + ' Ko</small></div><button data-r="' + v.id + '">↩ Revenir</button><button data-d="' + v.id + '" title="Supprimer">🗑</button></div>').join('') : '<p style="color:var(--text-dim,#999)">Aucune version enregistrée pour cet outil.</p>') + '</div>';
             o.querySelector('#xu-x').onclick = () => o.remove();
@@ -5765,7 +5767,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('dossier'), 600) : setTimeout(() => XUNDO.init('dossier'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -5853,7 +5855,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('dossier');
 
-</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -5892,7 +5894,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -5980,10 +5982,10 @@ const XDASH = (() => {
             return W('<div class="xd-cd"><b>' + pc + ' %</b><span>dépensé : ' + eur(dep) + '<br>devis : ' + eur(S2.ht) + ' HT</span></div><div class="xd-bar"><i style="width:' + pc + '%;background:' + (dep > S2.ht ? '#e57373' : pc > 85 ? '#ffb74d' : '#81c784') + '"></i></div><div class="xd-m">Reste ' + eur(S2.ht - dep) + (S2.version ? ' · version ' + esc(S2.version) : '') + '</div><a class="xd-l" href="deviso.html">Détail →</a>'); }
         if (k === 'matos') { const P2 = J('packingoXIII.project', null); if (!P2 || !(P2.cases || []).length) return W('<p class="xd-e">Aucune liste de colisage dans PACKINGO.</p>');
             const cp = (P2.cps || []).find(c => c.id === P2.curCp) || (P2.cps || [])[0], ck = (cp && (P2.checks || {})[cp.id]) || {}; let n = 0, ok = 0, miss = 0, dmg = 0; P2.cases.forEach(c => (c.items || []).forEach(i => { n++; const s3 = (ck[i.id] || {}).s; if (s3 === 'ok') ok++; else if (s3 === 'miss') miss++; else if (s3 === 'dmg') dmg++; }));
-            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + ' manquant(s) ' : '') + (dmg ? '⚠️ ' + dmg + ' abîmé(s) ' : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>'); }
+            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + XN(miss, ' manquant(s) ') : '') + (dmg ? '⚠️ ' + dmg + XN(dmg, ' abîmé(s) ') : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + XN(P2.cases.length, ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>')); }
         if (k === 'rush') { const P2 = J('backupoXIII.project', null), L = (P2 && P2.log) || []; if (!L.length) return W('<p class="xd-e">Aucune carte enregistrée dans BACKUPO.</p>');
             const c = st => L.filter(x => x.status === st).length, by = L.reduce((a, x) => a + (+x.bytes || 0), 0), go = by / 1e9;
-            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + ' formatée(s)' : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
+            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + XN(c('formatee'), ' formatée(s)') : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
         if (k === 'post') { const P2 = J('postoXIII.project', null), V = ((P2 && P2.versions) || []).filter(v => v.status === 'sent' || v.status === 'notes'); if (!P2) return W('<p class="xd-e">Aucun projet POSTO.</p>');
             return W(V.length ? V.slice(0, 5).map(v => '<a class="xd-r" href="posto.html"><span>' + esc(v.label || v.name || 'Version') + '</span><small class="' + (v.status === 'notes' ? 'ko' : '') + '">' + (v.status === 'notes' ? 'Retours reçus' : 'Envoyée · en attente du client') + '</small></a>').join('') : '<p class="xd-e">Aucune version en attente de validation.</p>'); }
         if (k === 'online') { if (!linked()) return W('<p class="xd-e">Reliez le projet au ☁️ Drive pour voir qui travaille en ce moment.</p>'); return W('<div id="xd-onl"><p class="xd-e">Chargement…</p></div>'); }
@@ -6154,14 +6156,14 @@ const XCALEV = (() => {
     function events(off) { off = off || {};
     const E = [], add = (src, d0, d1, title, det, time, warn) => { d0 = isoOf(d0); if (!d0) return; d1 = isoOf(d1) || d0; if (d1 < d0) d1 = d0; E.push({ src, d0, d1, title, det: det || '', time: time || '', warn: !!warn, id: src + ':' + d0 + ':' + title }); };
     const pl = J('plannoXIII.project'); if (pl) (pl.tasks || []).forEach(t => add('planno', t.start, t.end, (t.ms ? '◆ ' : '') + t.name, [t.phase, (t.who || []).join(', '), t.status === 'done' ? 'fait' : ''].filter(Boolean).join(' · '), '', t.status !== 'done' && isoOf(t.end) < today()));
-    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + ' personne(s)' : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
+    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + XN(d.crew.length, ' personne(s)') : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
     const cd = J('conducoXIII.project'); if (cd) (cd.tabs || []).forEach(t => t.date && add('conduco', t.date, t.date, '🔴 ' + (t.name || 'Conducteur'), cd.name || '', t.start || ''));
     const rp = J('reperoXIII.project'); if (rp) (rp.spots || []).forEach(s => [s.date].concat(s.wxDays || []).filter(Boolean).forEach(d => add('repero', d, d, '📍 ' + (s.name || 'Lieu'), [s.address, s.city].filter(Boolean).join(', '))));
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + ' équipement(s) · demande de prêt'); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + ' équipement(s)'); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + ' unité(s)')); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -6182,7 +6184,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script src="lib/core-08.js?v=0d5607a0e5"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -6299,8 +6301,8 @@ const XVIT = (() => {
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
             '<label class="xvt-k" style="padding-left:22px"><input type="checkbox" data-contacts' + (s.contacts ? ' checked' : '') + '> afficher e-mails et téléphones de l’équipe</label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + ' étape(s) de PLANNO' : 'PLANNO est vide') + '</small></label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + ' planche(s) de MOODO, images comprises' : 'MOODO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + XN(pl.phases.reduce((a, p) => a + p.tasks.length, 0), ' étape(s) de PLANNO') : 'PLANNO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + XN(mo.boards.length, ' planche(s) de MOODO, images comprises') : 'MOODO est vide') + '</small></label>' +
             '<h4 style="margin-top:10px">📎 Documents des outils <span><button data-collect>⚡ Récupérer depuis les outils…</button></span></h4>' +
             (s.docs.length ? s.docs.map(d => '<div class="xvt-r"><input type="checkbox" data-on="' + d.id + '"' + (d.on ? ' checked' : '') + '><span>' + esc(d.title) + ' <small>' + esc(NAMES[d.app] || d.app) + ' · ' + (d.kind === 'pdf' ? 'PDF' : d.kind === 'img' ? 'image' : 'page') + ' · ' + Math.round((d.size || 0) * 0.75 / 1024) + ' Ko</small></span><button class="x" data-up="' + d.id + '" title="Monter">↑</button><button class="x" data-del="' + d.id + '" title="Retirer">✕</button></div>').join('') : '<p class="xvt-d">Aucun document. Ajoutez-en depuis « 🔗 Partager » de n’importe quel outil (bouton « 🌐 Ajouter à la vitrine »), ou récupérez-les ici d’un clic.</p>') +
             (sizeK > 6e6 ? '<p class="xvt-w">⚠️ Documents lourds (' + Math.round(sizeK * 0.75 / 1048576) + ' Mo) : la publication peut être lente.</p>' : '') + '</section>' +
@@ -6347,7 +6349,7 @@ const XVIT = (() => {
         box.querySelector('[data-back]').onclick = () => open();
         box.querySelector('[data-go]').onclick = async e => { e.target.disabled = true; const L = [...box.querySelectorAll('[data-c]:checked')].map(c => c.dataset.c); let ok = 0;
             for (const a of L) { const sp = box.querySelector('[data-st="' + a + '"]'); sp.textContent = '⏳'; const r = await frame(a); if (r.ok && r.doc) { const n = st(); n.docs.filter(d => d.app === a).forEach(d => dput(d.id, null)); n.docs = n.docs.filter(d => d.app !== a); W(KS, n); await addDoc(r.doc); ok++; sp.textContent = '✅'; } else { sp.textContent = '⚠️'; sp.title = r.msg || ''; } }
-            e.target.textContent = '✅ ' + ok + ' document(s) ajouté(s)'; setTimeout(() => open(), 900); };
+            e.target.textContent = '✅ ' + ok + XN(ok, ' document(s) ajouté(s)'); setTimeout(() => open(), 900); };
     }
     // ---------- dans les outils : bouton « 🌐 Ajouter à la vitrine » de la fenêtre Partager ; mode invisible ----------
     function hookShare() {
@@ -6368,7 +6370,7 @@ const XVIT = (() => {
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + '</b> retour(s) · ' + (nw ? '<b style="color:#64b5f6">' + nw + ' nouveau(x)</b> · ' : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -6504,10 +6506,10 @@ XSLIDES.hook();
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "dossier";</script>
 <script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=bb931eb755"></script>
-<script src="lib/suite-digest.js?v=811851bc66"></script>
+<script src="lib/suite-scen.js?v=e64180fc35"></script>
+<script src="lib/suite-digest.js?v=7b5d99073a"></script>
 <script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=46c7c12b95"></script>
+<script src="lib/suite-aichat.js?v=c40336a74a"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
@@ -6519,8 +6521,8 @@ XSLIDES.hook();
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=e01e38777b"></script>
+<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
+<script src="lib/suite-empty.js?v=dfc70ec998"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>

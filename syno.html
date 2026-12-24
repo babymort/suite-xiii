@@ -1,4 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><!-- SUITE XIII:WS:START --><script>// =====================================================================
+<!doctype html><html><head><meta charset=utf8>
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="SYNO XIII"><meta property="og:description" content="Dessinez le synoptique complet de votre régie : équipements, entrées / sorties, câbles et formats de signal."><meta property="og:url" content="https://suite-xiii.netlify.app/syno.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Dessinez le synoptique complet de votre régie : équipements, entrées / sorties, câbles et formats de signal."><meta name="robots" content="index,follow"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script><!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
 //  • chaque projet XIII a ses propres données : localStorage, IndexedDB et canaux de diffusion
@@ -3023,7 +3025,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                     frame.appendChild(bar);
                 });
                 wrap.appendChild(frame);
-                wrap.title = `${items.length} équipement(s) — ${totalU}U au total`;
+                wrap.title = `${items.length}${XN(items.length, ` équipement(s) — `)}${totalU}U au total`;
                 content.appendChild(wrap);
             });
         }
@@ -3220,7 +3222,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             lines.push([esc('Équipement'), esc('Adresse IP'), esc('Commentaire')].join(sep));
             rows.forEach(r => lines.push([esc(r.title), esc(r.ip), esc(r.comment)].join(sep)));
             lines.push('');
-            lines.push(esc(`Total : ${rows.length} équipement(s) adressé(s)`));
+            lines.push(esc(`Total : ${rows.length}${XN(rows.length, ` équipement(s) adressé(s)`)}`));
 
             const csvContent = '\uFEFF' + lines.join('\r\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -3974,7 +3976,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             }
             bulkConnectPending = { nodeId, direction, ports };
             updateBulkConnectVisuals();
-            showCustomAlert(`${ports.length} port(s) vidéo ${direction.toUpperCase()} sélectionné(s) sur "${bulkConnectNodeTitle(nodeId)}".\nFaites un clic droit sur un autre équipement puis cliquez sur "${direction === 'out' ? 'IN' : 'OUT'}" pour relier automatiquement les câbles.`);
+            showCustomAlert(`${ports.length}${XN(ports.length, ` port(s) vidéo `)}${direction.toUpperCase()}${XN(direction.toUpperCase(), ` sélectionné(s) sur "`)}${bulkConnectNodeTitle(nodeId)}".\nFaites un clic droit sur un autre équipement puis cliquez sur "${direction === 'out' ? 'IN' : 'OUT'}" pour relier automatiquement les câbles.`);
         }
 
         function performBulkConnect(a, b) {
@@ -4005,10 +4007,10 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             if (created === 0) {
                 msg = "Aucun câble créé : aucun port vidéo compatible et disponible n'a été trouvé entre ces deux équipements.";
             } else {
-                msg = `${created} câble(s) créé(s) automatiquement entre "${bulkConnectNodeTitle(outSide.nodeId)}" (OUT) et "${bulkConnectNodeTitle(inSide.nodeId)}" (IN).`;
+                msg = `${created}${XN(created, ` câble(s) créé(s) automatiquement entre "`)}${bulkConnectNodeTitle(outSide.nodeId)}" (OUT) et "${bulkConnectNodeTitle(inSide.nodeId)}" (IN).`;
                 const extras = [];
-                if (skippedAlreadyConnected > 0) extras.push(`${skippedAlreadyConnected} port(s) déjà connecté(s) ignoré(s)`);
-                if (unmatched > 0) extras.push(`${unmatched} port(s) sans correspondance disponible`);
+                if (skippedAlreadyConnected > 0) extras.push(`${skippedAlreadyConnected}${XN(skippedAlreadyConnected, ` port(s) déjà connecté(s) ignoré(s)`)}`);
+                if (unmatched > 0) extras.push(`${unmatched}${XN(unmatched, ` port(s) sans correspondance disponible`)}`);
                 if (extras.length) msg += `\n(${extras.join(', ')}.)`;
             }
             showCustomAlert(msg);
@@ -6328,7 +6330,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
         function applyIpAutoNumbering() {
             const { plan } = computeIpAutoPlan();
             if (plan.length === 0) { showCustomAlert("Aucun équipement à numéroter."); return; }
-            showCustomConfirm(`Attribuer une adresse IP automatique à ${plan.length} équipement(s) ? Les adresses IP déjà renseignées seront écrasées.`, (ok) => {
+            showCustomConfirm(`Attribuer une adresse IP automatique à ${plan.length}${XN(plan.length, ` équipement(s) ? Les adresses IP déjà renseignées seront écrasées.`)}`, (ok) => {
                 if (!ok) return;
                 plan.forEach(p => {
                     const node = document.getElementById(p.nodeId);
@@ -6336,7 +6338,7 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                     if (ipEl) ipEl.innerText = p.ip;
                 });
                 updateIpPanels(); saveState(); closeIpAutoModal();
-                showCustomAlert(`✅ ${plan.length} adresse(s) IP attribuée(s) automatiquement.`);
+                showCustomAlert(`✅ ${plan.length}${XN(plan.length, ` adresse(s) IP attribuée(s) automatiquement.`)}`);
             });
         }
 
@@ -6598,9 +6600,9 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                     d.modified.forEach(m => { html += `<li><b style="color:var(--text-main);">${esc(m.title)}</b> : ${m.changes.map(esc).join(' · ')}</li>`; });
                     html += '</ul>';
                 }
-                if (d.connAdded.length) html += `<div style="font-size:12px; color:#8BC34A;">➕ ${d.connAdded.length} câble(s) ajouté(s)</div>`;
-                if (d.connRemoved.length) html += `<div style="font-size:12px; color:#EF5350;">➖ ${d.connRemoved.length} câble(s) supprimé(s)</div>`;
-                if (d.connModified.length) html += `<div style="font-size:12px; color:#FFA726;">✏️ ${d.connModified.length} câble(s) reroutés</div>`;
+                if (d.connAdded.length) html += `<div style="font-size:12px; color:#8BC34A;">➕ ${d.connAdded.length}${XN(d.connAdded.length, ` câble(s) ajouté(s)</div>`)}`;
+                if (d.connRemoved.length) html += `<div style="font-size:12px; color:#EF5350;">➖ ${d.connRemoved.length}${XN(d.connRemoved.length, ` câble(s) supprimé(s)</div>`)}`;
+                if (d.connModified.length) html += `<div style="font-size:12px; color:#FFA726;">✏️ ${d.connModified.length}${XN(d.connModified.length, ` câble(s) reroutés</div>`)}`;
                 box.innerHTML = html;
                 el.appendChild(box);
             });
@@ -6663,8 +6665,8 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
             const snapCountBefore = snapshots.length;
             const toDeleteCount = Math.max(0, snapCountBefore - MEMORY_OPTIMIZE_KEEP_SNAPSHOTS);
             const msg = toDeleteCount > 0
-                ? `Optimisation mémoire : suppression des ${toDeleteCount} copie(s) les plus anciennes (conserve les ${MEMORY_OPTIMIZE_KEEP_SNAPSHOTS} plus récents), puis recompression de toutes les images des équipements (tous les onglets, la bibliothèque et les copies conservées). Continuer ?`
-                : `Optimisation mémoire : recompression de toutes les images des équipements (tous les onglets, la bibliothèque et les ${snapCountBefore} copie(s) existantes). Aucune copie à supprimer. Continuer ?`;
+                ? `Optimisation mémoire : suppression des ${toDeleteCount}${XN(toDeleteCount, ` copie(s) les plus anciennes (conserve les `)}${MEMORY_OPTIMIZE_KEEP_SNAPSHOTS} plus récents), puis recompression de toutes les images des équipements (tous les onglets, la bibliothèque et les copies conservées). Continuer ?`
+                : `Optimisation mémoire : recompression de toutes les images des équipements (tous les onglets, la bibliothèque et les ${snapCountBefore}${XN(snapCountBefore, ` copie(s) existantes). Aucune copie à supprimer. Continuer ?`)}`;
 
             showCustomConfirm(msg, async (ok) => {
                 if (!ok) return;
@@ -6705,8 +6707,8 @@ body.exporting.xpaper #workspace{background-color:#fff!important}body.xpaper .zo
                     const totalOptimized = resultLive.optimized + optimizedSnaps;
                     const totalSavedBytes = resultLive.savedBytes + savedBytesSnaps;
                     const savedKB = Math.round(totalSavedBytes * 0.75 / 1024);
-                    const deletedMsg = toDeleteCount > 0 ? `${toDeleteCount} ancienne(s) copie(s) supprimée(s). ` : `Aucune ancienne copie à supprimer. `;
-                    const imgMsg = totalOptimized > 0 ? `${totalOptimized} image(s) recompressée(s), environ ${savedKB} Ko libérés.` : `Toutes les images étaient déjà optimisées.`;
+                    const deletedMsg = toDeleteCount > 0 ? `${toDeleteCount}${XN(toDeleteCount, ` ancienne(s) copie(s) supprimée(s). `)}` : `Aucune ancienne copie à supprimer. `;
+                    const imgMsg = totalOptimized > 0 ? `${totalOptimized}${XN(totalOptimized, ` image(s) recompressée(s), environ `)}${savedKB} Ko libérés.` : `Toutes les images étaient déjà optimisées.`;
                     showCustomAlert((storageWarning ? "⚠️ Optimisation effectuée, mais la mémoire du navigateur reste saturée. " : "✅ Optimisation terminée. ") + deletedMsg + imgMsg);
                 } catch (err) {
                     loader.style.display = 'none';
@@ -8010,7 +8012,7 @@ const XBook = (() => {
                 .sort((a, b) => DEPTS.findIndex(x => x[0] === a.dept) - DEPTS.findIndex(x => x[0] === b.dept) || (a.name || '').localeCompare(b.name || '', 'fr'));
             document.getElementById('xb-n').textContent = '(' + list.length + ' contact' + (list.length > 1 ? 's' : '') + ')';
             [...sel].forEach(id => { if (!list.some(c => c.id === id)) sel.delete(id); });
-            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + ' sélectionné(s)' : 'Cochez des contacts puis choisissez une action') : '';
+            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + XN(sel.size, ' sélectionné(s)') : 'Cochez des contacts puis choisissez une action') : '';
             document.getElementById('xb-all').checked = vis.length > 0 && vis.every(c => sel.has(c.id));
             const box = document.getElementById('xb-list');
             if (!vis.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-dim,#888);padding:40px 10px;line-height:1.6;">' + (list.length ? 'Aucun résultat.' : 'L\'annuaire est vide.<br>Ajoutez un contact, importez un CSV / vCard, ou envoyez une équipe depuis CALL SHEETO ou DOSSIER XIII.') + '</div>'; return; }
@@ -8054,7 +8056,7 @@ const XBook = (() => {
         document.getElementById('xb-imp').onclick = () => document.getElementById('xb-cfile').click(); // ZZ « Zéro plantage » : l'identifiant xb-file était déjà pris par la barre du haut (l'import ne s'ouvrait plus)
         document.getElementById('xb-cfile').onchange = async e => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s). Les contacts importés sont sélectionnés.'); }
+            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s). Les contacts importés sont sélectionnés.')); }
             catch (err) { alert('⚠️ Import impossible : ' + (err.message || err)); }
         };
         document.getElementById('xb-cexp').onclick = () => { // ZZ : xb-exp était aussi le bouton Exporter de l'outil
@@ -8324,7 +8326,7 @@ const XProj = (() => {
             file.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (err) { }
                 if (o && o.format === 'xiii-link' && o.kind === 'project') { inp.value = ''; const f = receive(o); if (f) { toast('🎬 Fiche projet « ' + (f.title || 'sans nom') + ' » importée'); open(f.id); } return; }
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s) dans l\'annuaire XIII', 4000); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s) dans l\'annuaire XIII'), 4000); return; }
                 pass = true; try { inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { pass = false; }
             });
         }, true);
@@ -8449,7 +8451,7 @@ const XProj = (() => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
             try {
                 const o = JSON.parse(await f.text());
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + ' contact(s) ajouté(s) à l\'annuaire XIII.'); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && typeof XBook !== 'undefined') { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + XN(r.added, ' contact(s) ajouté(s) à l\'annuaire XIII.')); return; }
                 const g = o && o.format === 'xiii-link' ? receive(o) : null;
                 if (!g) throw new Error('ce fichier ne contient pas de fiche projet XIII');
                 cur = g; draw(); toast('🎬 Fiche « ' + (g.title || 'sans nom') + ' » importée');
@@ -8709,7 +8711,7 @@ function xsLengthsReview(d) {
                 '<td style="padding:6px 4px;"><b>' + E(r.l.from) + '</b> <span style="color:var(--text-dim);">' + E(r.l.fromPort || '') + '</span> → <b>' + E(r.l.to) + '</b> <span style="color:var(--text-dim);">' + E(r.l.toPort || '') + '</span>' +
                 '<div style="font-size:11px;color:var(--text-dim);">' + (r.c ? (r.tab && projectsData.length > 1 ? 'onglet « ' + E(r.tab.name) + ' » · ' : '') + 'distance ≈ ' + String(r.l.m).replace('.', ',') + ' m' + (r.cur ? ' · actuelle : <b>' + E(r.cur) + '</b>' : ' · pas encore de longueur') : 'liaison introuvable dans le synoptique (renommée ou supprimée ?)') + '</div></td>' +
                 '<td style="padding:6px 4px;width:80px;text-align:right;font-weight:bold;color:var(--accent-text,#f0b378);">' + E(r.l.length) + '</td></tr>').join('') + '</table>' : '<p style="color:var(--text-dim);">Aucune liaison mesurée.</p>') + '</div>' +
-            '<div style="padding:10px 18px;border-top:1px solid var(--border-color);display:flex;gap:8px;align-items:center;"><span style="flex:1;color:var(--text-dim);font-size:12px;">' + (n ? n + ' longueur(s) à reporter' : 'Rien de coché') + '</span><button class="btn-dark" id="xsl-cancel">Annuler</button><button class="btn-purple" id="xsl-go"' + (n ? '' : ' disabled') + '>📏 Reporter les longueurs</button></div></div>';
+            '<div style="padding:10px 18px;border-top:1px solid var(--border-color);display:flex;gap:8px;align-items:center;"><span style="flex:1;color:var(--text-dim);font-size:12px;">' + (n ? n + XN(n, ' longueur(s) à reporter') : 'Rien de coché') + '</span><button class="btn-dark" id="xsl-cancel">Annuler</button><button class="btn-purple" id="xsl-go"' + (n ? '' : ' disabled') + '>📏 Reporter les longueurs</button></div></div>';
         m.querySelector('#xsl-x').onclick = m.querySelector('#xsl-cancel').onclick = () => m.remove();
         m.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { rows[+c.dataset.i].on = c.checked; draw(); });
         m.querySelector('#xsl-go').onclick = () => {
@@ -8724,7 +8726,7 @@ function xsLengthsReview(d) {
             if (activeTabId !== back && tabs.length > 1) switchTab(back);
             if (d.id) { try { const box = JSON.parse(localStorage.getItem(XLINK_KEY)) || []; localStorage.setItem(XLINK_KEY, JSON.stringify(box.filter(x => x.id !== d.id))); } catch (e) { } }
             m.remove();
-            showCustomAlert('📏 ' + todo.length + ' longueur(s) de câble reportée(s) depuis le plan.\nElles suivront dans la liste du matériel envoyée à PACKINGO XIII.');
+            showCustomAlert('📏 ' + todo.length + XN(todo.length, ' longueur(s) de câble reportée(s) depuis le plan.\nElles suivront dans la liste du matériel envoyée à PACKINGO XIII.'));
         };
     };
     m.addEventListener('mousedown', e => { if (e.target === m) m.remove(); });
@@ -8763,7 +8765,7 @@ openMaterialExport = function () {
     if (inbox.length) {
         const p = document.createElement('button'); p.className = 'btn-dark'; p.style.cssText = 'width:100%;padding:8px;margin-bottom:8px;border-style:dashed;';
         const last = inbox[inbox.length - 1];
-        p.textContent = last.kind === 'lengths' ? '📏 Longueurs reçues de PLANO XIII — ' + (last.links || []).length + ' liaison(s) mesurée(s)' : '📥 Plan reçu de PLANO XIII — ' + ((last.raw && last.raw.equipments || []).length) + ' équipement(s) à relier';
+        p.textContent = last.kind === 'lengths' ? '📏 Longueurs reçues de PLANO XIII — ' + (last.links || []).length + XN((last.links || []).length, ' liaison(s) mesurée(s)') : '📥 Plan reçu de PLANO XIII — ' + ((last.raw && last.raw.equipments || []).length) + XN((last.raw && last.raw.equipments || []).length, ' équipement(s) à relier');
         p.onclick = () => { m.remove(); xsOpenFromPlan(last); };
         b.parentNode.insertBefore(p, b.nextSibling);
     }
@@ -9548,7 +9550,7 @@ openMaterialExport = function () {
         return '<div class="xsp-col" data-d="' + d + '"><h4><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + ' style="width:auto;margin:0"> ' + lab + ' <small style="color:var(--text-dim);font-weight:normal">(' + n + ')</small></h4>' +
             '<select data-k="mode" style="width:100%;margin-bottom:8px">' + modes.map(m => '<option value="' + m[0] + '"' + (m[0] === c.mode ? ' selected' : '') + '>' + m[1] + '</option>').join('') + '</select>' + body +
             '<div class="xsp-row"><span>Ports n°</span><input type="number" data-k="from" value="' + c.from + '" min="1"><span>à</span><input type="number" data-k="to" value="' + (c.to || '') + '" min="0" placeholder="fin"></div>' +
-            '<div class="xsp-prev">' + (pl.length ? pl.slice(0, 200).map(p => '<div><span style="color:var(--text-dim);width:24px">' + p.i + '</span><s>' + E(p.old || '—') + '</s> → <b>' + E(p.nw) + '</b></div>').join('') + (pl.length > 200 ? '<div>… et ' + (pl.length - 200) + ' autre(s)</div>' : '') : '<div style="color:var(--text-dim)">Aucun changement.</div>') + '</div></div>';
+            '<div class="xsp-prev">' + (pl.length ? pl.slice(0, 200).map(p => '<div><span style="color:var(--text-dim);width:24px">' + p.i + '</span><s>' + E(p.old || '—') + '</s> → <b>' + E(p.nw) + '</b></div>').join('') + (pl.length > 200 ? '<div>… et ' + (pl.length - 200) + XN(pl.length - 200, ' autre(s)</div>') : '') : '<div style="color:var(--text-dim)">Aucun changement.</div>') + '</div></div>';
     }
     function render() {
         const m = document.getElementById('xsp-ports-modal'), names = PM.nodeIds.map(id => (document.querySelector('#' + CSS.escape(id) + ' .node-title') || {}).innerText || '').filter(Boolean);
@@ -9573,7 +9575,7 @@ openMaterialExport = function () {
         all.forEach(p => { p.el.innerText = p.nw; try { updatePortConnIcon(p.el); } catch (e) { } });
         try { PM.nodeIds.forEach(id => { const n = document.getElementById(id); if (n) refreshPortIcons(n); }); } catch (e) { }
         try { updateCables(); } catch (e) { } saveState();
-        closePortsModal(); showCustomAlert('✅ ' + all.length + ' port(s) renommé(s). Ctrl+Z pour annuler.');
+        closePortsModal(); showCustomAlert('✅ ' + all.length + XN(all.length, ' port(s) renommé(s). Ctrl+Z pour annuler.'));
     }
     function closePortsModal() { const m = document.getElementById('xsp-ports-modal'); if (m) m.style.display = 'none'; }
     window.openPortsRenameModal = function () {
@@ -9655,7 +9657,7 @@ openMaterialExport = function () {
         let box = document.getElementById('check-sig-results');
         if (!box) { const anchor = document.getElementById('check-ip-results'); if (!anchor) return; const h = document.createElement('h4'); h.style.cssText = 'font-size:13px;margin:0 0 8px 0'; h.textContent = '📡 Signaux et câbles'; box = document.createElement('div'); box.id = 'check-sig-results'; box.style.marginBottom = '18px'; anchor.parentNode.insertBefore(h, anchor.previousElementSibling); anchor.parentNode.insertBefore(box, anchor.previousElementSibling); }
         const { res, cnt } = analyse(), col = ['', '#d4a017', '#ff9800', '#e53935'], ic = ['', '⚠️', '🔁', '⛔'];
-        let h = '<p style="font-size:11px;color:var(--text-dim);margin:0 0 8px">' + cnt.cables + ' câble(s) · ' + cnt.typed + ' avec un connecteur reconnu aux deux bouts' + (cnt.nolen ? ' · ' + cnt.nolen + ' sans longueur (portée non vérifiée)' : '') + '</p>';
+        let h = '<p style="font-size:11px;color:var(--text-dim);margin:0 0 8px">' + cnt.cables + XN(cnt.cables, ' câble(s) · ') + cnt.typed + ' avec un connecteur reconnu aux deux bouts' + (cnt.nolen ? ' · ' + cnt.nolen + ' sans longueur (portée non vérifiée)' : '') + '</p>';
         if (!res.length) h += '<p style="font-size:12px;color:var(--text-dim)">✅ Aucun problème de signal détecté.</p>';
         res.forEach((r, i) => { h += '<div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start;padding:8px 10px;margin-bottom:6px;background:var(--lib-item-bg);border:1px solid ' + col[r.lv] + ';border-radius:6px"><div style="font-size:12px"><b style="color:' + col[r.lv] + '">' + ic[r.lv] + ' ' + r.t + '</b><br>' + r.d + '</div><button class="btn-dark" style="font-size:10px;flex-shrink:0" data-sigloc="' + r.loc + '">Localiser</button></div>'; });
         h += '<p style="font-size:10.5px;color:var(--text-dim);margin:6px 0 0">Types reconnus d\'après le nom des ports (ex. « 12G-SDI 1 », « HDMI OUT ») et longueurs d\'après le champ « longueur » des câbles. Portées indicatives (câbles de qualité, conditions normales).</p>';
@@ -10165,7 +10167,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "syno"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -10339,7 +10341,7 @@ const XAI = (() => {
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + ' modèle(s) trouvé(s) — sélectionné : <code>' + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -10818,7 +10820,7 @@ var XRED = (function () {
     // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
     { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) fitSettle(); } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'syno', title: 'SYNO', version: 'V193',
+        app: 'syno', title: 'SYNO', version: 'V194',
         theme: { get: () => isLightTheme ? 'light' : 'dark', set: t => { if ((isLightTheme ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -10910,7 +10912,7 @@ var XRED = (function () {
     };
 })();
 
-</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -10998,7 +11000,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('syno');
 
-</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -11037,7 +11039,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -11125,10 +11127,10 @@ const XDASH = (() => {
             return W('<div class="xd-cd"><b>' + pc + ' %</b><span>dépensé : ' + eur(dep) + '<br>devis : ' + eur(S2.ht) + ' HT</span></div><div class="xd-bar"><i style="width:' + pc + '%;background:' + (dep > S2.ht ? '#e57373' : pc > 85 ? '#ffb74d' : '#81c784') + '"></i></div><div class="xd-m">Reste ' + eur(S2.ht - dep) + (S2.version ? ' · version ' + esc(S2.version) : '') + '</div><a class="xd-l" href="deviso.html">Détail →</a>'); }
         if (k === 'matos') { const P2 = J('packingoXIII.project', null); if (!P2 || !(P2.cases || []).length) return W('<p class="xd-e">Aucune liste de colisage dans PACKINGO.</p>');
             const cp = (P2.cps || []).find(c => c.id === P2.curCp) || (P2.cps || [])[0], ck = (cp && (P2.checks || {})[cp.id]) || {}; let n = 0, ok = 0, miss = 0, dmg = 0; P2.cases.forEach(c => (c.items || []).forEach(i => { n++; const s3 = (ck[i.id] || {}).s; if (s3 === 'ok') ok++; else if (s3 === 'miss') miss++; else if (s3 === 'dmg') dmg++; }));
-            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + ' manquant(s) ' : '') + (dmg ? '⚠️ ' + dmg + ' abîmé(s) ' : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>'); }
+            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + XN(miss, ' manquant(s) ') : '') + (dmg ? '⚠️ ' + dmg + XN(dmg, ' abîmé(s) ') : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + XN(P2.cases.length, ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>')); }
         if (k === 'rush') { const P2 = J('backupoXIII.project', null), L = (P2 && P2.log) || []; if (!L.length) return W('<p class="xd-e">Aucune carte enregistrée dans BACKUPO.</p>');
             const c = st => L.filter(x => x.status === st).length, by = L.reduce((a, x) => a + (+x.bytes || 0), 0), go = by / 1e9;
-            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + ' formatée(s)' : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
+            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + XN(c('formatee'), ' formatée(s)') : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
         if (k === 'post') { const P2 = J('postoXIII.project', null), V = ((P2 && P2.versions) || []).filter(v => v.status === 'sent' || v.status === 'notes'); if (!P2) return W('<p class="xd-e">Aucun projet POSTO.</p>');
             return W(V.length ? V.slice(0, 5).map(v => '<a class="xd-r" href="posto.html"><span>' + esc(v.label || v.name || 'Version') + '</span><small class="' + (v.status === 'notes' ? 'ko' : '') + '">' + (v.status === 'notes' ? 'Retours reçus' : 'Envoyée · en attente du client') + '</small></a>').join('') : '<p class="xd-e">Aucune version en attente de validation.</p>'); }
         if (k === 'online') { if (!linked()) return W('<p class="xd-e">Reliez le projet au ☁️ Drive pour voir qui travaille en ce moment.</p>'); return W('<div id="xd-onl"><p class="xd-e">Chargement…</p></div>'); }
@@ -11408,14 +11410,14 @@ const XCALEV = (() => {
     function events(off) { off = off || {};
     const E = [], add = (src, d0, d1, title, det, time, warn) => { d0 = isoOf(d0); if (!d0) return; d1 = isoOf(d1) || d0; if (d1 < d0) d1 = d0; E.push({ src, d0, d1, title, det: det || '', time: time || '', warn: !!warn, id: src + ':' + d0 + ':' + title }); };
     const pl = J('plannoXIII.project'); if (pl) (pl.tasks || []).forEach(t => add('planno', t.start, t.end, (t.ms ? '◆ ' : '') + t.name, [t.phase, (t.who || []).join(', '), t.status === 'done' ? 'fait' : ''].filter(Boolean).join(' · '), '', t.status !== 'done' && isoOf(t.end) < today()));
-    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + ' personne(s)' : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
+    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + XN(d.crew.length, ' personne(s)') : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
     const cd = J('conducoXIII.project'); if (cd) (cd.tabs || []).forEach(t => t.date && add('conduco', t.date, t.date, '🔴 ' + (t.name || 'Conducteur'), cd.name || '', t.start || ''));
     const rp = J('reperoXIII.project'); if (rp) (rp.spots || []).forEach(s => [s.date].concat(s.wxDays || []).filter(Boolean).forEach(d => add('repero', d, d, '📍 ' + (s.name || 'Lieu'), [s.address, s.city].filter(Boolean).join(', '))));
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + ' équipement(s) · demande de prêt'); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + ' équipement(s)'); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + ' unité(s)')); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -11436,7 +11438,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script>// =====================================================================
 //  → MATOS XIII : envoi du matériel d'un outil vers « 🎬 Matériel du projet » de MATOS
 //  SYNO / PLANO (fenêtre « Liste du matériel »), PACKINGO / CONDUCO / CALL SHEETO (fenêtre « → DEVISO »), LUMO, SONO.
 // =====================================================================
@@ -11517,7 +11519,7 @@ const XCALEV = (() => {
         const A = typeof XCAT !== 'undefined' && XCAT.ADD && XCAT.ADD[APP]; if (!A) { say('Import MATOS indisponible dans cet outil'); return; }
         let n = 0; L.forEach(i => { const C = XCAT.all ? XCAT.all() : [], it = C.find(c => XCAT.name(c).toLowerCase() === String(i.name).toLowerCase()) || { brand: '', model: i.name, cat: i.fam || 'div' };
             for (let k = 0; k < Math.min(+i.qty || 1, APP === 'syno' ? 12 : 60); k++) { try { A.run(it); n++; } catch (e) { } } });
-        say('📦 ' + n + ' élément(s) repris de MATOS');
+        say('📦 ' + n + XN(n, ' élément(s) repris de MATOS'));
     }
     window.xiiiFromMatos = () => { const d = pkg(); if (!d.items.length) { say('MATOS : aucune ligne cochée dans 🎬 Matériel du projet du projet actif'); return; } take(d); };
     const m = /[#&]xmatos=([\w-]+)/.exec(location.hash || '');
@@ -11525,7 +11527,7 @@ const XCALEV = (() => {
 })();
 
 
-</script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
+</script><script src="lib/core-08.js?v=0d5607a0e5"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -11642,8 +11644,8 @@ const XVIT = (() => {
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
             '<label class="xvt-k" style="padding-left:22px"><input type="checkbox" data-contacts' + (s.contacts ? ' checked' : '') + '> afficher e-mails et téléphones de l’équipe</label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + ' étape(s) de PLANNO' : 'PLANNO est vide') + '</small></label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + ' planche(s) de MOODO, images comprises' : 'MOODO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + XN(pl.phases.reduce((a, p) => a + p.tasks.length, 0), ' étape(s) de PLANNO') : 'PLANNO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + XN(mo.boards.length, ' planche(s) de MOODO, images comprises') : 'MOODO est vide') + '</small></label>' +
             '<h4 style="margin-top:10px">📎 Documents des outils <span><button data-collect>⚡ Récupérer depuis les outils…</button></span></h4>' +
             (s.docs.length ? s.docs.map(d => '<div class="xvt-r"><input type="checkbox" data-on="' + d.id + '"' + (d.on ? ' checked' : '') + '><span>' + esc(d.title) + ' <small>' + esc(NAMES[d.app] || d.app) + ' · ' + (d.kind === 'pdf' ? 'PDF' : d.kind === 'img' ? 'image' : 'page') + ' · ' + Math.round((d.size || 0) * 0.75 / 1024) + ' Ko</small></span><button class="x" data-up="' + d.id + '" title="Monter">↑</button><button class="x" data-del="' + d.id + '" title="Retirer">✕</button></div>').join('') : '<p class="xvt-d">Aucun document. Ajoutez-en depuis « 🔗 Partager » de n’importe quel outil (bouton « 🌐 Ajouter à la vitrine »), ou récupérez-les ici d’un clic.</p>') +
             (sizeK > 6e6 ? '<p class="xvt-w">⚠️ Documents lourds (' + Math.round(sizeK * 0.75 / 1048576) + ' Mo) : la publication peut être lente.</p>' : '') + '</section>' +
@@ -11690,7 +11692,7 @@ const XVIT = (() => {
         box.querySelector('[data-back]').onclick = () => open();
         box.querySelector('[data-go]').onclick = async e => { e.target.disabled = true; const L = [...box.querySelectorAll('[data-c]:checked')].map(c => c.dataset.c); let ok = 0;
             for (const a of L) { const sp = box.querySelector('[data-st="' + a + '"]'); sp.textContent = '⏳'; const r = await frame(a); if (r.ok && r.doc) { const n = st(); n.docs.filter(d => d.app === a).forEach(d => dput(d.id, null)); n.docs = n.docs.filter(d => d.app !== a); W(KS, n); await addDoc(r.doc); ok++; sp.textContent = '✅'; } else { sp.textContent = '⚠️'; sp.title = r.msg || ''; } }
-            e.target.textContent = '✅ ' + ok + ' document(s) ajouté(s)'; setTimeout(() => open(), 900); };
+            e.target.textContent = '✅ ' + ok + XN(ok, ' document(s) ajouté(s)'); setTimeout(() => open(), 900); };
     }
     // ---------- dans les outils : bouton « 🌐 Ajouter à la vitrine » de la fenêtre Partager ; mode invisible ----------
     function hookShare() {
@@ -11711,7 +11713,7 @@ const XVIT = (() => {
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + '</b> retour(s) · ' + (nw ? '<b style="color:#64b5f6">' + nw + ' nouveau(x)</b> · ' : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -12105,10 +12107,10 @@ const XIMG = (() => {
         b.onclick = () => { let o = document.getElementById('ximg-ov'); if (o) o.remove(); o = document.createElement('div'); o.id = 'ximg-ov'; document.body.appendChild(o); const all = XCAT.all();
             const paint = () => { o.innerHTML = '<div class="xb"><h3>🖼️ Images du catalogue<span>✕</span></h3><p>Chaque appareil a déjà une <b>illustration</b> selon son type. Ce bouton cherche en plus une <b>vraie photo libre de droits</b> (Wikimedia Commons, Openverse) pour chacun des ' + all.length + ' appareils, depuis votre navigateur, une à une (≈ 1 s par appareil). Une photo n\'est retenue que si son titre correspond clairement au modèle ; sinon le dessin reste. Cliquez ensuite une vignette pour choisir une autre photo ou mettre la vôtre.</p>' +
                 '<label style="display:block;margin:8px 0"><input type="checkbox" id="ximg-auto"' + (X.autoOn() ? ' checked' : '') + '> Rechercher automatiquement les photos des appareils affichés dans les outils</label>' +
-                '<div class="xbt"><button id="ximg-go">🔎 Lancer pour tout le catalogue</button></div><p class="xcr" id="ximg-st">' + (X.pending ? X.pending + ' appareil(s) en file · ' + X.found + ' photo(s) trouvée(s)' : '') + '</p></div>';
+                '<div class="xbt"><button id="ximg-go">🔎 Lancer pour tout le catalogue</button></div><p class="xcr" id="ximg-st">' + (X.pending ? X.pending + XN(X.pending, ' appareil(s) en file · ') + X.found + XN(X.found, ' photo(s) trouvée(s)') : '') + '</p></div>';
                 o.querySelector('h3 span').onclick = () => { o.remove(); clearInterval(t); }; o.querySelector('#ximg-auto').onchange = e => { try { localStorage.setItem('xiii.img.auto', e.target.checked ? '1' : '0'); } catch (x) { } };
                 o.querySelector('#ximg-go').onclick = () => { try { localStorage.setItem('xiii.img.auto', '1'); } catch (x) { } X.queue(all); }; };
-            paint(); const t = setInterval(() => { const s = document.getElementById('ximg-st'); if (!s) { clearInterval(t); return; } s.textContent = X.pending ? '⏳ ' + X.pending + ' appareil(s) restant(s) · ' + X.found + ' photo(s) trouvée(s) dans cette session' : (X.found ? '✓ Terminé : ' + X.found + ' photo(s) trouvée(s).' : ''); }, 1000); };
+            paint(); const t = setInterval(() => { const s = document.getElementById('ximg-st'); if (!s) { clearInterval(t); return; } s.textContent = X.pending ? '⏳ ' + X.pending + XN(X.pending, ' appareil(s) restant(s) · ') + X.found + XN(X.found, ' photo(s) trouvée(s) dans cette session') : (X.found ? '✓ Terminé : ' + X.found + XN(X.found, ' photo(s) trouvée(s).') : ''); }, 1000); };
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 300)); else setTimeout(boot, 300);
     setTimeout(boot, 2500);
@@ -12182,7 +12184,7 @@ const XCAT = (() => {
     }
     // ---------- insertion dans l'outil ouvert ----------
     const ADD = {
-        syno: { lab: 'créer le nœud avec ses ports', run(it) { if (typeof createNodeFromData !== 'function') return null; const wc = typeof wsContainer !== 'undefined' ? wsContainer : null, z = typeof currentZoom !== 'undefined' ? currentZoom : 1, sv = typeof snapVal === 'function' ? snapVal : v => v; const x = wc ? sv((wc.scrollLeft + wc.clientWidth / 2) / z - 100) : 200, y = wc ? sv((wc.scrollTop + wc.clientHeight / 2) / z - 50) : 200; const I = ports(it.inp), O = ports(it.outp); createNodeFromData({ id: genId('node'), x: x + 'px', y: y + 'px', title: name(it), ip: '', comment: it.notes || '', img: null, inPorts: I.map((t, i) => ({ id: 'in-' + i, text: t })), outPorts: O.map((t, i) => ({ id: 'out-' + i, text: t })) }); try { saveState(); updateIpPanels(); updateHighlightColors(); } catch (e) { } return '🔀 « ' + name(it) + ' » ajouté (' + I.length + ' entrée(s), ' + O.length + ' sortie(s))'; } },
+        syno: { lab: 'créer le nœud avec ses ports', run(it) { if (typeof createNodeFromData !== 'function') return null; const wc = typeof wsContainer !== 'undefined' ? wsContainer : null, z = typeof currentZoom !== 'undefined' ? currentZoom : 1, sv = typeof snapVal === 'function' ? snapVal : v => v; const x = wc ? sv((wc.scrollLeft + wc.clientWidth / 2) / z - 100) : 200, y = wc ? sv((wc.scrollTop + wc.clientHeight / 2) / z - 50) : 200; const I = ports(it.inp), O = ports(it.outp); createNodeFromData({ id: genId('node'), x: x + 'px', y: y + 'px', title: name(it), ip: '', comment: it.notes || '', img: null, inPorts: I.map((t, i) => ({ id: 'in-' + i, text: t })), outPorts: O.map((t, i) => ({ id: 'out-' + i, text: t })) }); try { saveState(); updateIpPanels(); updateHighlightColors(); } catch (e) { } return '🔀 « ' + name(it) + ' » ajouté (' + I.length + XN(I.length, ' entrée(s), ') + O.length + XN(O.length, ' sortie(s))'); } },
         lumo: { lab: 'ajouter à la liste des projecteurs', run(it) { if (typeof addFx !== 'function') return null; addFx({ name: name(it), w: it.w ? String(it.w) : '' }); return '💡 « ' + name(it) + ' » ajouté' + (it.w ? ' (' + it.w + ' W)' : ''); } },
         sono: { lab: 'ajouter au patch', run(it) { if (typeof newCh !== 'function') return null; const src = /console|stagebox|r[ée]cepteur|receiver|mixpre|cl5|rio|interface|lecteur|ordinateur/i.test(name(it)); P.ch.push(src ? newCh(name(it), '') : newCh('', name(it))); dirty(); render(); return '🎚️ « ' + name(it) + ' » ajouté au patch (' + (src ? 'source' : 'micro') + ')'; } },
         packingo: { lab: 'ajouter à la caisse active', run(it) { if (typeof addItem !== 'function') return null; const cs = P.cases || []; let id = (typeof prefs !== 'undefined' && prefs.activeCase) || (cs[0] && cs[0].id); if (!id && typeof newCase === 'function') { newCase(undefined, true); id = (P.cases[0] || {}).id; } if (!id) return 'Créez d\'abord une caisse'; addItem(id, { name: name(it), cat: 'div', kg: +it.kg || 0, sn: it.sn || '' }, 1); return '🧳 « ' + name(it) + ' » ajouté' + (it.kg ? ' (' + it.kg + ' kg)' : ''); } },
@@ -12202,7 +12204,7 @@ const XCAT = (() => {
             o.querySelectorAll('.xcat-it').forEach(r => { const it = byId.get(r.dataset.id); const b = r.querySelector('button');
                 b.onclick = () => { if (a) { let m = null; try { m = a.run(it); } catch (e) { console.warn('XCAT', e); m = '⚠️ Insertion impossible dans cet écran'; } try { toast(m || '⚠️ Insertion impossible ici'); } catch (e) { } } else { try { navigator.clipboard.writeText(name(it) + (it.notes ? ' — ' + it.notes : '')); toast('📋 Copié'); } catch (e) { } } }; });
         };
-        o.innerHTML = '<div class="xcat-box"><div class="xcat-h"><b>🗃️ Catalogue matériel</b><span class="xcat-n">' + db.items.length + ' équipement(s)</span><a href="catalogue.html" target="_blank">Ouvrir le volet ↗</a><span class="xcat-x">✕</span></div><div class="xcat-f"><input class="xcat-q" placeholder="🔍 marque, modèle, connectique…" autofocus><select class="xcat-s"><option value="">Toutes les familles</option>' + CATS.map(c => '<option value="' + c[0] + '">' + c[2] + ' ' + c[1] + '</option>').join('') + '</select></div><div class="xcat-l"></div>' + (a ? '' : '<p class="xcat-e">Cet outil n\'a pas d\'insertion directe : copiez la fiche.</p>') + '</div>';
+        o.innerHTML = '<div class="xcat-box"><div class="xcat-h"><b>🗃️ Catalogue matériel</b><span class="xcat-n">' + db.items.length + XN(db.items.length, ' équipement(s)</span><a href="catalogue.html" target="_blank">Ouvrir le volet ↗</a><span class="xcat-x">✕</span></div><div class="xcat-f"><input class="xcat-q" placeholder="🔍 marque, modèle, connectique…" autofocus><select class="xcat-s"><option value="">Toutes les familles</option>') + CATS.map(c => '<option value="' + c[0] + '">' + c[2] + ' ' + c[1] + '</option>').join('') + '</select></div><div class="xcat-l"></div>' + (a ? '' : '<p class="xcat-e">Cet outil n\'a pas d\'insertion directe : copiez la fiche.</p>') + '</div>';
         o.querySelector('.xcat-x').onclick = () => o.remove(); o.addEventListener('mousedown', e => { if (e.target === o) o.remove(); });
         o.querySelector('.xcat-q').oninput = e => { q = e.target.value; lim = 60; draw(); }; o.querySelector('.xcat-s').onchange = e => { cat = e.target.value; lim = 60; draw(); };
         const pre = { lumo: 'lum', sono: 'son', syno: '', plano: '', packingo: '', deviso: '', cadro: 'cam' }[app]; if (pre) { cat = pre; o.querySelector('.xcat-s').value = pre; }
@@ -12284,12 +12286,12 @@ const XCOMPAT = (() => {
         });
         return out;
     }
-    function badge() { const b = document.getElementById('xcp-btn'); if (!b) return; const R = check(), e = R.filter(x => x.lv === 'err').length, w = R.filter(x => x.lv === 'warn').length; b.dataset.n = e || w || ''; b.dataset.lv = e ? 'err' : w ? 'warn' : ''; b.title = '🩺 Compatibilité des liaisons' + (e || w ? ' — ' + e + ' incompatibilité(s), ' + w + ' alerte(s)' : ' — tout est compatible'); }
+    function badge() { const b = document.getElementById('xcp-btn'); if (!b) return; const R = check(), e = R.filter(x => x.lv === 'err').length, w = R.filter(x => x.lv === 'warn').length; b.dataset.n = e || w || ''; b.dataset.lv = e ? 'err' : w ? 'warn' : ''; b.title = '🩺 Compatibilité des liaisons' + (e || w ? ' — ' + e + XN(e, ' incompatibilité(s), ') + w + XN(w, ' alerte(s)') : ' — tout est compatible'); }
     function open() {
         const R = check(), C = typeof currentConnectionsData !== 'undefined' ? currentConnectionsData : [];
         let o = document.getElementById('xcp-ov'); if (o) o.remove(); o = document.createElement('div'); o.id = 'xcp-ov';
         const lvl = { err: ['❌', 'Incompatible'], warn: ['⚠️', 'À vérifier'], info: ['ℹ️', 'À préciser'] }, nE = R.filter(x => x.lv === 'err').length, nW = R.filter(x => x.lv === 'warn').length;
-        o.innerHTML = '<div class="xcp-box"><h3>🩺 Compatibilité des liaisons<span class="xcp-x">✕</span></h3><p class="xcp-s">' + C.length + ' câble(s) vérifié(s) · <b class="e">' + nE + ' incompatibilité(s)</b> · <b class="w">' + nW + ' alerte(s)</b>' + (R.length ? '' : ' · ✅ tout est compatible') + '</p>' +
+        o.innerHTML = '<div class="xcp-box"><h3>🩺 Compatibilité des liaisons<span class="xcp-x">✕</span></h3><p class="xcp-s">' + C.length + XN(C.length, ' câble(s) vérifié(s) · <b class="e">') + nE + XN(nE, ' incompatibilité(s)</b> · <b class="w">') + nW + XN(nW, ' alerte(s)</b>') + (R.length ? '' : ' · ✅ tout est compatible') + '</p>' +
             '<p class="xcp-h">Vérifié d\'après le nom des ports (SDI 3G/6G/12G, HDMI, NDI, 2110, fibre, Dante, XLR, DMX…) et la longueur saisie sur chaque câble (clic sur le câble).</p>' +
             '<div class="xcp-l">' + R.sort((a, b) => ['err', 'warn', 'info'].indexOf(a.lv) - ['err', 'warn', 'info'].indexOf(b.lv)).map((x, i) => '<div class="xcp-i ' + x.lv + '"><div class="xcp-t">' + lvl[x.lv][0] + ' <b>' + lvl[x.lv][1] + '</b> · ' + x.where + '</div><div>' + x.msg + '</div>' + (x.fix ? '<div class="xcp-f">💡 ' + esc(x.fix) + '</div>' : '') + '<button data-i="' + i + '">Voir le câble</button></div>').join('') + '</div>' +
             '<div class="xcp-tb"><p class="xcp-h">Portées indicatives sur câble standard : 12G-SDI ≈ 70 m · 3G-SDI ≈ 100 m · HD-SDI ≈ 140 m · HDMI 2.0 ≈ 10 m · USB-C ≈ 2 m · RJ45 100 m · DMX 300 m · fibre : plusieurs km.</p></div></div>';
@@ -12322,10 +12324,10 @@ XCOMPAT.init();
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "syno";</script>
 <script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=bb931eb755"></script>
-<script src="lib/suite-digest.js?v=811851bc66"></script>
+<script src="lib/suite-scen.js?v=e64180fc35"></script>
+<script src="lib/suite-digest.js?v=7b5d99073a"></script>
 <script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=46c7c12b95"></script>
+<script src="lib/suite-aichat.js?v=c40336a74a"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
@@ -12337,8 +12339,8 @@ XCOMPAT.init();
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=e01e38777b"></script>
+<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
+<script src="lib/suite-empty.js?v=dfc70ec998"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>

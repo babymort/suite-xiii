@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SUITE XIII - Drive du projet</title>
 <style>
@@ -147,7 +149,7 @@ function bind(c) {
         let n = 0; if (c.role === 'member') Object.keys(KEYS).forEach(a => { const own = J('xiii.drive.own.' + a, null); if (own) { KEYS[a].forEach(k => { if (own[k] != null) localStorage.setItem(k, own[k]); else localStorage.removeItem(k); }); localStorage.removeItem('xiii.drive.own.' + a); n++; } });
         if (c.role === 'member' && c.prevActive !== undefined) { const s = J('xiii.projets', null); if (s) { s.active = c.prevActive || ''; W('xiii.projets', s); } }
         Object.keys(localStorage).filter(k => /^xiii\.drive(\.base\.|\.stat$|$)/.test(k)).forEach(k => localStorage.removeItem(k));
-        toast(n ? '↩️ ' + n + ' outil(s) restauré(s)' : 'Poste délié'); render();
+        toast(n ? '↩️ ' + n + XN(n, ' outil(s) restauré(s)') : 'Poste délié'); render();
     };
     if (c && c.code && $('bk')) (async () => {
         const B = $('bk-b'), NM = { planno: 'PLANNO', callsheeto: 'CALL SHEETO', conduco: 'CONDUCO', syno: 'SYNO', plano: 'PLANO', packingo: 'PACKINGO', backupo: 'BACKUPO', deviso: 'DEVISO', dossier: 'DOSSIER', ressourco: 'RESSOURCO', transporto: 'TRANSPORTO', scripto: 'SCRIPTO', repero: 'REPERO', casto: 'CASTO', moodo: 'MOODO', posto: 'POSTO', lumo: 'LUMO', sono: 'SONO', runo: 'RUNO', melango: 'MELANGO', graphico: 'GRAPHICO' };

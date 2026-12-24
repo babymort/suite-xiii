@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="RESSOURCO XIII"><meta property="og:description" content="Générez en lot les documents du dossier (contrats, autorisations, attestations…) à partir de modèles."><meta property="og:url" content="https://suite-xiii.netlify.app/ressourco-m.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Générez en lot les documents du dossier (contrats, autorisations, attestations…) à partir de modèles."><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1834,7 +1836,7 @@ async function sendReturn() {
     const data = buildReturn();
     if (!data) { if (P.docs.some(d => rowsOn(d).length) && (await XM.ask('Rien de nouveau à renvoyer', 'Tout a déjà été préparé pour le bureau. Tout renvoyer quand même ?', ['Tout renvoyer', 'Annuler'])) === 0) { P.docs.forEach(d => d.rows.forEach(r => { r.mod = Date.now(); r.sent = 0; })); save(); return sendReturn(); } else if (!P.docs.length) XM.toast('Rien à renvoyer'); return; }
     await XM.send({ app: APP, page: 'ressourco.html', title: 'RESSOURCO XIII', kind: 'return', name: P.name || P.common.titre || 'Documents', make: () => data, file: 'RESSOURCO_XIII_retour_' + XM.safe(P.name || P.common.titre) + '_' + todayISO() + '.xiii-m.json',
-        note: plural(data.docs.reduce((a, d) => a + d.rows.length, 0), 'ligne') + ' créée(s) ou modifiée(s) sur le mobile, signatures comprises : fusionnées dans le projet du bureau (lignes dédupliquées par nom).' });
+        note: plural(data.docs.reduce((a, d) => a + d.rows.length, 0), 'ligne') + XN(plural(data.docs.reduce((a, d) => a + d.rows.length, 0), 'ligne'), ' créée(s) ou modifiée(s) sur le mobile, signatures comprises : fusionnées dans le projet du bureau (lignes dédupliquées par nom).') });
     const t = Date.now(); P.sentAt = t; P.docs.forEach(d => d.rows.forEach(r => { if (unsentRow(r)) r.sent = t; })); save(true); if (S.tab === 'docs') renderDocs();
 }
 function openMenu() {

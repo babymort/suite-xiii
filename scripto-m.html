@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="SCRIPTO XIII"><meta property="og:description" content="Écrivez et suivez le script de tournage : séquences, dialogues, continuité."><meta property="og:url" content="https://suite-xiii.netlify.app/scripto-m.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Écrivez et suivez le script de tournage : séquences, dialogues, continuité."><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -887,7 +889,7 @@ const SCTC = (() => {
         const p = P(), c = cal() || {}, L = p.marks.slice().sort((a, b) => a.f - b.f || a.at - b.at), day = (p.days || []).find(d => d.id === (p.cur && p.cur.day)) || {};
         const cnt = CATS.map(k => [k, L.filter(m => m.cat === k[0]).length]).filter(x => x[1]);
         return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marqueurs TC — ' + esc(p.name || 'Script') + '</title><style>@page{size:A4;margin:12mm}body{font:11px Helvetica,Arial,sans-serif;color:#1b1b1b;margin:0}h1{font-size:18px;margin:0 0 2px}.s{color:#666;margin-bottom:10px}.k{display:inline-block;border-radius:4px;padding:1px 6px;color:#111;font-weight:700;font-size:10px;margin:0 4px 4px 0}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9.5px;text-transform:uppercase;color:#666;border-bottom:1.5px solid #222;padding:4px}td{border-bottom:1px solid #ddd;padding:6px 4px;vertical-align:top}td.tc{font:700 12px Menlo,Consolas,monospace;white-space:nowrap}img{width:110px;border-radius:4px}.ft{margin-top:12px;color:#888;font-size:9px}</style></head><body>' +
-            '<h1>⏱️ Marqueurs TC — ' + esc(p.name || 'Script') + '</h1><div class="s">' + esc([day.label, day.date ? new Date(day.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '', c.fps ? c.fps + ' i/s' : '', c.at ? 'TC calé ' + (c.src === 'ocr' ? 'par lecture du viseur' : 'à la main') + ' le ' + new Date(c.at).toLocaleString('fr-FR') : ''].filter(Boolean).join(' · ')) + ' · ' + L.length + ' marqueur(s)</div>' +
+            '<h1>⏱️ Marqueurs TC — ' + esc(p.name || 'Script') + '</h1><div class="s">' + esc([day.label, day.date ? new Date(day.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '', c.fps ? c.fps + ' i/s' : '', c.at ? 'TC calé ' + (c.src === 'ocr' ? 'par lecture du viseur' : 'à la main') + ' le ' + new Date(c.at).toLocaleString('fr-FR') : ''].filter(Boolean).join(' · ')) + ' · ' + L.length + XN(L.length, ' marqueur(s)</div>') +
             '<div>' + cnt.map(([k, n]) => '<span class="k" style="background:' + k[2] + '">' + esc(k[1]) + ' · ' + n + '</span>').join('') + '</div>' +
             '<table><tr><th>TC caméra</th><th>Catégorie</th><th>Plan</th><th>Commentaire</th><th>Photo</th></tr>' + L.map(m => { const k = catOf(m.cat), ph = m.photo ? ctx.imgGet(m.photo) : ''; return '<tr><td class="tc">' + esc(m.tc) + '</td><td><span class="k" style="background:' + k[2] + '">' + esc(k[1]) + '</span></td><td>' + esc(shotLabel(m.shot)) + '</td><td>' + esc(m.note).replace(/\n/g, '<br>') + '</td><td>' + (ph ? '<img src="' + ph + '">' : '') + '</td></tr>'; }).join('') + '</table>' +
             '<div class="ft">SCRIPTO XIII · TC caméra en free run, recalculé depuis l\'horloge du téléphone · ' + new Date().toLocaleString('fr-FR') + '</div><script>setTimeout(function(){print()},400)<\/script></body></html>';
@@ -991,7 +993,7 @@ function addTake() { const s = SH(); if (!s) return; const t = scBlankTake(s); s
 async function addPhotos(files) {
     const s = SH(); if (!s) return; let n = 0;
     for (const f of files) { try { const d = await scCompress(await scFileURL(f), 1400, 0.8), id = 'ph' + scUid(); await IMG.put(id, d); s.photos.push({ id, cap: '', t: Date.now() }); n++; } catch (e) { } }
-    if (n) { touch(s); render(); XM.toast('📷 ' + n + ' photo(s) de raccord'); } else XM.toast('⚠️ Image illisible');
+    if (n) { touch(s); render(); XM.toast('📷 ' + n + XN(n, ' photo(s) de raccord')); } else XM.toast('⚠️ Image illisible');
 }
 function photoView(s, id) {
     const p = s.photos.find(x => x.id === id); if (!p) return;
@@ -1028,10 +1030,10 @@ async function onEnv(env) {
     for (const [k, v] of Object.entries(d.imgs || {})) await IMG.put(k, v);
     const inc = scNormalize(d.project);
     if (P && P.shots.length) {
-        const c = await XM.ask('Script reçu du bureau', '« ' + E(inc.name || 'Script') + ' » : ' + inc.shots.length + ' plan(s). ' + (inc.id === P.id ? 'C\'est le même script : la fusion garde la version la plus récente de chaque plan.' : 'La tablette contient déjà un autre script.'), ['🔀 Fusionner', { label: '♻️ Remplacer', danger: true }, 'Annuler']);
-        if (c === 0) { const r = scMerge(P, inc); P = r.P; XM.toast('🔀 ' + r.added + ' plan(s) ajouté(s), ' + r.upd + ' mis à jour', 3500); }
+        const c = await XM.ask('Script reçu du bureau', '« ' + E(inc.name || 'Script') + ' » : ' + inc.shots.length + XN(inc.shots.length, ' plan(s). ') + (inc.id === P.id ? 'C\'est le même script : la fusion garde la version la plus récente de chaque plan.' : 'La tablette contient déjà un autre script.'), ['🔀 Fusionner', { label: '♻️ Remplacer', danger: true }, 'Annuler']);
+        if (c === 0) { const r = scMerge(P, inc); P = r.P; XM.toast('🔀 ' + r.added + XN(r.added, ' plan(s) ajouté(s), ') + r.upd + ' mis à jour', 3500); }
         else if (c === 1) { P = inc; XM.toast('📥 Script remplacé'); } else return;
-    } else { P = inc; XM.toast('📥 « ' + (P.name || 'Script') + ' » reçu : ' + P.shots.length + ' plan(s)', 3500); }
+    } else { P = inc; XM.toast('📥 « ' + (P.name || 'Script') + ' » reçu : ' + P.shots.length + XN(P.shots.length, ' plan(s)'), 3500); }
     VIEW = 'list'; persist(); render(); IMG.gc(P);
 }
 Q('#sc-back').onclick = () => { VIEW = 'list'; render(); window.scrollTo(0, 0); };

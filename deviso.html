@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="DEVISO XIII"><meta property="og:description" content="Construisez un devis estimatif : matériel loué, équipe technique, frais, avec les grilles de tarifs."><meta property="og:url" content="https://suite-xiii.netlify.app/deviso.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Construisez un devis estimatif : matériel loué, équipe technique, frais, avec les grilles de tarifs."><meta name="robots" content="index,follow"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
@@ -1171,7 +1173,7 @@ const XBook = (() => {
                 .sort((a, b) => DEPTS.findIndex(x => x[0] === a.dept) - DEPTS.findIndex(x => x[0] === b.dept) || (a.name || '').localeCompare(b.name || '', 'fr'));
             document.getElementById('xb-n').textContent = '(' + list.length + ' contact' + (list.length > 1 ? 's' : '') + ')';
             [...sel].forEach(id => { if (!list.some(c => c.id === id)) sel.delete(id); });
-            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + ' sélectionné(s)' : 'Cochez des contacts puis choisissez une action') : '';
+            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + XN(sel.size, ' sélectionné(s)') : 'Cochez des contacts puis choisissez une action') : '';
             document.getElementById('xb-all').checked = vis.length > 0 && vis.every(c => sel.has(c.id));
             const box = document.getElementById('xb-list');
             if (!vis.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-dim,#888);padding:40px 10px;line-height:1.6;">' + (list.length ? 'Aucun résultat.' : 'L\'annuaire est vide.<br>Ajoutez un contact, importez un CSV / vCard, ou envoyez une équipe depuis CALL SHEETO ou DOSSIER XIII.') + '</div>'; return; }
@@ -1215,7 +1217,7 @@ const XBook = (() => {
         document.getElementById('xb-imp').onclick = () => document.getElementById('xb-cfile').click(); // ZZ « Zéro plantage » : l'identifiant xb-file était déjà pris par la barre du haut (l'import ne s'ouvrait plus)
         document.getElementById('xb-cfile').onchange = async e => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s). Les contacts importés sont sélectionnés.'); }
+            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s). Les contacts importés sont sélectionnés.')); }
             catch (err) { alert('⚠️ Import impossible : ' + (err.message || err)); }
         };
         document.getElementById('xb-cexp').onclick = () => { // ZZ : xb-exp était aussi le bouton Exporter de l'outil
@@ -1474,7 +1476,7 @@ const XProj = (() => {
             file.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (err) { }
                 if (o && o.format === 'xiii-link' && o.kind === 'project') { inp.value = ''; const f = receive(o); if (f) { toast('🎬 Fiche projet « ' + (f.title || 'sans nom') + ' » importée'); open(f.id); } return; }
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s) dans l\'annuaire XIII', 4000); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s) dans l\'annuaire XIII'), 4000); return; }
                 pass = true; try { inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { pass = false; }
             });
         }, true);
@@ -1598,7 +1600,7 @@ const XProj = (() => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
             try {
                 const o = JSON.parse(await f.text());
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + ' contact(s) ajouté(s) à l\'annuaire XIII.'); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + XN(r.added, ' contact(s) ajouté(s) à l\'annuaire XIII.')); return; }
                 const g = o && o.format === 'xiii-link' ? receive(o) : null;
                 if (!g) throw new Error('ce fichier ne contient pas de fiche projet XIII');
                 cur = g; draw(); toast('🎬 Fiche « ' + (g.title || 'sans nom') + ' » importée');
@@ -2800,7 +2802,7 @@ function feeCalc(f, eqT) {
         let qty = f.qty, hint = '';
         if (qty == null || qty === '') {
             if (f.key === 'repas') { qty = personDays(); hint = 'Σ jours × personnes de l\'équipe'; }
-            else if (f.key === 'hotel') { qty = persons() * (+P.set.nights || 0); hint = persons() + ' pers. × ' + (+P.set.nights || 0) + ' nuit(s)'; }
+            else if (f.key === 'hotel') { qty = persons() * (+P.set.nights || 0); hint = persons() + ' pers. × ' + (+P.set.nights || 0) + XN(+P.set.nights || 0, ' nuit(s)'); }
             else qty = 0;
         }
         const pDef = f.key === 'hotel' && P.set.region === 'paris' ? D.hi : D.p;
@@ -2998,7 +3000,7 @@ function importBase(d) {
     Object.entries(b.prices || {}).forEach(([rid, o]) => Object.entries(o).forEach(([l, x]) => { const cur = ((BASE.prices || {})[rid] || {})[l]; if (!cur || (+x.ts || 0) > (+cur.ts || 0)) { BASE.prices = BASE.prices || {}; BASE.prices[rid] = BASE.prices[rid] || {}; BASE.prices[rid][l] = x; n++; } }));
     Object.entries(b.grid || {}).forEach(([id, g]) => { BASE.grid = BASE.grid || {}; if (!BASE.grid[id]) { BASE.grid[id] = g; n++; } });
     saveBase(); refsChanged(); gridChanged(); afterBase();
-    toast('📚 Base tarifaire importée : ' + n + ' élément(s) ajouté(s) ou mis à jour', 4500);
+    toast('📚 Base tarifaire importée : ' + n + XN(n, ' élément(s) ajouté(s) ou mis à jour'), 4500);
 }
 function baseIO(box) {
     const nP = Object.values(BASE.prices || {}).reduce((s, o) => s + Object.keys(o).length, 0);
@@ -3125,7 +3127,7 @@ function qiRender() {
     const L = loueurOf(QI.lid);
     const refSel = r => { const sug = suggestRefs(r.name, null, 6).filter(x => !/^(g-|inc-)/.test(x.id)); if (r.ref && !sug.find(x => x.id === r.ref)) sug.unshift(refOf(r.ref)); return '<select data-qf="ref">' + opt('', '＋ Nouvelle référence', r.ref) + sug.filter(Boolean).map(x => opt(x.id, x.n, r.ref)).join('') + '</select>'; };
     box.innerHTML = '<div class="sub-h">' + plural(QI.rows.length, 'ligne') + ' lue' + (QI.rows.length > 1 ? 's' : '') + ' — ' + esc(QI.fname) + '</div><div class="xi-wrap"><table class="xi-table"><thead><tr><th></th><th>Qté</th><th>Désignation</th><th>Prix HT / j</th><th>Correspondance dans la base</th></tr></thead><tbody>' +
-        QI.rows.map((r, i) => '<tr data-i="' + i + '" class="' + (r.on ? '' : 'xi-off') + '"><td><input type="checkbox" data-qf="on"' + (r.on ? ' checked' : '') + '></td><td><input type="number" min="0" data-qf="qty" value="' + r.qty + '" style="width:56px"></td><td><input type="text" data-qf="name" value="' + esc(r.name) + '" style="width:100%">' + (r.days ? '<div class="hint">' + r.days + ' jour(s) sur le devis</div>' : '') + '</td>' +
+        QI.rows.map((r, i) => '<tr data-i="' + i + '" class="' + (r.on ? '' : 'xi-off') + '"><td><input type="checkbox" data-qf="on"' + (r.on ? ' checked' : '') + '></td><td><input type="number" min="0" data-qf="qty" value="' + r.qty + '" style="width:56px"></td><td><input type="text" data-qf="name" value="' + esc(r.name) + '" style="width:100%">' + (r.days ? '<div class="hint">' + r.days + XN(r.days, ' jour(s) sur le devis</div>') : '') + '</td>' +
             '<td><input type="number" min="0" step="0.01" data-qf="p" value="' + (r.p != null ? r.p : '') + '" placeholder="?" style="width:86px"></td><td>' + refSel(r) + '</td></tr>').join('') + '</tbody></table></div>' +
         '<div class="xi-opts" style="margin-top:10px"><label><input type="checkbox" id="qi-save"' + (QI.save ? ' checked' : '') + '> Enregistrer ces prix pour <b>' + esc(L.n) + '</b> dans la base tarifaire (ils se comparent aux autres loueurs)</label>' +
         '<label><input type="checkbox" id="qi-add"' + (QI.add ? ' checked' : '') + '> Ajouter aussi ces lignes au devis (« ' + esc(V().name) + ' », loueur ' + esc(L.n.split(' (')[0]) + ')</label></div>' +
@@ -3194,7 +3196,7 @@ function rangeDetail() {
     modal('<h3>📊 Détail de la fourchette<span class="close-x" onclick="closeModal()">✕</span></h3>' +
         '<div class="rg-keys"><div class="rg-k lo"><span>Fourchette basse</span><b>' + eur0(T.L.ht) + '</b><small>prix les plus bas</small></div><div class="rg-k"><span>Retenu</span><b>' + eur0(T.R.ht) + '</b><small>' + ({ med: 'prix médians', min: 'meilleurs prix', pref: 'loueurs préférés' }[s.strat] || 'prix retenus') + '</small></div><div class="rg-k hi"><span>Fourchette haute</span><b>' + eur0(T.H.ht) + '</b><small>prix les plus hauts</small></div><div class="rg-k"><span>Écart</span><b>' + eur0(T.H.ht - T.L.ht) + '</b><small>' + (T.L.ht ? '+' + nf((T.H.ht / T.L.ht - 1) * 100, 0) + ' %' : '') + '</small></div></div>' +
         (Object.keys(cnt.lo).length ? '<div class="rg-who"><div><span class="hint">Les prix les plus bas viennent de</span> ' + top(cnt.lo) + '</div><div><span class="hint">Les plus hauts de</span> ' + top(cnt.hi) + '</div></div>' : '') +
-        (nEst || nMiss ? '<p class="hint" style="margin:6px 0">' + (nEst ? '≈ ' + plural(nEst, 'ligne') + ' en fourchette estimée (pas de tarif public) : un devis loueur (🧾) la rend exacte. ' : '') + (nMiss ? '⚠️ ' + plural(nMiss, 'ligne') + ' non chiffrée(s), absentes du total.' : '') + '</p>' : '') +
+        (nEst || nMiss ? '<p class="hint" style="margin:6px 0">' + (nEst ? '≈ ' + plural(nEst, 'ligne') + ' en fourchette estimée (pas de tarif public) : un devis loueur (🧾) la rend exacte. ' : '') + (nMiss ? '⚠️ ' + plural(nMiss, 'ligne') + XN(plural(nMiss, 'ligne'), ' non chiffrée(s), absentes du total.') : '') + '</p>' : '') +
         '<div class="table-wrap" style="max-height:52vh;overflow:auto"><table class="etable rg-table"><thead>' + th + '</thead><tbody>' +
         sec('🎥', 'Matériel', eqRows, T.eq.lo, T.eq.tot, T.eq.hi) + sec('👥', 'Équipe', crewRows, T.crew.lo, T.crew.tot, T.crew.hi) + sec('🍽️', 'Frais', feeRows, T.fees.lo, T.fees.tot, T.fees.hi) +
         '<tr class="rg-h"><td colspan="8">🧮 Jusqu\'au total</td></tr>' + fin('Sous-total', 'st') + ((+s.fg || 0) ? fin('Frais généraux (' + nf(+s.fg, 1) + ' %)', 'fg') : '') + ((+s.imp || 0) ? fin('Imprévus (' + nf(+s.imp, 1) + ' %)', 'imp') : '') + ((+s.marge || 0) ? fin('Marge (' + nf(+s.marge, 1) + ' %)', 'mg') : '') + fin('<b>Total HT</b>', 'ht') +
@@ -3224,7 +3226,7 @@ function renderCmp() {
     const rem = 1 - (+s.remise || 0) / 100;
     const tot = k => lines.reduce((a, { c }) => a + c.qty * c.coef * rem * (k === 'min' ? c.R.list[0].p : k === 'max' ? c.R.list[c.R.list.length - 1].p : c.R.med), 0);
     const cur = lines.reduce((a, { c }) => a + c.tot, 0);
-    let h = '<div class="stack"><div class="card"><div class="card-h"><span class="ch-t">⚖️ Comparatif des loueurs <small>' + plural(N, 'ligne') + ' comparable' + (N > 1 ? 's' : '') + (other ? ' · ' + other + ' estimée(s) ou à prix manuel, hors comparatif' : '') + '</small></span></div><div class="card-b">' +
+    let h = '<div class="stack"><div class="card"><div class="card-h"><span class="ch-t">⚖️ Comparatif des loueurs <small>' + plural(N, 'ligne') + ' comparable' + (N > 1 ? 's' : '') + (other ? ' · ' + other + XN(other, ' estimée(s) ou à prix manuel, hors comparatif') : '') + '</small></span></div><div class="card-b">' +
         '<div class="keys"><div class="key"><span>Meilleur prix partout</span><b>' + eur0(tot('min')) + '</b><small>' + (s.strat === 'min' ? 'retenu' : '<span class="pill click" data-act="strat" data-v="min">retenir</span>') + '</small></div><div class="key"><span>Prix médian</span><b>' + eur0(tot('med')) + '</b><small>' + (s.strat === 'med' ? 'retenu' : '<span class="pill click" data-act="strat" data-v="med">retenir</span>') + '</small></div><div class="key"><span>Prix le plus haut</span><b>' + eur0(tot('max')) + '</b><small>écart ' + eur0(tot('max') - tot('min')) + '</small></div><div class="key"><span>Retenu dans le devis</span><b>' + eur0(cur) + '</b><small>' + esc({ med: 'prix médian', min: 'meilleur prix', pref: 'loueurs préférés' }[s.strat]) + '</small></div></div>' +
         (other ? '<p class="hint" style="margin:10px 0 0">Les modèles non précisés (« Caméra », « Console son ») ne se comparent pas : précisez-les (🔍 dans 🎥 Matériel) pour les mettre en concurrence.</p>' : '') + '</div></div>';
     const rows = L.filter(x => x.n || x.l.kind === 'devis').sort((a, b) => (b.n - a.n) || (a.sum / (a.ref || 1)) - (b.sum / (b.ref || 1)));
@@ -3414,7 +3416,7 @@ function xeRender() {
         (nCab ? '<label><input type="checkbox" id="xe-cab"' + (XE.cables ? ' checked' : '') + '> Chiffrer les câbles (' + nCab + ' références, estimation par câble et par jour)</label>' : '') +
         ((src.items || []).some(i => i.price != null) ? '<label><input type="checkbox" id="xe-price"' + (XE.usePrice ? ' checked' : '') + '> Utiliser les prix du fichier (sinon ceux de la base)</label>' : '') +
         (src.days && src.days.depart ? '<label><input type="checkbox" id="xe-days"' + (XE.useDays ? ' checked' : '') + '> Location du ' + esc(frDate(src.days.depart)) + ' au ' + esc(frDate(src.days.retour)) + ' (' + Math.max(1, daysBetween(src.days.depart, src.days.retour)) + ' jours, dates PACKINGO)</label>' : '') +
-        (prev ? '<label><input type="checkbox" id="xe-repl"' + (XE.replace ? ' checked' : '') + '> Remplacer les ' + prev + ' ligne(s) déjà reçues de ' + esc(src.app || src.from) + '</label>' : '') +
+        (prev ? '<label><input type="checkbox" id="xe-repl"' + (XE.replace ? ' checked' : '') + '> Remplacer les ' + prev + XN(prev, ' ligne(s) déjà reçues de ') + esc(src.app || src.from) + '</label>' : '') +
         '<label><input type="radio" name="xe-dest" value="cur"' + (XE.dest === 'cur' ? ' checked' : '') + '> Dans « ' + esc(V().name) + ' »</label><label><input type="radio" name="xe-dest" value="new"' + (XE.dest === 'new' ? ' checked' : '') + '> Dans une nouvelle version du devis</label>' +
         '</div><div class="xi-wrap"><table class="xi-table"><thead><tr><th></th><th>Qté</th><th>Désignation</th><th>Base tarifaire</th><th style="text-align:right">Prix HT</th></tr></thead><tbody>' +
         sec('eq', 'Équipements') + sec('cab', 'Câbles — type d\'après les ports, longueur d\'après la liaison') + sec('veh', 'Véhicules') +
@@ -3425,7 +3427,7 @@ function xeRender() {
         let tot = 0, miss = 0, est0 = 0;
         on.forEach(r => { const p = est(r); if (p == null) { miss++; return; } const R0 = refRange(r.ref); if (R0.kind === 'generic' || R0.kind === 'est') est0++; tot += p * r.qty * (r.unit === 'f' ? 1 : degrCoef(D)); });
         $('xe-sum').innerHTML = '<b>' + plural(on.length, 'ligne') + '</b> · location ≈ <b>' + eur0(tot * (1 - (+P.set.remise || 0) / 100)) + ' HT</b> sur ' + plural(D, 'jour') + ' (dégressif compris)' +
-            (est0 ? '<br>≈ ' + plural(est0, 'ligne') + ' estimée(s) d\'après des modèles comparables : précisez marque et modèle pour un prix plus juste.' : '') + (miss ? '<br>⚠️ ' + plural(miss, 'ligne') + ' sans prix : à compléter après l\'import.' : '');
+            (est0 ? '<br>≈ ' + plural(est0, 'ligne') + XN(plural(est0, 'ligne'), ' estimée(s) d\'après des modèles comparables : précisez marque et modèle pour un prix plus juste.') : '') + (miss ? '<br>⚠️ ' + plural(miss, 'ligne') + ' sans prix : à compléter après l\'import.' : '');
     };
     document.querySelectorAll('.xi-table tr[data-i]').forEach(tr => tr.querySelectorAll('[data-xf]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
         const r = XE.rows[+tr.dataset.i], f = el.dataset.xf;
@@ -3510,7 +3512,7 @@ function xcRender() {
     };
     modal('<h3>👥 ' + esc(src.app || 'Équipe') + (src.project && src.project.name ? ' · « ' + esc(src.project.name) + ' »' : '') + '<span class="close-x" onclick="closeModal()">✕</span></h3>' +
         '<div class="xi-opts">' + (XC.nd ? '<label><input type="checkbox" id="xc-days"' + (XC.setDays ? ' checked' : '') + '> Jours de tournage du devis = ' + plural(XC.nd, 'journée') + ' de la feuille de service</label>' : '') +
-        (prev ? '<label><input type="checkbox" id="xc-repl"' + (XC.replace ? ' checked' : '') + '> Remplacer les ' + prev + ' personne(s) déjà reçues de ' + esc(src.app || src.from) + '</label>' : '') +
+        (prev ? '<label><input type="checkbox" id="xc-repl"' + (XC.replace ? ' checked' : '') + '> Remplacer les ' + prev + XN(prev, ' personne(s) déjà reçues de ') + esc(src.app || src.from) + '</label>' : '') +
         '<label><input type="radio" name="xc-dest" value="cur"' + (XC.dest === 'cur' ? ' checked' : '') + '> Dans « ' + esc(V().name) + ' »</label><label><input type="radio" name="xc-dest" value="new"' + (XC.dest === 'new' ? ' checked' : '') + '> Dans une nouvelle version</label></div>' +
         '<div class="xi-wrap"><table class="xi-table"><thead><tr><th></th><th>Personne</th><th>Poste (grille)</th><th>Statut</th><th>Jours</th><th style="text-align:right">Coût</th></tr></thead><tbody>' + XC.rows.map(line).join('') + '</tbody></table></div>' +
         '<div class="alert info" style="margin-top:10px" id="xc-sum"></div>' +
@@ -3557,7 +3559,7 @@ function xcApply() {
     if (src.fiche && typeof XProj !== 'undefined') { try { XProj.adopt(src.fiche, 'auto'); } catch (e) { } }
     setView('crew'); renderAll();
     const T = totals();
-    toast('👥 ' + plural(added, 'personne') + ' chiffrée' + (added > 1 ? 's' : '') + ' · équipe ' + eur0(T.crew.tot) + ' (' + rng(T.crew.lo, T.crew.hi) + ')' + (T.crew.miss ? ' · ⚠ ' + T.crew.miss + ' tarif(s) à saisir' : ''), 5000);
+    toast('👥 ' + plural(added, 'personne') + ' chiffrée' + (added > 1 ? 's' : '') + ' · équipe ' + eur0(T.crew.tot) + ' (' + rng(T.crew.lo, T.crew.hi) + ')' + (T.crew.miss ? ' · ⚠ ' + T.crew.miss + XN(T.crew.miss, ' tarif(s) à saisir') : ''), 5000);
 }
 // Annuaire commun : choisir les personnes à chiffrer
 function openBookCrew() {
@@ -4475,7 +4477,7 @@ async function rlTel(force) {
             if (d.ph) { const f = await rlApi('file_get', { id: d.ph }); if (f.ok && f.b64) { try { await RIDB.put(r.id, 'data:' + (f.mime || 'image/jpeg') + ';base64,' + f.b64); r.ph = true; } catch (x) { } } }
             rlList().push(r); done.push(d.ts);
         }
-        await rlApi('dep_done', { ids: done }); RL_TELC = { at: Date.now(), deps: [] }; dirty(); renderContent(); try { toast('📲 ' + plural(done.length, 'dépense') + ' intégrée(s) au réel'); } catch (x) { }
+        await rlApi('dep_done', { ids: done }); RL_TELC = { at: Date.now(), deps: [] }; dirty(); renderContent(); try { toast('📲 ' + plural(done.length, 'dépense') + XN(plural(done.length, 'dépense'), ' intégrée(s) au réel')); } catch (x) { }
     };
 }
 
@@ -4605,7 +4607,7 @@ function fcConvs() {
     const F = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const iss = fcConvIssues();
     modal('<h3>📜 Conventions collectives — minima par poste<span class="close-x" onclick="closeModal()">✕</span></h3><p class="hint" style="margin-top:0">Salaire minimum brut d\'une journée de 8 h. Convention du devis : <b>' + esc(CONVS[P.set.conv].n) + '</b> (colonne surlignée). ' + Object.keys(CONVS).map(k => esc(CONV_SHORT[k] || k) + ' : ' + esc(CONVS[k].s)).join(' · ') + '. Les grilles se modifient dans 📚 Base tarifaire ; vérifiez toujours l\'avenant en vigueur.</p>' +
-        (iss.length ? '<div class="warnbox">⚠️ ' + iss.length + ' poste(s) du devis payé(s) sous le minimum conventionnel : ' + iss.map(x => esc(x.c.name || posteOf(x.c.poste).n || 'poste') + ' (' + eur(x.c.rate, 2) + ' < ' + eur(x.k.floor, 2) + ')').join(', ') + '</div>' : '<div class="fc-okbox">✅ Aucun salaire saisi sous le minimum de la convention du devis.</div>') +
+        (iss.length ? '<div class="warnbox">⚠️ ' + iss.length + XN(iss.length, ' poste(s) du devis payé(s) sous le minimum conventionnel : ') + iss.map(x => esc(x.c.name || posteOf(x.c.poste).n || 'poste') + ' (' + eur(x.c.rate, 2) + ' < ' + eur(x.k.floor, 2) + ')').join(', ') + '</div>' : '<div class="fc-okbox">✅ Aucun salaire saisi sous le minimum de la convention du devis.</div>') +
         '<input type="search" id="fcv-q" placeholder="Rechercher un poste…" style="width:100%;box-sizing:border-box;margin:8px 0"><div class="table-wrap" id="fcv-t" style="max-height:52vh;overflow:auto">' + draw('') + '</div>', 'fc-modal wide');
     $('fcv-q').oninput = e => { $('fcv-t').innerHTML = draw(e.target.value); };
 }
@@ -4618,9 +4620,9 @@ function renderFactu() {
     let h = '<div class="stack">';
     h += '<div class="fc-kpi"><div><small>Devis « ' + esc(V().name) + ' » HT</small><b>' + eur0(T.R.ht) + '</b></div><div><small>Facturé HT</small><b>' + eur0(factHT) + '</b><i style="width:' + Math.min(100, T.R.ht ? factHT / T.R.ht * 100 : 0) + '%"></i></div><div><small>Encaissé TTC</small><b>' + eur0(sum('paid')) + '</b></div><div><small>Reste dû TTC</small><b' + (sum('due') > 0.5 ? ' style="color:#ffb74d"' : '') + '>' + eur0(sum('due')) + '</b></div><div><small>En retard</small><b' + (late.length ? ' style="color:#ef5350"' : '') + '>' + late.length + '</b></div></div>';
     if (miss.length) h += '<div class="warnbox">🏢 Complétez vos coordonnées avant d\'émettre une facture : ' + miss.join(', ') + '. <button onclick="fcEmitter()">Mes coordonnées</button></div>';
-    if (iss.length) h += '<div class="warnbox">📜 ' + iss.length + ' salaire(s) saisi(s) sous le minimum de la convention. <button onclick="fcConvs()">Voir</button></div>';
+    if (iss.length) h += '<div class="warnbox">📜 ' + iss.length + XN(iss.length, ' salaire(s) saisi(s) sous le minimum de la convention. <button onclick="fcConvs()">Voir</button></div>');
     h += '<div class="card"><div class="card-h"><span class="ch-t">🧾 Factures <small>' + plural(F.inv.length, 'pièce') + '</small></span><span class="btn-group"><button class="btn-big" onclick="fcFromDevis(\'acompte\')">＋ Acompte ' + (+E.acompte || 30) + ' %</button><button onclick="fcFromDevis(\'solde\')">＋ Solde</button><button onclick="fcFromDevis(\'totale\')">＋ Facture totale</button><button onclick="fcFromDevis(\'avoir\')">＋ Avoir</button></span></div>' +
-        (L.length ? '<div class="table-wrap"><table class="rl-t"><tr><th>N°</th><th>Type</th><th>Date</th><th>Échéance</th><th class="r">TTC</th><th class="r">Reste</th><th>Statut</th><th></th></tr>' + L.map(f => { const t = fcTot(f), s = fcStatus(f); return '<tr><td><b>' + esc(f.num || '—') + '</b></td><td>' + esc(FC_TYPES[f.type]) + '</td><td>' + fcFr(f.date) + '</td><td>' + (f.type === 'avoir' ? '' : fcFr(f.due)) + '</td><td class="r">' + eur(t.ttc, 2) + '</td><td class="r">' + (f.num && f.type !== 'avoir' ? eur(t.due, 2) : '') + '</td><td><span class="fc-st" style="border-color:' + s[2] + ';color:' + s[2] + '">' + s[1] + '</span>' + (f.sent ? '<br><small class="hint">envoyée ' + fcFr(f.sent) + '</small>' : '') + ((f.relances || []).length ? '<br><small class="hint">' + f.relances.length + ' relance(s)</small>' : '') + '</td><td class="fc-a"><button onclick="fcEdit(\'' + f.id + '\')" title="Ouvrir">' + (f.num ? '👁' : '✏️') + '</button><button onclick="fcPrint(fcF().inv.find(x=>x.id===\'' + f.id + '\'))" title="Imprimer / PDF">🖨️</button>' + (f.num ? '<button onclick="fcMail(fcF().inv.find(x=>x.id===\'' + f.id + '\'))" title="Envoyer par e-mail (joignez le PDF)">✉️</button>' + (f.type !== 'avoir' ? '<button onclick="fcPay(\'' + f.id + '\')" title="Règlements">💶</button>' + (t.due > 0.009 ? '<button onclick="fcMail(fcF().inv.find(x=>x.id===\'' + f.id + '\'),true)" title="Relancer">🔔</button>' : '') : '') : '') + '</td></tr>'; }).join('') + '</table></div>' : '<p class="hint">Aucune facture. Partez du devis : <b>acompte</b> à la commande, puis <b>solde</b> à la livraison (les acomptes y sont déduits), ou une <b>facture totale</b>. Le montant reprend la version affichée du devis.</p>') + '</div>';
+        (L.length ? '<div class="table-wrap"><table class="rl-t"><tr><th>N°</th><th>Type</th><th>Date</th><th>Échéance</th><th class="r">TTC</th><th class="r">Reste</th><th>Statut</th><th></th></tr>' + L.map(f => { const t = fcTot(f), s = fcStatus(f); return '<tr><td><b>' + esc(f.num || '—') + '</b></td><td>' + esc(FC_TYPES[f.type]) + '</td><td>' + fcFr(f.date) + '</td><td>' + (f.type === 'avoir' ? '' : fcFr(f.due)) + '</td><td class="r">' + eur(t.ttc, 2) + '</td><td class="r">' + (f.num && f.type !== 'avoir' ? eur(t.due, 2) : '') + '</td><td><span class="fc-st" style="border-color:' + s[2] + ';color:' + s[2] + '">' + s[1] + '</span>' + (f.sent ? '<br><small class="hint">envoyée ' + fcFr(f.sent) + '</small>' : '') + ((f.relances || []).length ? '<br><small class="hint">' + f.relances.length + XN(f.relances.length, ' relance(s)</small>') : '') + '</td><td class="fc-a"><button onclick="fcEdit(\'' + f.id + '\')" title="Ouvrir">' + (f.num ? '👁' : '✏️') + '</button><button onclick="fcPrint(fcF().inv.find(x=>x.id===\'' + f.id + '\'))" title="Imprimer / PDF">🖨️</button>' + (f.num ? '<button onclick="fcMail(fcF().inv.find(x=>x.id===\'' + f.id + '\'))" title="Envoyer par e-mail (joignez le PDF)">✉️</button>' + (f.type !== 'avoir' ? '<button onclick="fcPay(\'' + f.id + '\')" title="Règlements">💶</button>' + (t.due > 0.009 ? '<button onclick="fcMail(fcF().inv.find(x=>x.id===\'' + f.id + '\'),true)" title="Relancer">🔔</button>' : '') : '') : '') + '</td></tr>'; }).join('') + '</table></div>' : '<p class="hint">Aucune facture. Partez du devis : <b>acompte</b> à la commande, puis <b>solde</b> à la livraison (les acomptes y sont déduits), ou une <b>facture totale</b>. Le montant reprend la version affichée du devis.</p>') + '</div>';
     h += '<div class="card"><div class="card-h"><span class="ch-t">👤 Client facturé</span><span class="btn-group"><button onclick="fcEmitter()">🏢 Mes coordonnées</button></span></div><div class="fc-g">' + cf('name', 'Nom / raison sociale', P.client || '') + cf('email', 'E-mail (comptabilité)', '') + cf('siret', 'SIRET', '') + cf('tva', 'N° TVA intracommunautaire', '') + '</div><label class="fld"><span>Adresse de facturation</span><textarea data-c="addr" rows="2">' + esc(C.addr || '') + '</textarea></label></div>';
     h += '<div class="card"><div class="card-h"><span class="ch-t">📤 Export comptable &amp; conventions</span></div><div class="btn-group" style="flex-wrap:wrap"><button onclick="fcExport(\'journal\')" title="Écritures : 411 client / 706 prestations / 44571 TVA collectée, règlements en 512 banque">📒 Journal des ventes et de banque (CSV)</button><button onclick="fcExport(\'list\')">📊 Liste des factures (CSV)</button><button onclick="fcConvs()">📜 Conventions collectives et minima</button></div><p class="hint" style="margin:8px 0 0">Le journal s\'importe dans la plupart des logiciels comptables (colonnes Date ; Journal ; Compte ; Libellé ; Pièce ; Débit ; Crédit). Vérifiez le plan de comptes avec votre expert-comptable.</p></div>';
     return h + '</div>';
@@ -4713,7 +4715,7 @@ function blCompta() {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "deviso"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -4887,7 +4889,7 @@ const XAI = (() => {
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + ' modèle(s) trouvé(s) — sélectionné : <code>' + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -5304,7 +5306,7 @@ var XRED = (function () {
 
     ready = true;
     XSET.init({
-        app: 'deviso', title: 'DEVISO', version: 'v83',
+        app: 'deviso', title: 'DEVISO', version: 'v84',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         // tableaux (type list) sur toute la largeur du panneau, bouton « ＋ » dessous
@@ -5406,7 +5408,7 @@ const XUNDO = (() => {
     function doUndo() { check(); if (!undo.length) { msg(big ? 'Historique désactivé : projet trop volumineux' : 'Rien à annuler'); return; } redo.push(last); rAt.push({ at: lastAt }); apply(undo.pop()); lastAt = (uAt.pop() || {}).at || Date.now(); msg('↶ Annulé'); }
     function doRedo() { if (!redo.length) { msg('Rien à rétablir'); return; } undo.push(last); uAt.push({ at: lastAt }); apply(redo.pop()); lastAt = (rAt.pop() || {}).at || Date.now(); msg('↷ Rétabli'); }
     function msg(m) { try { if (typeof toast === 'function') toast(m); } catch (e) { } }
-    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + ' étape(s)' : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + ' étape(s)' : ''); } }
+    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
     // ---------- versions nommées (dans ce navigateur) ----------
     const VK = () => 'xiii.versions.' + app;
     const vList = () => { try { return JSON.parse(localStorage.getItem(VK()) || '[]'); } catch (e) { return []; } };
@@ -5419,7 +5421,7 @@ const XUNDO = (() => {
             const l = vList();
             o.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:84vh;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#444);padding:18px;font-size:13px">' +
                 '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">🕘 Historique et versions</b><span id="xu-x" style="cursor:pointer;font-size:18px">✕</span></div>' +
-                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + ' étape(s) à annuler · ' + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
+                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
                 '<div style="display:flex;gap:6px;margin-bottom:12px"><input id="xu-n" type="text" placeholder="Nom de la version (ex. « V2 après repérage »)" style="flex:1"><button id="xu-s">📌 Enregistrer cette version</button></div>' +
                 (l.length ? l.slice().reverse().map(v => '<div style="display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--border-color,#444);border-radius:6px;margin-bottom:6px"><div style="flex:1;min-width:0"><b>' + esc(v.n) + '</b><br><small style="color:var(--text-dim,#999)">' + new Date(v.ts).toLocaleString('fr-FR') + ' · ' + Math.max(1, Math.round(v.d.length / 1024)) + ' Ko</small></div><button data-r="' + v.id + '">↩ Revenir</button><button data-d="' + v.id + '" title="Supprimer">🗑</button></div>').join('') : '<p style="color:var(--text-dim,#999)">Aucune version enregistrée pour cet outil.</p>') + '</div>';
             o.querySelector('#xu-x').onclick = () => o.remove();
@@ -5454,7 +5456,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('deviso'), 600) : setTimeout(() => XUNDO.init('deviso'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -5542,7 +5544,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('deviso');
 
-</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -5581,7 +5583,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -5669,10 +5671,10 @@ const XDASH = (() => {
             return W('<div class="xd-cd"><b>' + pc + ' %</b><span>dépensé : ' + eur(dep) + '<br>devis : ' + eur(S2.ht) + ' HT</span></div><div class="xd-bar"><i style="width:' + pc + '%;background:' + (dep > S2.ht ? '#e57373' : pc > 85 ? '#ffb74d' : '#81c784') + '"></i></div><div class="xd-m">Reste ' + eur(S2.ht - dep) + (S2.version ? ' · version ' + esc(S2.version) : '') + '</div><a class="xd-l" href="deviso.html">Détail →</a>'); }
         if (k === 'matos') { const P2 = J('packingoXIII.project', null); if (!P2 || !(P2.cases || []).length) return W('<p class="xd-e">Aucune liste de colisage dans PACKINGO.</p>');
             const cp = (P2.cps || []).find(c => c.id === P2.curCp) || (P2.cps || [])[0], ck = (cp && (P2.checks || {})[cp.id]) || {}; let n = 0, ok = 0, miss = 0, dmg = 0; P2.cases.forEach(c => (c.items || []).forEach(i => { n++; const s3 = (ck[i.id] || {}).s; if (s3 === 'ok') ok++; else if (s3 === 'miss') miss++; else if (s3 === 'dmg') dmg++; }));
-            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + ' manquant(s) ' : '') + (dmg ? '⚠️ ' + dmg + ' abîmé(s) ' : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>'); }
+            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + XN(miss, ' manquant(s) ') : '') + (dmg ? '⚠️ ' + dmg + XN(dmg, ' abîmé(s) ') : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + XN(P2.cases.length, ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>')); }
         if (k === 'rush') { const P2 = J('backupoXIII.project', null), L = (P2 && P2.log) || []; if (!L.length) return W('<p class="xd-e">Aucune carte enregistrée dans BACKUPO.</p>');
             const c = st => L.filter(x => x.status === st).length, by = L.reduce((a, x) => a + (+x.bytes || 0), 0), go = by / 1e9;
-            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + ' formatée(s)' : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
+            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + XN(c('formatee'), ' formatée(s)') : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
         if (k === 'post') { const P2 = J('postoXIII.project', null), V = ((P2 && P2.versions) || []).filter(v => v.status === 'sent' || v.status === 'notes'); if (!P2) return W('<p class="xd-e">Aucun projet POSTO.</p>');
             return W(V.length ? V.slice(0, 5).map(v => '<a class="xd-r" href="posto.html"><span>' + esc(v.label || v.name || 'Version') + '</span><small class="' + (v.status === 'notes' ? 'ko' : '') + '">' + (v.status === 'notes' ? 'Retours reçus' : 'Envoyée · en attente du client') + '</small></a>').join('') : '<p class="xd-e">Aucune version en attente de validation.</p>'); }
         if (k === 'online') { if (!linked()) return W('<p class="xd-e">Reliez le projet au ☁️ Drive pour voir qui travaille en ce moment.</p>'); return W('<div id="xd-onl"><p class="xd-e">Chargement…</p></div>'); }
@@ -5952,14 +5954,14 @@ const XCALEV = (() => {
     function events(off) { off = off || {};
     const E = [], add = (src, d0, d1, title, det, time, warn) => { d0 = isoOf(d0); if (!d0) return; d1 = isoOf(d1) || d0; if (d1 < d0) d1 = d0; E.push({ src, d0, d1, title, det: det || '', time: time || '', warn: !!warn, id: src + ':' + d0 + ':' + title }); };
     const pl = J('plannoXIII.project'); if (pl) (pl.tasks || []).forEach(t => add('planno', t.start, t.end, (t.ms ? '◆ ' : '') + t.name, [t.phase, (t.who || []).join(', '), t.status === 'done' ? 'fait' : ''].filter(Boolean).join(' · '), '', t.status !== 'done' && isoOf(t.end) < today()));
-    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + ' personne(s)' : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
+    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + XN(d.crew.length, ' personne(s)') : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
     const cd = J('conducoXIII.project'); if (cd) (cd.tabs || []).forEach(t => t.date && add('conduco', t.date, t.date, '🔴 ' + (t.name || 'Conducteur'), cd.name || '', t.start || ''));
     const rp = J('reperoXIII.project'); if (rp) (rp.spots || []).forEach(s => [s.date].concat(s.wxDays || []).filter(Boolean).forEach(d => add('repero', d, d, '📍 ' + (s.name || 'Lieu'), [s.address, s.city].filter(Boolean).join(', '))));
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + ' équipement(s) · demande de prêt'); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + ' équipement(s)'); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + ' unité(s)')); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -5980,7 +5982,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script src="lib/core-08.js?v=0d5607a0e5"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -6097,8 +6099,8 @@ const XVIT = (() => {
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
             '<label class="xvt-k" style="padding-left:22px"><input type="checkbox" data-contacts' + (s.contacts ? ' checked' : '') + '> afficher e-mails et téléphones de l’équipe</label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + ' étape(s) de PLANNO' : 'PLANNO est vide') + '</small></label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + ' planche(s) de MOODO, images comprises' : 'MOODO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + XN(pl.phases.reduce((a, p) => a + p.tasks.length, 0), ' étape(s) de PLANNO') : 'PLANNO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + XN(mo.boards.length, ' planche(s) de MOODO, images comprises') : 'MOODO est vide') + '</small></label>' +
             '<h4 style="margin-top:10px">📎 Documents des outils <span><button data-collect>⚡ Récupérer depuis les outils…</button></span></h4>' +
             (s.docs.length ? s.docs.map(d => '<div class="xvt-r"><input type="checkbox" data-on="' + d.id + '"' + (d.on ? ' checked' : '') + '><span>' + esc(d.title) + ' <small>' + esc(NAMES[d.app] || d.app) + ' · ' + (d.kind === 'pdf' ? 'PDF' : d.kind === 'img' ? 'image' : 'page') + ' · ' + Math.round((d.size || 0) * 0.75 / 1024) + ' Ko</small></span><button class="x" data-up="' + d.id + '" title="Monter">↑</button><button class="x" data-del="' + d.id + '" title="Retirer">✕</button></div>').join('') : '<p class="xvt-d">Aucun document. Ajoutez-en depuis « 🔗 Partager » de n’importe quel outil (bouton « 🌐 Ajouter à la vitrine »), ou récupérez-les ici d’un clic.</p>') +
             (sizeK > 6e6 ? '<p class="xvt-w">⚠️ Documents lourds (' + Math.round(sizeK * 0.75 / 1048576) + ' Mo) : la publication peut être lente.</p>' : '') + '</section>' +
@@ -6145,7 +6147,7 @@ const XVIT = (() => {
         box.querySelector('[data-back]').onclick = () => open();
         box.querySelector('[data-go]').onclick = async e => { e.target.disabled = true; const L = [...box.querySelectorAll('[data-c]:checked')].map(c => c.dataset.c); let ok = 0;
             for (const a of L) { const sp = box.querySelector('[data-st="' + a + '"]'); sp.textContent = '⏳'; const r = await frame(a); if (r.ok && r.doc) { const n = st(); n.docs.filter(d => d.app === a).forEach(d => dput(d.id, null)); n.docs = n.docs.filter(d => d.app !== a); W(KS, n); await addDoc(r.doc); ok++; sp.textContent = '✅'; } else { sp.textContent = '⚠️'; sp.title = r.msg || ''; } }
-            e.target.textContent = '✅ ' + ok + ' document(s) ajouté(s)'; setTimeout(() => open(), 900); };
+            e.target.textContent = '✅ ' + ok + XN(ok, ' document(s) ajouté(s)'); setTimeout(() => open(), 900); };
     }
     // ---------- dans les outils : bouton « 🌐 Ajouter à la vitrine » de la fenêtre Partager ; mode invisible ----------
     function hookShare() {
@@ -6166,7 +6168,7 @@ const XVIT = (() => {
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + '</b> retour(s) · ' + (nw ? '<b style="color:#64b5f6">' + nw + ' nouveau(x)</b> · ' : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -7116,10 +7118,10 @@ const XIMG = (() => {
         b.onclick = () => { let o = document.getElementById('ximg-ov'); if (o) o.remove(); o = document.createElement('div'); o.id = 'ximg-ov'; document.body.appendChild(o); const all = XCAT.all();
             const paint = () => { o.innerHTML = '<div class="xb"><h3>🖼️ Images du catalogue<span>✕</span></h3><p>Chaque appareil a déjà une <b>illustration</b> selon son type. Ce bouton cherche en plus une <b>vraie photo libre de droits</b> (Wikimedia Commons, Openverse) pour chacun des ' + all.length + ' appareils, depuis votre navigateur, une à une (≈ 1 s par appareil). Une photo n\'est retenue que si son titre correspond clairement au modèle ; sinon le dessin reste. Cliquez ensuite une vignette pour choisir une autre photo ou mettre la vôtre.</p>' +
                 '<label style="display:block;margin:8px 0"><input type="checkbox" id="ximg-auto"' + (X.autoOn() ? ' checked' : '') + '> Rechercher automatiquement les photos des appareils affichés dans les outils</label>' +
-                '<div class="xbt"><button id="ximg-go">🔎 Lancer pour tout le catalogue</button></div><p class="xcr" id="ximg-st">' + (X.pending ? X.pending + ' appareil(s) en file · ' + X.found + ' photo(s) trouvée(s)' : '') + '</p></div>';
+                '<div class="xbt"><button id="ximg-go">🔎 Lancer pour tout le catalogue</button></div><p class="xcr" id="ximg-st">' + (X.pending ? X.pending + XN(X.pending, ' appareil(s) en file · ') + X.found + XN(X.found, ' photo(s) trouvée(s)') : '') + '</p></div>';
                 o.querySelector('h3 span').onclick = () => { o.remove(); clearInterval(t); }; o.querySelector('#ximg-auto').onchange = e => { try { localStorage.setItem('xiii.img.auto', e.target.checked ? '1' : '0'); } catch (x) { } };
                 o.querySelector('#ximg-go').onclick = () => { try { localStorage.setItem('xiii.img.auto', '1'); } catch (x) { } X.queue(all); }; };
-            paint(); const t = setInterval(() => { const s = document.getElementById('ximg-st'); if (!s) { clearInterval(t); return; } s.textContent = X.pending ? '⏳ ' + X.pending + ' appareil(s) restant(s) · ' + X.found + ' photo(s) trouvée(s) dans cette session' : (X.found ? '✓ Terminé : ' + X.found + ' photo(s) trouvée(s).' : ''); }, 1000); };
+            paint(); const t = setInterval(() => { const s = document.getElementById('ximg-st'); if (!s) { clearInterval(t); return; } s.textContent = X.pending ? '⏳ ' + X.pending + XN(X.pending, ' appareil(s) restant(s) · ') + X.found + XN(X.found, ' photo(s) trouvée(s) dans cette session') : (X.found ? '✓ Terminé : ' + X.found + XN(X.found, ' photo(s) trouvée(s).') : ''); }, 1000); };
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 300)); else setTimeout(boot, 300);
     setTimeout(boot, 2500);
@@ -7193,7 +7195,7 @@ const XCAT = (() => {
     }
     // ---------- insertion dans l'outil ouvert ----------
     const ADD = {
-        syno: { lab: 'créer le nœud avec ses ports', run(it) { if (typeof createNodeFromData !== 'function') return null; const wc = typeof wsContainer !== 'undefined' ? wsContainer : null, z = typeof currentZoom !== 'undefined' ? currentZoom : 1, sv = typeof snapVal === 'function' ? snapVal : v => v; const x = wc ? sv((wc.scrollLeft + wc.clientWidth / 2) / z - 100) : 200, y = wc ? sv((wc.scrollTop + wc.clientHeight / 2) / z - 50) : 200; const I = ports(it.inp), O = ports(it.outp); createNodeFromData({ id: genId('node'), x: x + 'px', y: y + 'px', title: name(it), ip: '', comment: it.notes || '', img: null, inPorts: I.map((t, i) => ({ id: 'in-' + i, text: t })), outPorts: O.map((t, i) => ({ id: 'out-' + i, text: t })) }); try { saveState(); updateIpPanels(); updateHighlightColors(); } catch (e) { } return '🔀 « ' + name(it) + ' » ajouté (' + I.length + ' entrée(s), ' + O.length + ' sortie(s))'; } },
+        syno: { lab: 'créer le nœud avec ses ports', run(it) { if (typeof createNodeFromData !== 'function') return null; const wc = typeof wsContainer !== 'undefined' ? wsContainer : null, z = typeof currentZoom !== 'undefined' ? currentZoom : 1, sv = typeof snapVal === 'function' ? snapVal : v => v; const x = wc ? sv((wc.scrollLeft + wc.clientWidth / 2) / z - 100) : 200, y = wc ? sv((wc.scrollTop + wc.clientHeight / 2) / z - 50) : 200; const I = ports(it.inp), O = ports(it.outp); createNodeFromData({ id: genId('node'), x: x + 'px', y: y + 'px', title: name(it), ip: '', comment: it.notes || '', img: null, inPorts: I.map((t, i) => ({ id: 'in-' + i, text: t })), outPorts: O.map((t, i) => ({ id: 'out-' + i, text: t })) }); try { saveState(); updateIpPanels(); updateHighlightColors(); } catch (e) { } return '🔀 « ' + name(it) + ' » ajouté (' + I.length + XN(I.length, ' entrée(s), ') + O.length + XN(O.length, ' sortie(s))'); } },
         lumo: { lab: 'ajouter à la liste des projecteurs', run(it) { if (typeof addFx !== 'function') return null; addFx({ name: name(it), w: it.w ? String(it.w) : '' }); return '💡 « ' + name(it) + ' » ajouté' + (it.w ? ' (' + it.w + ' W)' : ''); } },
         sono: { lab: 'ajouter au patch', run(it) { if (typeof newCh !== 'function') return null; const src = /console|stagebox|r[ée]cepteur|receiver|mixpre|cl5|rio|interface|lecteur|ordinateur/i.test(name(it)); P.ch.push(src ? newCh(name(it), '') : newCh('', name(it))); dirty(); render(); return '🎚️ « ' + name(it) + ' » ajouté au patch (' + (src ? 'source' : 'micro') + ')'; } },
         packingo: { lab: 'ajouter à la caisse active', run(it) { if (typeof addItem !== 'function') return null; const cs = P.cases || []; let id = (typeof prefs !== 'undefined' && prefs.activeCase) || (cs[0] && cs[0].id); if (!id && typeof newCase === 'function') { newCase(undefined, true); id = (P.cases[0] || {}).id; } if (!id) return 'Créez d\'abord une caisse'; addItem(id, { name: name(it), cat: 'div', kg: +it.kg || 0, sn: it.sn || '' }, 1); return '🧳 « ' + name(it) + ' » ajouté' + (it.kg ? ' (' + it.kg + ' kg)' : ''); } },
@@ -7213,7 +7215,7 @@ const XCAT = (() => {
             o.querySelectorAll('.xcat-it').forEach(r => { const it = byId.get(r.dataset.id); const b = r.querySelector('button');
                 b.onclick = () => { if (a) { let m = null; try { m = a.run(it); } catch (e) { console.warn('XCAT', e); m = '⚠️ Insertion impossible dans cet écran'; } try { toast(m || '⚠️ Insertion impossible ici'); } catch (e) { } } else { try { navigator.clipboard.writeText(name(it) + (it.notes ? ' — ' + it.notes : '')); toast('📋 Copié'); } catch (e) { } } }; });
         };
-        o.innerHTML = '<div class="xcat-box"><div class="xcat-h"><b>🗃️ Catalogue matériel</b><span class="xcat-n">' + db.items.length + ' équipement(s)</span><a href="catalogue.html" target="_blank">Ouvrir le volet ↗</a><span class="xcat-x">✕</span></div><div class="xcat-f"><input class="xcat-q" placeholder="🔍 marque, modèle, connectique…" autofocus><select class="xcat-s"><option value="">Toutes les familles</option>' + CATS.map(c => '<option value="' + c[0] + '">' + c[2] + ' ' + c[1] + '</option>').join('') + '</select></div><div class="xcat-l"></div>' + (a ? '' : '<p class="xcat-e">Cet outil n\'a pas d\'insertion directe : copiez la fiche.</p>') + '</div>';
+        o.innerHTML = '<div class="xcat-box"><div class="xcat-h"><b>🗃️ Catalogue matériel</b><span class="xcat-n">' + db.items.length + XN(db.items.length, ' équipement(s)</span><a href="catalogue.html" target="_blank">Ouvrir le volet ↗</a><span class="xcat-x">✕</span></div><div class="xcat-f"><input class="xcat-q" placeholder="🔍 marque, modèle, connectique…" autofocus><select class="xcat-s"><option value="">Toutes les familles</option>') + CATS.map(c => '<option value="' + c[0] + '">' + c[2] + ' ' + c[1] + '</option>').join('') + '</select></div><div class="xcat-l"></div>' + (a ? '' : '<p class="xcat-e">Cet outil n\'a pas d\'insertion directe : copiez la fiche.</p>') + '</div>';
         o.querySelector('.xcat-x').onclick = () => o.remove(); o.addEventListener('mousedown', e => { if (e.target === o) o.remove(); });
         o.querySelector('.xcat-q').oninput = e => { q = e.target.value; lim = 60; draw(); }; o.querySelector('.xcat-s').onchange = e => { cat = e.target.value; lim = 60; draw(); };
         const pre = { lumo: 'lum', sono: 'son', syno: '', plano: '', packingo: '', deviso: '', cadro: 'cam' }[app]; if (pre) { cat = pre; o.querySelector('.xcat-s').value = pre; }
@@ -7234,14 +7236,14 @@ XCAT.initTool('deviso');
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "deviso";</script>
 <script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=bb931eb755"></script>
-<script src="lib/suite-digest.js?v=811851bc66"></script>
+<script src="lib/suite-scen.js?v=e64180fc35"></script>
+<script src="lib/suite-digest.js?v=7b5d99073a"></script>
 <script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=46c7c12b95"></script>
+<script src="lib/suite-aichat.js?v=c40336a74a"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
-<script src="lib/suite-mobdesk.js?v=67defad5d1"></script>
+<script src="lib/suite-mobdesk.js?v=bddcf7b96b"></script>
 <script src="lib/suite-a11y2.js?v=42c49a6a4b"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
@@ -7250,8 +7252,8 @@ XCAT.initTool('deviso');
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=e01e38777b"></script>
+<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
+<script src="lib/suite-empty.js?v=dfc70ec998"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>
 <script src="lib/suite-type.js?v=c58a339c69"></script>

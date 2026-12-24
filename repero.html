@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="REPERO XIII"><meta property="og:description" content="Repérez un lieu sur la carte : soleil, bruit, secours, commerces, zones de drones, fréquences, droit à l&#x27;image."><meta property="og:url" content="https://suite-xiii.netlify.app/repero.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Repérez un lieu sur la carte : soleil, bruit, secours, commerces, zones de drones, fréquences, droit à l&#x27;image."><meta name="robots" content="index,follow"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <!-- SUITE XIII:WS:START --><script>// =====================================================================
 //  SUITE XIII — XWS : plusieurs « Projets XIII » en parallèle, chacun cloisonné
 //  • chargé en tout premier dans <head> de chaque page (avant tout code d'outil)
@@ -1108,7 +1110,7 @@ const XBook = (() => {
                 .sort((a, b) => DEPTS.findIndex(x => x[0] === a.dept) - DEPTS.findIndex(x => x[0] === b.dept) || (a.name || '').localeCompare(b.name || '', 'fr'));
             document.getElementById('xb-n').textContent = '(' + list.length + ' contact' + (list.length > 1 ? 's' : '') + ')';
             [...sel].forEach(id => { if (!list.some(c => c.id === id)) sel.delete(id); });
-            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + ' sélectionné(s)' : 'Cochez des contacts puis choisissez une action') : '';
+            document.getElementById('xb-sel').textContent = acts.length ? (sel.size ? sel.size + XN(sel.size, ' sélectionné(s)') : 'Cochez des contacts puis choisissez une action') : '';
             document.getElementById('xb-all').checked = vis.length > 0 && vis.every(c => sel.has(c.id));
             const box = document.getElementById('xb-list');
             if (!vis.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-dim,#888);padding:40px 10px;line-height:1.6;">' + (list.length ? 'Aucun résultat.' : 'L\'annuaire est vide.<br>Ajoutez un contact, importez un CSV / vCard, ou envoyez une équipe depuis CALL SHEETO ou DOSSIER XIII.') + '</div>'; return; }
@@ -1152,7 +1154,7 @@ const XBook = (() => {
         document.getElementById('xb-imp').onclick = () => document.getElementById('xb-cfile').click(); // ZZ « Zéro plantage » : l'identifiant xb-file était déjà pris par la barre du haut (l'import ne s'ouvrait plus)
         document.getElementById('xb-cfile').onchange = async e => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s). Les contacts importés sont sélectionnés.'); }
+            try { const arr = await importFile(f); const r = mergeMany(arr.map(complete), false); const list = load(); arr.forEach(c => { const m = match(list, c); if (m) sel.add(m.id); }); draw(); alert('📥 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s). Les contacts importés sont sélectionnés.')); }
             catch (err) { alert('⚠️ Import impossible : ' + (err.message || err)); }
         };
         document.getElementById('xb-cexp').onclick = () => { // ZZ : xb-exp était aussi le bouton Exporter de l'outil
@@ -1411,7 +1413,7 @@ const XProj = (() => {
             file.text().then(t => {
                 let o = null; try { o = JSON.parse(t); } catch (err) { }
                 if (o && o.format === 'xiii-link' && o.kind === 'project') { inp.value = ''; const f = receive(o); if (f) { toast('🎬 Fiche projet « ' + (f.title || 'sans nom') + ' » importée'); open(f.id); } return; }
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + ' contact(s) ajouté(s), ' + r.updated + ' complété(s) dans l\'annuaire XIII', 4000); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { inp.value = ''; const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); toast('📇 ' + r.added + XN(r.added, ' contact(s) ajouté(s), ') + r.updated + XN(r.updated, ' complété(s) dans l\'annuaire XIII'), 4000); return; }
                 pass = true; try { inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { pass = false; }
             });
         }, true);
@@ -1535,7 +1537,7 @@ const XProj = (() => {
             const f = e.target.files[0]; e.target.value = ''; if (!f) return;
             try {
                 const o = JSON.parse(await f.text());
-                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + ' contact(s) ajouté(s) à l\'annuaire XIII.'); return; }
+                if (o && o.format === 'xiii-link' && o.kind === 'contacts' && window.XBook) { const r = XBook.mergeMany((o.contacts || []).map(XBook.complete), false); alert('📇 Ce fichier est un annuaire : ' + r.added + XN(r.added, ' contact(s) ajouté(s) à l\'annuaire XIII.')); return; }
                 const g = o && o.format === 'xiii-link' ? receive(o) : null;
                 if (!g) throw new Error('ce fichier ne contient pas de fiche projet XIII');
                 cur = g; draw(); toast('🎬 Fiche « ' + (g.title || 'sans nom') + ' » importée');
@@ -1751,7 +1753,7 @@ function techVerdict(t) {
     const kw1 = TECH_KW[t.eType], circ = Math.max(1, n(t.eCirc) || 1), need = n(t.eNeed), dist = n(t.eDist);
     if (t.eType === 'none') out.push(['ko', 'Aucune alimentation sur place : groupe électrogène obligatoire' + (need ? ' (≥ ' + Math.ceil(need * 1.25) + ' kVA conseillés pour ' + need + ' kW)' : '') + '.']);
     else if (kw1 != null) {
-        const kw = kw1 * circ; if (need != null) out.push(need <= kw * .8 ? ['ok', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW nécessaires (marge suffisante).'] : need <= kw ? ['warn', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : à la limite, répartissez les charges sur les ' + circ + ' circuit(s).'] : ['ko', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : insuffisant, prévoir un groupe électrogène ou un raccordement forain.']);
+        const kw = kw1 * circ; if (need != null) out.push(need <= kw * .8 ? ['ok', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW nécessaires (marge suffisante).'] : need <= kw ? ['warn', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : à la limite, répartissez les charges sur les ' + circ + XN(circ, ' circuit(s).')] : ['ko', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : insuffisant, prévoir un groupe électrogène ou un raccordement forain.']);
         else out.push(['ok', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW (' + circ + ' circuit' + (circ > 1 ? 's' : '') + '). Indiquez la puissance nécessaire pour la comparer.']);
     }
     if (dist != null && dist > 25) out.push(['warn', dist + ' m de câble jusqu\'au tableau : chute de tension à surveiller, prévoir une section ' + (dist > 50 ? '≥ 6 mm²' : '≥ 2,5 mm²') + ' et des passages de câbles protégés.']);
@@ -2695,7 +2697,7 @@ async function runScan(id, only) {
     scanBusy[id] = 'Analyse en cours…'; refreshSide();
     try { await scanSpot(s, only, t => { scanBusy[id] = t; refreshSide(true); }); } catch (e) { toast('⚠️ Analyse impossible : ' + ((e && e.message) || 'connexion ?')); }
     delete scanBusy[id]; delete memoA[id]; const sc = SC[id] || {}, fails = Object.values(sc.err || {}).filter(Boolean).length; dirty(); refresh();
-    if (P.cur === id) toast(fails ? '⚠️ Analyse partielle : ' + fails + ' source(s) injoignable(s), relancez 🎯' : '🎯 Analyse terminée', 3500);
+    if (P.cur === id) toast(fails ? '⚠️ Analyse partielle : ' + fails + XN(fails, ' source(s) injoignable(s), relancez 🎯') : '🎯 Analyse terminée', 3500);
 }
 function refreshSide(light) { if (prefs.view === 'map') renderSide(); else if (!light) renderView(); else { const b = $('scan-msg'); if (b && S()) b.textContent = scanBusy[S().id] || ''; } }
 async function scanAll() {
@@ -2849,7 +2851,7 @@ function cardWalk(s, A, force) {
         pill0 = '🚶 ' + mins + ' min';
         body += '<div class="kvs">' + kv('🅿️ Parking le plus proche', esc(w.pk.n) + ' · ' + Math.round(w.pk.d) + ' m à vol d\'oiseau' + (w.pk.fee === 'yes' ? ' · payant' : '')) + kv('🚶 Marche estimée', '≈ ' + (dist >= 1000 ? (dist / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(dist) + ' m') + ' · ' + mins + ' min à vide, ≈ ' + charge + ' min chargé') + (w.el ? kv('⛰️ Dénivelé', (dz >= 0 ? '+' : '') + dz + ' m (parking ' + w.el.park + ' m → lieu ' + w.el.spot + ' m)') : '') + '</div>';
     } else body += NOTE('Aucun parking cartographié à moins de 3 km.');
-    body += '<div class="hint" style="margin:8px 0 4px">' + w.n + ' chemin(s) à moins de 800 m · ' + String(w.km).replace('.', ',') + ' km au total</div>';
+    body += '<div class="hint" style="margin:8px 0 4px">' + w.n + XN(w.n, ' chemin(s) à moins de 800 m · ') + String(w.km).replace('.', ',') + ' km au total</div>';
     if (w.trails.length) body += '<div style="max-height:220px;overflow:auto"><table style="width:100%;font-size:12px;border-collapse:collapse">' + w.trails.slice(0, 12).map(t => { const sc0 = SAC[t.sac]; return '<tr style="border-top:1px solid rgba(128,128,128,.25)"><td>' + esc(t.n || { path: 'Sentier', footway: 'Chemin piéton', track: 'Piste', bridleway: 'Chemin équestre', steps: 'Escalier' }[t.h] || t.h) + (t.car ? ' <small title="Piste carrossable a priori : vérifiez l\'accès autorisé">🚙</small>' : '') + '</td><td>' + Math.round(t.d) + ' m</td><td>' + (sc0 ? '<span style="color:' + sc0[1] + '">' + sc0[0] + '</span>' : '') + (t.surf ? ' <small>' + esc(t.surf) + '</small>' : '') + '</td></tr>'; }).join('') + '</table></div>';
     body += '<p class="hint">Estimation : 4 km/h + 1 h par 400 m de montée, chemin ≈ 1,3 × la distance à vol d\'oiseau ; « chargé » = +50 %. Données OpenStreetMap : reconnaissez toujours l\'accès sur place. ' + linkA('https://www.alltrails.com/explore?b_tl_lat=' + (s.lat + .02) + '&b_tl_lng=' + (s.lon - .03) + '&b_br_lat=' + (s.lat - .02) + '&b_br_lng=' + (s.lon + .03), 'Sentiers sur AllTrails') + ' · ' + linkA('https://www.geoportail.gouv.fr/carte?c=' + s.lon + ',' + s.lat + '&z=15&l0=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR::GEOPORTAIL:OGC:WMTS(1)&permalink=yes', 'Carte IGN randonnée') + '</p><p><button class="btn-sm" onclick="walkScan(\'' + s.id + '\')">↻ Actualiser</button></p>';
     return acard('walk', '🥾', 'Accès à pied', pill0 ? pill(pill0, 'acc') : '', body, force);
@@ -3003,11 +3005,11 @@ function factsOf(s) {
         out.push(['Santé et secours', (h ? 'Hôpital : ' + (h.n || 'sans nom') + (h.em ? ' (urgences)' : '') + ' à ' + fmtD(h.d) + (r ? ', ' + fmtMin(r.dur) + ' en voiture' : '') + (h.p ? ', ' + h.p : '') : 'Aucun hôpital à moins de 25 km') + (ph ? ' · pharmacie à ' + fmtD(ph.d) : '') + (fi ? ' · pompiers à ' + fmtD(fi.d) : '') + (ae ? ' · défibrillateur à ' + fmtD(ae.d) : '')]);
         const m1 = A.near('supermarket'), m2 = A.near('convenience'), b = A.near('bakery'), hw = A.near('hardware');
         out.push(['Commerces', [m1 && 'supermarché à ' + fmtD(m1.d) + (m1.n ? ' (' + m1.n + ')' : ''), m2 && 'supérette à ' + fmtD(m2.d), b && 'boulangerie à ' + fmtD(b.d), hw && 'bricolage à ' + fmtD(hw.d), A.near('fuel') && 'station-service à ' + fmtD(A.near('fuel').d)].filter(Boolean).join(' · ') || 'Aucun commerce détecté dans le rayon']);
-        out.push(['Logistique', A.n('parking') + ' parking(s) · ' + A.n('toilets') + ' toilettes publiques · ' + A.n('hotel') + ' hébergement(s) · ' + A.n('food') + ' restaurant(s)/café(s) · ' + (A.near('transit') ? 'transport : ' + (A.near('transit').n || 'station') + ' à ' + fmtD(A.near('transit').d) : 'pas de gare ni métro proche')]);
+        out.push(['Logistique', A.n('parking') + XN(A.n('parking'), ' parking(s) · ') + A.n('toilets') + ' toilettes publiques · ' + A.n('hotel') + XN(A.n('hotel'), ' hébergement(s) · ') + A.n('food') + XN(A.n('food'), ' restaurant(s)/café(s) · ') + (A.near('transit') ? 'transport : ' + (A.near('transit').n || 'station') + ' à ' + fmtD(A.near('transit').d) : 'pas de gare ni métro proche')]);
     }
     if (A.air) out.push(['Couloirs aériens', A.air.msg]);
     out.push(['Drones', A.drone.label[0] + (A.drone.reasons.length ? ' — ' + A.drone.reasons.slice(0, 2).map(r => r[1]).join(' ; ') : '') + ' (carte officielle à consulter)']);
-    if (A.radio) out.push(['Radio et antennes', 'Environnement ' + A.radio.level[0].toLowerCase() + ' : ' + A.radio.m1.length + ' relais mobile(s) à 1 km, ' + A.radio.m3.length + ' à 3 km' + (A.radio.bcast[0] ? ' · émetteur ' + (A.radio.bcast[0].k === 'tv' ? 'TV' : 'radio') + ' le plus proche à ' + fmtD(A.radio.bcast[0].d) : '') + ' · fréquences à scanner sur place']);
+    if (A.radio) out.push(['Radio et antennes', 'Environnement ' + A.radio.level[0].toLowerCase() + ' : ' + A.radio.m1.length + XN(A.radio.m1.length, ' relais mobile(s) à 1 km, ') + A.radio.m3.length + ' à 3 km' + (A.radio.bcast[0] ? ' · émetteur ' + (A.radio.bcast[0].k === 'tv' ? 'TV' : 'radio') + ' le plus proche à ' + fmtD(A.radio.bcast[0].d) : '') + ' · fréquences à scanner sur place']);
     if (A.rights) out.push(['Droit à l\'image', 'Complexité ' + A.rights.label[0].toLowerCase() + (A.rights.items.length ? ' : ' + A.rights.items.filter(x => !x.auto).slice(0, 4).map(x => (x.n || x.r.l) + ' (' + x.r.l.toLowerCase() + ')').join(', ') : ' : aucun lieu sensible détecté') + (s.access === 'public' ? ' · autorisation de la mairie nécessaire' : '')]);
     return out;
 }
@@ -3023,7 +3025,7 @@ function alertsOf(s) {
     CHECK_ALL.forEach(c => { if (s.chk[c.k] === 'ko') out.push(['ko', c.l + (s.chkN[c.k] ? ' — ' + s.chkN[c.k] : '')]); });
     return out;
 }
-function alertsBox(s) { const a = alertsOf(s); return a.length ? '<div class="alerts" style="margin:8px 0">' + a.slice(0, 6).map(x => '<div class="alert ' + (x[0] === 'ko' ? 'red' : '') + '">' + esc(x[1]) + '</div>').join('') + (a.length > 6 ? '<div class="hint">+ ' + (a.length - 6) + ' autre(s)…</div>' : '') + '</div>' : ''; }
+function alertsBox(s) { const a = alertsOf(s); return a.length ? '<div class="alerts" style="margin:8px 0">' + a.slice(0, 6).map(x => '<div class="alert ' + (x[0] === 'ko' ? 'red' : '') + '">' + esc(x[1]) + '</div>').join('') + (a.length > 6 ? '<div class="hint">+ ' + (a.length - 6) + XN(a.length - 6, ' autre(s)…</div>') : '') + '</div>' : ''; }
 
 // ---------- comparateur ----------
 function renderCompare() {
@@ -3082,7 +3084,7 @@ function spotSectionHtml(s, n, im, opt) {
     h += '<h2>Synthèse des alentours <small>(données indicatives)</small></h2><table class="rp-t">' + factsOf(s).map(r => '<tr><th>' + E(r[0]) + '</th><td>' + E(r[1]) + '</td></tr>').join('') + '</table>';
     if (im.map2 || im.sun) h += '<h2>Contraintes et trajectoire du soleil</h2><div class="rp-2">' + (im.map2 ? '<img src="' + im.map2 + '" alt="Bruit, axes aériens, lieux sensibles">' : '') + (im.sun ? '<img src="' + im.sun + '" alt="Trajectoire du soleil" class="sq">' : '') + '</div>' + (im.map2 ? '<p class="rp-cap">Carte : bruit estimé (dégradé vert → rouge), axes de piste (violet), lieux sensibles (rouge / orange). Diagramme : trajectoire du soleil, jour choisi (orange), 21 juin (rouge), 21 décembre (bleu).</p>' : '');
     if (al.length) h += '<h2>Points d\'attention</h2><ul>' + al.map(a => '<li>' + (a[0] === 'ko' ? '🔴 ' : '🟠 ') + E(a[1]) + '</li>').join('') + '</ul>';
-    if (cc.ok + cc.q + cc.ko) h += '<h2>Liste de contrôle <small>' + cc.ok + ' OK · ' + cc.q + ' à vérifier · ' + cc.ko + ' bloquant(s)</small></h2><table class="rp-t rp-c">' + CHECK_ALL.filter(x => s.chk[x.k]).map(x => '<tr><td>' + ({ ok: '✔ OK', q: '? À vérifier', ko: '✖ Bloquant' })[s.chk[x.k]] + '</td><td>' + E(x.l) + (s.chkN[x.k] ? ' — <i>' + E(s.chkN[x.k]) + '</i>' : '') + '</td></tr>').join('') + '</table>';
+    if (cc.ok + cc.q + cc.ko) h += '<h2>Liste de contrôle <small>' + cc.ok + ' OK · ' + cc.q + ' à vérifier · ' + cc.ko + XN(cc.ko, ' bloquant(s)</small></h2><table class="rp-t rp-c">') + CHECK_ALL.filter(x => s.chk[x.k]).map(x => '<tr><td>' + ({ ok: '✔ OK', q: '? À vérifier', ko: '✖ Bloquant' })[s.chk[x.k]] + '</td><td>' + E(x.l) + (s.chkN[x.k] ? ' — <i>' + E(s.chkN[x.k]) + '</i>' : '') + '</td></tr>').join('') + '</table>';
     if (techFilled(s.tech)) { const t = s.tech; h += '<h2>Fiche technique</h2><table class="rp-t">' + TECH.map(g => g[3].filter(f => t[f[0]] !== undefined && t[f[0]] !== '').map(f => '<tr><th>' + g[1] + ' ' + E(f[1]) + '</th><td>' + E(f[2] === 'sel' ? (f[3].find(o => o[0] === String(t[f[0]])) || ['', t[f[0]]])[1] : t[f[0]] + (f[3] ? ' ' + f[3] : '')) + '</td></tr>').join('')).join('') + '</table>'; const tv = techVerdict(t); if (tv.length) h += '<ul>' + tv.map(x => '<li>' + (x[0] === 'ko' ? '🔴 ' : x[0] === 'warn' ? '🟠 ' : '🟢 ') + E(x[1]) + '</li>').join('') + '</ul>'; }
     const phs = s.photos.filter(p => PH[p.id]); if (phs.length) h += '<h2>Photos</h2><div class="rp-ph">' + phs.slice(0, opt.maxPhotos || 8).map(p => '<figure><img src="' + PH[p.id].data + '"><figcaption>' + E(p.cap || '') + (p.lat != null ? ' · 📍 ' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + (p.hd != null ? ' · vers ' + p.hd + '°' : '') : '') + '</figcaption></figure>').join('') + '</div>';
     if (s.notes) h += '<h2>Notes</h2><p>' + E(s.notes).replace(/\n/g, '<br>') + '</p>';
@@ -3253,7 +3255,7 @@ function routePayload(d) {
 function openImport() {
     const box = xlBox(), ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'il y a ' + Math.round(m / 1440) + ' j'; };
     modal('<h3>📥 Importer<span class="close-x" onclick="closeModal()">✕</span></h3>' +
-        (box.length ? '<div class="sub-h" style="margin-top:0">En attente des autres outils</div>' + box.map(x => '<div class="mitem" onclick="closeModal();routePayload(xlBox().find(y=>y.id===\'' + x.id + '\'))"><div><b>' + esc(x.app || x.from) + (x.project && x.project.name ? ' · « ' + esc(x.project.name) + ' »' : '') + '</b><small>' + esc(ago(x.ts)) + ' · ' + ((x.days || []).reduce((n, d) => n + (d.locations || []).length, 0) + (x.locations || []).length) + ' lieu(x)</small></div><span class="go">→</span></div>').join('') : '<p class="hint" style="margin-top:0">Rien en attente. Dans <b>CALL SHEETO</b>, le bouton « 📍 Vers REPERO » de la carte des lieux envoie les lieux de tournage ici.</p>') +
+        (box.length ? '<div class="sub-h" style="margin-top:0">En attente des autres outils</div>' + box.map(x => '<div class="mitem" onclick="closeModal();routePayload(xlBox().find(y=>y.id===\'' + x.id + '\'))"><div><b>' + esc(x.app || x.from) + (x.project && x.project.name ? ' · « ' + esc(x.project.name) + ' »' : '') + '</b><small>' + esc(ago(x.ts)) + ' · ' + ((x.days || []).reduce((n, d) => n + (d.locations || []).length, 0) + (x.locations || []).length) + XN((x.locations || []).length, ' lieu(x)</small></div><span class="go">→</span></div>')).join('') : '<p class="hint" style="margin-top:0">Rien en attente. Dans <b>CALL SHEETO</b>, le bouton « 📍 Vers REPERO » de la carte des lieux envoie les lieux de tournage ici.</p>') +
         '<div class="sub-h">Depuis un fichier ou une liste</div><p class="hint" style="margin-top:0">GPX, KML, GeoJSON, CSV, fichier Suite XIII (.xiii.json) ou projet REPERO (.json).</p><div class="mb-actions" style="justify-content:flex-start;margin-top:6px"><button class="btn-big" onclick="closeModal();$(\'project-upload\').click()">📂 Choisir un fichier</button><button onclick="closeModal();openPasteList()">📋 Coller une liste d\'adresses</button></div>');
 }
 let XLR = null;
@@ -3351,7 +3353,7 @@ function openSendDossier() {
     const cur = S(), ids = () => (RPT.ids && RPT.ids.size ? RPT.ids : new Set(defaultIds())), title = 'Feuilles de repérages';
     const flat = async set => { const spots = P.spots.filter(s => set.has(s.id)); return await buildReportHtml(new Set(spots.map(s => s.id))); };
     const choices = [
-        { id: 'full', label: 'Dossier de repérage complet', sub: plural(ids().size, 'lieu', 'lieux') + ' sélectionné(s) : couverture, synthèse, cartes, soleil, analyses, photos', title, keywords: ['reperage', 'reperages', 'repérages'], key: 'repero:dossier', make: async () => ({ html: await flat(ids()) }) },
+        { id: 'full', label: 'Dossier de repérage complet', sub: plural(ids().size, 'lieu', 'lieux') + XN(plural(ids().size, 'lieu', 'lieux'), ' sélectionné(s) : couverture, synthèse, cartes, soleil, analyses, photos'), title, keywords: ['reperage', 'reperages', 'repérages'], key: 'repero:dossier', make: async () => ({ html: await flat(ids()) }) },
         cur ? { id: 'cur', label: 'Fiche de repérage — ' + (cur.name || 'lieu courant'), sub: 'Uniquement le lieu affiché', title, keywords: ['reperage', 'reperages', 'repérages'], key: 'repero:fiche:' + cur.id, make: async () => ({ html: await flat(new Set([cur.id])) }) } : null,
         { id: 'cmp', label: 'Comparatif des lieux de tournage', sub: 'Tableau : statut, score, soleil, bruit, secours, drone, droit à l\'image', title: 'Comparatif des lieux de tournage', keywords: ['comparatif', 'lieux', 'decors', 'faisabilite'], key: 'repero:comparatif', make: async () => ({ html: compareHtml() }) },
         { id: 'ph', label: 'Photos de repérage', sub: 'Toutes les photos des lieux sélectionnés, avec légendes', title: 'Photos de repérage', keywords: ['photo', 'reperage'], key: 'repero:photos', make: async () => { const h = photosHtml(ids()); if (!h) throw new Error('Aucune photo dans les lieux sélectionnés'); return { html: h }; } },
@@ -3492,7 +3494,7 @@ function imgSize(file) { return new Promise(res => { const u = URL.createObjectU
         for (const f of files) { if (!/^image\//.test(f.type)) continue; const [w, h] = await imgSize(f); (isPanoSize(w, h) ? panos : plain).push(f); }
         let n = plain.length ? await _add(s, plain) : 0;
         for (const f of panos) { try { const c = await compressImage(f, 4096, 0.85), id = 'p' + uid(); PH[id] = { id, spot: s.id, data: c.data, w: c.w, h: c.h }; s.photos.push({ id, cap: '', pano: true, hs: [] }); DB.put('photos', id, PH[id]).catch(() => { dbOk = false; }); n++; } catch (e) { } }
-        if (panos.length) setTimeout(() => toast('🌐 ' + panos.length + ' photo(s) 360° reconnue(s) : cliquez pour la visite'), 400);
+        if (panos.length) setTimeout(() => toast('🌐 ' + panos.length + XN(panos.length, ' photo(s) 360° reconnue(s) : cliquez pour la visite')), 400);
         return n;
     };
     const _grid = photoGrid;
@@ -3577,7 +3579,7 @@ function setPlan(v) { const s = S(); if (!s) return; if (v === '' || v == null |
 // ---------- 📦 visite autonome pour la régie ----------
 function openRegieTour() {
     const L = P.spots; if (!L.length) { toast('Aucun lieu'); return; }
-    modal('<h3>📦 Visite de repérage pour la régie<span class="close-x" onclick="closeModal()">✕</span></h3><p class="hint" style="margin-top:0">Un seul fichier .html à envoyer (e-mail, WeTransfer, messagerie) : il s\'ouvre sur n\'importe quel ordinateur ou téléphone, sans connexion à la Suite. Pour chaque lieu : adresse et itinéraire, accès et contacts, points de vigilance, notes, photos, <b>visite 360°</b> avec ses points d\'intérêt et le <b>plan PLANO</b>.</p><div style="max-height:40vh;overflow:auto">' + L.map(s => { const np = s.photos.filter(p => PH[p.id]).length, n3 = s.photos.filter(p => p.pano && PH[p.id]).length; return '<label class="opt" style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" data-rt="' + s.id + '"' + (s.status !== 'refuse' ? ' checked' : '') + '><span><b>' + esc(s.name || 'Lieu') + '</b> <small class="hint">' + esc(s.city || '') + ' · ' + np + ' photo(s)' + (n3 ? ' dont ' + n3 + ' en 360°' : '') + (s.plan ? ' · plan' : '') + '</small></span></label>'; }).join('') + '</div><label class="opt"><input type="checkbox" id="rt-own" checked> Inclure les coordonnées des propriétaires / contacts</label><label class="opt"><input type="checkbox" id="rt-lite"> Alléger les photos (fichier plus petit)</label><div class="mb-actions"><button onclick="closeModal()">Annuler</button><button class="btn-big" id="rt-go">📦 Créer la visite</button></div>');
+    modal('<h3>📦 Visite de repérage pour la régie<span class="close-x" onclick="closeModal()">✕</span></h3><p class="hint" style="margin-top:0">Un seul fichier .html à envoyer (e-mail, WeTransfer, messagerie) : il s\'ouvre sur n\'importe quel ordinateur ou téléphone, sans connexion à la Suite. Pour chaque lieu : adresse et itinéraire, accès et contacts, points de vigilance, notes, photos, <b>visite 360°</b> avec ses points d\'intérêt et le <b>plan PLANO</b>.</p><div style="max-height:40vh;overflow:auto">' + L.map(s => { const np = s.photos.filter(p => PH[p.id]).length, n3 = s.photos.filter(p => p.pano && PH[p.id]).length; return '<label class="opt" style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" data-rt="' + s.id + '"' + (s.status !== 'refuse' ? ' checked' : '') + '><span><b>' + esc(s.name || 'Lieu') + '</b> <small class="hint">' + esc(s.city || '') + ' · ' + np + XN(np, ' photo(s)') + (n3 ? ' dont ' + n3 + ' en 360°' : '') + (s.plan ? ' · plan' : '') + '</small></span></label>'; }).join('') + '</div><label class="opt"><input type="checkbox" id="rt-own" checked> Inclure les coordonnées des propriétaires / contacts</label><label class="opt"><input type="checkbox" id="rt-lite"> Alléger les photos (fichier plus petit)</label><div class="mb-actions"><button onclick="closeModal()">Annuler</button><button class="btn-big" id="rt-go">📦 Créer la visite</button></div>');
     $('rt-go').onclick = async () => { const ids = [...document.querySelectorAll('[data-rt]:checked')].map(c => c.dataset.rt), own = $('rt-own').checked, lite = $('rt-lite').checked; closeModal(); toast('📦 Préparation…'); try { const html = await tourHtml(ids, own, lite), name = 'Visite reperage - ' + safeName(P.name || 'projet') + '.html', f = new File([html], name, { type: 'text/html' }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: 'Visite de repérage' }).catch(() => download(html, name, 'text/html')); } else download(html, name, 'text/html'); toast('📦 Visite créée (' + Math.round(html.length / 1024) + ' Ko)'); } catch (e) { console.error(e); toast('⚠️ ' + e.message); } };
 }
 function shrink(data, max) { return new Promise(res => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); if (k >= 1) return res(data); const c = document.createElement('canvas'); c.width = im.width * k | 0; c.height = im.height * k | 0; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .78)); }; im.onerror = () => res(data); im.src = data; }); }
@@ -3609,7 +3611,7 @@ async function tourHtml(ids, own, lite) {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "repero"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=733bd90196"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -3783,7 +3785,7 @@ const XAI = (() => {
                 '<details><summary>🔒 Conseils pour une connexion dans les meilleures conditions</summary><ul><li><b>Votre clé reste dans ce navigateur</b> (aucun serveur SUITE XIII) et n\'est envoyée qu\'au service choisi. Sur un ordinateur partagé, effacez-la après usage.</li><li>Fixez un <b>plafond de dépenses</b> dans la console du service (Billing / Limits) et créez une clé dédiée « SUITE XIII » que vous pourrez révoquer.</li><li>Pour lire des <b>croquis et photos</b>, choisissez un modèle qui lit les images (Claude, Gemini, GPT-4.1/4o, Mistral Medium/Pixtral, Llama 4 Scout, Qwen-VL en local).</li><li>Pour des <b>données confidentielles</b> (contrats, contacts), préférez une offre payante (non utilisée pour l\'entraînement) ou Ollama en local.</li><li>Si un service refuse la connexion depuis le navigateur, passez par OpenRouter (compatible avec tous les grands modèles).</li><li>Cliquez sur <b>Tester</b> après chaque changement : la réponse confirme clé, modèle et accès réseau.</li></ul></details>' +
                 '<div class="acts"><button data-clear>Effacer la clé</button><button data-off>Désactiver</button><button data-test>🔌 Tester</button><button class="ok" data-save>Enregistrer</button></div></div>';
             ov.querySelectorAll('[data-fam]').forEach(b => b.onclick = async () => { const f = b.dataset.fam; if (c.p === 'openrouter' && c.keys.openrouter) { st('Recherche du meilleur modèle ' + b.textContent.trim() + '…', ''); try { c.models.openrouter = await bestModel(Object.assign({}, cur() || {}, { id: 'openrouter', d: P.openrouter, key: c.keys.openrouter, url: P.openrouter.url }), f); save(c); render(); st('✅ ' + label(), 'ok'); } catch (e) { st('❌ Liste des modèles injoignable.', 'ko'); } } else { grab(); save(c); login(f); } });
-            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + ' modèle(s) trouvé(s) — sélectionné : <code>' + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
+            const dt = ov.querySelector('[data-detect]'); if (dt) dt.onclick = async () => { grab(); const x = { id: p, d: P[p], key: (c.keys[p] || '').trim(), url: (P[p].editUrl && c.urls[p]) || P[p].url, model: c.models[p] || '' }; st('Recherche des modèles…', ''); try { const L = await listModels(x), best = await bestModel(x); const dl = ov.querySelector('#xai-ml'); if (dl) dl.innerHTML = L.slice(0, 80).map(m => '<option value="' + esc(m) + '">').join(''); const m = ov.querySelector('#xai-m'); if (m && best) m.value = best; st('✅ ' + L.length + XN(L.length, ' modèle(s) trouvé(s) — sélectionné : <code>') + esc(best) + '</code>', 'ok'); } catch (e) { st('❌ Impossible de lister les modèles : vérifiez la clé.', 'ko'); } };
             ov.querySelector('[data-x]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
             ov.querySelector('#xai-p').onchange = e => { grab(); p = e.target.value; render(); };
             ov.querySelector('[data-save]').onclick = () => { grab(); c.p = p; if (save(c)) { st('✅ Enregistré : ' + label(), 'ok'); setTimeout(close, 700); } else st('Mémoire du navigateur saturée.', 'ko'); };
@@ -4174,7 +4176,7 @@ var XRED = (function () {
     }
     const DEF_LAYERS = ['sun', 'noise', 'health', 'shops', 'air', 'drone', 'rights'];
     XSET.init({
-        app: 'repero', title: 'REPERO', version: 'v3.75',
+        app: 'repero', title: 'REPERO', version: 'v3.76',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         help: [{ icon: '📖', label: 'Guide d\'utilisation', sub: 'Ajouter un lieu, analyse des alentours, fiche, comparaison, rapport', run: openGuide }],
@@ -4260,7 +4262,7 @@ const XUNDO = (() => {
     function doUndo() { check(); if (!undo.length) { msg(big ? 'Historique désactivé : projet trop volumineux' : 'Rien à annuler'); return; } redo.push(last); rAt.push({ at: lastAt }); apply(undo.pop()); lastAt = (uAt.pop() || {}).at || Date.now(); msg('↶ Annulé'); }
     function doRedo() { if (!redo.length) { msg('Rien à rétablir'); return; } undo.push(last); uAt.push({ at: lastAt }); apply(redo.pop()); lastAt = (rAt.pop() || {}).at || Date.now(); msg('↷ Rétabli'); }
     function msg(m) { try { if (typeof toast === 'function') toast(m); } catch (e) { } }
-    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + ' étape(s)' : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + ' étape(s)' : ''); } }
+    function ui() { const u = document.getElementById('xu-undo'), r = document.getElementById('xu-redo'); if (u) { u.disabled = !undo.length; u.title = 'Annuler (Ctrl+Z)' + (undo.length ? ' — ' + undo.length + XN(undo.length, ' étape(s)') : ''); } if (r) { r.disabled = !redo.length; r.title = 'Rétablir (Ctrl+Maj+Z)' + (redo.length ? ' — ' + redo.length + XN(redo.length, ' étape(s)') : ''); } }
     // ---------- versions nommées (dans ce navigateur) ----------
     const VK = () => 'xiii.versions.' + app;
     const vList = () => { try { return JSON.parse(localStorage.getItem(VK()) || '[]'); } catch (e) { return []; } };
@@ -4273,7 +4275,7 @@ const XUNDO = (() => {
             const l = vList();
             o.innerHTML = '<div style="background:var(--bg-menu,#2d2d2d);color:var(--text-main,#fff);width:520px;max-width:94vw;max-height:84vh;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#444);padding:18px;font-size:13px">' +
                 '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">🕘 Historique et versions</b><span id="xu-x" style="cursor:pointer;font-size:18px">✕</span></div>' +
-                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + ' étape(s) à annuler · ' + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
+                '<p style="margin:0 0 10px;color:var(--text-dim,#999)">' + (big ? 'Projet trop volumineux pour l\'historique automatique ; les versions nommées restent possibles.' : undo.length + XN(undo.length, ' étape(s) à annuler · ') + redo.length + ' à rétablir (Ctrl+Z / Ctrl+Maj+Z). L\'historique est remis à zéro au rechargement de la page.') + '</p>' + (undo.length || redo.length ? '<div style="margin:0 0 12px;max-height:220px;overflow:auto;border:1px solid var(--border-color,#444);border-radius:8px;padding:4px"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim,#999);padding:4px 6px">Étapes — cliquer pour revenir à cet état</div>' + rAt.map((m, i) => ({ m, k: -(rAt.length - i) })).concat([{ m: { at: lastAt }, k: 0 }]).concat(uAt.map((m, i) => ({ m, k: uAt.length - i })).reverse()).map(x => '<div data-st="' + x.k + '" style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:' + (x.k ? 'pointer' : 'default') + ';' + (x.k === 0 ? 'background:rgba(240,179,120,.18);font-weight:700' : x.k < 0 ? 'opacity:.55' : '') + '"><span style="width:18px;text-align:center">' + (x.k === 0 ? '●' : x.k < 0 ? '↷' : '↶') + '</span><span style="flex:1">' + (x.k === 0 ? 'État actuel' : x.k < 0 ? 'Rétablir ' + (-x.k) + ' étape' + (x.k < -1 ? 's' : '') : 'Annuler ' + x.k + ' étape' + (x.k > 1 ? 's' : '')) + (x.m.d ? ' <small style="color:var(--text-dim,#999)">(' + (x.m.d > 0 ? '+' : '') + x.m.d + ' car.)</small>' : '') + '</span><small style="color:var(--text-dim,#999)">' + new Date(x.m.at || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small></div>').join('') + '</div>' : '') +
                 '<div style="display:flex;gap:6px;margin-bottom:12px"><input id="xu-n" type="text" placeholder="Nom de la version (ex. « V2 après repérage »)" style="flex:1"><button id="xu-s">📌 Enregistrer cette version</button></div>' +
                 (l.length ? l.slice().reverse().map(v => '<div style="display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--border-color,#444);border-radius:6px;margin-bottom:6px"><div style="flex:1;min-width:0"><b>' + esc(v.n) + '</b><br><small style="color:var(--text-dim,#999)">' + new Date(v.ts).toLocaleString('fr-FR') + ' · ' + Math.max(1, Math.round(v.d.length / 1024)) + ' Ko</small></div><button data-r="' + v.id + '">↩ Revenir</button><button data-d="' + v.id + '" title="Supprimer">🗑</button></div>').join('') : '<p style="color:var(--text-dim,#999)">Aucune version enregistrée pour cet outil.</p>') + '</div>';
             o.querySelector('#xu-x').onclick = () => o.remove();
@@ -4308,7 +4310,7 @@ const XUNDO = (() => {
 
 (function(){ const go = () => (typeof XBOOT !== 'undefined' ? XBOOT.ready(() => XUNDO.init('repero'), 600) : setTimeout(() => XUNDO.init('repero'), 600)); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 
-</script><script src="lib/core-02.js?v=7f7bb83391"></script><script src="lib/core-03.js?v=28e2ff0260"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -4396,7 +4398,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('repero');
 
-</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=a7f111065d"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -4435,7 +4437,7 @@ const XFIT = (() => {
 
 XFIT.init();
 
-</script><script src="lib/core-05.js?v=f112fa5a62"></script><script>// =====================================================================
+</script><script src="lib/core-05.js?v=8ae35e4e9f"></script><script>// =====================================================================
 //  SUITE XIII — XDASH : l'accueil en tableau de bord du projet en cours
 //  En tête : projet (type, dates, compte à rebours, lieu), prochaines échéances (PLANNO, POSTO, fiche),
 //  ce qui manque selon le type de production, derniers retours de l'équipe (avis, mots, travaux reçus,
@@ -4523,10 +4525,10 @@ const XDASH = (() => {
             return W('<div class="xd-cd"><b>' + pc + ' %</b><span>dépensé : ' + eur(dep) + '<br>devis : ' + eur(S2.ht) + ' HT</span></div><div class="xd-bar"><i style="width:' + pc + '%;background:' + (dep > S2.ht ? '#e57373' : pc > 85 ? '#ffb74d' : '#81c784') + '"></i></div><div class="xd-m">Reste ' + eur(S2.ht - dep) + (S2.version ? ' · version ' + esc(S2.version) : '') + '</div><a class="xd-l" href="deviso.html">Détail →</a>'); }
         if (k === 'matos') { const P2 = J('packingoXIII.project', null); if (!P2 || !(P2.cases || []).length) return W('<p class="xd-e">Aucune liste de colisage dans PACKINGO.</p>');
             const cp = (P2.cps || []).find(c => c.id === P2.curCp) || (P2.cps || [])[0], ck = (cp && (P2.checks || {})[cp.id]) || {}; let n = 0, ok = 0, miss = 0, dmg = 0; P2.cases.forEach(c => (c.items || []).forEach(i => { n++; const s3 = (ck[i.id] || {}).s; if (s3 === 'ok') ok++; else if (s3 === 'miss') miss++; else if (s3 === 'dmg') dmg++; }));
-            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + ' manquant(s) ' : '') + (dmg ? '⚠️ ' + dmg + ' abîmé(s) ' : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>'); }
+            return W('<div class="xd-cd"><b>' + ok + '/' + n + '</b><span>pointés « ' + esc(cp ? cp.name : 'contrôle') + ' »</span></div><div class="xd-bar"><i style="width:' + (n ? Math.round(ok / n * 100) : 0) + '%;background:#81c784"></i></div><div class="xd-m">' + (miss ? '❌ ' + miss + XN(miss, ' manquant(s) ') : '') + (dmg ? '⚠️ ' + dmg + XN(dmg, ' abîmé(s) ') : '') + (!miss && !dmg ? 'Aucun manquant signalé' : '') + ' · ' + P2.cases.length + XN(P2.cases.length, ' caisse(s)</div><a class="xd-l" href="packingo.html">Ouvrir PACKINGO →</a>')); }
         if (k === 'rush') { const P2 = J('backupoXIII.project', null), L = (P2 && P2.log) || []; if (!L.length) return W('<p class="xd-e">Aucune carte enregistrée dans BACKUPO.</p>');
             const c = st => L.filter(x => x.status === st).length, by = L.reduce((a, x) => a + (+x.bytes || 0), 0), go = by / 1e9;
-            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + ' formatée(s)' : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
+            return W('<div class="xd-cd"><b>' + (c('verifiee') + c('formatee')) + '/' + L.length + '</b><span>cartes vérifiées<br>' + (go >= 1000 ? (go / 1000).toFixed(2) + ' To' : go.toFixed(1) + ' Go') + ' au total</span></div><div class="xd-m">' + (c('recue') ? '📥 ' + c('recue') + ' à décharger ' : '') + (c('copie') ? '⏳ ' + c('copie') + ' en copie ' : '') + (c('erreur') ? '⛔ ' + c('erreur') + ' en erreur ' : '') + (c('formatee') ? '♻️ ' + c('formatee') + XN(c('formatee'), ' formatée(s)') : '') + '</div><a class="xd-l" href="backupo.html">Ouvrir BACKUPO →</a>'); }
         if (k === 'post') { const P2 = J('postoXIII.project', null), V = ((P2 && P2.versions) || []).filter(v => v.status === 'sent' || v.status === 'notes'); if (!P2) return W('<p class="xd-e">Aucun projet POSTO.</p>');
             return W(V.length ? V.slice(0, 5).map(v => '<a class="xd-r" href="posto.html"><span>' + esc(v.label || v.name || 'Version') + '</span><small class="' + (v.status === 'notes' ? 'ko' : '') + '">' + (v.status === 'notes' ? 'Retours reçus' : 'Envoyée · en attente du client') + '</small></a>').join('') : '<p class="xd-e">Aucune version en attente de validation.</p>'); }
         if (k === 'online') { if (!linked()) return W('<p class="xd-e">Reliez le projet au ☁️ Drive pour voir qui travaille en ce moment.</p>'); return W('<div id="xd-onl"><p class="xd-e">Chargement…</p></div>'); }
@@ -4806,14 +4808,14 @@ const XCALEV = (() => {
     function events(off) { off = off || {};
     const E = [], add = (src, d0, d1, title, det, time, warn) => { d0 = isoOf(d0); if (!d0) return; d1 = isoOf(d1) || d0; if (d1 < d0) d1 = d0; E.push({ src, d0, d1, title, det: det || '', time: time || '', warn: !!warn, id: src + ':' + d0 + ':' + title }); };
     const pl = J('plannoXIII.project'); if (pl) (pl.tasks || []).forEach(t => add('planno', t.start, t.end, (t.ms ? '◆ ' : '') + t.name, [t.phase, (t.who || []).join(', '), t.status === 'done' ? 'fait' : ''].filter(Boolean).join(' · '), '', t.status !== 'done' && isoOf(t.end) < today()));
-    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + ' personne(s)' : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
+    const cs = J('callsheetoXIII.project'); if (cs) (cs.days || []).forEach(d => add('callsheeto', d.date, d.date, '🎬 ' + (d.name || 'Tournage') + (d.title ? ' — ' + d.title : ''), (cs.name || '') + ((d.crew || []).length ? ' · ' + d.crew.length + XN(d.crew.length, ' personne(s)') : '') + ((d.locations || []).length ? ' · ' + d.locations.map(l => l.name).filter(Boolean).join(', ') : ''), d.times && d.times.general ? d.times.general : ''));
     const cd = J('conducoXIII.project'); if (cd) (cd.tabs || []).forEach(t => t.date && add('conduco', t.date, t.date, '🔴 ' + (t.name || 'Conducteur'), cd.name || '', t.start || ''));
     const rp = J('reperoXIII.project'); if (rp) (rp.spots || []).forEach(s => [s.date].concat(s.wxDays || []).filter(Boolean).forEach(d => add('repero', d, d, '📍 ' + (s.name || 'Lieu'), [s.address, s.city].filter(Boolean).join(', '))));
     const mt = J('matosXIII.parc'); if (mt) { { const pr = J('xiii.projets'), f = pr && (pr.list || []).find(x => x && x.id === pr.active), pm = mt.pm && mt.pm[(pr && pr.active) || '_'], n = pm ? (pm.items || []).filter(i => i.on).reduce((a, i) => a + (+i.qty || 1), 0) : 0;
             if (n) { const sh = (s, k) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
                 const o = pm.out || (f && f.debut ? sh(f.debut, -1) : ''), b = pm.back || (f && f.debut ? sh(f.fin || f.debut, 1) : ''), pj = (f && f.title) || 'projet';
-                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + ' équipement(s) · demande de prêt'); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
-                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + ' équipement(s)'); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + ' unité(s)')); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
+                if (o) { add('matos', o, o, '📤 Sortie du matériel — ' + pj, n + XN(n, ' équipement(s) · demande de prêt')); add('matos', sh(o, -1), sh(o, -1), '⏰ Rappel : sortie du matériel demain', pj + ' · vérifier la demande de prêt et les caisses'); }
+                if (b) { add('matos', b, b, '📥 Retour du matériel — ' + pj, n + XN(n, ' équipement(s)')); add('matos', sh(b, -1), sh(b, -1), '⏰ Rappel : retour du matériel demain', pj); } } } (mt.resas || []).forEach(r => add('matos', r.from, r.to, (r.status === 'option' ? '(option) ' : '') + 'Matériel : ' + r.proj, r.units.length + XN(r.units.length, ' unité(s)'))); (mt.units || []).forEach(u => u.nextRev && add('matos', u.nextRev, u.nextRev, '🔧 Révision ' + u.name, u.sn || '', '', u.nextRev < today())); }
     const dv = J('devisoXIII.project'); if (dv) { ((dv.factu || {}).inv || []).filter(f => f.num).forEach(f => { add('deviso', f.date, f.date, '🧾 Facture ' + f.num, dv.name || ''); if (f.due) add('deviso', f.due, f.due, '💰 Échéance ' + f.num, 'paiement attendu', '', f.due < today() && !(f.pay || []).length); }); if (dv.debut) add('deviso', dv.debut, dv.fin || dv.debut, 'Prestation : ' + (dv.name || 'devis'), dv.lieu || ''); }
     const po = J('postoXIII.project'); if (po) { (po.versions || []).forEach(v => add('posto', v.date, v.date, 'Version ' + v.label, po.name || '')); (po.steps || []).forEach(s => (s.start || s.due) && add('posto', s.start || s.due, s.due || s.start, s.name, s.who || '', '', s.status !== 'done' && s.due && s.due < today())); (po.deliv || []).forEach(d => d.due && add('posto', d.due, d.due, '📦 Livraison ' + d.name, d.to || '', '', d.status !== 'ok' && d.status !== 'sent' && d.due < today())); (po.arch || []).forEach(a => a.keep && add('posto', a.keep, a.keep, '🗄️ Fin de conservation : ' + a.name)); }
     const rc = J('ressourcoXIII.project'); if (rc) { (rc.docs || []).forEach(d => { if (!/contrat|cddu|engagement/i.test((d.tpl || '') + d.name)) return; d.rows.forEach(r => { const v = r.v || {}, n = [v.prenom, v.nom].filter(Boolean).join(' '); if (n && v.date_debut) add('ressourco', v.date_debut, v.date_fin || v.date_debut, '✍️ Contrat ' + n, v.fonction || v.role || ''); }); }); (rc.rights || []).forEach(x => x.to && add('ressourco', x.to, x.to, '⚖️ Expiration des droits : ' + x.title, x.holder || '', '', x.to < today())); }
@@ -4834,7 +4836,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=5d0dc5a36a"></script><script src="lib/core-08.js?v=0d5607a0e5"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -4951,8 +4953,8 @@ const XVIT = (() => {
             '<section><h4>📑 Contenu</h4>' +
             '<label class="xvt-k"><input type="checkbox" data-s="fiche"' + (s.sec.fiche ? ' checked' : '') + '> 🎬 Le projet <small>&nbsp;fiche : type, dates, lieu, équipe clé</small></label>' +
             '<label class="xvt-k" style="padding-left:22px"><input type="checkbox" data-contacts' + (s.contacts ? ' checked' : '') + '> afficher e-mails et téléphones de l’équipe</label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + ' étape(s) de PLANNO' : 'PLANNO est vide') + '</small></label>' +
-            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + ' planche(s) de MOODO, images comprises' : 'MOODO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="plan"' + (s.sec.plan ? ' checked' : '') + (pl ? '' : ' disabled') + '> 🗓️ Planning <small>&nbsp;' + (pl ? pl.phases.reduce((a, p) => a + p.tasks.length, 0) + XN(pl.phases.reduce((a, p) => a + p.tasks.length, 0), ' étape(s) de PLANNO') : 'PLANNO est vide') + '</small></label>' +
+            '<label class="xvt-k"><input type="checkbox" data-s="mood"' + (s.sec.mood ? ' checked' : '') + (mo && (mo.boards || []).length ? '' : ' disabled') + '> 🎨 Intentions & moodboard <small>&nbsp;' + (mo && (mo.boards || []).length ? mo.boards.length + XN(mo.boards.length, ' planche(s) de MOODO, images comprises') : 'MOODO est vide') + '</small></label>' +
             '<h4 style="margin-top:10px">📎 Documents des outils <span><button data-collect>⚡ Récupérer depuis les outils…</button></span></h4>' +
             (s.docs.length ? s.docs.map(d => '<div class="xvt-r"><input type="checkbox" data-on="' + d.id + '"' + (d.on ? ' checked' : '') + '><span>' + esc(d.title) + ' <small>' + esc(NAMES[d.app] || d.app) + ' · ' + (d.kind === 'pdf' ? 'PDF' : d.kind === 'img' ? 'image' : 'page') + ' · ' + Math.round((d.size || 0) * 0.75 / 1024) + ' Ko</small></span><button class="x" data-up="' + d.id + '" title="Monter">↑</button><button class="x" data-del="' + d.id + '" title="Retirer">✕</button></div>').join('') : '<p class="xvt-d">Aucun document. Ajoutez-en depuis « 🔗 Partager » de n’importe quel outil (bouton « 🌐 Ajouter à la vitrine »), ou récupérez-les ici d’un clic.</p>') +
             (sizeK > 6e6 ? '<p class="xvt-w">⚠️ Documents lourds (' + Math.round(sizeK * 0.75 / 1048576) + ' Mo) : la publication peut être lente.</p>' : '') + '</section>' +
@@ -4999,7 +5001,7 @@ const XVIT = (() => {
         box.querySelector('[data-back]').onclick = () => open();
         box.querySelector('[data-go]').onclick = async e => { e.target.disabled = true; const L = [...box.querySelectorAll('[data-c]:checked')].map(c => c.dataset.c); let ok = 0;
             for (const a of L) { const sp = box.querySelector('[data-st="' + a + '"]'); sp.textContent = '⏳'; const r = await frame(a); if (r.ok && r.doc) { const n = st(); n.docs.filter(d => d.app === a).forEach(d => dput(d.id, null)); n.docs = n.docs.filter(d => d.app !== a); W(KS, n); await addDoc(r.doc); ok++; sp.textContent = '✅'; } else { sp.textContent = '⚠️'; sp.title = r.msg || ''; } }
-            e.target.textContent = '✅ ' + ok + ' document(s) ajouté(s)'; setTimeout(() => open(), 900); };
+            e.target.textContent = '✅ ' + ok + XN(ok, ' document(s) ajouté(s)'); setTimeout(() => open(), 900); };
     }
     // ---------- dans les outils : bouton « 🌐 Ajouter à la vitrine » de la fenêtre Partager ; mode invisible ----------
     function hookShare() {
@@ -5020,7 +5022,7 @@ const XVIT = (() => {
         const go = () => mo.observe(document.body, { childList: true, subtree: true }); if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
     }
     // carte du tableau de bord : nouveaux retours du client
-    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + '</b> retour(s) · ' + (nw ? '<b style="color:#64b5f6">' + nw + ' nouveau(x)</b> · ' : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
+    function card() { const s = st(); if (!s.id) return '<p class="xd-e">Pas de vitrine publiée. Partagez le planning, les intentions et les documents avec votre client, en lecture seule.</p><button class="xd-l" onclick="XVIT.open()">🌐 Créer la vitrine client →</button>'; const id = 'xvtc' + Date.now(); setTimeout(async () => { const el = document.getElementById(id); if (!el) return; const L = await comments(); if (!L) { el.textContent = 'Retours indisponibles'; return; } const nw = L.filter(c => c.id > (s.seen || 0)).length, open_ = L.filter(c => !c.resolved).length; el.innerHTML = '<b>' + L.length + XN(L.length, '</b> retour(s) · ') + (nw ? '<b style="color:#64b5f6">' + nw + XN(nw, ' nouveau(x)</b> · ') : '') + open_ + ' à traiter' + (L.length ? '<br><small>Dernier : ' + esc((L[L.length - 1].author || '') + ' — ' + (L[L.length - 1].body || (L[L.length - 1].kind === 'ok' ? 'validé ✓' : ''))).slice(0, 90) + '</small>' : ''); }, 30); return '<div id="' + id + '" style="font-size:13px">…</div><button class="xd-l" onclick="XVIT.open()">🌐 Vitrine & retours du client →</button>'; }
     return { init, open, close, publish, payload, card, addDoc, comments };
 })();
 XVIT.init();
@@ -5131,14 +5133,14 @@ XVIT.init();
 <!-- SUITE XIII:EXTRA:START -->
 <script>var XIII_APP = window.XIII_APP || "repero";</script>
 <script src="lib/suite-errl.js?v=5d2e3749a6"></script>
-<script src="lib/suite-scen.js?v=bb931eb755"></script>
-<script src="lib/suite-digest.js?v=811851bc66"></script>
+<script src="lib/suite-scen.js?v=e64180fc35"></script>
+<script src="lib/suite-digest.js?v=7b5d99073a"></script>
 <script src="lib/suite-dver.js?v=4e0a176449"></script>
-<script src="lib/suite-aichat.js?v=46c7c12b95"></script>
+<script src="lib/suite-aichat.js?v=c40336a74a"></script>
 <script src="lib/suite-trad.js?v=c29d303be3"></script>
 <script src="lib/suite-mcp.js?v=86272b0398"></script>
 <script src="lib/suite-zzbar.js?v=227fc2012e"></script>
-<script src="lib/suite-mobdesk.js?v=67defad5d1"></script>
+<script src="lib/suite-mobdesk.js?v=bddcf7b96b"></script>
 <script src="lib/suite-a11y2.js?v=42c49a6a4b"></script>
 <script src="lib/suite-sobre.js?v=21dc837de1"></script>
 <script src="lib/suite-fluent.js?v=8ca507a7d6"></script>
@@ -5147,8 +5149,8 @@ XVIT.init();
 <script src="lib/suite-sectors.js?v=c373ac4d31"></script>
 <script src="lib/suite-focus.js?v=4c5df42ea0"></script>
 <script src="lib/suite-keys.js?v=f5024fc78d"></script>
-<script src="lib/suite-ctx.js?v=311eed26cf"></script>
-<script src="lib/suite-empty.js?v=e01e38777b"></script>
+<script src="lib/suite-ctx.js?v=d016b6c42c"></script>
+<script src="lib/suite-empty.js?v=dfc70ec998"></script>
 <script src="lib/suite-dock.js?v=7fc38f35b1"></script>
 <script src="lib/suite-insp.js?v=f58c56e7c0"></script>
 <script src="lib/suite-libtab.js?v=93b6932f63"></script>

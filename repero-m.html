@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"><!-- XIII:PWA --><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d1b19"><link rel="apple-touch-icon" href="xiii-apple-touch.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script><!-- /XIII:PWA -->
+<!-- META:START --><meta property="og:type" content="website"><meta property="og:site_name" content="SUITE XIII"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="REPERO XIII"><meta property="og:description" content="Repérez un lieu sur la carte : soleil, bruit, secours, commerces, zones de drones, fréquences, droit à l&#x27;image."><meta property="og:url" content="https://suite-xiii.netlify.app/repero-m.html"><meta property="og:image" content="https://suite-xiii.netlify.app/xiii-partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="Repérez un lieu sur la carte : soleil, bruit, secours, commerces, zones de drones, fréquences, droit à l&#x27;image."><meta name="robots" content="noindex"><!-- META:END -->
+<script id="xn-def">/* SUITE XIII : accord au nombre. XN(3,' caisse(s)') → ' caisses' ; un nombre inconnu laisse le pluriel */window.XN=function(n,s){var v=Array.isArray(n)?n.length:parseFloat(String(n).replace(/\s/g,'').replace(',','.'));return String(s).replace(/([a-zà-ÿœ])\((s|x|es)\)/g,function(m,a,b){return a+(v<2&&v>-2?'':b)})};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -756,7 +758,7 @@ function techVerdict(t) {
     const kw1 = TECH_KW[t.eType], circ = Math.max(1, n(t.eCirc) || 1), need = n(t.eNeed), dist = n(t.eDist);
     if (t.eType === 'none') out.push(['ko', 'Aucune alimentation sur place : groupe électrogène obligatoire' + (need ? ' (≥ ' + Math.ceil(need * 1.25) + ' kVA conseillés pour ' + need + ' kW)' : '') + '.']);
     else if (kw1 != null) {
-        const kw = kw1 * circ; if (need != null) out.push(need <= kw * .8 ? ['ok', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW nécessaires (marge suffisante).'] : need <= kw ? ['warn', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : à la limite, répartissez les charges sur les ' + circ + ' circuit(s).'] : ['ko', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : insuffisant, prévoir un groupe électrogène ou un raccordement forain.']);
+        const kw = kw1 * circ; if (need != null) out.push(need <= kw * .8 ? ['ok', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW nécessaires (marge suffisante).'] : need <= kw ? ['warn', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : à la limite, répartissez les charges sur les ' + circ + XN(circ, ' circuit(s).')] : ['ko', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW pour ' + need + ' kW : insuffisant, prévoir un groupe électrogène ou un raccordement forain.']);
         else out.push(['ok', 'Puissance disponible ≈ ' + String(kw.toFixed(1)).replace('.', ',') + ' kW (' + circ + ' circuit' + (circ > 1 ? 's' : '') + '). Indiquez la puissance nécessaire pour la comparer.']);
     }
     if (dist != null && dist > 25) out.push(['warn', dist + ' m de câble jusqu\'au tableau : chute de tension à surveiller, prévoir une section ' + (dist > 50 ? '≥ 6 mm²' : '≥ 2,5 mm²') + ' et des passages de câbles protégés.']);
@@ -1516,10 +1518,10 @@ async function handleEnv(env, via) {
         if (i === 0) { ST = mergeIn(inc); await afterImport('🔀 Projet fusionné · ' + msg()); } else if (i === 1) { await wipePhotos(); ST = inc; await afterImport('🔄 Projet remplacé · ' + msg()); }
         return;
     }
-    const i = await XM.ask('Remplacer le projet ?', 'Le projet « ' + E(ST.name || 'Repérage terrain') + ' » (' + ST.spots.length + ' lieu' + (ST.spots.length > 1 ? 'x' : '') + ') sera remplacé par « ' + E(inc.name || 'projet reçu') + ' ».' + (hasLocal() ? ' <b>Attention : ' + localSummary() + ' non renvoyé(s) seront perdus.</b> Pensez à « Renvoyer au bureau » d\'abord.' : ''), [{ label: 'Remplacer', danger: true }, 'Annuler']);
+    const i = await XM.ask('Remplacer le projet ?', 'Le projet « ' + E(ST.name || 'Repérage terrain') + ' » (' + ST.spots.length + ' lieu' + (ST.spots.length > 1 ? 'x' : '') + ') sera remplacé par « ' + E(inc.name || 'projet reçu') + ' ».' + (hasLocal() ? ' <b>Attention : ' + localSummary() + XN(localSummary(), ' non renvoyé(s) seront perdus.</b> Pensez à « Renvoyer au bureau » d\'abord.') : ''), [{ label: 'Remplacer', danger: true }, 'Annuler']);
     if (i === 0) { await wipePhotos(); ST = inc; await afterImport(msg()); }
 }
-const localSummary = () => { const p = []; if (ST.newSpots.length) p.push(ST.newSpots.length + ' lieu(x) créé(s)'); const m = Object.keys(ST.rx).filter(id => Object.keys(ST.rx[id]).some(k => k !== 'photos')).length; if (m) p.push(m + ' lieu(x) modifié(s)'); if (ST.newPh.length) p.push(ST.newPh.length + ' photo(s)'); return p.join(', ') || 'rien'; };
+const localSummary = () => { const p = []; if (ST.newSpots.length) p.push(ST.newSpots.length + XN(ST.newSpots.length, ' lieu(x) créé(s)')); const m = Object.keys(ST.rx).filter(id => Object.keys(ST.rx[id]).some(k => k !== 'photos')).length; if (m) p.push(m + XN(m, ' lieu(x) modifié(s)')); if (ST.newPh.length) p.push(ST.newPh.length + XN(ST.newPh.length, ' photo(s)')); return p.join(', ') || 'rien'; };
 async function afterImport(m) { persist(true); view = 'list'; lq = ''; pf.filter = ''; savePf(); render(); XM.toast(m, 4500); if (!Geo.pos && pf.geoOn) Geo.start(); }
 async function wipePhotos() { Object.keys(PHC).forEach(k => delete PHC[k]); try { await IDB.clear(); } catch (e) { } }
 function mergeIn(inc) {
@@ -1562,7 +1564,7 @@ async function sendBack() {
     if (data.ph.length) { const i = await XM.ask('📷 Photos prises sur place', data.ph.length + ' photo' + (data.ph.length > 1 ? 's' : '') + '. Les photos sont trop lourdes pour un QR code : elles voyagent dans un fichier.', ['Sans les photos (QR / lien léger)', 'Avec les photos (fichier)', 'Annuler']); if (i === -1 || i === 2) return; withPh = i === 1; }
     if (withPh) { XM.toast('⏳ Préparation des photos…', 4000); data = await buildReturn(true); }
     XM.send({ app: APP, page: 'repero.html', title: 'REPERO', kind: 'return', name: ST.name || 'Repérage terrain', make: () => data, file: 'REPERO_retour_' + XM.safe(ST.name || 'terrain') + '.xiii-m.json',
-        note: 'Sur le bureau : ouvrez REPERO XIII, touchez <b>📱 Mobile</b> puis <i>Importer un fichier</i> ou <i>Coller un lien</i> (ou scannez ce code avec l\'appareil photo de l\'ordinateur).<br>Contenu : ' + data.created.length + ' lieu(x) créé(s), ' + Object.keys(data.patch).length + ' lieu(x) modifié(s), ' + data.ph.length + ' photo(s)' + (withPh || !data.ph.length ? '' : ' <b>non incluses</b>') + '. Seules vos modifications repartent ; le bureau fusionne sans rien écraser d\'autre.' });
+        note: 'Sur le bureau : ouvrez REPERO XIII, touchez <b>📱 Mobile</b> puis <i>Importer un fichier</i> ou <i>Coller un lien</i> (ou scannez ce code avec l\'appareil photo de l\'ordinateur).<br>Contenu : ' + data.created.length + XN(data.created.length, ' lieu(x) créé(s), ') + Object.keys(data.patch).length + XN(Object.keys(data.patch).length, ' lieu(x) modifié(s), ') + data.ph.length + XN(data.ph.length, ' photo(s)') + (withPh || !data.ph.length ? '' : ' <b>non incluses</b>') + '. Seules vos modifications repartent ; le bureau fusionne sans rien écraser d\'autre.' });
 }
 
 // ---------- exemple ----------
@@ -1587,11 +1589,11 @@ function demoST() {
     sp.forEach(s => { st.base[s.id] = { notes: s.notes }; }); return st;
 }
 async function loadDemo() {
-    if (ST && (ST.spots.length || hasLocal())) { const i = await XM.ask('Charger l\'exemple ?', 'Le projet actuel (' + ST.spots.length + ' lieu' + (ST.spots.length > 1 ? 'x' : '') + (hasLocal() ? ', ' + localSummary() + ' non renvoyé(s)' : '') + ') sera remplacé.', [{ label: 'Remplacer', danger: true }, 'Annuler']); if (i !== 0) return; }
+    if (ST && (ST.spots.length || hasLocal())) { const i = await XM.ask('Charger l\'exemple ?', 'Le projet actuel (' + ST.spots.length + ' lieu' + (ST.spots.length > 1 ? 'x' : '') + (hasLocal() ? ', ' + localSummary() + XN(localSummary(), ' non renvoyé(s)') : '') + ') sera remplacé.', [{ label: 'Remplacer', danger: true }, 'Annuler']); if (i !== 0) return; }
     await wipePhotos(); ST = demoST(); persist(true); view = 'list'; render(); XM.toast('🧪 Exemple chargé : touchez un lieu pour voir la carte et les infos', 4500);
 }
 async function wipeAll() {
-    const i = await XM.ask('Effacer le projet du téléphone ?', 'Le projet, vos modifications et vos photos seront supprimés de ce téléphone.' + (hasLocal() ? ' <b>' + localSummary() + ' non renvoyé(s).</b>' : ''), [{ label: 'Effacer', danger: true }, 'Annuler']); if (i !== 0) return;
+    const i = await XM.ask('Effacer le projet du téléphone ?', 'Le projet, vos modifications et vos photos seront supprimés de ce téléphone.' + (hasLocal() ? ' <b>' + localSummary() + XN(localSummary(), ' non renvoyé(s).</b>') : ''), [{ label: 'Effacer', danger: true }, 'Annuler']); if (i !== 0) return;
     await wipePhotos(); XM.drop(APP); ST = null; view = 'list'; render(); XM.toast('🗑️ Projet effacé');
 }
 function openMenu() {
