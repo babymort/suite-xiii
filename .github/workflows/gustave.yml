@@ -11,15 +11,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: gustave
-  cancel-in-progress: false
 jobs:
   suivre:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       signer: ${{ steps.a.outputs.signer }}
+      envoi: ${{ steps.a.outputs.envoi }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: beta, path: suite, persist-credentials: false }
@@ -30,6 +28,7 @@ jobs:
       - id: a
         run: |
           python -I suite/gustave/outils/assembler.py --source os
+          echo "envoi=$(git -C suite rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           [ -f suite/gustave/manifeste.json.sig ] && echo "signer=non" >> "$GITHUB_OUTPUT" || echo "signer=oui" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: gustave, path: suite/gustave, include-hidden-files: true, retention-days: 3 }
@@ -64,11 +63,12 @@ jobs:
     if: needs.suivre.outputs.signer == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency: gustave-signature
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: beta }
+      - uses: actions/checkout@v4        # l'envoi exact qui a été essayé, pas celui d'après
+        with: { ref: '${{ needs.suivre.outputs.envoi }}', fetch-depth: 0 }
       - uses: actions/download-artifact@v4
         with: { name: gustave, path: /tmp/gustave }
       - uses: actions/setup-python@v5
@@ -96,4 +96,5 @@ jobs:
           git diff --cached --quiet && exit 0
           git config user.name "GUSTAVE"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "GUSTAVE $(python -c 'import json; print(json.load(open("gustave/version.json"))["version"])') : version préparée depuis OS XIII"
+          git pull -q --rebase origin beta      # si gustave/ a changé entre-temps, ça s'arrête ici : le passage suivant s'en charge
           git push -q origin HEAD:beta
