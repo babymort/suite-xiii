@@ -1,0 +1,33 @@
+# Parcours réels : à chaque envoi sur la beta, un robot utilise chaque outil comme une personne
+# (exemple, saisie, rechargement, export, réouverture, PDF, téléphone, hors ligne). Robot : branche sources, tools/parcours.js
+name: Parcours réels
+on:
+  push:
+    branches: [beta]
+    paths: ['**.html', 'lib/**', 'sw.js', 'data/**', 'presentation/**', '.github/workflows/parcours.yml']
+  workflow_dispatch:
+concurrency:
+  group: parcours-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: site }
+      - uses: actions/checkout@v4
+        with: { ref: sources, path: sources, sparse-checkout: tools }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Navigateur
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Parcours
+        run: |
+          cp sources/tools/parcours.js .
+          node parcours.js --site site
