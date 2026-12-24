@@ -129,3 +129,6 @@ if mc:
     sw = sw[:mc.start(1)] + json.dumps(sorted(found | set(old)), ensure_ascii=False) + sw[mc.end(1):]
 open(R + 'sw.js', 'w', encoding='utf-8').write(sw)
 print('ok', len(pages), 'pages ·', len(V), 'fichiers communs (' + str(round(sum(os.path.getsize(LIB + n) for n in V) / 1e3)) + ' Ko) · sw', h.hexdigest()[:10])
+# 5. politique de sécurité (_headers) remise à jour d'après les bibliothèques réellement appelées ; garde l'état « observation » ou « active »
+import subprocess
+subprocess.run([sys.executable, '/home/claude/tools/csp.py'] + (['--active'] if re.search(r'^\s+Content-Security-Policy: ', open(R + '_headers', encoding='utf-8').read(), re.M) else []), check=True, stdout=subprocess.DEVNULL)

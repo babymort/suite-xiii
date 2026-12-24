@@ -27,6 +27,8 @@ async function route(ctx, extra) {
   return r.abort(); });
 }
 async function prep(ctx, app, theme) {
+ await ctx.addInitScript(() => addEventListener('securitypolicyviolation', e => console.warn('__CSP ' + e.effectiveDirective + ' ← ' + e.blockedURI.slice(0, 120) + ' (' + (e.sourceFile || '').split('/').pop() + ':' + e.lineNumber + ')')));
+ ctx.on('console', m => { if (m.text().startsWith('__CSP ')) fs.appendFileSync('/tmp/zz/csp.log', app + ' ' + m.text() + '\n'); });
  await ctx.addInitScript(([a, th]) => { try { localStorage.setItem('xiii.tips.off', 'true'); localStorage.setItem('xiii.tour2.' + a + '.hide', '1'); localStorage.setItem('xiii.autosave.later', String(Date.now() + 9e9)); if (th) localStorage.setItem('xiii.theme.mode', th); } catch (e) { } }, [app, theme || '']);
 }
 module.exports = { route, prep, NM };
