@@ -90,7 +90,7 @@ const XBAR = (() => {
         if (/💾/.test(i)) return 'save'; if (/📂/.test(i) && /ouvrir/i.test(t)) return 'open'; if (/⬇️/.test(i)) return 'export';
         if (/📚/.test(i) || /vers DOSSIER|à DOSSIER/i.test(t) && /📚/.test(i)) return 'dossier';
         if (/^(Importer|Charger|Reprendre|Ajouter)/i.test(t)) return 'tool';
-        if (/🖨️|🖼️|📕|🗎/.test(i) || /^(Exporter|Imprimer|Générer|Créer le (rendu|document)|Créer un rendu|Rapport|Tableau|Feuille .*imprim|Fiche .*imprim|Plan de feu imprim|Book|Patch|Rooming|Déroulé|Retours en tableau|Liste du matériel|Liste des sous-titres|Sous-titres|Texte seul|Calendrier|PDF|Dossier de repérage|Marqueurs)/i.test(t) || /\((CSV|\.ics|PDF|Excel)/i.test(t)) return 'out';
+        if (/🖨️|🖼️|📕|🗎/.test(i) || /^(Exporter|Imprimer|Générer|Créer le (rendu|document)|Créer un rendu|Rapport|Tableau|Feuille .*imprim|Fiche .*imprim|Plan de feu imprim|Book|Patch|Rooming|Liste des chambres|Déroulé|Retours en tableau|Liste du matériel|Liste des sous-titres|Sous-titres|Texte seul|Calendrier|PDF|Dossier de repérage|Marqueurs)/i.test(t) || /\((CSV|\.ics|PDF|Excel)/i.test(t)) return 'out';
         return 'tool';
     }
     let laid = false;
