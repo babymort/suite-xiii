@@ -1,0 +1,134 @@
+# GUSTAVE — se met à jour tout seul depuis le dépôt de la Suite XIII (babymort/suite-xiii, dossier gustave/).
+# Deux canaux : « public » (branche main, ce que Matthieu a publié) et « beta » (branche beta, ses machines d'essai).
+# Une version n'est installée que si : sa liste de fichiers est signée, son numéro est plus grand, chaque fichier a la bonne empreinte,
+# et elle réussit son contrôle avant de prendre la place de l'ancienne. Au moindre doute, rien ne change et l'ancienne continue.
+# Souvenirs, conversations et réglages sont ailleurs : une mise à jour n'y touche jamais.
+# Application développée par Matthieu Lamotte.
+import base64, hashlib, json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
+import signature
+DEPOT = "babymort/suite-xiii"; BRANCHES = {"public": "main", "beta": "beta"}
+ICI = os.path.dirname(os.path.abspath(__file__))
+MAX_LISTE, MAX_FICHIER, MAX_NOMBRE = 1 << 20, 8 << 20, 800
+NOM = re.compile(r"(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*){0,6}")
+RESERVES = re.compile(r"(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)|\.(/|$)", re.I)          # noms que Windows ne sait pas écrire
+
+class Refus(Exception):
+    """La version proposée n'est pas sûre : on garde la nôtre, et on dit pourquoi."""
+class Attente(Exception):
+    """Rien d'anormal : hors ligne, ou version pas encore signée. On réessaiera."""
+
+def dossier():
+    b = os.environ.get("GUSTAVE_DOSSIER")
+    if b: return b
+    if sys.platform == "win32": return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser(r"~\AppData\Local"), "GUSTAVE")
+    if sys.platform == "darwin": return os.path.expanduser("~/Library/Application Support/GUSTAVE")
+    return os.path.expanduser("~/.local/share/gustave-poste")
+
+def lire_json(f, defaut):
+    try:
+        with open(f, encoding="utf-8") as o: return json.load(o)
+    except (OSError, ValueError): return defaut
+
+def ecrire_json(f, d):
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(d, o, ensure_ascii=False, indent=1); o.flush(); os.fsync(o.fileno())
+    os.replace(f + ".tmp", f)
+
+def etat(base=None): return lire_json(os.path.join(base or dossier(), "etat.json"), {})
+def chemin_version(base, n): return os.path.join(base, "versions", str(int(n)))
+
+# --- réseau : tout est lu à un numéro d'envoi précis, pour ne jamais mélanger deux versions
+class GitHub:
+    def __init__(self, canal): self.branche, self.sha = BRANCHES[canal], None
+    def _lire(self, url, maxi):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GUSTAVE-maj"}), timeout=25) as r: b = r.read(maxi + 1)
+        except urllib.error.HTTPError as e: raise (FileNotFoundError(url) if e.code == 404 else Attente("GitHub répond %d" % e.code))
+        except OSError as e: raise Attente("Pas de connexion (%s)" % getattr(e, "reason", e))
+        if len(b) > maxi: raise Refus("Fichier trop gros : " + url.rsplit("/", 1)[-1])
+        return b
+    def __call__(self, nom, maxi=MAX_FICHIER):
+        if not self.sha:
+            m = re.search(rb"([0-9a-f]{40}) refs/heads/%s\n" % self.branche.encode(), self._lire("https://github.com/%s.git/info/refs?service=git-upload-pack" % DEPOT, 4 << 20))
+            if not m: raise Attente("Branche introuvable")
+            self.sha = m.group(1).decode()
+        return self._lire("https://raw.githubusercontent.com/%s/%s/gustave/%s" % (DEPOT, self.sha, nom), maxi)
+
+# --- contrôle de ce qui arrive
+def liste_signee(lire, cle):
+    """La liste des fichiers de la version proposée, une fois sa signature vérifiée."""
+    if not cle: raise Attente("Clé de signature pas encore posée : aucune mise à jour ne sera acceptée")
+    try: b = lire("manifeste.json", MAX_LISTE); s = lire("manifeste.json.sig", 1000)
+    except FileNotFoundError: raise Attente("La nouvelle version n'est pas encore signée")
+    try: s = base64.b64decode(s.strip(), validate=True)
+    except ValueError: raise Refus("Signature illisible")
+    if not signature.valide(cle, b, s): raise Refus("Signature fausse : cette version ne vient pas de Matthieu")
+    m = json.loads(b); f = m.get("fichiers")
+    if m.get("nom") != "GUSTAVE" or type(m.get("numero")) is not int or not isinstance(f, dict) or not 0 < len(f) <= MAX_NOMBRE: raise Refus("Liste de fichiers incorrecte")
+    for n, (h, t) in f.items():
+        if not NOM.fullmatch(n) or RESERVES.search(n) or not re.fullmatch(r"[0-9a-f]{64}", h) or type(t) is not int or not 0 <= t <= MAX_FICHIER: raise Refus("Nom de fichier refusé : %r" % n)
+    if len({n.lower() for n in f}) != len(f): raise Refus("Deux fichiers portent le même nom")
+    return m
+
+def empreinte(b): return hashlib.sha256(b).hexdigest()
+
+def controler(d, delai=90):
+    """La nouvelle version se charge-t-elle sur CETTE machine ? Rend "" si oui, sinon la raison."""
+    try: r = subprocess.run([sys.executable, "-I", "-B", os.path.join(d, "demarrer.py"), "--controle"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=delai, cwd=d,
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.TimeoutExpired) as e: return str(e)
+    return "" if r.returncode == 0 and "GUSTAVE OK" in r.stdout else (r.stderr or r.stdout or "arrêt sans message").strip()[-400:]
+
+def chercher(base=None, lire=None, cle=None):
+    """La version à installer (sa liste signée), ou None si la nôtre est à jour."""
+    base = base or dossier(); e = etat(base)
+    m = liste_signee(lire or GitHub(e.get("canal", "public")), cle or notre_cle())
+    return None if m["numero"] <= e.get("numero", 0) or m["numero"] in e.get("refusees", []) else m
+
+def installer(m, base=None, lire=None):
+    """Prépare la version à côté de l'ancienne, la contrôle, puis la désigne pour le prochain démarrage."""
+    base = base or dossier(); e = etat(base); lire = lire or GitHub(e.get("canal", "public")); n = m["numero"]
+    neuf, dest, ancien = os.path.join(base, "versions", ".neuf"), chemin_version(base, n), chemin_version(base, e.get("numero", 0))
+    shutil.rmtree(neuf, ignore_errors=True); os.makedirs(neuf)
+    try:
+        for nom, (h, t) in m["fichiers"].items():
+            b = None
+            try:
+                with open(os.path.join(ancien, *nom.split("/")), "rb") as o: b = o.read()        # inchangé depuis notre version : rien à télécharger
+            except OSError: pass
+            if b is None or empreinte(b) != h:
+                try: b = lire("poste/" + nom, t)
+                except FileNotFoundError: raise Attente("Version incomplète sur GitHub")
+                if len(b) != t or empreinte(b) != h: raise Refus("Fichier abîmé ou modifié : " + nom)
+            f = os.path.join(neuf, *nom.split("/")); os.makedirs(os.path.dirname(f), exist_ok=True)
+            with open(f, "wb") as o: o.write(b)
+        rate = controler(neuf)
+        if rate: refuser(base, n, rate); raise Refus("La version %s ne démarre pas ici : %s" % (m["version"], rate))
+        shutil.rmtree(dest, ignore_errors=True); os.replace(neuf, dest)
+    finally: shutil.rmtree(neuf, ignore_errors=True)
+    e = etat(base); e.update(numero=n, version=m["version"], precedente=e.get("numero", 0), precedente_version=e.get("version", ""), a_confirmer=True); ecrire_json(os.path.join(base, "etat.json"), e); return m["version"]
+
+def refuser(base, n, raison):
+    e = etat(base); e["refusees"] = (e.get("refusees", []) + [n])[-20:]; e["dernier_refus"] = raison[:400]; ecrire_json(os.path.join(base, "etat.json"), e)
+
+def confirmer(base=None):
+    """La version installée tourne depuis assez longtemps : elle devient celle de secours de la suivante. Les plus vieilles sont effacées."""
+    base = base or dossier(); e = etat(base)
+    if e.pop("a_confirmer", None): ecrire_json(os.path.join(base, "etat.json"), e)
+    garde = {str(e.get("numero")), str(e.get("precedente"))}
+    for x in os.listdir(os.path.join(base, "versions")):
+        if x.isdigit() and x not in garde: shutil.rmtree(os.path.join(base, "versions", x), ignore_errors=True)
+
+def notre_cle():
+    try:
+        with open(os.path.join(ICI, "cle-publique.txt"), encoding="utf-8") as o: return signature.lire_cle(o.read())
+    except OSError: return None
+
+def une_fois(base=None):
+    """Un passage complet. Rend ("installee", version), ("a_jour", ""), ("attente", raison) ou ("refus", raison)."""
+    try:
+        e = etat(base); lire = GitHub(e.get("canal", "public")); m = chercher(base, lire)
+        return ("installee", installer(m, base, lire)) if m else ("a_jour", "")
+    except Attente as x: return "attente", str(x)
+    except Refus as x: return "refus", str(x)
+    except (OSError, ValueError, TypeError, KeyError) as x: return "attente", "%s : %s" % (type(x).__name__, x)

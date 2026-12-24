@@ -1,0 +1,120 @@
+{
+ "nom": "GUSTAVE",
+ "version": "0.1",
+ "numero": 1,
+ "date": "2026-12-24",
+ "fichiers": {
+  "demarrer.py": [
+   "4adfffd70a926d1a760851b7bf5eee6934d69ccda753cfbc5b5caf120b06500a",
+   2530
+  ],
+  "miseajour.py": [
+   "8587f24181be3644b91cd188279519dd26b021ee551eab8d55d33507750a37d7",
+   8855
+  ],
+  "signature.py": [
+   "2cc8cea6dc503789b0b14e0023d5b0ba138c2fac473a1edde6163d03f3772cba",
+   2521
+  ],
+  "compat/gi/__init__.py": [
+   "7e9489215ee734c906020d85345235bba6471d30962f44440f7cdc1c1710f618",
+   160
+  ],
+  "compat/gi/repository/GLib.py": [
+   "2f92e2ad593bda08541fc3f4eacbf27fb5cf734ac7213f327fd62107cbf11e11",
+   2928
+  ],
+  "compat/gi/repository/Gio.py": [
+   "635420bf35ed276a2a44d401ca110ce47add4e9925a57b2923640a6e7f060382",
+   846
+  ],
+  "compat/gi/repository/__init__.py": [
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   0
+  ],
+  "compat/windows/fcntl.py": [
+   "d088298faba93d1b298b582dc8bf43cc87c7eada6aca0838dc28a106da4efded",
+   764
+  ],
+  "xiii/__init__.py": [
+   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   0
+  ],
+  "xiii/cerveau.py": [
+   "8574bffe673deb0bb2960df5c4594e9ad3ccb4839c6aaf2372f227d3f6e519ae",
+   19778
+  ],
+  "xiii/codeur.py": [
+   "e121a2ab62e2291035480842a1d7bd5014cdaa968630074ed5a9c763c5d16324",
+   9429
+  ],
+  "xiii/config.py": [
+   "9494e47755d9f03e39e827e8f801f1a1b92d752327e0cdcb9645035a32e45cbf",
+   16129
+  ],
+  "xiii/conversions.py": [
+   "9f5aa0d8d96ac9a3e822597837f42d3eb6f2dc1e6ba41e2f148bfd835f95855d",
+   10370
+  ],
+  "xiii/fiches_tournage.py": [
+   "b282c0a6b4bdc80aaa0f2ccc06ca8623dd36c76e87cc70b12b27364c2e6a4aa3",
+   28880
+  ],
+  "xiii/francais.py": [
+   "6924ca0b654e737a5516415f8d9f198011525505cd027fded6c39d90bdfc3fad",
+   11074
+  ],
+  "xiii/gustave.py": [
+   "5c8a624c6fe106554b944f05ee4e115c5c968e92b5ed84a0a9b73d8c2de5cc6a",
+   25765
+  ],
+  "xiii/ia_code.py": [
+   "d59584547d1e0480912e751ca74142757ab697c58eaea2b7541bc12dffeecbdf",
+   4466
+  ],
+  "xiii/images.py": [
+   "a40b4b851aeb3aba76cc7dde0fcd92c33b41576025522e9d93176d8e46d59520",
+   5214
+  ],
+  "xiii/imitation.py": [
+   "5dae8e56ee645d868f74c20cdfb7a5bf1ee90c5c93aed29de50c89a617f632d8",
+   34915
+  ],
+  "xiii/majordome.py": [
+   "47d7f7f62d858d47dc9c1c82fb65b7a142c0620a0365326ae21c9c96bfa70199",
+   158991
+  ],
+  "xiii/melangeur.py": [
+   "02272373084a561c45350dbf53883e4440775d978f618709a0dab577e57d2953",
+   21584
+  ],
+  "xiii/outils_gustave.py": [
+   "503c95ead8affa63ba45386d970e139d40841403d9fda8d10fdf20e0acf153dd",
+   39759
+  ],
+  "xiii/programmes.py": [
+   "446fa7e9c317ae5c61eb058dee5684e47184281b352e2f6349a1f73f011b72b5",
+   17790
+  ],
+  "xiii/registre.py": [
+   "b0566fc52e26b9b663f995b30d5a01736e77873ac60d88306bf1d18cd754e803",
+   10858
+  ],
+  "xiii/renommage.py": [
+   "53fd973b040a6e29ffd6669365766a45ef3765efccd2fbee6d5981f2c76ac948",
+   5604
+  ],
+  "xiii/reseau.py": [
+   "a71514edef4d3c82497b1570307d663f6f042e7a7ceeaa8eb5ab4b971160c03d",
+   21047
+  ],
+  "xiii/souvenirs.py": [
+   "2234d69531fa604a1563a1a77a934518b4cd021d371e99bce8376e7ada21eb57",
+   13981
+  ],
+  "xiii/systeme.py": [
+   "9a712030a964980074f48ed5ca9dbddd5a2a17e26410665afd0e39eb5473cea3",
+   28418
+  ]
+ }
+}

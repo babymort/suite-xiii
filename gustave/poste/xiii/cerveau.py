@@ -1,0 +1,259 @@
+# OS XIII — le cerveau de GUSTAVE, sans interface : consignes, outils de l'OS, échanges avec le modèle et garde-fous.
+# Le chat (agent.py), l'Atelier de code et la vérification ZZ s'en servent tous ; une interface fournit seulement un « écran ».
+# Règles : lire et chercher se font sans demander ; tout ce qui modifie quelque chose passe par écran.autoriser().
+# Moteur : API compatible OpenAI (llama-server en local ; Claude, ChatGPT ou Gemini avec la clé de l'utilisateur, s'il le choisit).
+# Application développée par Matthieu Lamotte.
+import os, re, json, glob, time, uuid, socket, difflib, datetime, threading, subprocess, http.client, urllib.parse
+from gi.repository import GLib
+from . import registre as J, systeme as S
+from .outils_gustave import *
+from .outils_gustave import resume, SECRET, ADRESSE
+
+MAISON = os.path.expanduser("~")
+HISTO = os.path.expanduser("~/.local/share/xiii/gustave/conversations")
+
+def conversations():
+    """[(id, titre, date)] les plus récentes d'abord."""
+    L = []
+    for f in sorted(glob.glob(HISTO + "/*.json"), key=os.path.getmtime, reverse=True)[:100]:
+        try: d = json.load(open(f)); L.append((os.path.basename(f)[:-5], d.get("titre", "Conversation"), os.path.getmtime(f)))
+        except Exception: pass
+    return L
+
+def schemas(outils):
+    return [{"type": "function", "function": {"name": n, "description": d, "parameters": p}} for n, d, p, _c, _f in outils]
+
+def systeme():
+    """Consignes fixes : aucune date ni donnée changeante ici, sinon le modèle doit tout relire à chaque question."""
+    return ("Tu es GUSTAVE, l'assistant d'OS XIII (Linux). Tu parles en français à la personne devant l'écran, en la tutoyant, et tu agis sur son ordinateur.\n"
+            "- Va droit au but : fais ce qui est demandé avec tes outils, puis donne le résultat en une ou deux phrases. Pas d'introduction, pas de liste de propositions.\n"
+            "- N'annonce pas ce que tu vas faire et ne demande jamais la permission : l'ordinateur affiche lui-même un bouton Autoriser.\n"
+            "- S'il manque un détail, prends le choix le plus probable et dis lequel. Ne pose une question que si rien n'est possible sans la réponse, et une seule fois.\n"
+            "- Ce que l'utilisateur a déjà dit est acquis : ne le redemande pas.\n"
+            "- Tu es aussi un bon technicien de tournage (cadre, lumière, son, montage). À une question de culture ou de conseil, réponds avec tes connaissances, concrètement. Si tu n'es pas sûr d'un fait, dis-le.\n"
+            "Dossiers : %s, avec Bureau, Documents, Images, Vidéos, Musique, Téléchargements." % MAISON)
+
+def date_du_jour():
+    d = datetime.datetime.now(); J = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
+    return "%s %s" % (J[d.weekday()], d.strftime("%d/%m/%Y, %H:%M"))
+
+# --- échanges avec le modèle ---
+EN_LIGNE = {"claude": ("Claude", "https://api.anthropic.com/v1", "Anthropic"), "chatgpt": ("ChatGPT", "https://api.openai.com/v1", "OpenAI"),
+            "gemini": ("Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "Google")}
+
+def en_ligne():
+    """Cerveaux en ligne utilisables : ceux dont l'utilisateur a donné la clé (Paramètres › Assistants pour le code)."""
+    from . import ia_code as IC
+    r = IC.reglages(); return [k for k in EN_LIGNE if r["cles"].get(k)]
+
+def choix(usage="chat"):
+    """Cerveau choisi pour le chat, ou pour l'atelier de code (usage « code ») : « local », en ligne, ou OpenJarvis."""
+    from . import gustave as G, ia_code as IC
+    k = IC.reglages()["fournisseur"] if usage == "code" else G.reglage().get("cerveau", "local")
+    return k if k in en_ligne() or (k == "openjarvis" and IC.openjarvis_installe()) else "local"
+
+def choisir(k, usage="chat"):
+    from . import gustave as G, ia_code as IC
+    if usage == "code": IC.sauver(dict(IC.reglages(), fournisseur="gustave" if k == "local" else k))
+    else: G.regler(cerveau=k)
+
+def moteur(usage="chat"):
+    """(url, modèle, clé) du cerveau choisi. Local, sauf choix explicite."""
+    from . import gustave as G, ia_code as IC
+    k = choix(usage); r = IC.reglages()
+    if k in EN_LIGNE: return EN_LIGNE[k][1], IC.modele(r, k), r["cles"][k]
+    if k == "openjarvis": return r["openjarvis_url"], IC.modele(r, k) or "default", ""
+    return G.API, "gustave", ""
+
+class Arret(threading.Event):
+    """Bouton Arrêter : coupe la connexion en cours, le moteur cesse aussitôt de calculer."""
+    prise = None
+    def arreter(self):
+        self.set()
+        try: self.prise.shutdown(socket.SHUT_RDWR)
+        except Exception: pass
+
+POLITESSE = re.compile(r"(bonjour|bonsoir|salut|coucou|hello|hey|merci( beaucoup)?|ça va|bonne (nuit|journée|soirée)|au revoir)( gustave)?[ !?.,]*", re.I)
+SAVOIR = re.compile(r"(donne(-| )moi |as-tu |tu as )?(un |des )?conseils?\b|comment (filmer|éclairer|cadrer|enregistrer|monter|exposer|choisir)|explique|pourquoi|c'est quoi|qu'est-ce qu(e c'est|'un|'une)|que(l|ls|lle|lles) (est|sont|était) |qui (est|était|a) ", re.I)
+CE_PC = re.compile(r"~|/|\bm(on|a|es)\b|\bce(tte|t)? (pc|ordinateur|fichier|dossier|programme|code|image|photo)|fichier|dossier|agenda|tâche|message|écran|disque|appli|réseau|wi-?fi|\bheure|aujourd|\bdate", re.I)
+OUVRIR = re.compile(r"(?:peux-tu |tu peux )?(?:ouvre|lance|démarre)r?(?:[- ]moi)? (?:l'appli(?:cation)? |le |la |les |l')?([^,;:]{2,40}?)(?: s'il te pla[iî]t| stp)?[ .!?]*", re.I)
+def sans_outil(q):
+    """Une politesse ou une question de culture : le petit modèle n'a pas à choisir un outil, il en prendrait un au hasard."""
+    return bool(POLITESSE.fullmatch(q.strip()) or (SAVOIR.match(q.strip()) and not CE_PC.search(q)))
+SUPPRIMER = re.compile(r"suppr|corbeille|effac|enl[eèé]v|jet|poubelle|vir|nettoy|vid|place|rang|tri|ménage|doublon|débarrass|trash|delete", re.I)
+
+def nettoyer(t):
+    t = re.sub(r"<think>.*?(</think>|$)", "", t or "", flags=re.S)
+    return re.sub(r"<(tool_call|tool_response|function[^>]*)>.*?(</\1>|$)|</?(?:tool_call|tool_response|function|parameter)[^>]*>|<\|[^|]*\|>", "", t, flags=re.S).strip()        # un petit modèle écrit parfois un appel d'outil dans sa réponse
+
+def appel(url, messages, modele, cle="", outils=OUTILS, flux=None, arret=None, max_tokens=None, forcer=False, sans=False, plus=None):
+    """Un tour du modèle, lu au fil de l'eau : flux(texte) reçoit le texte déjà écrit. Rend le message complet."""
+    u = urllib.parse.urlsplit(url.rstrip("/") + "/chat/completions"); corps = {"model": modele, "messages": messages, "stream": True}
+    if outils: corps["tools"] = schemas(outils)
+    if outils and forcer: corps["tool_choice"] = "required"
+    elif outils and sans: corps.update({"tool_choice": "none"}, **({"prompt_hints": False} if modele == "gustave" else {}))
+    if modele == "gustave":
+        from . import gustave as G
+        cle = cle or G.cle(); corps.update((G.PAR_CLE.get(G.lire_etat().get("actif")) or G.palier())[6], chat_template_kwargs={"enable_thinking": False}, max_tokens=max_tokens or 2048)
+    elif "anthropic.com" in u.netloc: corps["max_tokens"] = max_tokens or 4096
+    elif "openai.com" in u.netloc and outils: corps["reasoning_effort"] = "none"                  # exigé avec des outils sur cette adresse
+    corps.update(plus or {})
+    c = (http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection)(u.netloc, timeout=900)
+    try:
+        c.connect()
+        if arret: arret.prise = c.sock                             # gardée à part : http.client l'oublie dès que la réponse commence
+        c.request("POST", u.path, json.dumps(corps).encode(), dict({"Content-Type": "application/json"}, **({"Authorization": "Bearer " + cle} if cle else {})))
+        r = c.getresponse()
+        if r.status >= 400:
+            t = r.read(2000).decode(errors="replace")
+            raise RuntimeError({401: "clé refusée", 403: "accès refusé", 404: "modèle introuvable", 429: "trop de demandes ou crédit épuisé", 503: "le modèle se charge encore"}.get(r.status, "erreur %d : %s" % (r.status, t[:200])))
+        if "event-stream" not in r.headers.get("Content-Type", ""): m = json.load(r)["choices"][0]["message"]; m["content"] = nettoyer(m.get("content")); return m
+        texte, appels, infos = "", {}, {}
+        for ligne in r:
+            if not ligne.startswith(b"data:") or b"[DONE]" in ligne: continue
+            d = json.loads(ligne[5:]); infos = d.get("timings") or infos
+            if d.get("error"): raise RuntimeError(str(d["error"].get("message", d["error"]))[:300])
+            for ch in d.get("choices") or []:
+                de = ch.get("delta") or {}
+                if de.get("content"):
+                    texte += de["content"]
+                    if flux: flux(nettoyer(texte))
+                for a in de.get("tool_calls") or []:
+                    x = appels.setdefault(a.get("index", 0), {"id": "", "type": "function", "function": {"name": "", "arguments": ""}}); f = a.get("function") or {}
+                    x["id"] = a.get("id") or x["id"]; x["function"]["name"] += f.get("name") or ""; x["function"]["arguments"] += f.get("arguments") or ""
+        m = {"role": "assistant", "content": nettoyer(texte), "timings": infos}
+        if appels: m["tool_calls"] = [appels[i] for i in sorted(appels)]
+        return m
+    finally: c.close()
+
+def pour_moteur(messages, ctx=8192):
+    """Ce qu'on envoie vraiment : la date devant la première question de chaque jour, les vieux résultats raccourcis, et le tout tient en mémoire."""
+    L = []; n = len(messages); joint = max((i for i, m in enumerate(messages) if m.get("contexte")), default=-1)
+    for i, m in enumerate(messages):
+        c = m.get("content") or ""
+        if m["role"] == "tool" and i < n - 6 and len(c) > 400: c = c[:400] + " […]"
+        if m["role"] == "user" and m.get("jour"): c = "[%s]\n%s" % (m["jour"], c)
+        if i == joint: c += "\n\n" + m["contexte"]                   # seulement le plus récent : les anciens états du programme n'aident plus
+        L.append(dict({k: v for k, v in m.items() if k in ("role", "tool_calls", "tool_call_id")}, content=c))
+    place = int((ctx - 3500) * 2.8)                                  # environ 2,8 caractères par mot-machine en français ; 3500 pour les consignes et la réponse
+    while len(L) > 2 and sum(len(m["content"]) + len(json.dumps(m.get("tool_calls", ""))) for m in L[1:]) > place:
+        del L[1]
+        while len(L) > 2 and L[1]["role"] != "user": del L[1]        # on repart toujours d'une question
+    return L
+
+OUI = re.compile(r"\W*(oui|ok|okay|d'accord|vas[- ]y|go|fais[- ]le|c'est bon|exact|parfait|yes|bien s[uû]r|allez)\b", re.I)
+
+def tourne_en_rond(texte, messages):
+    """Vrai si le modèle redit ce qu'il a déjà dit, ou repose une question après un simple « oui »."""
+    i = max((k for k, m in enumerate(messages) if m["role"] == "user"), default=0)
+    avant = [m["content"] for m in messages[:i] if m["role"] == "assistant" and m.get("content")][-4:]
+    if any(len(texte) > 15 and difflib.SequenceMatcher(None, texte.lower(), a.lower()).ratio() > 0.8 for a in avant): return True
+    return bool(avant and avant[-1].rstrip().endswith("?") and texte.rstrip().endswith("?") and OUI.match(messages[i]["content"]))
+
+def adresse_web(cible):
+    """L'adresse découpée si « ouvrir » partira sur Internet (« https://… » ou « site.fr/page »), sinon None."""
+    if "://" in cible: return urllib.parse.urlsplit(cible)
+    return urllib.parse.urlsplit("https://" + cible) if re.fullmatch(ADRESSE, cible) and not os.path.exists(chemin(cible)) else None
+
+def reserve(args):
+    """Vrai si l'action touche un dossier caché (réglages, démarrage) ou sort des fichiers de la personne : l'accord est redemandé à chaque fois."""
+    for k in ("fichier", "dossier", "source", "destination", "cible"):
+        for x in (args.get(k) if isinstance(args.get(k), (list, tuple)) else [args.get(k)]):
+            if not x: continue
+            p = os.path.realpath(chemin(str(x)))
+            if not (p + "/").startswith((os.path.realpath(MAISON) + "/", "/media/", "/run/media/", "/mnt/")) or "/." in p.removeprefix(os.path.realpath(MAISON)): return True
+    return False
+
+class Dialogue:
+    """Une conversation. L'écran fournit flux(t), reponse(t), outil(t), autoriser(t) -> bool, resultat(nom, res) et etat(t)."""
+    def __init__(self, ecran, moteur=moteur, outils=OUTILS, consignes=systeme, resume=None):
+        self.ecran, self.moteur, self.outils, self.consignes, self.resume = ecran, moteur, outils, consignes, resume or globals()["resume"]
+        self.arret = Arret(); self.toujours = False; self.precedente = None; self.lot = self.origine = ""; self.vider()
+
+    def vider(self):
+        from . import majordome, codeur
+        self.guides = (majordome.Majordome(self), codeur.Codeur(self))
+        self.messages = [{"role": "system", "content": self.consignes()}]; self.toujours = False
+
+    def demander(self, texte, contexte=""):
+        self.messages[0]["content"] = self.consignes(); jour = date_du_jour(); vus = [m.get("jour", "")[:19] for m in self.messages]
+        if len(self.messages) == 1 and any(o[0] == "retenir" for o in self.outils):
+            from . import souvenirs
+            jour += ("\n" + souvenirs.tout()).rstrip()                 # avec la première question : les consignes, elles, ne changent jamais
+        self.messages.append(dict({"role": "user", "content": texte}, **({} if jour[:19] in vus else {"jour": jour}), **({"contexte": contexte} if contexte else {})))
+        self.lot = self.origine + uuid.uuid4().hex[:8]; self.arret = Arret(); DIRE[0] = self.ecran.etat; faits = {}; self.precedente = None; self.vus = set()
+        guide = next((g for g in self.guides if g.convient()), None)
+        if guide:                                                    # petit modèle : le code comprend et agit, le modèle ne fait que classer, discuter ou écrire le programme
+            r = guide.repondre(texte, contexte)
+            if self.arret.is_set(): return self.ecran.etat("Arrêté")
+            r = r or "Je n'ai pas trouvé de réponse. Dis-le autrement, ou choisis un modèle plus capable en bas du chat."
+            self.messages.append({"role": "assistant", "content": r}); return self.ecran.reponse(r)
+        if len(self.messages) == 2 and self.moteur()[1] == "gustave":
+            from . import gustave as G
+            G.reprendre(self.messages[:1], self.outils)
+        local = self.moteur()[1] == "gustave"; self.sans = local and sans_outil(texte); self.redites = 0
+        if local and self.ouvrir_direct(texte): return
+        for _ in range(16):                                          # au plus 16 allers-retours d'outils par demande
+            m = self.tour()
+            if self.arret.is_set(): break
+            self.messages.append({k: v for k, v in m.items() if k in ("role", "content", "tool_calls")})
+            if m.get("content"): self.ecran.reponse(m["content"])
+            if not m.get("tool_calls"):
+                if not m.get("content"): self.ecran.reponse("Je n'ai pas trouvé de réponse. Reformulez, ou choisissez un modèle plus capable en bas du chat.")
+                return
+            for a in m["tool_calls"]:
+                res = "Arrêté par l'utilisateur." if self.arret.is_set() else self.agir(a["function"], faits)
+                self.messages.append({"role": "tool", "tool_call_id": a.get("id", ""), "content": res[:8000]})
+            if max(faits.values(), default=0) > 4: break             # il relance sans fin la même action
+        if self.arret.is_set(): self.ecran.etat("Arrêté")
+        else: self.ecran.reponse("Je m'arrête là : je refais la même action sans avancer. Le détail est au-dessus.")
+
+    def ouvrir_direct(self, texte):
+        """« Ouvre la Boîte » : fait tout de suite, sans le modèle, si une appli porte ce nom."""
+        m = OUVRIR.fullmatch(texte.strip()); o = next((x for x in self.outils if x[0] == "ouvrir"), None)
+        if not m or not o or re.search(r" et |\bmes\b", texte): return False
+        r = J.executer(o, {"cible": m.group(1)}, self.resume("ouvrir", {"cible": m.group(1)}), lot=self.lot)[0]
+        if r.startswith(("Aucune", "Erreur")): return False
+        self.ecran.outil(self.resume("ouvrir", {"cible": m.group(1)})); self.ecran.resultat("ouvrir", r)
+        self.messages.append({"role": "assistant", "content": "C'est ouvert."}); self.ecran.reponse("C'est ouvert."); return True
+
+    def tour(self):
+        from . import gustave as G
+        url, modele, cle = self.moteur(); ctx = G.lire_etat().get("ctx", 8192) if modele == "gustave" else 200000
+        def un(L, **o):
+            try: return appel(url, L, modele, cle, self.outils, self.ecran.flux, self.arret, **dict({"sans": self.sans or self.redites > 1}, **o))
+            except Exception:
+                if self.arret.is_set(): return {}
+                raise
+        L = pour_moteur(self.messages, ctx); m = un(L)
+        if m.get("content") and not m.get("tool_calls") and tourne_en_rond(m["content"], self.messages):
+            L[-1]["content"] += ("\n(Tu m'as déjà demandé ça et je viens de répondre. Ne repose pas la question : agis maintenant avec ce que j'ai dit, en choisissant toi-même ce qui manque.)")
+            m = un(L, forcer=bool(self.outils))
+        return m
+
+    def a_confirmer(self, o, args):
+        if o[0] == "ouvrir":                                         # une adresse que l'utilisateur n'a pas écrite peut emporter des données avec elle
+            u = adresse_web(args["cible"]); dit = " ".join(m["content"].lower() for m in self.messages if m["role"] == "user")
+            if not u: return False
+            h = u.netloc.lower().removeprefix("www."); nu = h.count(".") == 1 and u.path in ("", "/") and not u.query and not u.fragment
+            return not re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(h), dit.replace("www.", "")) and not (nu and re.search(r"\b%s\b" % re.escape(h.split(".")[0]), dit))
+        return o[3] == "chaque" or (bool(o[3]) and (not self.toujours or reserve(args)))
+
+    def agir(self, f, faits):
+        o = next((x for x in self.outils if x[0] == f["name"]), None)
+        if not o: return "Outil inconnu : " + f["name"]
+        try: args = {k: v for k, v in json.loads(f.get("arguments") or "{}").items() if k in o[2]["properties"] and v not in (None, "")}
+        except (ValueError, AttributeError): return "Erreur : arguments illisibles"
+        manque = [k for k in o[2]["required"] if k not in args]
+        if manque: return "Erreur : il manque " + ", ".join(manque)
+        cle = f["name"] + json.dumps(args, sort_keys=True); faits[cle] = faits.get(cle, 0) + 1
+        meme, self.precedente = self.precedente == cle, cle
+        if meme and faits[cle] > 1: return "Déjà fait juste avant, avec le même résultat. Donne ta réponse."
+        if f["name"] == "mettre_a_la_corbeille" and not SUPPRIMER.search(" ".join(m["content"] for m in self.messages if m["role"] == "user")):
+            return "L'utilisateur n'a pas demandé de supprimer quoi que ce soit. Réponds à sa demande."
+        phrase = self.resume(f["name"], args)
+        res = J.executer(o, args, phrase, self.ecran.autoriser if self.a_confirmer(o, args) else None, self.ecran.outil, self.lot)[0]
+        if res is None: return "L'utilisateur a refusé cette action. N'insiste pas."
+        self.ecran.resultat(f["name"], res)
+        if f["name"] in ("chercher_fichiers", "lister_dossier", "lire_fichier", "consulter") and (f["name"], res) in self.vus: self.redites += 1; return "Même résultat que tout à l'heure : avance avec ce que tu as déjà."      # il cherche en variant les mots
+        self.vus.add((f["name"], res)); return res

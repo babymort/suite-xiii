@@ -1,0 +1,232 @@
+# OS XIII — réglages utilisateur (~/.config/xiii/reglages.json)
+# Application développée par Matthieu Lamotte.
+import json, os, copy
+from gi.repository import Gio, GLib
+
+DOSSIER = os.path.join(GLib.get_user_config_dir(), "xiii")
+FICHIER = os.path.join(DOSSIER, "reglages.json")
+FONDS = "/usr/share/xiii/wallpapers"
+
+DEFAUTS = {
+    "theme": "studio", "studio_migre": False, "studio_lot2": False, "studio_lot5": False, "gustave_actif": True, "mode_pages": {}, "renommer_regles": {},      # thèmes : studio (défaut, 17/12) | studionuit | studioauto | sombre | clair | auto | sobre | sobrec | w2k | xp | mac9 | onze | macos | cyber | term | gb | regie | soleil | rainbow | sepia | perso
+    "theme_perso": {"name": "Minuit bleu", "bg": "#0d1320", "panel": "#16203a", "text": "#e6ecf7", "accent": "#4fc3f7", "radius": "m", "shadow": "m", "glass": 0},
+    "contraste": False,
+    "sorties_multiples": [], "coin_bureau": True, "barre_masquee": False, "barre_position": "bas", "barre_forme": "classique", "dock_masquage": True, "dock_grossissement": True, "dock_rebond": True, "barre_taille": "normale", "notif_petites": True, "imitation_apparence": "clair", "flou_panneaux": False, "barre_auto": False, "barre_tournage": True, "ecran_principal": None, "barre_tous_ecrans": True, "barre_applis_ecrans": "toutes", "modes_ecrans": {}, "avant_imitation": None, "ile_survol": True, "ile_minuteur": True, "ile_tally": True, "ile_media": True, "ile_meteo": True, "barre_modes_masquee": True, "haut_applis": False,
+    "lecteur_ecran": False, "clavier_visuel": False, "soustitres_source": "pc", "soustitres_taille": 28,
+    "densite": "normal",
+    "accent": "#f0b378",
+    "transparence": True,
+    "animations": True, "animations_fenetres": True, "scene": False,
+    "vieux_pc": False, "allegement_fait": False,     # mode léger : effets coupés, icônes moins souvent relues
+    "fond": FONDS + "/xiii-studio-clair.jpg",
+    "fond_mode": "fill",
+    "verrou_fond": FONDS + "/xiii-connexion.png",
+    "verrou_xiii": True, "verrou_widgets": ["meteo", "agenda", "batterie", "media"],      # écran verrouillé XIII (verrou.py)
+    "langue": "", "osd_style": "android",              # indicateur de volume : android, pilule, ligne, rond, aucun                                     # interface : "" = langue du système, "fr", "en" (i18n.py)
+    "barre_alignement": "centre",   # centre | gauche
+    "barre_style": "icones", "lanceur_sections": False, "barre_studio": False, "barre_modele": "", "alttab_style": "vignettes", "lanceur_style": "centre", "modes_affichage": "colonnes", "accent_fond": False, "icones_style": "xiii", "curseur_style": "xiii", "animations_douces": False, "sons_feutres": False, "centre_masquees": [], "barre_icones_px": 0, "horloge_fuseau2": "", "bureau_tri": "nom", "bureau_taille": "normale", "fen_arrondi": "", "fen_ombres": "", "fen_bordure": "", "fen_bordure_accent": True, "fen_boutons": "", "fen_transparence_inactives": 100, "accent_modes": {}, "theme_heures": "", "police_mono": "", "nocturne_heures": "", "menu_colonnes": 0, "menu_lignes": 0, "menu_recents_nb": 6, "centre_ordre": [], "notif_position": "bas-droite", "notif_duree": 6, "barre_droite_masquee": [], "barre_secondaires": "complete", "connexion_diaporama": "", "profils_perso": {},        # icones | onglets
+    "indic_style": "icone",
+    "fichiers_vue": "windows",
+    "ia": "claude", "ia_largeur": 480, "maj_auto": True, "maj_vue": "",      # windows | mac | arbre
+    "mode_bureau": "classique",     # classique | production | fiction | multicam | backup | gaming
+    "mode_epingles": {}, "suite_theme_commun": True, "fichiers_depart_projet": True, "production_recents": [], "production_page": "accueil", "partage_nom": "", "partage_mdp": "", "envoi_nom": "", "envoi_auto": False, "envoi_actif": True, "streamdeck_xiii": True, "maj_nuit": False, "google_client_id": "", "google_client_secret": "", "microsoft_client_id": "", "agenda_defaut": "", "precharge": True, "antivol": False, "suite_media": True, "antivol_canal": "", "antivol_serveur": "", "energie_auto": True, "animations_coupees_tournage": False, "backup_destination": "", "backup_nom": "", "backup_auto": False, "backup_algo": "xxh64",         # icone | rond | barre | pourcentage | minimal
+    "timecode_entree": "",          # entrée audio du timecode LTC
+    "timecode_canal": 0,
+    "decklink_entree": 0, "decklink_mode": "auto", "decklink_pont": False,
+    "barre_recherche": True,
+    "barre_meteo": True,
+    "barre_badge": True,
+    "epingles": ["xiii-parametres.desktop", "com.anthropic.Claude.desktop", "firefox-esr.desktop", "xiii-fichiers.desktop",
+                 "org.xfce.mousepad.desktop", "mpv.desktop", "xiii-bilan.desktop"],
+    "menu_epingles": ["xiii-parametres.desktop", "com.anthropic.Claude.desktop", "xiii-claude-code.desktop", "xiii-suite-accueil.desktop", "xiii-tally.desktop", "firefox-esr.desktop", "xiii-fichiers.desktop", "org.xfce.mousepad.desktop",
+                      "mpv.desktop", "steam.desktop", "xiii-bilan.desktop", "xiii-pilotes.desktop", "xiii-demarrage.desktop",
+                      "org.gnome.DiskUtility.desktop", "pavucontrol.desktop", "xiii-webcam.desktop"],
+    "menu_recommandes": True,
+    "menu_vue": "epingles",          # epingles | categories
+    "haut_titre": True,
+    "haut_secondes": False,
+    "haut_pourcentage": True,
+    "horloge_24h": True,
+    "ne_pas_deranger": False, "concentration": None, "concentration_fin": 0, "concentration_modes": {}, "concentration_saute": [], "launchpad_dossiers": [], "tray_ordre": [], "tray_visibles": [], "fonds_bureaux": {}, "presse_sync": False, "fond_dynamique": "", "android_fenetres": False, "connexion_modele": "xiii", "connexion_widgets": ["meteo", "batterie"], "connexion_message": "", "connexion_secondes": False, "connexion_fond": "compte", "bureau_piles": "", "automatisations": [], "temps_ecran": True, "temps_limites": {}, "extraits": [], "extraits_auto": False, "suite_arriere_plan": True, "presse_sync_code": "", "presse_sync_nom": "", "concentration_session_mode": "travail", "conc_nuit": False,
+    # saison 3 — phase B (graphisme)
+    "accent_auto": False, "icones_tierces": True, "fond_anime": False,
+    "sons_systeme": True, "sons_volume": 70,
+    "connexion_avatar": "", "connexion_image": "", "connexion_flou": False, "connexion_position": "centre", "connexion_horloge": "%H:%M  ·  %a %d %b",
+    "widgets_bureau": [], "compte_nom": "", "compte_date": "",
+    # saison 3 — phase C (ergonomie)
+    "premiers_pas_fait": False, "dnd_auto": True,
+    "backup_destination2": "", "backup_vers_suite": True, "backup_ejecter": False, "backup_proxies": "non",
+    "prompteur_vitesse": 60, "prompteur_taille": 64, "prompteur_marge": 12, "prompteur_miroir": False, "lufs_cible": "ebu", "regie_antenne": "", "lut_reference": "",
+    "timecode_source": "horloge", "multiview_cases": 4, "multiview_tally": {}, "multiview_sources": [],
+    "fichiers_verifier": True, "corbeille_jours": 30, "fichiers_col_mac": 240, "dnd_visio": True, "barre_badges_apps": True, "presse_epingles": [], "menu_taille": "normal", "gestes": True,
+    "notif_apercu": True,
+    "notif_bloquees": [],
+    "meteo_ville": "Paris",
+    "meteo_lat": 48.8566,
+    "meteo_lon": 2.3522,
+    "meteo_unite": "celsius",
+    "lumiere_nocturne": False,
+    "nocturne_temp": 4000,
+    "veille_ecran": 600, "veille_video": "",
+    "verrou_actif": True,
+    "mode_tournage": False,
+    "profil": "normal",
+    "timecode": False,
+    "timecode_fps": 25,
+    "projet_actif": "",
+    "coins": {"hg": "rien", "hd": "rien", "bg": "rien", "bd": "bureau"},
+    "icones_bureau": True,
+    "reprise_session": False,
+    "veille_mode": "horloge",
+    "veille_delai": 300,
+    "apercu_survol": True,
+    "jeu_console": False,
+    "mangohud": False,
+    "jeu_30ips": False,
+    "taille_texte": 1.0,
+    "curseur_taille": 24,
+    "police": "IBM Plex Sans",
+    "montage_auto": True,
+    "ecrans": {},
+    "widgets": ["meteo", "systeme", "duo", "projet", "plan", "conducteur", "offload", "ndi", "media", "notes", "raccourcis"],
+    "visite_faite": False,
+}
+
+def charger():
+    c = copy.deepcopy(DEFAUTS)
+    try:
+        with open(FICHIER) as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            c.update({k: v for k, v in d.items() if k in DEFAUTS or k.startswith("x_")})
+    except Exception:
+        pass
+    for k in ("epingles", "menu_epingles"):      # Thunar remplacé par Fichiers XIII (doublon retiré en saison 2)
+        if isinstance(c.get(k), list) and "thunar.desktop" in c[k]:
+            c[k] = list(dict.fromkeys("xiii-fichiers.desktop" if x == "thunar.desktop" else x for x in c[k]))
+    # styles en double retirés de la galerie (02/12) : chaque ancien choix est rangé sur le style gardé le plus proche
+    for k, m in (("alttab_style", {"grille": "vignettes", "eventail": "vignettes"}), ("lanceur_style", {"haut": "centre", "sections": "centre"}),
+                 ("modes_affichage", {"tuiles": "colonnes", "rail": "colonnes"}), ("theme", {"graphite": "sombre", "fluent": "onze"}),
+                 ("connexion_modele", {"carte": "minimal", "glisse": "onze"}), ("barre_modele", {"fine": "", "studio": "", "onglets": ""})):
+        if c.get(k) in m:
+            if c[k] == "sections": c["lanceur_sections"] = True
+            c[k] = m[c[k]]
+    if c.get("connexion_fond", "").startswith("/"): c["connexion_image"] = c["connexion_fond"]          # l'image choisie et le mode (compte, flou, xiii) partageaient la même case
+    if c.get("connexion_fond") not in ("compte", "flou", "xiii"): c["connexion_fond"] = "compte"
+    if not c.get("studio_migre"):        # thème Studio appliqué une fois à tous (17/12) ; on peut revenir à l'ancien dans Paramètres
+        c["studio_migre"] = True
+        if c.get("theme") in ("sombre", "clair", "auto"): c["theme"] = "studio"
+        if c.get("accent", "#f0b378").lower() == "#f0b378" and c.get("fond", "").startswith(FONDS + "/xiii-"): c["fond"] = FONDS + "/xiii-studio-clair.jpg"
+    if not c.get("studio_lot2"):         # lot 2 de la refonte (18/12) : Alt + Espace façon Spotlight, une fois
+        c["studio_lot2"] = True
+        if c.get("theme", "studio").startswith("studio"):
+            if c.get("lanceur_style", "centre") == "centre": c["lanceur_style"] = "spotlight"
+            if c.get("barre_taille", "normale") == "normale": c["barre_taille"] = "petite"        # barre fine
+    if not c.get("studio_lot5"):         # lot 5 (19/12) : écran de connexion et verrou « Épuré », une fois
+        c["studio_lot5"] = True
+        if c.get("theme", "studio").startswith("studio") and c.get("connexion_modele", "xiii") == "xiii": c["connexion_modele"] = "epure"
+    return c
+
+# réglages d'apparence : ceux que gardent les profils de personnalisation et l'export (Paramètres › Personnalisation)
+CLES_PERSO = ("theme", "accent", "accent_fond", "accent_modes", "fond", "flou_panneaux", "icones_style", "curseur_style", "police", "police_mono", "taille_texte",
+              "contraste", "densite", "animations", "animations_douces", "sons_feutres", "theme_heures", "lumiere_nocturne", "nocturne_heures", "nocturne_temp",
+              "barre_modele", "barre_forme", "barre_position", "barre_taille", "barre_style", "barre_studio", "barre_icones_px", "barre_droite_masquee",
+              "barre_secondaires", "barre_auto", "horloge_24h", "haut_secondes", "horloge_fuseau2", "alttab_style", "lanceur_style", "lanceur_sections",
+              "modes_affichage", "connexion_modele", "connexion_message", "connexion_diaporama", "icones_bureau", "widgets_bureau", "bureau_tri", "bureau_taille",
+              "fen_arrondi", "fen_ombres", "fen_bordure", "fen_bordure_accent", "fen_boutons", "fen_transparence_inactives", "menu_taille", "menu_colonnes",
+              "menu_lignes", "menu_recents_nb", "menu_recommandes", "centre_masquees", "centre_ordre", "notif_position", "notif_duree")
+
+
+def ecrire_json(f, d, droits=0o644, **k):
+    """Écrit d'un bloc : une coupure ou un disque plein laisse l'ancien fichier entier au lieu d'un fichier vide."""
+    os.makedirs(os.path.dirname(f) or ".", exist_ok=True); t = "%s.tmp%d" % (f, os.getpid())
+    try:
+        with open(os.open(t, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, droits), "w") as o: json.dump(d, o, **k)
+        os.replace(t, f)
+    finally:
+        if os.path.exists(t): os.remove(t)
+
+
+def telecharger(url, dest, avance=None, delai=60):
+    """Télécharge url dans dest. Une connexion qui ne répond plus s'arrête au bout de « delai » secondes, un fichier incomplet n'est jamais gardé."""
+    import urllib.request
+    q = urllib.request.Request(url, headers={"User-Agent": "OS-XIII"}); t = dest + ".partiel"; lu = 0
+    try:
+        with urllib.request.urlopen(q, timeout=delai) as r, open(t, "wb") as f:
+            total = int(r.headers.get("Content-Length") or 0)
+            while b := r.read(1 << 18):
+                f.write(b); lu += len(b)
+                if avance and total: avance(lu / total)
+        if lu < total: raise OSError("téléchargement interrompu (%d octets sur %d)" % (lu, total))
+        os.replace(t, dest); return dest
+    finally:
+        if os.path.exists(t): os.remove(t)
+
+
+def enregistrer(c):
+    os.makedirs(DOSSIER, exist_ok=True)
+    tmp = FICHIER + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(c, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, FICHIER)
+
+HISTO = os.path.join(DOSSIER, "historique.json")
+SANS_HISTO = {"epingles", "menu_epingles", "ecrans", "visite_faite", "meteo_lat", "meteo_lon"}
+
+def historique():
+    try:
+        return json.load(open(HISTO))
+    except Exception:
+        return []
+
+def modifier(_histo=True, **kw):
+    """Enregistre des réglages ; garde l'ancienne valeur pour pouvoir annuler (Paramètres › Historique)."""
+    c = charger()
+    # accent assorti au fond d'écran : recalculé à chaque changement de fond (ou de thème clair / sombre)
+    if (kw.get("accent_auto") or (c.get("accent_auto") and kw.get("accent_auto") is not False)) and ("fond" in kw or "theme" in kw or kw.get("accent_auto")) and "accent" not in kw:
+        try:
+            from . import theme
+            f = kw.get("fond", c.get("fond"))
+            t = theme.theme_effectif(dict(c, **kw))
+            a = theme.accent_du_fond(f, clair=t in ("clair", "sobrec", "soleil", "sepia")) if f and not theme.fond_par_defaut(f) else None
+            if a: kw["accent"] = a
+        except Exception:
+            pass
+    # Façon Windows 11 / macOS : le thème impose sa disposition (barre centrée, Dock…) ; l'ancienne revient avec un thème XIII
+    if "theme" in kw and kw["theme"] != c.get("theme"):
+        try:
+            from . import imitation as IM
+            av, ap = IM.de(c.get("theme")), IM.de(kw["theme"])
+            if ap:
+                if not av: kw.setdefault("avant_imitation", {k: c.get(k) for k in IM.CLES_DISPOSITION if k in c})
+                for k, v in IM.DISPOSITIONS[ap].items(): kw.setdefault(k, v)
+            elif av and c.get("avant_imitation"):
+                for k, v in c["avant_imitation"].items(): kw.setdefault(k, v)
+                kw["avant_imitation"] = None
+        except Exception:
+            pass
+    avant = {k: c.get(k) for k in kw if c.get(k) != kw[k]}
+    c.update(kw); enregistrer(c)
+    if _histo and avant and not (set(avant) <= SANS_HISTO):
+        import time
+        h = historique()
+        h.insert(0, {"t": time.time(), "avant": avant, "apres": {k: kw[k] for k in avant}})
+        try:
+            ecrire_json(HISTO, h[:60], ensure_ascii=False)
+        except Exception:
+            pass
+    return c
+
+def surveiller(rappel):
+    """Appelle rappel(config) quand le fichier change. Garder la référence retournée."""
+    os.makedirs(DOSSIER, exist_ok=True)
+    mon = Gio.File.new_for_path(FICHIER).monitor_file(Gio.FileMonitorFlags.NONE, None)
+    etat = {"id": 0}
+    def changed(*_):
+        if etat["id"]:
+            GLib.source_remove(etat["id"])
+        def fire():
+            etat["id"] = 0; rappel(charger()); return False
+        etat["id"] = GLib.timeout_add(150, fire)
+    mon.connect("changed", changed)
+    return mon

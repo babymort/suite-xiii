@@ -1,0 +1,87 @@
+# GUSTAVE : suit OS XIII, essaie sur Windows, macOS et Linux, puis signe. Une version qui échoue quelque part n'est jamais signée, donc jamais installée.
+# La clé qui signe est le secret GUSTAVE_CLE du dépôt. Sans elle, tout le reste fonctionne et rien n'est signé.
+name: GUSTAVE
+on:
+  push:
+    branches: [beta]
+    paths: ['gustave/**', '.github/workflows/gustave.yml']
+  schedule:
+    - cron: '23 * * * *'        # actif quand ce fichier est sur main : GitHub ignore les horaires des autres branches
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gustave
+  cancel-in-progress: false
+jobs:
+  suivre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      signer: ${{ steps.a.outputs.signer }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: beta, path: suite, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: babymort/xiii-os, ref: beta, path: os, fetch-depth: 80, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - id: a
+        run: |
+          python -I suite/gustave/outils/assembler.py --source os
+          [ -f suite/gustave/manifeste.json.sig ] && echo "signer=non" >> "$GITHUB_OUTPUT" || echo "signer=oui" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: gustave, path: suite/gustave, include-hidden-files: true, retention-days: 3 }
+  essais:
+    needs: suivre
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: gustave, path: gustave }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: python -I -B gustave/poste/demarrer.py --controle
+      - run: python -I -B gustave/outils/essais.py
+  signer:
+    needs: [suivre, essais]
+    if: needs.suivre.outputs.signer == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: beta }
+      - uses: actions/download-artifact@v4
+        with: { name: gustave, path: /tmp/gustave }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Signer et envoyer
+        env:
+          GUSTAVE_CLE: ${{ secrets.GUSTAVE_CLE }}
+        run: |
+          rm -rf gustave && cp -r /tmp/gustave gustave
+          if [ -n "$GUSTAVE_CLE" ]; then
+            umask 077; k=$(mktemp); trap 'rm -f "$k"' EXIT; printf '%s\n' "$GUSTAVE_CLE" > "$k"
+            openssl pkeyutl -sign -rawin -inkey "$k" -in gustave/manifeste.json | base64 -w0 > /tmp/sig; rm -f "$k"
+            python -I -B - <<'PY'
+          import base64, os, sys
+          sys.path.insert(0, "gustave/poste")
+          import miseajour, signature
+          ok = signature.valide(miseajour.notre_cle() or b"", open("gustave/manifeste.json", "rb").read(), base64.b64decode(open("/tmp/sig").read()))
+          sys.exit(None if ok else "La clé du secret GUSTAVE_CLE ne correspond pas à gustave/poste/cle-publique.txt")
+          PY
+            cp /tmp/sig gustave/manifeste.json.sig
+          else
+            echo "::warning::Secret GUSTAVE_CLE absent : version préparée mais pas signée"
+          fi
+          git add -A gustave
+          git diff --cached --quiet && exit 0
+          git config user.name "GUSTAVE"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "GUSTAVE $(python -c 'import json; print(json.load(open("gustave/version.json"))["version"])') : version préparée depuis OS XIII"
+          git push -q origin HEAD:beta
