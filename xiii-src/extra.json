@@ -30,7 +30,8 @@
  [
   "suite-coh.js",
   [
-   "index"
+   "index",
+   "controle"
   ]
  ],
  [
@@ -71,6 +72,21 @@
   ]
  ],
  [
+  "suite-decrire.js",
+  [
+   "plano",
+   "conduco",
+   "syno",
+   "index"
+  ]
+ ],
+ [
+  "suite-brief.js",
+  [
+   "index"
+  ]
+ ],
+ [
   "decoup-dpai.js",
   [
    "decoup"
@@ -84,6 +100,12 @@
  ],
  [
   "controle-abroad.js",
+  [
+   "controle"
+  ]
+ ],
+ [
+  "controle-relire.js",
   [
    "controle"
   ]

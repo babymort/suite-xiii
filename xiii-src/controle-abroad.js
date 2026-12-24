@@ -61,7 +61,7 @@ var XABROAD = window.XABROAD || (() => {
         b.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { const T = st(); T.done[c.dataset.k] = c.checked; save(T); paint(); });
         const ai = b.querySelector('#xab-ai'); if (ai) ai.onclick = () => complete(S.country);
     }
-    function paint() { const old = document.getElementById('xab'); if (old) old.outerHTML = block(); else { const c = document.querySelector('#content .ck'); if (!c) return; const p = c.querySelector('p.ck-s:last-of-type'); if (p) p.insertAdjacentHTML('beforebegin', block()); else c.insertAdjacentHTML('beforeend', block()); } wire(); }
+    function paint() { const old = document.getElementById('xab'); if (old) old.outerHTML = block(); else { const c = document.querySelector('#content .ck'); if (!c) return; const p = [...c.children].reverse().find(x => x.matches('p.ck-s')); /* pas celui du bandeau du haut */ if (p) p.insertAdjacentHTML('beforebegin', block()); else c.insertAdjacentHTML('beforeend', block()); } wire(); }
     async function complete(country) {
         const s = document.getElementById('xab-st'), b = document.getElementById('xab-ai');
         if (typeof XAI === 'undefined' || !XAI.configured || !XAI.configured()) { if (s) s.textContent = 'Connectez votre IA dans ⚙️ › Intelligence artificielle.'; return; }

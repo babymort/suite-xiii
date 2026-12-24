@@ -10,7 +10,7 @@
     const APPX = typeof XIII_APP !== 'undefined' ? XIII_APP : '', $ = id => document.getElementById(id), KM = 'xiii.ux.bar.more.' + APPX;
     const C = ['#xfocus-btn', '#xu-ver', 'l:Présentation'];
     const DEF = {
-        syno: ['l:Baies', 'l:Optimiser mémoire', '#xcp-btn', 'l:Recherche IA', 'l:Photo IA'],
+        syno: ['l:Baies', 'l:Optimiser mémoire', '#xcp-btn', 'l:Recherche IA', 'l:Créer avec l’IA', 'l:Créer avec l\'IA'],
         plano: ['l:Mouvement', 'l:Fond de plan', '#plmv-btn', '#xph3d-btn'],
         conduco: ['#legend-btn', '#xcr-btn', '#crg-tbj', 'l:Horloges', 'l:Ressources'],
         deviso: ['l:Annuaire', 'l:Base tarifaire', 'l:Infos devis', 'l:Importer'],

@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');const X=require('./xenv'),IA=require('./iasim');(async()=>{const b=await chromium.launch();
+for(const a of (process.argv[2]||'plano conduco syno').split(' ')){const log=[];const c=await b.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});await X.route(c);await X.prep(c,a);await IA.on(c,log);const p=await c.newPage();p.on('pageerror',e=>console.log(a,'ERR',e.message));
+await p.goto('http://localhost:8765/'+a+'.html');await p.waitForTimeout(4500);await p.screenshot({path:`cap/ia-${a}-0.png`});
+const t=await p.$('[data-k=ia]');console.log(a,'tuile',!!t);if(t)await t.click();else await p.evaluate(()=>XDECR.open());await p.waitForTimeout(500);
+if(a==='syno'){await p.screenshot({path:`cap/ia-${a}-1.png`});await p.click('#sk-ex button');await p.click('#sk-run');await p.waitForTimeout(1200);await p.screenshot({path:`cap/ia-${a}-2.png`});await p.click('text=Créer le synoptique');}
+else{await p.screenshot({path:`cap/ia-${a}-1.png`});await p.click('#xdc .ex button');await p.click('#xdc [data-go]');await p.waitForTimeout(1200);await p.screenshot({path:`cap/ia-${a}-2.png`});const e=await p.$('#xdc .err');if(e)console.log(await e.textContent());await p.click('#xdc [data-ok]');}
+await p.waitForTimeout(2500);await p.screenshot({path:`cap/ia-${a}-3.png`});
+console.log(a,await p.evaluate(a=>a==='syno'?document.querySelectorAll('.node:not(#ip-box):not(#legend-box)').length+' nœuds '+currentConnectionsData.length+' câbles':P.tabs.map(t=>t.name+':'+t.items.length).join(' | ')+(a==='conduco'?' cams '+P.resources.cams.length+' tal '+P.resources.talents.map(t=>t.name)+' src '+P.resources.sources.length+' '+tab().start+' '+tab().target:''),a),JSON.stringify(log.map(l=>[l.model,l.max,l.img,l.t.length])));await c.close()}
+await b.close()})()
