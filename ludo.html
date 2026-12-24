@@ -4027,7 +4027,7 @@ init();
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "ludo"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -4583,7 +4583,7 @@ var XRED = (function () {
         askConfirm('Effacer tous les records de ce navigateur&nbsp;?', () => { records = {}; Store.set(KEY_REC, records); renderLib(); updateStats(); toast('🧹 Records effacés'); });
     }
     XSET.init({
-        app: 'ludo', title: 'LUDO', version: 'v61',
+        app: 'ludo', title: 'LUDO', version: 'v62',
         // horloges « Fin de pause / Heure » : en colonne, à gauche du ⚙️, au-dessus du badge Netlify
         css: '#zoom-controls{right:72px;bottom:80px;flex-direction:column;align-items:flex-end;gap:6px;padding:30px 0 0 40px}#zoom-controls::before{display:none}#zoom-controls .clock{margin-right:0;text-align:right}',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t === 'light' ? 'light' : 'dark'; applyTheme(); savePrefs(); } },
@@ -4731,7 +4731,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('ludo');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -5169,7 +5169,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -5416,6 +5416,7 @@ XVIT.init();
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

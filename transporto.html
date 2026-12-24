@@ -742,7 +742,7 @@ table.mx th input{width:96px;font-weight:700;text-align:center}table.mx th selec
         <span class="btn-group">
             <button onclick="toCallsheet()" title="Ajouter les navettes et hôtels de chaque jour aux infos pratiques de CALL SHEETO"><span class="btn-icon">📋</span><span class="btn-label">→ CALL SHEETO</span></button>
             <button onclick="printSheet()" title="Feuille logistique imprimable / PDF"><span class="btn-icon">🖨️</span><span class="btn-label">PDF</span></button>
-            <button onclick="exportCsv()" title="Rooming list, navettes et voyages (CSV)"><span class="btn-icon">📊</span><span class="btn-label">CSV</span></button>
+            <button onclick="exportCsv()" title="Liste des chambres, navettes et voyages (CSV)"><span class="btn-icon">📊</span><span class="btn-label">CSV</span></button>
             <button onclick="openSendToDossier()" title="Envoyer la logistique à DOSSIER XIII"><span class="btn-icon">📚</span><span class="btn-label">Vers DOSSIER</span></button>
         </span>
     </div>
@@ -752,8 +752,8 @@ table.mx th input{width:96px;font-weight:700;text-align:center}table.mx th selec
         <button data-view="team" onclick="setView('team')" title="Équipe : arrivées, départs, besoins (1)"><span class="btn-icon">👥</span><span class="btn-label keep">Équipe</span></button>
         <button data-view="travel" onclick="setView('travel')" title="Trains, avions, trajets (2)"><span class="btn-icon">🚆</span><span class="btn-label keep">Voyages</span></button>
         <button data-view="trips" onclick="setView('trips')" title="Véhicules, chauffeurs et navettes (3)"><span class="btn-icon">🚐</span><span class="btn-label keep">Navettes</span></button>
-        <button data-view="hotel" onclick="setView('hotel')" title="Hôtels et rooming list (4)"><span class="btn-icon">🏨</span><span class="btn-label keep">Hébergement</span></button>
-        <button data-view="fdr" onclick="setView('fdr')" title="Feuilles de route : pick-ups, horaires, plans de route personnels (5)"><span class="btn-icon">🗺️</span><span class="btn-label keep">Feuilles de route</span></button>
+        <button data-view="hotel" onclick="setView('hotel')" title="Hôtels et liste des chambres (4)"><span class="btn-icon">🏨</span><span class="btn-label keep">Hébergement</span></button>
+        <button data-view="fdr" onclick="setView('fdr')" title="Feuilles de route : prises en charge, horaires, plans de route personnels (5)"><span class="btn-icon">🗺️</span><span class="btn-label keep">Feuilles de route</span></button>
     </span>
     <div class="divider"></div>
     <span class="btn-group">
@@ -943,7 +943,7 @@ function xiiiReportToHtml(html) {
 
 // =====================================================================
 //  TRANSPORTO XIII — logistique : équipe (arrivées, départs, besoins), voyages (trains, avions), véhicules,
-//  chauffeurs et navettes (places, conflits), hôtels et rooming list (nuits, chambres, non logés).
+//  chauffeurs et navettes (places, conflits), hôtels et liste des chambres (nuits, chambres, non logés).
 //  Liens : équipe depuis CALL SHEETO / annuaire / MODE TOURNAGE, navettes → CALL SHEETO, logistique de chacun → MODE TOURNAGE.
 // =====================================================================
 const $ = id => document.getElementById(id);
@@ -976,11 +976,14 @@ const fiche = () => { const s = J('xiii.projets'); return s && s.list ? s.list.f
 const pOf = id => P.people.find(x => x.id === id), pName = id => { const p = pOf(id); return p ? p.n : (id || ''); };
 const vOf = id => P.veh.find(x => x.id === id), hOf = id => P.hotels.find(x => x.id === id);
 // ---------- contrôles ----------
+// places occupées : le chauffeur prend la sienne (sauf en car, où la capacité ne compte que les passagers)
+const seatsUsedBy = t => { const v = vOf(t.veh); return t.pax.length + (t.driver && !t.pax.includes(t.driver) && !(v && v.type === 'bus') ? 1 : 0); };
+const dayN = s => Math.round(new Date((s || '2000-01-01') + 'T12:00') / 864e5); // jours entiers : une navette de 23 h 50 croise celle de 0 h 05 le lendemain
 function tripIssues() {
     const out = {}; const add = (t, m, bad) => { (out[t.id] = out[t.id] || { m: [], bad: false }).m.push(m); if (bad) out[t.id].bad = true; };
-    P.trips.forEach(t => { const v = vOf(t.veh); if (v && +v.seats && t.pax.length > +v.seats) add(t, t.pax.length + ' passagers pour ' + v.seats + ' places', true); });
+    P.trips.forEach(t => { const v = vOf(t.veh); const n = seatsUsedBy(t); if (v && +v.seats && n > +v.seats) add(t, n + ' personnes' + (n > t.pax.length ? ' avec le chauffeur' : '') + ' pour ' + v.seats + ' places', true); });
     for (let i = 0; i < P.trips.length; i++) for (let j = i + 1; j < P.trips.length; j++) {
-        const a = P.trips[i], b = P.trips[j]; if (a.date !== b.date) continue; const a0 = toMin(a.time), b0 = toMin(b.time); if (a0 == null || b0 == null) continue; const a1 = a0 + (+a.dur || 30), b1 = b0 + (+b.dur || 30); if (a0 >= b1 || b0 >= a1) continue;
+        const a = P.trips[i], b = P.trips[j]; if (!a.date !== !b.date || toMin(a.time) == null || toMin(b.time) == null) continue; const a0 = dayN(a.date) * 1440 + toMin(a.time), b0 = dayN(b.date) * 1440 + toMin(b.time); const a1 = a0 + (+a.dur || 30), b1 = b0 + (+b.dur || 30); if (a0 >= b1 || b0 >= a1) continue;
         if (a.veh && a.veh === b.veh) { add(a, 'véhicule déjà pris à ' + b.time, true); add(b, 'véhicule déjà pris à ' + a.time, true); }
         if (a.driver && a.driver === b.driver) { add(a, 'chauffeur déjà pris à ' + b.time, true); add(b, 'chauffeur déjà pris à ' + a.time, true); }
         a.pax.filter(x => b.pax.includes(x)).forEach(x => { add(a, pName(x) + ' aussi à ' + b.time); add(b, pName(x) + ' aussi à ' + a.time); });
@@ -1014,7 +1017,7 @@ function tripsHtml() {
     const vehHtml = '<details' + (P.veh.length ? '' : ' open') + ' style="margin-bottom:12px"><summary><b>🚐 Véhicules (' + P.veh.length + ')</b></summary><table class="pt" style="margin-top:6px"><tr><th style="width:18%">Nom</th><th>Type</th><th style="width:70px">Places</th><th>Immatriculation</th><th style="width:16%">Chauffeur attitré</th><th>Loueur / contrat</th><th>Notes</th><th></th></tr>' + P.veh.map(v => '<tr data-v="' + v.id + '"><td><input data-k="name" value="' + esc(v.name) + '"></td><td>' + optSel('type', v.type || 'van', VT) + '</td><td><input data-k="seats" type="number" value="' + esc(v.seats || '') + '"></td><td><input data-k="plate" value="' + esc(v.plate || '') + '"></td><td>' + pSel('driver', v.driver) + '</td><td><input data-k="rent" value="' + esc(v.rent || '') + '"></td><td><input data-k="note" value="' + esc(v.note || '') + '"></td><td><button data-del>✕</button></td></tr>').join('') + '</table><button data-act="addveh">➕ Véhicule</button></details>';
     if (!P.trips.length) return '<div class="sv">' + vehHtml + '<div class="empty" style="margin-top:20px"><h2>🚐 Navettes</h2><p>Chaque trajet : heure, départ, arrivée, véhicule, chauffeur, passagers. TRANSPORTO vérifie les places et les doubles réservations de véhicules, de chauffeurs et de personnes.</p><div class="tpl"><button class="btn-big" onclick="addRow()">➕ Navette</button><button onclick="autoPickups()">🚐 Depuis les arrivées</button></div></div></div>';
     return '<div class="sv">' + vehHtml + days.map(d => '<div class="day-h">' + esc(d ? frD(d) : 'Sans date') + ' <small>' + P.trips.filter(t => (t.date || '') === d).length + ' navette(s)</small></div><table class="pt"><tr><th style="width:115px">Date</th><th style="width:66px">Heure</th><th style="width:60px">Durée</th><th style="width:13%">Départ</th><th style="width:13%">Arrivée</th><th style="width:12%">Véhicule</th><th style="width:12%">Chauffeur</th><th>Passagers</th><th></th></tr>' +
-        P.trips.filter(t => (t.date || '') === d).sort((a, b) => (toMin(a.time) || 0) - (toMin(b.time) || 0)).map(t => { const v = vOf(t.veh), i = iss[t.id], cap = v && +v.seats ? '<span class="cap ' + (t.pax.length > +v.seats ? 'over' : t.pax.length === +v.seats ? 'full' : '') + '">' + t.pax.length + '/' + v.seats + '</span>' : ''; return '<tr data-t="' + t.id + '" class="' + (i ? (i.bad ? 'bad' : 'warn') : '') + '"' + (i ? ' title="' + esc(i.m.join(' · ')) + '"' : '') + '><td><input data-k="date" type="date" value="' + esc(t.date || '') + '"></td><td><input data-k="time" value="' + esc(t.time || '') + '" placeholder="07:30"></td><td><input data-k="dur" type="number" value="' + esc(t.dur || 30) + '" title="minutes"></td><td><input data-k="from" list="dl-place" value="' + esc(t.from || '') + '"></td><td><input data-k="to" list="dl-place" value="' + esc(t.to || '') + '"></td><td><select data-k="veh"><option value="">—</option>' + P.veh.map(x => '<option value="' + x.id + '"' + (x.id === t.veh ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></td><td>' + pSel('driver', t.driver) + '</td><td><div class="pax">' + cap + t.pax.map(x => '<span>' + esc(pName(x)) + '<b data-rm="' + x + '">✕</b></span>').join('') + '<select data-addpax><option value="">＋</option>' + P.people.filter(p => !t.pax.includes(p.id)).map(p => '<option value="' + p.id + '">' + esc(p.n) + (p.need === 'need' ? ' 🙋' : '') + '</option>').join('') + '</select></div>' + (i ? '<div class="' + (i.bad ? 'badl' : 'warnl') + '">' + esc(i.m.join(' · ')) + '</div>' : '') + (t.note ? '<div class="hint">' + esc(t.note) + '</div>' : '') + '</td><td style="white-space:nowrap"><button data-note title="Note">📝</button><button data-dup title="Dupliquer (retour)">⇄</button><button data-del>✕</button></td></tr>'; }).join('') + '</table>').join('') +
+        P.trips.filter(t => (t.date || '') === d).sort((a, b) => (toMin(a.time) || 0) - (toMin(b.time) || 0)).map(t => { const v = vOf(t.veh), i = iss[t.id], cap = v && +v.seats ? '<span class="cap ' + (seatsUsedBy(t) > +v.seats ? 'over' : seatsUsedBy(t) === +v.seats ? 'full' : '') + '" title="Places occupées, chauffeur compris (sauf en car)">' + seatsUsedBy(t) + '/' + v.seats + '</span>' : ''; return '<tr data-t="' + t.id + '" class="' + (i ? (i.bad ? 'bad' : 'warn') : '') + '"' + (i ? ' title="' + esc(i.m.join(' · ')) + '"' : '') + '><td><input data-k="date" type="date" value="' + esc(t.date || '') + '"></td><td><input data-k="time" value="' + esc(t.time || '') + '" placeholder="07:30"></td><td><input data-k="dur" type="number" value="' + esc(t.dur || 30) + '" title="minutes"></td><td><input data-k="from" list="dl-place" value="' + esc(t.from || '') + '"></td><td><input data-k="to" list="dl-place" value="' + esc(t.to || '') + '"></td><td><select data-k="veh"><option value="">—</option>' + P.veh.map(x => '<option value="' + x.id + '"' + (x.id === t.veh ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></td><td>' + pSel('driver', t.driver) + '</td><td><div class="pax">' + cap + t.pax.map(x => '<span>' + esc(pName(x)) + '<b data-rm="' + x + '">✕</b></span>').join('') + '<select data-addpax><option value="">＋</option>' + P.people.filter(p => !t.pax.includes(p.id)).map(p => '<option value="' + p.id + '">' + esc(p.n) + (p.need === 'need' ? ' 🙋' : '') + '</option>').join('') + '</select></div>' + (i ? '<div class="' + (i.bad ? 'badl' : 'warnl') + '">' + esc(i.m.join(' · ')) + '</div>' : '') + (t.note ? '<div class="hint">' + esc(t.note) + '</div>' : '') + '</td><td style="white-space:nowrap"><button data-note title="Note">📝</button><button data-dup title="Dupliquer (retour)">⇄</button><button data-del>✕</button></td></tr>'; }).join('') + '</table>').join('') +
         '<p><button onclick="addRow()">➕ Navette</button> <button onclick="autoPickups()">🚐 Depuis les arrivées</button></p>' + (() => { const need = P.people.filter(p => p.need === 'need' && !P.trips.some(t => t.pax.includes(p.id))); return need.length ? '<p class="warnl">🙋 Besoin d\'être véhiculé, sans navette : ' + need.map(p => esc(p.n)).join(', ') + '</p>' : ''; })() + '</div>';
 }
 function hotelHtml() {
@@ -1055,9 +1058,10 @@ function addRow() {
 function autoPickups() {
     const A = P.travels.filter(t => t.dir !== 'retour' && (t.mode === 'train' || t.mode === 'avion') && t.date && (t.arrT || t.time) && t.to && t.pid);
     if (!A.length) { toast('Aucune arrivée en train ou en avion avec date, heure d\'arrivée et gare / aéroport'); return; }
-    const groups = {}; A.forEach(t => { const m = toMin(t.arrT || t.time); const k = t.date + '|' + fold(t.to); (groups[k] = groups[k] || []).push({ t, m }); });
-    let n = 0; Object.values(groups).forEach(G => { G.sort((a, b) => a.m - b.m); let cur = null; G.forEach(x => { if (!cur || x.m - cur.m0 > 45) { const hh = Math.floor((x.m + 15) / 60) % 24, mm = (x.m + 15) % 60, h = P.rooms.find(r => r.occ.includes(x.t.pid)); cur = { m0: x.m, trip: { id: uid(), date: x.t.date, time: pad(hh) + ':' + pad(mm), dur: 45, from: x.t.to, to: h ? (hOf(h.hotel) || {}).name || '' : (P.hotels[0] || {}).name || '', veh: '', driver: '', pax: [], note: 'Accueil ' + (x.t.num || '') } }; P.trips.push(cur.trip); n++; } else if (x.t.num && cur.trip.note.indexOf(x.t.num) < 0) cur.trip.note += ', ' + x.t.num; if (!cur.trip.pax.includes(x.t.pid) && !P.trips.some(t => t !== cur.trip && t.date === x.t.date && t.pax.includes(x.t.pid) && fold(t.from) === fold(x.t.to))) cur.trip.pax.push(x.t.pid); }); });
-    P.trips = P.trips.filter(t => t.pax.length || !/^Accueil/.test(t.note || '')); dirty(); setView('trips'); toast('🚐 ' + n + ' navette(s) d\'accueil créée(s) (15 min après l\'arrivée, regroupées par 45 min)');
+    const groups = {}; A.forEach(t => { const m = toMin(t.arrT || t.time); if (m == null) return; const date = t.arrT && toMin(t.time) != null && m < toMin(t.time) ? addD(t.date, 1) : t.date; /* départ 22 h, arrivée 0 h 30 : c'est le lendemain */ const k = date + '|' + fold(t.to); (groups[k] = groups[k] || []).push({ t, m, date }); });
+    const at = (date, m) => ({ date: addD(date, Math.floor(m / 1440)), time: pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60) }); // l'heure peut passer minuit
+    let n = 0; Object.values(groups).forEach(G => { G.sort((a, b) => a.m - b.m); let cur = null; G.forEach(x => { if (!cur || x.m - cur.m0 > 45) { const h = P.rooms.find(r => r.occ.includes(x.t.pid)); cur = { m0: x.m, trip: { id: uid(), date: x.date, time: '', dur: 45, from: x.t.to, to: h ? (hOf(h.hotel) || {}).name || '' : (P.hotels[0] || {}).name || '', veh: '', driver: '', pax: [], note: 'Accueil ' + (x.t.num || '') } }; P.trips.push(cur.trip); n++; } else if (x.t.num && cur.trip.note.indexOf(x.t.num) < 0) cur.trip.note += ', ' + x.t.num; Object.assign(cur.trip, at(x.date, x.m + 15)); /* on attend le dernier arrivé du groupe */ if (!cur.trip.pax.includes(x.t.pid) && !P.trips.some(t => t !== cur.trip && t.date === cur.trip.date && t.pax.includes(x.t.pid) && fold(t.from) === fold(x.t.to))) cur.trip.pax.push(x.t.pid); }); });
+    P.trips = P.trips.filter(t => t.pax.length || !/^Accueil/.test(t.note || '')); dirty(); setView('trips'); toast('🚐 ' + n + ' navette(s) d\'accueil créée(s) (15 min après la dernière arrivée du groupe, arrivées regroupées par 45 min)');
 }
 // ---------- import de l'équipe ----------
 function openImport() {
@@ -1118,7 +1122,7 @@ function sheetHtml() {
     return h;
 }
 function printSheet() { const w = document.createElement('div'); w.id = 'print-rep'; w.innerHTML = sheetHtml(); w.style.display = 'none'; document.body.appendChild(w); const st = document.createElement('style'); st.textContent = '@media print{body>*:not(#print-rep):not(#xc-cover){display:none!important}#print-rep{display:block!important;color:#000;font:11.5px Segoe UI,Arial}#print-rep h2{border-bottom:2px solid #b8651f;font-size:15px}#print-rep h3{font-size:13px;margin:10px 0 4px}#print-rep table{border-collapse:collapse;width:100%}#print-rep td,#print-rep th{border:1px solid #ccc;padding:3px 5px;text-align:left;vertical-align:top}#print-rep tr{page-break-inside:avoid}}'; document.head.appendChild(st); setTimeout(() => { window.print(); setTimeout(() => { w.remove(); st.remove(); }, 500); }, 60); }
-function openSendToDossier() { if (typeof xiiiSendToDossier !== 'function') { toast('Envoi indisponible'); return; } xiiiSendToDossier({ from: 'transporto', app: 'TRANSPORTO XIII', project: P.name || '', choices: [{ title: 'Logistique — navettes, rooming list, voyages', key: 'transporto:all', keywords: ['logistique', 'transport', 'hotel', 'rooming'], sub: 'Navettes par jour, hôtels et chambres, trains et avions, véhicules', make: async () => ({ html: sheetHtml() }) }] }); }
+function openSendToDossier() { if (typeof xiiiSendToDossier !== 'function') { toast('Envoi indisponible'); return; } xiiiSendToDossier({ from: 'transporto', app: 'TRANSPORTO XIII', project: P.name || '', choices: [{ title: 'Logistique — navettes, chambres, voyages', key: 'transporto:all', keywords: ['logistique', 'transport', 'hotel', 'rooming'], sub: 'Navettes par jour, hôtels et chambres, trains et avions, véhicules', make: async () => ({ html: sheetHtml() }) }] }); }
 // ---------- démarrage ----------
 $('project-name').oninput = e => { P.name = e.target.value; dirty(); };
 document.addEventListener('keydown', e => {
@@ -1209,7 +1213,7 @@ function teamOf(name) { const f = fiche(); return ((f && f.team) || []).find(m =
 function syncFromTeam(p) { const m = teamOf(p.n); if (!m) return false; let ch = false; if (m.address && (!p.home.address || p.home.address !== m.address)) { p.home = { address: m.address, lat: m.lat != null ? +m.lat : null, lon: m.lon != null ? +m.lon : null }; ch = true; } ['phone:ph', 'email:em', 'role:role', 'dept:dept'].forEach(x => { const [a, b] = x.split(':'); if (m[a] && !p[b]) { p[b] = m[a]; ch = true; } }); return ch; }
 function guessMode(p) { const n = p.need || ''; return n === 'car' ? 'drive' : n === 'carpool' ? 'drive' : n === 'need' ? 'ride' : n === 'tc' ? 'tc' : n === 'bike' ? 'bike' : 'tc'; }
 // ---------- calcul ----------
-// durées réelles entre tous les points (OSRM « table ») pour choisir l'ordre des pick-ups ; repli : distances à vol d'oiseau
+// durées réelles entre tous les points (OSRM « table ») pour choisir l'ordre des prises en charge ; repli : distances à vol d'oiseau
 async function matrix(pts) {
     if (pts.length < 3 || pts.some(p => p.lat == null)) return null;
     try { const r = await fetch('https://router.project-osrm.org/table/v1/driving/' + pts.map(p => p.lon + ',' + p.lat).join(';') + '?annotations=duration'); const j = await r.json(); if (j.code === 'Ok' && j.durations) return j.durations; } catch (e) { }
@@ -1240,7 +1244,7 @@ async function generate(d) {
     if (park && park.walk == null) { const w = await route([park, dest], 'walk'); park.walk = w ? Math.max(2, Math.round(w.legs[0].t / 60)) : 10; }
     const legs = [], ids = Object.keys(d.who).filter(id => pp(id) && d.who[id].mode !== 'off');
     const callOf = id => toMin(d.who[id].call) != null ? toMin(d.who[id].call) : toMin(d.call);
-    const walkMin = park ? park.walk : 0, end = park || dest, wrap = toMin(d.wrap) + after;
+    const walkMin = park ? park.walk : 0, end = park || dest, wrap = toMin(d.wrap) + (toMin(d.wrap) < toMin(d.call) ? 1440 : 0) + after; // fin après minuit : minutes comptées depuis la veille
     const grp = list => { const G = []; list.forEach(id => { const h = pp(id).home, g = h.lat != null && G.find(x => x.loc.lat != null && hav(x.loc, h) < 0.15); if (g) g.who.push(id); else G.push({ loc: h, who: [id] }); }); return G; };
     const label = g => g.who.map(id => first(pp(id).n)).join(' · ');
     // ---- ALLER : voitures (pick-ups dans l'ordre le plus rapide, horaires à rebours de la convocation)
@@ -1271,8 +1275,8 @@ async function generate(d) {
     for (const dir of ['aller', 'retour']) for (const id of ids.filter(id => /tc|walk|bike/.test(modeOf(d, id, dir)))) {
         const p = pp(id), m = modeOf(d, id, dir), target = callOf(id) - mg, H = { name: 'Domicile', address: p.home.address, lat: p.home.lat, lon: p.home.lon }, X = { name: dest.name, address: dest.address, lat: dest.lat, lon: dest.lon };
         if (m === 'tc') {
-            if (dir === 'aller') { const a = await transit(p.home, dest, d.date, hm(target)); legs.push({ id: uid(), dir, mode: 'tc', who: [id], tc: { lines: a.lines, steps: a.steps, src: a.src, dur: a.dur }, stops: [Object.assign({ id: uid(), kind: 'dep', who: [id], time: a.dep }, H), Object.assign({ id: uid(), kind: 'arr', who: [id], time: a.arr, max: 1 }, X)] }); }
-            else { const est = await transit(p.home, dest, d.date, hm(target)), dur = est.dur || 40, b = await transit(dest, p.home, d.date, hm(wrap + dur)); const nav = b.src === 'navitia'; legs.push({ id: uid(), dir, mode: 'tc', who: [id], tc: { lines: nav ? b.lines : est.lines, steps: nav ? b.steps : [], src: b.src, dur }, stops: [Object.assign({ id: uid(), kind: 'dep', who: [id], time: nav ? b.dep : hm(wrap) }, X), Object.assign({ id: uid(), kind: 'arr', who: [id], time: nav ? b.arr : hm(wrap + dur) }, H)] }); }
+            if (dir === 'aller') { const a = await transit(p.home, dest, addD(d.date, Math.floor(target / 1440)), hm(target)); legs.push({ id: uid(), dir, mode: 'tc', who: [id], tc: { lines: a.lines, steps: a.steps, src: a.src, dur: a.dur }, stops: [Object.assign({ id: uid(), kind: 'dep', who: [id], time: a.dep }, H), Object.assign({ id: uid(), kind: 'arr', who: [id], time: a.arr, max: 1 }, X)] }); }
+            else { const est = await transit(p.home, dest, d.date, hm(target)), dur = est.dur || 40, b = await transit(dest, p.home, addD(d.date, Math.floor((wrap + dur) / 1440)), hm(wrap + dur)); const nav = b.src === 'navitia'; legs.push({ id: uid(), dir, mode: 'tc', who: [id], tc: { lines: nav ? b.lines : est.lines, steps: nav ? b.steps : [], src: b.src, dur }, stops: [Object.assign({ id: uid(), kind: 'dep', who: [id], time: nav ? b.dep : hm(wrap) }, X), Object.assign({ id: uid(), kind: 'arr', who: [id], time: nav ? b.arr : hm(wrap + dur) }, H)] }); }
         } else {
             const r = await route([p.home, dest], m === 'bike' ? 'bike' : 'walk'), dur = r ? Math.round(r.legs[0].t / 60) : 20;
             legs.push(dir === 'aller' ? { id: uid(), dir, mode: m, who: [id], stops: [Object.assign({ id: uid(), kind: 'dep', who: [id], time: hm(target - dur) }, H), Object.assign({ id: uid(), kind: 'arr', who: [id], time: hm(target), max: 1 }, X)] } : { id: uid(), dir, mode: m, who: [id], stops: [Object.assign({ id: uid(), kind: 'dep', who: [id], time: hm(wrap) }, X), Object.assign({ id: uid(), kind: 'arr', who: [id], time: hm(wrap + dur) }, H)] });
@@ -1283,7 +1287,8 @@ async function generate(d) {
 async function retime(leg, d) { // recalcule les horaires d'une voiture d'après l'ordre des arrêts (heure d'arrivée conservée)
     const st = leg.stops.filter(s => s.lat != null); if (st.length < 2) return;
     const drive = leg.stops.filter(s => !s.walk), r = await route(drive.filter(s => s.lat != null), 'car'); if (!r) return;
-    const T = r.legs.map(l => Math.round(l.t / 60)), dw = +P.fdr.set.dwell || 0;
+    // un arrêt sans position n'a pas de trajet connu : 0 min, sans décaler les trajets suivants
+    const seen = drive.reduce((a, s) => a.concat((a.length ? a[a.length - 1] : 0) + (s.lat != null ? 1 : 0)), []), T = drive.slice(1).map((s, i) => s.lat != null && seen[i] > 0 ? Math.round(r.legs[seen[i] - 1].t / 60) : 0), dw = +P.fdr.set.dwell || 0;
     if (leg.dir === 'aller') { const last = drive[drive.length - 1]; let t = toMin(last.time); for (let i = drive.length - 2; i >= 0; i--) { t -= T[i] + (i > 0 ? dw : 0); drive[i].time = hm(t); } }
     else { let t = toMin(drive[0].time); for (let i = 1; i < drive.length; i++) { t += T[i - 1] + (i > 1 ? dw : 0); drive[i].time = hm(t); } }
     leg.src = r.src; dirty();
@@ -1337,7 +1342,7 @@ function fdrHtml() {
     const chips = P.fdr.days.slice().sort((a, b) => a.date.localeCompare(b.date)).map(d => '<span role="button" tabindex="0" class="fdr-chip' + (D && d.id === D.id ? ' on' : '') + '" data-day="' + d.id + '">📅 ' + esc(frS(d.date)) + (d.label ? ' <small>' + esc(d.label) + '</small>' : '') + '</span>').join('');
     const avail = cds.filter(c => !P.fdr.days.some(d => d.csId === c.id || d.date === c.date));
     let h = '<div class="fdr"><div class="fdr-days">' + chips + (avail.length ? '<select data-addcs><option value="">➕ Journée de CALL SHEETO…</option>' + avail.map(c => '<option value="' + c.id + '">' + esc((c.name || '') + ' · ' + frS(c.date) + (c.title ? ' — ' + c.title : '')) + '</option>').join('') + '</select>' : '') + '<button data-addday>➕ Journée libre</button><span style="flex:1"></span><button data-team title="Reprendre adresses, téléphones et postes depuis la fiche projet">👥 Équipe du projet</button><button data-set>⚙️ Réglages</button></div>';
-    if (!D) return h + '<div class="empty"><h2>🗺️ Feuilles de route</h2><p>Chaque journée de tournage devient une feuille de route : qui vient comment, les pick-ups dans l’ordre le plus court, les horaires calculés à rebours de la convocation, et un plan de route personnel pour chaque membre de l’équipe.</p>' + (cds.length ? '<p>Choisissez une journée de CALL SHEETO ci-dessus.</p>' : '<p>Créez d’abord vos journées dans <b>CALL SHEETO</b> (date, lieu, convocations), ou ajoutez une journée libre.</p>') + '</div></div>';
+    if (!D) return h + '<div class="empty"><h2>🗺️ Feuilles de route</h2><p>Chaque journée de tournage devient une feuille de route : qui vient comment, les prises en charge dans l’ordre le plus court, les horaires calculés à rebours de la convocation, et un plan de route personnel pour chaque membre de l’équipe.</p>' + (cds.length ? '<p>Choisissez une journée de CALL SHEETO ci-dessus.</p>' : '<p>Créez d’abord vos journées dans <b>CALL SHEETO</b> (date, lieu, convocations), ou ajoutez une journée libre.</p>') + '</div></div>';
     const tab = P.fdr.tab || 'who', ids = Object.keys(D.who).filter(id => pp(id));
     const cnt = m => ids.filter(id => D.who[id].mode === m).length;
     h += '<div class="fdr-head"><div class="fdr-f"><label>Date<input type="date" data-dk="date" value="' + esc(D.date) + '"></label><label>Titre<input data-dk="label" value="' + esc(D.label) + '" placeholder="Ex. Dimanche — Dôme de Paris"></label><label>Convocation générale<input type="time" data-dk="call" value="' + esc(D.call) + '"></label><label>Fin prévue<input type="time" data-dk="wrap" value="' + esc(D.wrap) + '"></label></div>' +
@@ -1379,7 +1384,7 @@ function legCard(D, l) {
         '</table></div></div>';
 }
 function plansHtml(D, ids) {
-    if (!D.legs.length) return '<div class="empty"><h2>📨 Plans personnels</h2><p>Générez d’abord la feuille de route : chaque membre reçoit ensuite son plan de route (heure de pick-up, conducteur, parking, transports, retour…).</p></div>';
+    if (!D.legs.length) return '<div class="empty"><h2>📨 Plans personnels</h2><p>Générez d’abord la feuille de route : chaque membre reçoit ensuite son plan de route (heure de prise en charge, conducteur, parking, transports, retour…).</p></div>';
     return '<div class="sv"><div class="tpl" style="justify-content:flex-start;margin-bottom:10px"><button data-allcopy>📋 Copier tous les plans</button><button data-printplans>🖨️ Imprimer tous les plans (1 par page)</button><button data-tocs title="Ajouter le trajet de chacun dans sa ligne de la feuille de service">📋 → CALL SHEETO</button></div><div class="fdr-plans">' +
         ids.filter(id => D.who[id].mode !== 'off').map(id => { const o = personPlan(D, id), p = o.p, w = D.who[id]; const ph = String(p.ph || '').replace(/[^\d+]/g, '').replace(/^0/, '+33');
             return '<div class="fdr-plan" data-plan="' + id + '"><div class="fdr-ph"><b>' + esc(p.n) + '</b><small>' + esc(p.role || '') + ' · ' + esc((FMI[w.mode] || FM[0])[1]) + '</small><span class="fdr-cv">⏰ ' + esc(hh(o.call)) + '</span></div>' +
@@ -1470,7 +1475,7 @@ function fdrSettings() {
     const f0 = fix; fix = function () { f0(); fdrFix(); };
     document.addEventListener('keydown', e => { const tag = (e.target.tagName || '').toLowerCase(); if (/input|textarea|select/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === '5') setView('fdr'); });
     // envoi DOSSIER / vitrine : la feuille de route du jour affiché en plus
-    const s0 = openSendToDossier; openSendToDossier = function () { const D = P.fdr && FDAY(); if (!D || !D.legs.length || typeof xiiiSendToDossier !== 'function') return s0(); xiiiSendToDossier({ from: 'transporto', app: 'TRANSPORTO XIII', project: P.name || '', choices: [{ title: 'Feuille de route — ' + frD(D.date), key: 'transporto:fdr:' + D.id, keywords: ['feuille de route', 'fdr', 'transport'], sub: 'Aller / retour, pick-ups, horaires (journée affichée)', make: async () => ({ html: fdrPrintHtml(D).replace('<div class="pp">', '<div>') + '<style>table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 7px;text-align:center}.pw{background:#fde4d8}</style>' }) }, { title: 'Logistique — navettes, rooming list, voyages', key: 'transporto:all', keywords: ['logistique'], sub: 'Navettes par jour, hôtels, voyages, véhicules', make: async () => ({ html: sheetHtml() }) }] }); };
+    const s0 = openSendToDossier; openSendToDossier = function () { const D = P.fdr && FDAY(); if (!D || !D.legs.length || typeof xiiiSendToDossier !== 'function') return s0(); xiiiSendToDossier({ from: 'transporto', app: 'TRANSPORTO XIII', project: P.name || '', choices: [{ title: 'Feuille de route — ' + frD(D.date), key: 'transporto:fdr:' + D.id, keywords: ['feuille de route', 'fdr', 'transport'], sub: 'Aller / retour, prises en charge, horaires (journée affichée)', make: async () => ({ html: fdrPrintHtml(D).replace('<div class="pp">', '<div>') + '<style>table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 7px;text-align:center}.pw{background:#fde4d8}</style>' }) }, { title: 'Logistique — navettes, chambres, voyages', key: 'transporto:all', keywords: ['logistique'], sub: 'Navettes par jour, hôtels, voyages, véhicules', make: async () => ({ html: sheetHtml() }) }] }); };
 })();
 
 // ---------- plans de route publiés pour l'application équipe (lus depuis le Drive du projet) ----------
@@ -1956,7 +1961,7 @@ GMD(GMCFG.transporto);})();
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "transporto"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -2466,7 +2471,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof VT === 'undefined') return;
     function apply(S) { try { render(); } catch (e) { } }
     XSET.init({
-        app: 'transporto', title: 'TRANSPORTO', version: 'v1.56',
+        app: 'transporto', title: 'TRANSPORTO', version: 'v1.57',
         sections: [{ id: 'aff', icon: '🚐', title: 'Logistique', open: true, desc: 'Équipe importée de CALL SHEETO, de l\'annuaire et de MODE TOURNAGE ; la logistique de chacun apparaît dans son espace équipe (MODE TOURNAGE).', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'team', options: [['team', 'Équipe'], ['travel', 'Voyages'], ['trips', 'Navettes'], ['hotel', 'Hébergement']] }] }],
         apply
     });
@@ -2632,7 +2637,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('transporto');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -3070,7 +3075,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -3319,6 +3324,7 @@ XVIT.init();
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

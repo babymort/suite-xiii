@@ -845,7 +845,7 @@ L('a-perche', 'Perche micro sur pied', 'AUD', 70, 260, (w, h, k) => G(0, h / 2 -
 L('a-enceinte', 'Enceinte', 'AUD', 40, 35, (w, h, k) => RC(0, 0, w, h, { rx: 3, f: '#222', s: k.c, w: 1.5 }) + R(-w / 2 + 2, -h / 2, w - 4, 3, { f: k.c }), { col: '#66BB6A' });
 L('a-sub', 'Caisson de basses', 'AUD', 60, 70, (w, h, k) => RC(0, 0, w, h, { rx: 3, f: '#1b1b1b', s: k.c, w: 1.5 }) + C(0, -4, w * 0.3, { s: k.c, w: 1.5 }), { col: '#66BB6A' });
 L('a-line', 'Line array (grappe)', 'AUD', 120, 60, (w, h, k) => RC(0, 0, w, h, { rx: 3, f: '#1b1b1b', s: k.c, w: 2 }) + R(-w / 2 + 3, -h / 2, w - 6, 4, { f: k.c }) + Ln(-w / 2, 0, w / 2, 0, { s: k.c, w: 1, op: 0.5 }), { col: '#66BB6A' });
-L('a-retour', 'Retour de scène (wedge)', 'AUD', 60, 45, (w, h, k) => Pa(`M ${-w / 2} ${h / 2} L ${-w / 2 + 6} ${-h / 2} L ${w / 2 - 6} ${-h / 2} L ${w / 2} ${h / 2} Z`, { f: '#222', s: k.c, w: 1.5 }) + R(-w / 2 + 8, -h / 2, w - 16, 3, { f: k.c }), { col: '#66BB6A' });
+L('a-retour', 'Retour de scène', 'AUD', 60, 45, (w, h, k) => Pa(`M ${-w / 2} ${h / 2} L ${-w / 2 + 6} ${-h / 2} L ${w / 2 - 6} ${-h / 2} L ${w / 2} ${h / 2} Z`, { f: '#222', s: k.c, w: 1.5 }) + R(-w / 2 + 8, -h / 2, w - 16, 3, { f: k.c }), { col: '#66BB6A' });
 L('a-console', 'Console son', 'AUD', 150, 80, (w, h, k) => RC(0, 0, w, h, { rx: 4, f: '#2e3b33', s: '#1b2620', w: 2 }) + Array.from({ length: 16 }, (_, i) => R(-w * 0.45 + i * w * 0.058, 0, 2.5, h * 0.36, { f: k.c })).join('') + Array.from({ length: 16 }, (_, i) => C(-w * 0.44 + i * w * 0.058, -h * 0.2, 2, { f: '#ddd' })).join(''), { col: '#81C784' });
 L('a-hf', 'Récepteurs HF (rack)', 'AUD', 50, 60, (w, h, k) => RC(0, 0, w, h, { rx: 2, f: '#263238', s: k.c, w: 1.5 }) + [0, 1, 2, 3].map(i => R(-w * 0.4, -h * 0.4 + i * h * 0.2, w * 0.8, h * 0.12, { f: k.c, op: 0.6 })).join(''), { col: '#81C784' });
 
@@ -7474,7 +7474,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "plano"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -8102,7 +8102,7 @@ var XRED = (function () {
     // cadrage à l'ouverture (réglage « Cadrer… à l'ouverture », actif par défaut) : une fois légende, mini-carte et barres en place
     { const go = () => setTimeout(() => { try { if (XSET.val('fitStart') !== false) { updateLegend(); fitView(); } } catch (e) { console.warn('cadrage', e); } }, 250); if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }
     XSET.init({
-        app: 'plano', title: 'PLANO', version: 'v115',
+        app: 'plano', title: 'PLANO', version: 'v116',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn', '#settings-menu'],
         css: [
@@ -8286,7 +8286,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('plano');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -8813,7 +8813,7 @@ const XCALEV = (() => {
 })();
 
 
-</script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -10123,4 +10123,5 @@ XCAT.initTool('plano');
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-fit.js?v=83c39e9108"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->

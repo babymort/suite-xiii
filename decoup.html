@@ -2561,7 +2561,7 @@ function modelTalk(b) {
         X('vt', 'Portrait de l\'invité', 150, { source: VT }),
         X('game', 'Chronique de Léo', 240, { talents: [T.chr], shots: [S(2, 'PR', 'Fixe', 'Léo', 'Chronique'), S(1, 'PL', 'Fixe', 'Plateau', 'Chute')] }),
         newHeader('Live', '#EC407A'),
-        X('live', 'Live musical', 210, { talents: [T.art], shots: [S(1, 'PL', 'Grue balayage', 'Scène', 'Intro', 15), S(3, 'PR', 'Fixe', 'Artiste', 'Couplet'), S(5, 'PUB', 'Épaule libre', 'Public', 'Refrain'), S(2, 'GP', 'Zoom avant', 'Artiste', 'Fin')] }),
+        X('live', 'Musique en direct', 210, { talents: [T.art], shots: [S(1, 'PL', 'Grue balayage', 'Scène', 'Intro', 15), S(3, 'PR', 'Fixe', 'Artiste', 'Couplet'), S(5, 'PUB', 'Épaule libre', 'Public', 'Refrain'), S(2, 'GP', 'Zoom avant', 'Artiste', 'Fin')] }),
         newHeader('Invitée 2', '#26A69A'),
         X('itw', 'Entretien — Invitée 2', 480, { talents: [T.host, T.g2], shots: [S(4, '2S', 'Fixe', 'Claire et l\'invitée', 'Début'), S(3, 'PR', 'Fixe', 'Invitée 2', 'Réponses'), S(2, 'PR', 'Fixe', 'Claire', 'Questions')] }),
         X('game', 'Le jeu des invités', 300, { talents: [T.host, T.g1, T.g2], shots: [S(1, 'PL', 'Fixe', 'Plateau', 'Règles'), S(3, '2S', 'Fixe', 'Les deux invités', 'Réponses')] }),
@@ -4359,7 +4359,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "decoup"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -4967,7 +4967,7 @@ var XRED = (function () {
     const typeOpts = () => TYPES.map(t => [t.id, t.ico + ' ' + t.name]);
 
     const CFG = {
-        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.67',
+        app: 'decoup', title: 'DECOUP TECHNICO', version: 'v1.68',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         hide: ['#settings-btn'],
         // ancien ⚙️ masqué ; ⚙️ absent de la lecture plein écran
@@ -5135,7 +5135,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('decoup');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -5573,7 +5573,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -5822,4 +5822,5 @@ XVIT.init();
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->

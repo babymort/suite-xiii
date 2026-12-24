@@ -354,7 +354,7 @@ function render() {
         const DN = { prod: 'Production', real: 'Réalisation', cam: 'Image', image: 'Image', lum: 'Lumière', elec: 'Électro', mach: 'Machinerie', son: 'Son', deco: 'Décor', hmc: 'HMC', cast: 'Comédiens', regie: 'Régie', post: 'Post-prod', tech: 'Technique' };
         const by = {}; crew.forEach(c => { (by[c.dept || 'autre'] = by[c.dept || 'autre'] || []).push(c); });
         const AR = n => (window.XCI && isToday) ? XCI.find(n) : null; window.__xciCrew = crew;
-        h += '<section class="card"><h2>👥 Équipe · ' + crew.length + (window.XCI && isToday && crew.some(c => AR(c.name)) ? ' · ✅ ' + crew.filter(c => AR(c.name)).length + ' arrivé(s)' : '') + ' <a href="#" onclick="event.preventDefault();window.XCI&&XCI.show(window.__xciCrew)" title="QR code d\'arrivée sur le plateau : chacun le scanne en arrivant">📲 QR d\'arrivée</a> <a href="callsheeto.html">Convocations ↗</a></h2><div class="cb">' + Object.keys(by).map(k => '<div class="dept">' + esc(DN[k] || k) + '</div>' + by[k].map(c => '<div class="row"><div class="m"><b>' + esc(c.name || '—') + '</b><small>' + esc([c.role, c.note].filter(Boolean).join(' · ')) + '</small></div><span class="call">' + esc(c.call || T.general || '') + (AR(c.name) ? '<br><small style="color:var(--ok);font-weight:700" title="Arrivé·e sur le plateau (check-in QR)">✅ ' + new Date(AR(c.name).ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</small>' : '') + (c.hmc ? '<br><small style="color:var(--dim);font-weight:400">HMC ' + esc(c.hmc) + '</small>' : '') + '</span><span class="acts">' + (c.phone ? '<a class="btn" href="tel:' + tel(c.phone) + '" title="Appeler">📞</a><a class="btn" href="sms:' + tel(c.phone) + '" title="SMS">💬</a>' : '') + '</span></div>').join('')).join('') + '</div></section>';
+        h += '<section class="card"><h2>👥 Équipe · ' + crew.length + (window.XCI && isToday && crew.some(c => AR(c.name)) ? ' · ✅ ' + crew.filter(c => AR(c.name)).length + ' arrivé(s)' : '') + ' <a href="#" onclick="event.preventDefault();window.XCI&&XCI.show(window.__xciCrew)" title="QR code d\'arrivée sur le plateau : chacun le scanne en arrivant">📲 QR d\'arrivée</a> <a href="callsheeto.html">Convocations ↗</a></h2><div class="cb">' + Object.keys(by).map(k => '<div class="dept">' + esc(DN[k] || k) + '</div>' + by[k].map(c => '<div class="row"><div class="m"><b>' + esc(c.name || '—') + '</b><small>' + esc([c.role, c.note].filter(Boolean).join(' · ')) + '</small></div><span class="call">' + esc(c.call || T.general || '') + (AR(c.name) ? '<br><small style="color:var(--ok);font-weight:700" title="Arrivé·e sur le plateau (pointage QR)">✅ ' + new Date(AR(c.name).ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</small>' : '') + (c.hmc ? '<br><small style="color:var(--dim);font-weight:400">HMC ' + esc(c.hmc) + '</small>' : '') + '</span><span class="acts">' + (c.phone ? '<a class="btn" href="tel:' + tel(c.phone) + '" title="Appeler">📞</a><a class="btn" href="sms:' + tel(c.phone) + '" title="SMS">💬</a>' : '') + '</span></div>').join('')).join('') + '</div></section>';
     }
     // ----- sécurité
     const sf = day && day.safety;
@@ -893,7 +893,7 @@ const XANN = (() => {
 </script>
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "jour"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -1403,7 +1403,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof pref === 'undefined') return;
     function apply(S) { if (S.big != null) pref.big = !!S.big; savePref(); applyPref(); }
     XSET.init({
-        app: 'jour', title: 'MODE TOURNAGE', version: 'v1.52',
+        app: 'jour', title: 'MODE TOURNAGE', version: 'v1.53',
         sections: [{ id: 'aff', icon: '🎬', title: 'Affichage', open: true, desc: 'La journée de tournage rassemble CALL SHEETO, SCRIPTO, BACKUPO, PACKINGO et CONDUCO.',
             fields: [{ k: 'big', label: 'Grands caractères', type: 'toggle', def: false }] }],
         apply
@@ -1525,7 +1525,7 @@ var XCI = window.XCI || (() => {
     }
     async function show(crew) {
         let o = document.getElementById('xci-ov'); if (o) o.remove();
-        if (!cfg()) { alert('Reliez d\'abord le projet au ☁️ Drive : le check-in passe par le Drive du projet.'); return; }
+        if (!cfg()) { alert('Reliez d\'abord le projet au ☁️ Drive : le pointage passe par le Drive du projet.'); return; }
         const u = await url(); if (!u) { alert('Seul le Master (ou un Sous-Master) peut afficher le QR d\'arrivée.'); return; }
         const qr = window.XQRS ? XQRS.svg(u, { ecl: 'M', border: 2 }) : '';
         document.body.insertAdjacentHTML('beforeend', '<div id="xci-ov"><div class="xci-b"><div class="xci-h"><b>📲 Arrivée sur le plateau</b><button id="xci-x">✕</button></div><div class="xci-g"><div class="xci-q">' + qr + '<small>Scannez en arrivant</small><div class="xci-a"><button id="xci-cp">📋 Copier le lien</button><button id="xci-pr">🖨️ Imprimer</button></div></div><div class="xci-l" id="xci-l">Chargement…</div></div></div></div>');
@@ -1540,7 +1540,7 @@ var XCI = window.XCI || (() => {
     }
     // CALL SHEETO : ✅ heure d'arrivée à côté des noms de l'équipe (journée du jour)
     function decorate() {
-        document.querySelectorAll('input[data-l="crew"][data-k="name"]').forEach(i => { let b = i.nextElementSibling; if (!b || !b.classList.contains('xci-bd')) { b = document.createElement('small'); b.className = 'xci-bd'; i.after(b); } const a = find(i.value); b.textContent = a ? '✅ ' + hm(a.ts) : ''; b.title = a ? 'Arrivé·e sur le plateau à ' + hm(a.ts) + ' (check-in QR)' : ''; });
+        document.querySelectorAll('input[data-l="crew"][data-k="name"]').forEach(i => { let b = i.nextElementSibling; if (!b || !b.classList.contains('xci-bd')) { b = document.createElement('small'); b.className = 'xci-bd'; i.after(b); } const a = find(i.value); b.textContent = a ? '✅ ' + hm(a.ts) : ''; b.title = a ? 'Arrivé·e sur le plateau à ' + hm(a.ts) + ' (pointage QR)' : ''; });
     }
     function init(app) {
         APP = app; const s = document.createElement('style');
@@ -1557,7 +1557,7 @@ var XCI = window.XCI || (() => {
 
 XCI.init('jour');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -1995,7 +1995,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -2272,6 +2272,7 @@ XWXS.init('jour');
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

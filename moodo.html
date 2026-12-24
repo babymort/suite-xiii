@@ -1799,7 +1799,7 @@ function newProject() { confirmBox('Nouveau moodboard ?', 'Le moodboard en cours
 // ---------- panneau de gauche : ajouter / sources ----------
 function setLibTab(t) { prefs.libTab = t; savePrefs(); if (prefs.libHidden) toggleLibrary(); renderLibrary(); if (t === 'src') setTimeout(() => $('lib-search').focus(), 50); }
 function renderLibrary() {
-    const tabs = [['add', '➕', 'Ajouter', '#f0b378'], ['src', '🔎', 'Sources', '#4fc3f7'], ['tags', '🏷️', 'Tags', '#ab47bc']];
+    const tabs = [['add', '➕', 'Ajouter', '#f0b378'], ['src', '🔎', 'Sources', '#4fc3f7'], ['tags', '🏷️', 'Étiquettes', '#ab47bc']];
     $('lib-categories-bar').innerHTML = tabs.map(t => '<div class="cat-tab' + (prefs.libTab === t[0] ? ' active' : '') + '" style="background:' + t[3] + '" title="' + t[2] + '" onclick="setLibTab(\'' + t[0] + '\')"><span>' + t[1] + '</span><span>' + t[2] + '</span></div>').join('');
     const q = $('lib-search').value.trim(), b = B();
     $('lib-search').placeholder = prefs.libTab === 'src' ? 'Mots-clés : néon nuit, années 70…' : prefs.libTab === 'tags' ? 'Filtrer les tags…' : 'Filtrer les types…';
@@ -2678,7 +2678,7 @@ var XQT = window.XQT || (() => {
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "moodo"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -3201,7 +3201,7 @@ var XRED = (function () {
     const _bp = blankProject;
     blankProject = function () { const p = _bp(); if (XSET.val('author')) p.author = XSET.val('author'); if (XSET.val('client')) p.client = XSET.val('client'); return p; };
     XSET.init({
-        app: 'moodo', title: 'MOODO', version: 'v1.59',
+        app: 'moodo', title: 'MOODO', version: 'v1.60',
         theme: { get: () => prefs.theme === 'light' ? 'light' : 'dark', set: t => { if ((prefs.theme === 'light' ? 'light' : 'dark') !== t) toggleTheme(); } },
         hide: ['#toolbar button[onclick="toggleTheme()"]', '#toolbar button[onclick="openGuide()"]'],
         help: [{ icon: '📖', label: 'Guide d\'utilisation', sub: 'Planches, images, sources, présentation, export', run: openGuide }],
@@ -3405,7 +3405,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('moodo');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -3843,7 +3843,7 @@ const XCALEV = (() => {
     return { SRC, events, ics };
 })();
 
-</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-07.js?v=2bcc8f98b7"></script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -4090,6 +4090,7 @@ XVIT.init();
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->
 </body>
 </html>

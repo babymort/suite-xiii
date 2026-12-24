@@ -942,18 +942,18 @@ function hfCheck() {
     const L = P.hf.filter(h => +h.f > 0), sp = +P.set.space || 0.35, im = +P.set.imd || 0.1, busy = String(P.set.tvBusy || '').split(/[\s,;]+/).map(Number).filter(Boolean), out = {}, msgs = [];
     const add = (h, lvl, m) => { const o = out[h.id] || (out[h.id] = { lvl: 'ok', m: [] }); if (lvl === 'bad' || (lvl === 'warn' && o.lvl === 'ok')) o.lvl = lvl; o.m.push(m); };
     L.forEach(h => { const f = +h.f, b = bandOf(f); if (!b) add(h, 'warn', 'hors des bandes repères'); else if (b[2] === 'no') add(h, 'bad', b[3]); else if (b[2] === 'warn') add(h, 'warn', b[3]); const c = tvCh(f); if (c && busy.includes(c)) add(h, 'bad', 'canal TNT ' + c + ' occupé sur le lieu'); if (h.lo && h.hi && (f < +h.lo || f > +h.hi)) add(h, 'bad', 'hors de la plage de l\'appareil (' + h.lo + '–' + h.hi + ')'); });
-    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], d = Math.abs(a.f - b.f); if (d < 0.001) { add(a, 'bad', 'même fréquence que ' + (b.name || '?')); add(b, 'bad', 'même fréquence que ' + (a.name || '?')); } else if (d < sp) { add(a, 'bad', 'trop proche de ' + (b.name || '?') + ' (' + Math.round(d * 1000) + ' kHz)'); add(b, 'bad', 'trop proche de ' + (a.name || '?') + ' (' + Math.round(d * 1000) + ' kHz)'); } }
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], d = Math.abs(a.f - b.f); if (d < 0.001) { add(a, 'bad', 'même fréquence que ' + (b.name || '?')); add(b, 'bad', 'même fréquence que ' + (a.name || '?')); } else if (d < sp - 1e-6) { add(a, 'bad', 'trop proche de ' + (b.name || '?') + ' (' + Math.round(d * 1000) + ' kHz)'); add(b, 'bad', 'trop proche de ' + (a.name || '?') + ' (' + Math.round(d * 1000) + ' kHz)'); } }
     // intermodulation d'ordre 3 entre émetteurs (2·f1 − f2)
     const tx = L.filter(h => h.t !== 'iem' || true);
-    for (let i = 0; i < tx.length; i++) for (let j = 0; j < tx.length; j++) { if (i === j) continue; const p = 2 * tx[i].f - tx[j].f; L.forEach(h => { if (h === tx[i] || h === tx[j]) return; if (Math.abs(h.f - p) < im) add(h, 'warn', 'intermodulation de ' + (tx[i].name || '?') + ' et ' + (tx[j].name || '?') + ' (' + fmt(p) + ')'); }); }
+    for (let i = 0; i < tx.length; i++) for (let j = 0; j < tx.length; j++) { if (i === j) continue; const p = 2 * tx[i].f - tx[j].f; L.forEach(h => { if (h === tx[i] || h === tx[j]) return; if (Math.abs(h.f - p) < im - 1e-6) add(h, 'warn', 'intermodulation de ' + (tx[i].name || '?') + ' et ' + (tx[j].name || '?') + ' (' + fmt(p) + ')'); }); }
     Object.values(out).forEach(o => o.m = [...new Set(o.m)]);
     return out;
 }
 function okFreq(f, self) {
     const sp = +P.set.space || 0.35, im = +P.set.imd || 0.1, busy = String(P.set.tvBusy || '').split(/[\s,;]+/).map(Number).filter(Boolean), L = P.hf.filter(h => h !== self && +h.f > 0).map(h => +h.f);
     const b = bandOf(f); if (!b || b[2] !== 'ok') return false; const c = tvCh(f); if (c && busy.includes(c)) return false;
-    if (L.some(x => Math.abs(x - f) < sp)) return false;
-    for (const a of L) { if (L.some(x => Math.abs(x - (2 * a - f)) < im) || L.some(x => Math.abs(x - (2 * f - a)) < im)) return false; for (const b2 of L) if (a !== b2 && Math.abs(f - (2 * a - b2)) < im) return false; }
+    if (L.some(x => Math.abs(x - f) < sp - 1e-6)) return false;
+    for (const a of L) { if (L.some(x => Math.abs(x - (2 * a - f)) < im - 1e-6) || L.some(x => Math.abs(x - (2 * f - a)) < im - 1e-6)) return false; for (const b2 of L) if (a !== b2 && Math.abs(f - (2 * a - b2)) < im - 1e-6) return false; }
     return true;
 }
 function findFree(h) {
@@ -977,7 +977,7 @@ function hfHtml() {
     const msgs = L.filter(h => chk[h.id] && chk[h.id].lvl !== 'ok').map(h => '<div class="' + (chk[h.id].lvl === 'bad' ? 'b' : 'w') + '">' + (chk[h.id].lvl === 'bad' ? '⛔ ' : '⚠️ ') + '<b>' + esc(h.name || 'HF') + '</b> ' + fmt(h.f) + ' MHz : ' + esc(chk[h.id].m.join(' · ')) + '</div>').join('');
     return '<div class="sv"><div class="vh" style="max-width:none"><b>Écart minimal</b><input type="number" step="0.025" id="s-space" value="' + esc(P.set.space) + '" style="width:80px"> MHz <b style="margin-left:10px">Tolérance intermod.</b><input type="number" step="0.025" id="s-imd" value="' + esc(P.set.imd) + '" style="width:80px"> MHz <b style="margin-left:10px">Canaux TNT occupés sur le lieu</b><input id="s-tv" value="' + esc(P.set.tvBusy) + '" placeholder="ex. 23 27 35 41" style="width:170px" title="Relevez-les sur le site de l\'ANFR ou avec un scan"></div>' +
         viz + '<div class="legend2"><span><i style="background:#66bb6a"></i>bande utilisable</span><span><i style="background:#ef5350"></i>interdite</span><span><i style="background:#ffb74d"></i>partagée</span><span><i style="background:#4fc3f7"></i>émetteur</span><span><i style="background:#ba68c8"></i>ear (IEM)</span><span style="margin-left:auto">Repères France : vérifiez auprès de l\'ANFR et du plan de fréquences du lieu.</span></div>' +
-        (P.hf.length ? '<div class="msg-list">' + (msgs || '<div class="o">✅ Aucun conflit : écarts, intermodulations d\'ordre 3 et bandes vérifiés.</div>') + '</div>' : '') +
+        (P.hf.length ? '<div class="msg-list">' + (msgs || '<div class="o">✅ Aucun conflit : écarts, intermodulations d\'ordre 3 entre deux émetteurs et bandes vérifiés.</div>') + '</div>' : '') +
         (P.hf.length ? '<table class="pt"><tr><th>#</th><th style="width:16%">Nom / utilisateur</th><th style="width:13%">Type</th><th style="width:16%">Modèle</th><th style="width:110px">Fréquence MHz</th><th>Canal TV</th><th style="width:150px">Plage de l\'appareil</th><th style="width:90px">Groupe / canal</th><th>Notes</th><th></th></tr>' +
             L.map((h, i) => { const s = chk[h.id], c = tvCh(+h.f); return '<tr data-h="' + h.id + '" class="' + (s ? s.lvl : '') + '"><td class="n">' + (i + 1) + '</td><td><input data-k="name" value="' + esc(h.name) + '"></td><td><select data-k="t">' + HFT.map(t => '<option value="' + t[0] + '"' + (t[0] === h.t ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select></td><td><input data-k="model" list="dl-hf" value="' + esc(h.model || '') + '"></td><td><input data-k="f" type="number" step="0.025" value="' + esc(h.f || '') + '"></td><td style="text-align:center">' + (c || '') + '</td><td><span style="display:flex;gap:3px"><input data-k="lo" type="number" value="' + esc(h.lo || '') + '" placeholder="470"><input data-k="hi" type="number" value="' + esc(h.hi || '') + '" placeholder="694"></span></td><td><input data-k="grp" value="' + esc(h.grp || '') + '"></td><td><input data-k="note" value="' + esc(h.note || '') + '"></td><td style="white-space:nowrap"><button data-free title="Proposer une fréquence libre dans la plage de l\'appareil">🔎</button><button data-del>✕</button></td></tr>'; }).join('') + '</table>' : '<div class="empty" style="margin-top:20px"><h2>📡 Plan HF</h2><p>Micros HF, émetteurs ceinture, ears, intercom, liaisons caméra : SONO vérifie les écarts, l\'intermodulation et les bandes autorisées, et propose des fréquences libres.</p></div>') +
         '<p><button data-act="add">➕ Liaison HF</button> <button data-act="auto" title="Attribuer une fréquence libre à chaque liaison qui n\'en a pas ou qui est en conflit">✨ Calculer les fréquences</button></p></div>';
@@ -1534,7 +1534,7 @@ GMD(GMCFG.sono);})();
 <!-- SUITE XIII:MOBILE:END -->
 <!-- SUITE XIII:SETTINGS:START --><script>var XIII_APP = "sono"; // nom de l'outil, utilisé par le code commun (lib/core-*.js)</script>
 
-<script src="lib/core-01.js?v=e970066dda"></script><script>// =====================================================================
+<script src="lib/core-01.js?v=65776b0da9"></script><script>// =====================================================================
 //  SUITE XIII — connexion IA multi-services (XAI)
 //  Claude (Anthropic), Gemini (Google), ChatGPT (OpenAI), Mistral, OpenRouter, Groq, DeepSeek, Ollama (local), API compatible OpenAI.
 //  La clé reste dans ce navigateur (localStorage « xiii.ai ») et n'est envoyée qu'au service choisi.
@@ -2044,7 +2044,7 @@ var XRED = (function () {
     if (typeof XSET === 'undefined' || typeof prefs === 'undefined' || typeof HFT === 'undefined') return;
     function apply(S) { try { render(); } catch (e) { } }
     XSET.init({
-        app: 'sono', title: 'SONO', version: 'v1.61',
+        app: 'sono', title: 'SONO', version: 'v1.62',
         sections: [{ id: 'aff', icon: '🎚️', title: 'Fiche son', open: true, desc: 'Écart minimal entre fréquences, tolérance d\'intermodulation et canaux TNT occupés se règlent dans 📡 Plan HF. Bandes : repères France, à vérifier auprès de l\'ANFR.', fields: [{ k: 'view', label: 'Vue à l\'ouverture', type: 'select', def: 'patch', options: [['patch', 'Patch'], ['hf', 'Plan HF'], ['mix', 'Retours']] }] }],
         apply
     });
@@ -2210,7 +2210,7 @@ var XPRS = window.XPRS || (() => {
 
 XPRS.init('sono');
 
-</script><script src="lib/core-04.js?v=fe71b4a49d"></script><script>// =====================================================================
+</script><script src="lib/core-04.js?v=b1ff253e7f"></script><script>// =====================================================================
 //  SUITE XIII — XFIT : la barre des outils tient sur une ligne
 //  Plutôt que de passer sur deux lignes, les boutons se resserrent par paliers (espaces, puis libellés,
 //  puis tailles) jusqu'à tout faire rentrer ; en dernier recours la barre défile horizontalement.
@@ -2737,7 +2737,7 @@ const XCALEV = (() => {
 })();
 
 
-</script><script src="lib/core-08.js?v=13a339bbff"></script><script>// =====================================================================
+</script><script src="lib/core-08.js?v=3ead92ed9a"></script><script>// =====================================================================
 //  SUITE XIII — XVIT : 🌐 vitrine client du projet, en lecture seule, avec commentaires
 //  • sections automatiques : le projet (fiche), planning (PLANNO), intentions & moodboard (MOODO)
 //  • + documents des outils (ceux qu'ils envoient à DOSSIER : plan, synoptique, conducteur, storyboard…),
@@ -4045,6 +4045,7 @@ XCAT.initTool('sono');
 <script src="lib/suite-unslop.js?v=8d27f57673"></script>
 <script src="lib/suite-undodel.js?v=ec7de6de6a"></script>
 <script src="lib/suite-more.js?v=3d20ec74e7"></script>
+<script src="lib/suite-tip.js?v=42f04b1e01"></script>
 <!-- SUITE XIII:EXTRA:END -->
 <!-- SUITE XIII:DEVISO:START -->
 <script>
