@@ -3071,7 +3071,7 @@ var XRED = (function () {
 (function () {
     if (typeof XSET === 'undefined' || typeof XCAT === 'undefined') return;
     XSET.init({
-        app: 'catalogue', title: 'CATALOGUE', version: 'v1.61',
+        app: 'catalogue', title: 'CATALOGUE', version: 'v1.62',
         theme: { get: () => prefs.theme, set: t => { prefs.theme = t; applyTheme(); savePrefs(); } },
         help: [{ icon: '🗃️', label: 'Comment ça marche ?', sub: 'Catalogue commun, insertion dans les outils, partage', run: () => modal('<h3>🗃️ Catalogue matériel<span class="close-x" onclick="closeModal()">✕</span></h3><p>Chaque équipement saisi ici une seule fois est disponible dans <b>SYNO</b> (nœud avec ses ports), <b>PLANO</b> (placé sur le plan), <b>LUMO</b> (projecteur et puissance), <b>SONO</b> (patch), <b>PACKINGO</b> (caisse, poids) et <b>DEVISO</b> (ligne de devis et prix) par le bouton 🗃️ Catalogue de chaque outil.</p><p>Avec le ☁️ Drive du projet relié, le catalogue se partage avec l\'équipe comme un outil.</p><p>Raccourci : <b>N</b> nouvel équipement.</p><div class="mb-actions"><button onclick="closeModal()">Compris</button></div>') }],
         sections: [], apply() { }
@@ -5065,7 +5065,7 @@ const XCONF = (() => {
             else if (t.hasAttribute('data-add')) { const c = d.querySelector('.xcf-add select').value; if (!c || !cur) { toastX('Choisissez un bouton puis tapez une combinaison'); return; } if (/^(Ctrl\+[KZYSCVXAP]|\?|Échap|Escape)$/.test(cur)) { toastX('« ' + cur + ' » est déjà utilisé par la suite'); return; } const k = J(KK(), {}); k[cur] = c; W(KK(), k); d.remove(); sheetExtra(o); }
             else if (t.hasAttribute('data-print')) printSheet(); };
     }
-    const CSS = 'html.xshoot{font-size:118%}html.xshoot body{filter:contrast(1.12) saturate(1.05)}html.xshoot button:not(.x):not(.xst-x){min-height:44px!important;min-width:44px;font-size:max(15px,1em)!important}html.xshoot input,html.xshoot select{min-height:40px;font-size:15px!important}' +
+    const CSS = 'html.xshoot{font-size:118%;filter:contrast(1.12) saturate(1.05)}html.xshoot button:not(.x):not(.xst-x){min-height:44px!important;min-width:44px;font-size:max(15px,1em)!important}html.xshoot input,html.xshoot select{min-height:40px;font-size:15px!important}' +
         '#xcf-draft{position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:min(560px,92vw);display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;border-radius:14px;background:rgba(30,26,22,.92);color:#f2f2f2;border:1px solid rgba(240,180,41,.5);box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 24px rgba(240,180,41,.18);backdrop-filter:blur(16px);font:13px "Segoe UI",system-ui,sans-serif}#xcf-draft span{flex:1 1 100%;opacity:.85}#xcf-draft button{cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid rgba(240,180,41,.6);background:rgba(240,180,41,.18);color:inherit;font-weight:700}#xcf-draft button[data-a=n]{background:none;border-color:rgba(255,255,255,.25)}' +
         '.xcf-k .r{display:flex;align-items:center;gap:8px}.xcf-k .r span{flex:1}.xcf-k .r button{all:unset;cursor:pointer;opacity:.6;padding:0 4px}.xcf-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.xcf-add select{flex:1 1 180px}.xcf-add input{width:150px}';
     function init(app) {
@@ -10541,7 +10541,7 @@ XVIT.init();
 <script src="lib/suite-toolcfg.js?v=fd32e11e59"></script>
 <script src="lib/suite-anim.js?v=ef4d6e163a"></script>
 <script src="lib/suite-pident.js?v=5b3081c164"></script>
-<script src="lib/suite-prof.js?v=88657470e3"></script>
+<script src="lib/suite-prof.js?v=fe0aa2c813"></script>
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
 <script src="lib/suite-emoji.js?v=39eccf87a9"></script>

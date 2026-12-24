@@ -1323,7 +1323,7 @@ var XRED = (function () {
         if (!L.length) { if (sec) sec.remove(); return; }
         const first = document.querySelector('section.phase'); if (!first) return;
         if (!sec) { sec = document.createElement('section'); sec.id = 'xpin'; sec.className = 'phase'; const sub = document.getElementById('ui-subtitle'), dash = document.getElementById('xd-dash'); if (dash && dash.parentNode) dash.after(sec); else if (sub && sub.parentNode) sub.parentNode.insertBefore(sec, sub); else first.parentNode.insertBefore(sec, first); }
-        sec.innerHTML = '<div class="phase-head"><span class="phase-num">📌</span><span class="phase-name">Outils epingles</span><span class="phase-hint">Glisser pour réorganiser · clic droit pour retirer</span></div><div class="grid g3"></div>';
+        sec.innerHTML = '<div class="phase-head"><span class="phase-num">📌</span><span class="phase-name">Mes outils</span><span class="phase-hint">Glisser pour réorganiser · clic droit pour retirer</span></div><div class="grid g3"></div>';
         const g = sec.querySelector('.grid'); L.forEach(a => { const c = a.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.style.display = ''; c.classList.remove('xbr-p'); g.appendChild(c); c.draggable = true; c.dataset.pa = appOf(c);
             c.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/xpin', c.dataset.pa); ev.dataTransfer.effectAllowed = 'move'; c.style.opacity = '.4'; });
             c.addEventListener('dragend', () => { c.style.opacity = ''; });
@@ -1345,6 +1345,22 @@ var XRED = (function () {
     }
     document.addEventListener('contextmenu', e => { const a = e.target.closest && e.target.closest('a.card'); if (a) pinMenu(e, a); });
     addEventListener('storage', e => { if (e.key === KP) pinDraw(); });
+    // ---------- métier : un choix met ses six outils en tête de l'accueil ; les autres restent à leur place dessous ----------
+    const KJ = 'xiii.pins.metier', JOBS = { real: ['Réalisation', 'moodo storyboardo decoup cadro repero callsheeto'], live: ['Direct et captation', 'conduco syno melango graphico runo decoup'], regie: ['Régie', 'callsheeto transporto packingo repero planno ressourco'], tech: ['Technique', 'syno plano lumo sono matos backupo'], prod: ['Production', 'deviso planno casto ressourco callsheeto dossier'] };
+    const jobSet = () => { try { return localStorage.getItem(KJ) || ''; } catch (e) { return ''; } };
+    window.XJOB = { list: JOBS, get: jobSet, set(k) {
+        const old = (JOBS[jobSet()] || ['', ''])[1].split(' '), mine = pins().map(h => String(h).replace(/\.html$/, '')).filter(h => old.indexOf(h) < 0), nw = JOBS[k] ? JOBS[k][1].split(' ') : [];
+        try { localStorage.setItem(KP, JSON.stringify(nw.concat(mine.filter(h => nw.indexOf(h) < 0)))); if (JOBS[k]) localStorage.setItem(KJ, k); else localStorage.removeItem(KJ); } catch (e) { } // ce que l'utilisateur a épinglé lui-même est gardé
+        pinDraw(); jobDraw(); } };
+    function jobDraw() {
+        let b = document.getElementById('xjob'); const at = document.getElementById('xpin') || document.getElementById('xh-pinhint') || document.getElementById('xh-start') || document.getElementById('xd-dash'); if (!at) return;
+        if (!b) { b = document.createElement('div'); b.id = 'xjob'; b.dataset.xh = 'dash'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Votre métier'); }
+        const cur = jobSet(); b.innerHTML = '<span>Votre métier</span>' + Object.keys(JOBS).map(k => '<button type="button" data-j="' + k + '" aria-pressed="' + (k === cur) + '">' + JOBS[k][0] + '</button>').join('');
+        b.querySelectorAll('[data-j]').forEach(x => x.onclick = () => { const k = x.dataset.j === jobSet() ? '' : x.dataset.j; XJOB.set(k); const f = document.querySelector('#xjob [data-j="' + x.dataset.j + '"]'); if (f) f.focus({ preventScroll: true }); });
+        if (at.id === 'xpin' || at.id === 'xh-pinhint') { if (b.nextElementSibling !== at) at.before(b); } else if (at.nextElementSibling !== b) at.after(b);
+    }
+    (function () { const st = document.createElement('style'); st.textContent = '#xjob{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:28px 0 12px}#xjob span{color:var(--text-dim,#aaa);font-size:14px;margin-right:4px}#xjob button{font:500 14px/1 inherit;font-family:inherit;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border-color,#444);background:var(--bg-panel,#211d19);color:var(--text-main,#eee);cursor:pointer}#xjob button:hover{border-color:var(--text-dim,#999)}html body main #xjob button[data-j]{border:1px solid var(--border-color,#444)!important}html body main #xjob button[data-j][aria-pressed=true]{border:2px solid rgb(var(--accent,240,179,41))!important;padding:0 13px}@media (max-width:700px){#xjob button{min-height:44px}}'; document.head.appendChild(st); })();
+    [600, 1500, 3000].forEach(t => setTimeout(jobDraw, t));
     (function () { const st = document.createElement('style'); st.textContent = '#xpin-m{min-width:220px;background:var(--bg-menu,#232327);color:var(--text-main,#eee);border:1px solid var(--border-color,#555);border-radius:10px;padding:5px;box-shadow:0 12px 34px rgba(0,0,0,.5);font:13px/1.4 "Segoe UI",system-ui,sans-serif}#xpin-m button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-radius:7px;padding:8px 10px;cursor:pointer}#xpin-m button:hover{background:rgba(128,128,128,.18)}#xpin .phase-num{font-size:15px}'; document.head.appendChild(st); })();
     if (document.readyState === 'complete') setTimeout(pinDraw, 300); else addEventListener('load', () => setTimeout(pinDraw, 300));
     // ---------- 🌉 ponts au survol : arcs vers les outils qui échangent des données avec celui-ci ----------
@@ -1389,7 +1405,7 @@ var XRED = (function () {
     });
 })();
 
-</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=f5b22a8c87"></script><script>// =====================================================================
+</script><script src="lib/core-02.js?v=ed46dec153"></script><script src="lib/core-03.js?v=d7f86287a6"></script><script>// =====================================================================
 //  SUITE XIII — XPRS : 👥 présence en direct — qui est dans quel outil
 //  Deux sources fusionnées : le Drive (battement toutes les 20 s, fiable) et XLIVE (signal instantané à
 //  l'ouverture, au retour sur l'onglet, à la frappe, au départ). Affichage :
@@ -2653,7 +2669,7 @@ XBOOT.ready(() => { try { XHOME.init(); XSTART.init(); XADAPT.init(); } catch (e
 <script src="lib/suite-toolcfg.js?v=fd32e11e59"></script>
 <script src="lib/suite-anim.js?v=ef4d6e163a"></script>
 <script src="lib/suite-pident.js?v=5b3081c164"></script>
-<script src="lib/suite-prof.js?v=88657470e3"></script>
+<script src="lib/suite-prof.js?v=fe0aa2c813"></script>
 <script src="lib/suite-notif.js?v=ac0dc3fd2e"></script>
 <script src="lib/suite-a11y3.js?v=cf542bcc3b"></script>
 <script src="lib/suite-emoji.js?v=39eccf87a9"></script>
