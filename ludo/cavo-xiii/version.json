@@ -1,7 +1,14 @@
 {
- "version": "9.32",
+ "version": "9.33",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.33",
+   "lignes": [
+    "Quatre biomes de plus : Chapelle déchue, Abîme, Salle du trésor et Salle du sceau",
+    "Le Cyclope démon a 20 % de vie en moins"
+   ]
+  },
   {
    "version": "9.32",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "Sept boss refaits : Colosse d’os, Succube, Archange déchu, Roi gobelin, Chaman orc, Bourreau et Auteur",
     "Chaque boss montre son élan puis son coup, et plus aucune grande salle ne reste bloquée"
-   ]
-  },
-  {
-   "version": "9.28",
-   "lignes": [
-    "Treize devient le forçat, 7 nouveaux boss, 8 nouveaux monstres et mini-boss",
-    "Un seul style pour tous les personnages : même pixel, même contour, mêmes couleurs, ombres aux pieds"
    ]
   }
  ]
