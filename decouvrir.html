@@ -61,6 +61,7 @@ section{padding-top:80px}.lead{font-size:17px}.step{font-size:38px}.rule{margin-
 table,tbody,tr,th,td{display:block}thead{display:none}tbody th{width:auto;padding:16px 0 4px}tbody td{border:0;padding:0 0 16px}tbody tr:last-child th{border-bottom:0}}
 @media (max-width:380px){.idx{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.b{transition:none}}
+.guides{display:block;padding:32px 0 0;font-size:14px}.guides h2{font:500 15px/1.4 Inter,"Segoe UI",sans-serif;letter-spacing:0}.guides ul{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:4px}.guides a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink2);text-decoration:none}.guides a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}.guides a[aria-current]{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@ table,tbody,tr,th,td{display:block}thead{display:none}tbody th{width:auto;paddin
 <section class="w data" id="donnees"><h2>Vos projets restent chez vous</h2><dl><dt>Dans votre navigateur</dt><dd>Rien à installer. Le projet est enregistré sur votre appareil et tient dans un seul fichier, à garder ou à envoyer.</dd><dt>À plusieurs, par votre Google Drive</dt><dd>Reliez le Drive de la production : toute l'équipe travaille sur la même version, avec les droits que vous donnez.</dd><dt>Sans réseau sur le plateau</dt><dd>La suite s'installe comme une application et continue de fonctionner hors ligne. La météo et les cartes reviennent avec la connexion.</dd></dl></section>
 </main>
 <div class="end"><div class="w"><h2>Ouvrez l'exemple et changez ce que vous voulez</h2><p class="lead">C'est un concert filmé complet : rien à remplir avant d'essayer.</p><div class="act"><a class="b b1" href="plano.html#concert" data-in>Essayer avec un exemple</a><a class="b b2" href="espace.html" data-in>Ouvrir la suite</a></div></div></div>
+<nav class="guides w" aria-label="Guides par outil"><h2>Guides par outil</h2><ul><li><a href="synoptique-video.html">Synoptique vidéo</a></li><li><a href="plan-de-scene.html">Plan de scène</a></li><li><a href="conducteur-emission.html">Conducteur</a></li><li><a href="feuille-de-service.html">Feuille de service</a></li><li><a href="devis-tournage.html">Devis de tournage</a></li><li><a href="storyboard.html">Storyboard</a></li><li><a href="decoupage-technique.html">Découpage technique</a></li><li><a href="plan-de-feux.html">Plan de feux</a></li><li><a href="patch-son.html">Patch son</a></li><li><a href="liste-colisage.html">Liste de colisage</a></li><li><a href="sauvegarde-rushes.html">Sauvegarde des rushes</a></li></ul></nav>
 <footer><div class="w"><span>SUITE XIII, développée par Matthieu Lamotte</span><a href="notes.html">Nouveautés</a><a href="bug.html">Signaler un problème</a><a href="legal.html">Informations légales</a></div></footer>
 <script>document.querySelectorAll('[data-in]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('xiii.vu','1');if(a.hash==='#concert')localStorage.setItem('xiii.want.mob',Date.now())}catch(e){}})});</script>
 </body>
