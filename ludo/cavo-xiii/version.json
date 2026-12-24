@@ -1,7 +1,14 @@
 {
- "version": "9.21",
+ "version": "9.22",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.22",
+   "lignes": [
+    "Difficulté remise à l'endroit : étages 1 à 3 plus doux, vrai pic aux derniers étages",
+    "Court répit après un coup au début ; coups plus lourds et cœurs plus rares vers la fin"
+   ]
+  },
   {
    "version": "9.21",
    "lignes": [
@@ -28,14 +35,6 @@
    "lignes": [
     "Corrigé : héros bloqué quand un personnage parle pendant un dash",
     "Corrigé : salle très secrète sans issue, coffre qui barre un couloir, personnages inaccessibles"
-   ]
-  },
-  {
-   "version": "9.17",
-   "lignes": [
-    "Tous les effets de tir marchent avec les 16 styles d’arme",
-    "Cartes de niveau en parchemin, fontaine redessinée, sapeur installé dans l’armurerie",
-    "« Nouvelle partie » demande confirmation en pause"
    ]
   }
  ]

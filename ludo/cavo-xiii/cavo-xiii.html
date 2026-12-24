@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.21';
+const VERSION = '9.22';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -7594,7 +7594,7 @@ function hurt(n, src) {
   if (p.invuln > 0 || G.state !== 'play' || G.bossIntro) return;
   if (p.mantleUp) { p.mantleUp = false; p.invuln = 1; animFx('spark', p.x, p.y - 10, 0.3); particle(p.x, p.y - 10, '#facb3e', 12, 70, 0.5); SFX.play('unlock'); return; }
   if (p.block && G.rng.chance(p.block)) { p.invuln = 0.5; animFx('spark', p.x, p.y - 10, 0.25); SFX.play('unlock'); return; }
-  n = persoDamage(p, n); if (n > 0 && G.run.floor >= 9 && G.rng.chance(0.25)) n += 1;   // v4.7 : ennemis de fin +25 % de dégâts
+  n = persoDamage(p, n); if (n > 0 && G.rng.chance(DIFF922.lourd(G.run.floor))) n += 1;   // v9.22 : coups plus lourds en montant (table DIFF922)
   if (n <= 0) { p.invuln = 0.6 * pr('invuln'); G.hurtT = 0.1; SFX.play('unlock'); return; }
   if (p.ef.thorns) for (const e of [...G.run.ents]) if (!e.untouch && Math.hypot(e.x - p.x, e.y - p.y) < 40 + e.r) damageEnemy(e, p.ef.thorns, null);
   p.raged = true; if (G.run.room && G.run.room.type === 'boss' && !G.run.room.cleared) G.run.bossHits = (G.run.bossHits || 0) + 1;
@@ -18589,6 +18589,33 @@ onHook('clear', room => { if (!room || room.type !== 'boss' || !room.theme921) r
     x.fillStyle = 'rgba(255,214,140,0.10)'; for (let a = 0; a < 6.283; a += 0.012) pt(a, R + 1);
     const n = 5 + (room.bgSeed || 0) % 4; x.fillStyle = 'rgba(0,0,0,0.24)'; for (let i = 0; i < n; i++) { const a = i / n * 6.283 - 1.571, b = (i + 2) / n * 6.283 - 1.571; for (let q = 0; q <= 1; q += 0.015) { const X = Math.cos(a) * (1 - q) + Math.cos(b) * q, Y = Math.sin(a) * (1 - q) + Math.sin(b) * q; pt(Math.atan2(Y, X), Math.hypot(X, Y) * (R - 6)); } } } catch (e) { logErr('sceau921', e); }
   return c; }; }
+
+// ====================================================================
+// v9.22 : difficulté remise à l'endroit. Toute la courbe tient dans DIFF922 (f = étage).
+// Mesure de départ (robot, 96 parties) : 33 % et 30 % de morts aux étages 1 et 2, moins de 10 % ensuite, 0 % au 12.
+// Voulu : un début où l'on apprend, une montée régulière, un pic aux étages 10 à 12.
+// Les modes personnalisés, le tuto et les paliers de l'Échelle se multiplient par-dessus.
+// ====================================================================
+const pal922 = (T, f) => T[Math.min(f, T.length) - 1];
+const DIFF922 = {
+  //          étage        1     2     3     4     5     6     7     8     9    10    11    12+
+  pvBoss:    f => pal922([0.72, 0.75, 0.90, 0.95, 1.00, 1.05, 1.10, 1.20, 1.20, 1.20, 1.45, 1.50], f),
+  pvMonstre: f => pal922([0.85, 0.85, 0.92, 0.96, 1.00, 1.05, 1.12, 1.20, 1.25, 1.30, 1.40, 1.45], f),
+  nerfs:     f => pal922([0.90, 0.92, 0.97, 1.00, 1.02, 1.04, 1.07, 1.10, 1.12, 1.14, 1.18, 1.20], f),   // vitesse des monstres et des boss
+  lourd:     f => pal922([0.00, 0.00, 0.00, 0.05, 0.10, 0.20, 0.32, 0.45, 0.58, 0.72, 0.90, 1.00], f),   // chance qu'un coup coûte un demi-cœur de plus
+  coeurs:    f => pal922([1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 0.95, 0.85, 0.70, 0.50, 0.35, 0.25], f),   // cœurs trouvés (salles, monstres, coffres)
+  repit:     f => pal922([0.60, 0.50, 0.35, 0.30, 0.25, 0.10, 0.00], f),   // secondes d'invincibilité en plus après un coup
+};
+const actif922 = () => !!(G.run && G.run.mode !== 'tuto');
+{ const _sp = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) {
+  const e = _sp.apply(this, arguments); if (!e || !actif922()) return e; const f = G.run.floor, k = isBoss ? DIFF922.pvBoss(f) : DIFF922.pvMonstre(f);
+  e.hp *= k; e.maxHp *= k; e.tempo = (e.tempo || 1) * DIFF922.nerfs(f); return e;
+}; }
+{ const _hu = hurt; hurt = function (n, src) {
+  const p = G.p, av = p ? p.hp + p.soul : 0, r = _hu.apply(this, arguments);
+  if (p && actif922() && G.state === 'play' && p.hp + p.soul < av) p.invuln += DIFF922.repit(G.run.floor); return r;
+}; }
+{ const _pr = pr; pr = function (k) { const v = _pr.apply(this, arguments); return k === 'heals' && actif922() ? v * DIFF922.coeurs(G.run.floor) : v; }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
