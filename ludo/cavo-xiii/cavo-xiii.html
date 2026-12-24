@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.29';
+const VERSION = '9.30';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -19439,6 +19439,123 @@ function habille928(base, p, dir, hd) {
   if (GEAR_CACHE.size > 600) GEAR_CACHE.clear(); o = habille928(base, p, dir, hd); GEAR_CACHE.set(sig, o); return o; }; }
 // menus : Treize debout, pieds à la ligne donnée
 function treizeMenu928(x, cx, bas, pas = 0) { x.drawImage(forcat928('s', pas), Math.round(cx - 8), Math.round(bas - 22)); }
+
+// ====================================================================
+// v9.30 : les vêtements des 23 autres héros. Le corps d'origine et son animation restent : les vrais pixels de tissu prennent les tons de l'objet,
+// les casques sont dessinés à la taille de chaque tête, et tout suit les yeux image par image (dans la course, la tête monte et descend).
+// Repères relevés sur la première image, tournée vers la droite :
+//   oeil [x, y], yeux2 (colonne du second œil), X et l (colonne et largeur du casque), cou (première ligne du buste),
+//   tissu (points pris dans les vêtements ; absent = tout le buste), robe (pas de jambes), torse (lignes ajoutées sous la tête des héros sans buste)
+// ====================================================================
+const REP930 = {
+  knight_m: { oeil: [8, 16], yeux2: 12, X: 3, l: 12, cou: 21 }, knight_f: { oeil: [8, 16], yeux2: 12, X: 3, l: 12, cou: 21 },
+  elf_f: { oeil: [6, 17], yeux2: 11, X: 2, l: 12, cou: 21, tissu: [[8, 23], [8, 26]], robe: 1 },
+  elf_m: { oeil: [6, 15], yeux2: 11, X: 2, l: 12, cou: 19, tissu: [[5, 21], [5, 24], [5, 19]] },
+  wizzard_m: { oeil: [7, 18], yeux2: 12, X: 3, l: 12, cou: 22, tissu: [[6, 24], [5, 26]], robe: 1 },
+  wizzard_f: { oeil: [7, 17], yeux2: 12, X: 2, l: 12, cou: 21, tissu: [[7, 24], [5, 26]], robe: 1 },
+  lizard_f: { oeil: [6, 15], yeux2: 10, X: 2, l: 12, cou: 20, gauche: 4 }, lizard_m: { oeil: [6, 15], yeux2: 10, X: 2, l: 12, cou: 20, gauche: 4 },
+  dwarf_f: { oeil: [8, 18], yeux2: 13, X: 3, l: 12, cou: 24 }, dwarf_m: { oeil: [8, 18], yeux2: 13, X: 3, l: 12, cou: 24 },
+  'mob:goblin': { oeil: [8, 10], yeux2: 12, X: 5, l: 9, cou: 14, torse: 3, buste: [6, 12] }, 'mob:imp': { oeil: [8, 10], yeux2: 12, X: 5, l: 9, cou: 14, torse: 3, buste: [6, 12], cornes: [8, 6] },
+  'mob:angel': { oeil: [9, 10], yeux2: 13, X: 6, l: 9, cou: 14, torse: 3, buste: [7, 13], gauche: 7, ailes: 7 }, 'mob:skelet': { oeil: [7, 6], yeux2: 11, X: 4, l: 10, cou: 12, buste: [6, 11], cotes: 3 },
+  'mob:orc_shaman': { oeil: [8, 10], yeux2: 12, X: 5, l: 10, cou: 14 }, 'mob:necromancer': { oeil: [8, 12], yeux2: 12, X: 3, l: 12, cou: 15, robe: 1 },
+};
+// casques de trois quarts, 12 colonnes ; ligne : celle du bord, posée deux lignes au-dessus des yeux. 0 = noir, o = lueur de l'œil
+const TETES930 = {
+  casque: { ligne: 6, r: ['....5445....', '..34566543..', '.3456665432.', '.4566555432.', '345655554332', 'CDEFFFEEDDCB', 'BCDDEEDDCCBA', '45..........', '4...........'] },
+  heaume: { ligne: 4, plein: 5, r: ['....5445....', '..34566543..', '.3456665432.', '456665554332', 'CDEFFFEEDDCB', '456655554432', '4560oo000o02', '456655554432', '455654040432', '.3455555432.'] },
+  bonnet: { ligne: 4, large: 2, r: ['....4554....', '..45566543..', '.4566655432.', '.4556555432.', 'BDEEEEEDDDCB..', '.......CDDDDC.'].map(r => r.padEnd(14, '.')) },
+  capuche: { ligne: 4, nuque: 1, r: ['...344432...', '..34566543..', '.3456665543.', '345666555432', '45665DEEEDC2', '4565D.......', '4565D.......', '4555D.......', '3455D.......', '.345DE...DC.', '..3455555432'] },
+  visiere: { ligne: 0, sur: 1, r: ['CDEEEEEEDDCB', '4hhiihhhhhg3', '3ghhhhhhggg2'], y: -1 },
+  couronne: { ligne: 3, r: ['..5...6...4.', '..65.656.54.', '..665hh5543.', '..CCCDDCCBB.'] },
+  heaumeP: { ligne: 3, plein: 5, r: ['...4454...', '.34566543.', '3456665432', 'CDEFFEEDCB', '4566554432', '450o000o02', '4566554432', '4556540402', '.34555543.'] },
+  masqueP: { ligne: 0, sur: 1, y: -1, r: ['...44554..', '..4566654.', '..4556654.', '..4566654.', '...45454..', '....343...'] },
+  masque: { ligne: 0, sur: 1, y: -1, r: ['....445543..', '...45666554.', '...45566544.', '...45666554.', '....454543..', '.....3443...'] },
+};
+const CASQ930 = { cap: 'bonnet', helm: 'casque', greathelm: 'heaume', hood: 'capuche', visor: 'visiere', crown: 'couronne', mask: 'masque' };
+const serre930 = (r, l) => { const n = r[0].length - l; if (n <= 0 || r[0].length > 12 && l === 12) return r; const ote = [5, 6, 3, 8, 4].slice(0, n); return r.map(s => [...s].filter((c, i) => !ote.includes(i)).join('')); };   // petites têtes : on retire des colonnes du milieu
+const VIDE930 = -1, NOIR930 = 0x222222, hexa930 = t => (t[0] << 16) | (t[1] << 8) | t[2];
+const lisImg930 = c => { const d = lire928(c).data, o = new Int32Array(c.width * c.height); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 3] > 127 ? (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2] : VIDE930; return o; };
+// image de base : pixels, décalage de la tête par rapport à la première image, dernière ligne de couleur, appartenance au tissu
+const INFO930 = new Map(), IMG930 = new WeakMap();
+function info930(sheet) {
+  let I = INFO930.get(sheet); if (I) return I; const H = X72.hero[sheet]; if (!H) return null;
+  const nom = REP930[sheet] ? sheet : REP930[sheet.split(':')[0]] ? sheet.split(':')[0] : null, R = nom ? Object.assign({}, REP930[nom]) : null, ref = nom && X72.hero[nom] ? X72.hero[nom] : H; if (!R) { INFO930.set(sheet, I = { R: null }); return I; }
+  const anneau = sheet.startsWith('mob:'), L = h => [...h.idle, ...h.run, h.hit || h.idle[0]], A = L(H), B = L(ref), w = A[0].r.width, prep = c => { const hh = c.height, o = lisImg930(c); if (anneau) { const v = (x, y) => x < 0 || y < 0 || x >= w || y >= hh || o[y * w + x] === VIDE930, ote = []; for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) if (!v(x, y) && (v(x - 1, y) || v(x + 1, y) || v(x, y - 1) || v(x, y + 1))) ote.push(y * w + x); for (const i of ote) o[i] = VIDE930; } return o; };
+  const h = A[0].r.height, b0 = prep(B[0].r), [ex, ey] = R.oeil, tissu = R.tissu ? new Set(R.tissu.map(([x, y]) => b0[y * w + x])) : null, corne = R.cornes ? b0[R.cornes[1] * w + R.cornes[0]] : null;
+  I = { R, w, h, anneau, img: A.map((f, n) => { const px = prep(f.r), bx = prep(B[n].r); let best = -1, dx = 0, dy = 0;
+    for (let b = -5; b <= 4; b++) for (let a = -2; a <= 2; a++) { let s = 0; for (let y = ey - 2; y <= ey + 3; y++) for (let x = ex - 3; x <= ex + 5; x++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < w && Y < h && bx[Y * w + X] === b0[y * w + x]) s += 2; } s -= Math.abs(a) + Math.abs(b) * 0.5; if (s > best) { best = s; dx = a; dy = b; } }
+    let sol = 0; for (let i = 0; i < px.length; i++) if (px[i] !== VIDE930 && px[i] !== NOIR930) sol = Math.floor(i / w);
+    const ok = new Uint8Array(px.length), cou = R.cou + dy; for (let i = 0; i < px.length; i++) { const x = i % w, y = Math.floor(i / w); if (px[i] === VIDE930 || px[i] === NOIR930 || y < cou || (R.gauche && x < R.gauche + dx)) continue; if (!tissu || tissu.has(bx[i])) ok[i] = 1; }
+    if (tissu) { let q = 0; for (let i = 0; i < ok.length; i++) if (ok[i]) q = Math.floor(i / w); if (q) sol = q; }   // une longue barbe peut descendre plus bas que la robe
+    const im = { px, dx, dy, sol, ok, cornes: corne == null ? [] : [...px.keys()].filter(i => bx[i] === corne && Math.floor(i / w) < ey - 1 + dy), n }; IMG930.set(f.r, [sheet, n]); IMG930.set(f.l, [sheet, n]); return im; }) };
+  INFO930.set(sheet, I); return I;
+}
+function habille930(sheet, n, p) {
+  const I = info930(sheet), { R, w, h } = I, F = I.img[n], O = GEAR_PAD + 1, W2 = w + O * 2, H2 = h + O * 2, g = new Int32Array(W2 * H2).fill(VIDE930), ic = s => { const id = p.equip[s]; return id && ITEMS[id] ? ITEMS[id].icon : null; };
+  const at = (x, y) => x + O < 0 || y + O < 0 || x + O >= W2 || y + O >= H2 ? VIDE930 : g[(y + O) * W2 + x + O], put = (x, y, c) => { if (x + O >= 0 && y + O >= 0 && x + O < W2 && y + O < H2) g[(y + O) * W2 + x + O] = c; };
+  const ton = (M, ch) => { const t = ton927(TONS928[ch] || ch, M); return hexa930(t); };
+  const corps = ic('corps'), forme = corps && corps[0], hausse = corps && forme !== 'cape' && R.torse ? R.torse : 0, couT = R.cou + F.dy, cou = couT - hausse, sol = F.sol, ey = R.oeil[1] + F.dy - hausse, dx = F.dx;
+  const mien = new Map(), M0 = (x, y) => mien.has(x + ',' + y), marque = (x, y) => mien.set(x + ',' + y, 1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (F.px[i] === VIDE930) continue; const Y = y < couT ? y - hausse : y; put(x, Y, F.px[i]); if (F.ok[i]) marque(x, Y); }
+  // héros sans buste : le tronc se glisse sous la tête quand il porte quelque chose
+  if (corps && forme !== 'cape' && (hausse || R.cotes)) { const [a, b] = R.buste, y1 = hausse ? couT - 1 : couT + R.cotes - 1; for (let y = cou; y <= y1; y++) for (let x = a + dx - 1; x <= b + dx + 1; x++) { const bord = x < a + dx || x > b + dx; put(x, y, bord ? NOIR930 : 0xffffff); if (!bord) marque(x, y); } }
+  const ligne = y => { const L = []; for (let x = 0; x < w; x++) if (M0(x, y)) L.push(x); return L; }, groupes = L => { const r = []; for (const x of L) { const d = r[r.length - 1]; if (d && x === d[1] + 1) d[1] = x; else r.push([x, x]); } return r; };
+  const pan = ic('pantalon'), bot = ic('chaussures'), jambes = pan && forme !== 'robe', nj = R.robe ? 2 : 1;
+  // bornes du buste, prises au milieu
+  let bA = 99, bB = -1; for (let y = cou; y <= Math.min(sol - 1, cou + 2); y++) for (const x of ligne(y)) { bA = Math.min(bA, x); bB = Math.max(bB, x); } if (bB < 0) { bA = 4; bB = 11; }
+  // robes et jupes : deux jambes sortent de l'ourlet quand on porte un pantalon ou des bottes
+  if (R.robe && forme !== 'robe' && (jambes || bot)) for (let y = Math.max(cou + 1, sol - 1); y <= sol; y++) { const L = ligne(y); if (!L.length) continue; const a = Math.max(L[0], bA), b = Math.min(L[L.length - 1], bB), hors = x => x < a + 1 || x > b - 1 || (x > a + 3 && x < b - 3); if (b - a < 7) continue; for (const x of L) if (hors(x)) { put(x, y, x < a || x > b ? VIDE930 : NOIR930); mien.delete(x + ',' + y); } for (let x = 0; x < w; x++) if (!M0(x, y) && at(x, y) === NOIR930 && (x < a || x > b)) put(x, y, VIDE930); }
+  // cape, derrière le corps
+  if (forme === 'cape') { const M = matiere928([corps[0], corps[1], corps[2] || corps[1], corps[3]]), vent = n >= 4 && n < 8 ? 1 + n % 2 : n % 4 === 2 ? 1 : 0, y0 = Math.min(cou, sol - 5), y1 = sol - 1; for (let y = y0; y <= y1; y++) { const t = (y - y0) / Math.max(1, y1 - y0), larg = 2 + Math.round(t * (2 + vent)); let x = bA - 1; while (x > -O && at(x, y) !== VIDE930) x--; for (let k = 0; k < larg - (bA - 1 - x > 2 ? 1 : 0); k++) if (at(x - k, y) === VIDE930 && !(y === y1 && k === 1)) put(x - k, y, ton(M, k === 0 ? '5' : k === larg - 1 ? '2' : '4')); } }
+  const buste = [], bas = sol - (R.torse || R.cotes ? 1 : nj); for (let y = cou; y <= (forme === 'robe' ? sol : R.robe && !jambes ? sol - 1 : Math.max(cou, bas - 1)); y++) buste.push(y);
+  if (corps) {
+    const M = matiere928(corps), Hh = buste.length;
+    if (forme === 'cape') { ligne(cou).forEach((x, i, L) => put(x, cou, i === L.length - 2 ? ton(M, 'h') : ton(M, i ? '4' : '2'))); }
+    else buste.forEach((y, j) => { let L = ligne(y); if (forme === 'robe' && y > cou + 1 && L.length) { const a = Math.max(bA - 1, Math.min(L[0], bA)), b = Math.max(L[L.length - 1], bB); for (let x = a; x <= b; x++) if (!M0(x, y) && at(x, y) === NOIR930 && x > a && x < b) marque(x, y); L = ligne(y); }
+      const a = L[0], b = L[L.length - 1], fin = j === Hh - 1 && Hh > 2, tete = j === 0 && Hh > 1; for (const x of L) { const u = x - a, v = b - x; let c = u === 0 ? '2' : v === 1 || (v === 2 && j === 1) ? '5' : '4';
+        if (forme === 'plate') { if (tete) c = u < 2 || v < 2 ? 'E' : 'C'; else if (fin) c = v === 2 ? 'h' : 'B'; else if (v === Math.floor((b - a) / 2) && j === 1) c = 'E'; }
+        else if (forme === 'armor') { if (tete) c = u === 0 ? 'B' : 'D'; else if (fin) c = v === 2 ? 'h' : 'B'; else if (v === 3) c = '2'; else if (v === 2) c = '4'; }
+        else if (forme === 'tunic') { if (v === 2 && !fin && j < 2) c = 'E'; else if (fin) c = v === 2 ? 'h' : 'B'; }
+        else if (forme === 'robe') { if (fin) c = u === 0 ? 'B' : 'D'; else if (v === 2) c = 'E'; else if (v === 3 && j === 1) c = 'h'; }
+        put(x, y, ton(M, c)); } });
+  }
+  // pantalon et bottes : deux lignes de jambes, la chaussure s'élargit vers l'avant
+  if (jambes) { const M = matiere928(pan); for (let y = bas; y <= sol; y++) for (const [a, b] of groupes(ligne(y))) for (let x = a; x <= b; x++) put(x, y, ton(M, y === bas && !R.torse && b - a > 4 ? (x === a ? 'B' : 'D') : x === a ? '2' : x === b ? '5' : '4')); }
+  if (bot) { const M = matiere928(bot), G = groupes(ligne(sol)), max = R.buste ? R.buste[1] + dx + 1 : 99, pieds = (G.length === 1 && G[0][1] - G[0][0] > 5 ? [[G[0][0] + 1, G[0][0] + 3], [G[0][1] - 2, G[0][1]]] : G).map(([a, b]) => [a, b, sol]);
+    if (pieds.length === 1 && sol - 1 > cou) { const [a, b] = pieds[0], L = ligne(sol - 1), d = L.filter(x => x > b + 1), g0 = L.filter(x => x < a - 1); if (d.length) pieds.push([Math.max(d[0], d[d.length - 1] - 2), d[d.length - 1], sol - 1]); else if (g0.length) pieds.unshift([g0[0], Math.min(g0[g0.length - 1], g0[0] + 2), sol - 1]); }   // un pied en l'air
+    pieds.forEach(([a, b, y], i) => { const suiv = pieds[i + 1], q = Math.max(b, Math.min(Math.max(b + 1, a + 2), suiv ? suiv[0] - 2 : max, max)); for (let x = a; x <= q; x++) put(x, y, ton(M, x === a ? '2' : x === q ? '5' : '4')); const T = ligne(y - 1).filter(x => x >= a - 1 && x <= b + 1); if (!jambes || R.robe) for (const x of T) if (y - 1 > cou && forme !== 'robe') put(x, y - 1, ton(M, 'D')); if (bot[0] === 'wingboots' && !i) { put(a - 1, y - 1, ton(M, 'E')); put(a - 2, y - 2, ton(M, 'E')); put(a - 1, y - 2, ton(M, 'D')); } }); }
+  // contour des pièces ajoutées, puis casque
+  const cerne = () => { const L = []; for (let y = -O; y < H2 - O; y++) for (let x = -O; x < W2 - O; x++) if (at(x, y) === VIDE930) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = at(x + i, y + j); if (c !== VIDE930 && c !== NOIR930) { L.push([x, y]); break; } } for (const [x, y] of L) put(x, y, NOIR930); };
+  const nettoie = () => { const L = []; for (let y = -O; y < H2 - O; y++) for (let x = -O; x < W2 - O; x++) if (at(x, y) === NOIR930) { let seul = true; for (let j = -1; j <= 1 && seul; j++) for (let i = -1; i <= 1; i++) { const c = at(x + i, y + j); if (c !== VIDE930 && c !== NOIR930) { seul = false; break; } } if (seul) L.push([x, y]); } for (const [x, y] of L) put(x, y, VIDE930); };
+  const tampon = (im, X, Y, bord) => { const c = bord ? outline(im, '#222222') : im, o = lisImg930(c), b = bord ? 1 : 0; for (let i = 0; i < o.length; i++) if (o[i] !== VIDE930) put(X - b + i % c.width, Y - b + Math.floor(i / c.width), o[i]); };
+  const ca = ic('casque'), nomC = ca && CASQ930[ca[0]];
+  if (nomC) { const T = R.l < 12 && TETES930[nomC + 'P'] || TETES930[nomC], M = matiere928(ca), bord = ey - 2, X = R.X + dx; let r = serre930(T.r, R.l + (T.large || 0)), lig = T.ligne; if (R.l < 12 && !T.sur && nomC !== 'couronne' && nomC !== 'heaume') { r = r.filter((s, i) => i !== 1); lig--; }
+    const Y = T.sur ? ey + T.y : bord - lig, cornes = F.cornes.map(i => [i % w, Math.floor(i / w) - hausse, F.px[i]]);
+    if (!T.sur && (nomC !== 'couronne' || /knight|wizzard/.test(sheet))) { const g0 = R.ailes ? R.ailes + dx : -O, lim = nomC === 'couronne' ? bord : bord - (nomC === 'casque' ? 1 : 0); for (let y = -O; y < lim; y++) for (let x = g0; x < W2 - O; x++) put(x, y, VIDE930); }
+    if (T.plein) for (let y = bord; y < Math.min(cou, ey + 4); y++) for (let x = R.ailes ? R.ailes + dx : -O; x < W2 - O; x++) put(x, y, VIDE930);
+    if (T.nuque) for (let y = bord; y < ey + 4; y++) for (let x = R.ailes ? R.ailes + dx : -O; x < X + 3; x++) put(x, y, VIDE930);
+    const plein = new Set(); r.forEach((s, j) => { for (let i = 0; i < s.length; i++) if (s[i] !== '.') plein.add(i + ',' + j); });
+    if (nomC === 'couronne') for (const k of plein) { const [i, j] = k.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, -1]]) if (!plein.has((i + a) + ',' + (j + b)) && at(X + i + a, Y + j + b) !== VIDE930) put(X + i + a, Y + j + b, NOIR930); }
+    const recouvre = nomC === 'casque' || nomC === 'couronne' || nomC === 'bonnet'; if (recouvre) for (const k of plein) { const [i, j] = k.split(',').map(Number); if (!plein.has(i + ',' + (j + 1)) && at(X + i, Y + j + 1) !== VIDE930) put(X + i, Y + j + 1, NOIR930); }
+    r.forEach((s, j) => { for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '.') continue; if (nomC === 'masque' && at(X + i, Y + j) === VIDE930) continue; put(X + i, Y + j, ch === '0' ? NOIR930 : ch === 'o' ? 0xfdf7ed : ton(M, ch)); } });
+    if (nomC === 'masque') { const e = R.oeil[0] + dx; for (const [x, y] of [[e, ey], [e + 1, ey], [e, ey + 1], [e + 1, ey + 1], [R.yeux2 + dx, ey], [R.yeux2 + dx, ey + 1]]) put(x, y, NOIR930); }
+    if (nomC !== 'couronne') for (const [x, y, c] of cornes) { const Y2 = T.sur ? y : y - 3; if (at(x, Y2) === VIDE930 || T.sur) put(x, Y2, c); } nettoie(); }
+  cerne();
+  // gants, anneau, bouclier, arme
+  const arme = ic('arme'), hx = arme ? Math.max(bB + 1, R.X + dx + R.l) : bB + 1, hy = Math.min(sol - 1, cou + 2), gl = ic('gants'), def = ic('defense'), rg = ic('anneau1') || ic('anneau2');
+  if (def && (def[0] === 'shield' || def[0] === 'roundshield')) tampon(piece928('bouclier', def, 's'), bA - 5, Math.min(cou, sol - 5), true);
+  if (arme) { const bw = bigWeapon(p.equip.arme), m = bw || null; if (m && m.p) tampon(m.r, Math.min(hx + 1 - m.p[0], W2 - O - 1 - m.w), hy - m.p[1], true); else if (m) tampon(m.r, Math.round(hx - m.w / 2), hy + 2 - m.h, true); else tampon(miniWeapon(p.equip.arme).r, hx - 3, hy - 9, true); }
+  if (gl) { const M = matiere928(gl), c = mk(2, 2), x = c.getContext('2d'); [['5', 0, 0], ['4', 1, 0], ['4', 0, 1], ['2', 1, 1]].forEach(([t, i, j]) => { x.fillStyle = '#' + (ton(M, t) | 1 << 24).toString(16).slice(1); x.fillRect(i, j, 1, 1); }); tampon(c, hx, hy, true); }
+  if (rg) put(hx + (gl || arme ? 0 : -1), hy + 1, hexa930(hexRgb(rg[3] || rg[1])));
+  // auréole
+  if (ca && ca[0] === 'halo') { const M = matiere928(ca); let top = 99; for (let y = -O; y < h && top === 99; y++) for (let x = -O; x < W2 - O; x++) if (at(x, y) !== VIDE930) { top = y; break; } const X = R.X + dx + Math.floor((R.l - 9) / 2), L = ['..45554..', '5.......5', '..24442..'], c = mk(9, 3), q = c.getContext('2d'); L.forEach((s, j) => [...s].forEach((ch, i) => { if (ch !== '.') { q.fillStyle = '#' + (ton(M, ch) | 1 << 24).toString(16).slice(1); q.fillRect(i, j, 1, 1); } })); q.fillStyle = '#' + (ton(M, '4') | 1 << 24).toString(16).slice(1); q.fillRect(1, 0, 1, 1); q.fillRect(7, 0, 1, 1); q.fillRect(1, 2, 1, 1); q.fillRect(7, 2, 1, 1); tampon(c, X, Math.max(2 - O, top - 4), true); }
+  const c = mk(W2, H2), x = c.getContext('2d'), id = x.createImageData(W2, H2), d = id.data; for (let i = 0; i < g.length; i++) if (g[i] !== VIDE930) { d[i * 4] = g[i] >> 16; d[i * 4 + 1] = g[i] >> 8 & 255; d[i * 4 + 2] = g[i] & 255; d[i * 4 + 3] = 255; } x.putImageData(id, 0, 0);
+  if (!I.anneau) return c; const o = outline(c, '#fdf7ed'), q = mk(W2, H2); q.getContext('2d').drawImage(o, -1, -1); return q;   // héros-monstres : liseré blanc autour de l'ensemble
+}
+{ const _cg = composeGear; composeGear = function (base, key, p, dir, treize) {
+  if (treize) return _cg.apply(this, arguments); let q = IMG930.get(base); if (!q) { const ch = CHARS.find(c => c.id === p.charId); if (ch && ch.sheet) info930(ch.sheet); q = IMG930.get(base); } if (!q) return _cg.apply(this, arguments);
+  const sig = 'H' + q[0] + q[1] + (dir < 0 ? 'l' : 'r') + '|' + SLOTS.map(s => p.equip[s.id] || '').join(','); let o = GEAR_CACHE.get(sig); if (o) return o; if (GEAR_CACHE.size > 600) GEAR_CACHE.clear();
+  o = habille930(q[0], q[1], p); if (dir < 0) o = flipH(o); GEAR_CACHE.set(sig, o); return o; }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
