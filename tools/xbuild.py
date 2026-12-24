@@ -14,6 +14,9 @@ V = {}
 # 1. code commun (core)
 for p in sorted(glob.glob(SRC + 'core/core-*.*')):
     n = os.path.basename(p); b = open(p, 'rb').read(); open(LIB + n, 'wb').write(b); V[n] = md5(b)
+# 1 bis. modules partagés sortis des pages par tools/partage.py (appelés à leur place dans la page : lib/p-<nom>.js)
+for p in sorted(glob.glob(SRC + 'partage/p-*.js')):
+    n = os.path.basename(p); b = open(p, 'rb').read(); open(LIB + n, 'wb').write(b); V[n] = md5(b)
 # 2. modules extra
 for name in sorted(set(x[0] for x in EXTRA)):
     code = open(SRC + name, encoding='utf-8').read().replace("'__APP__'", 'XIII_APP')
@@ -41,7 +44,7 @@ SEQ = [(('commun-%d.js' % n) if isinstance(n, int) else n, w) for n, w in SEQ]
 # modules encore appelés seuls : pages sans bloc SETTINGS, pages téléphone, gros modules
 SEULS = {n for n, w in SEQ} | {n for n, w in EXTRA if w == '@m' or (isinstance(w, list) and set(w) - PG)}
 for n in list(V):
-    if not n.startswith('core-') and n not in SEULS: del V[n]
+    if not n.startswith(('core-', 'p-')) and n not in SEULS: del V[n]
 # fichiers de lib/ qui ne sont plus produits : supprimés
 for p in glob.glob(LIB + '*'):
     if os.path.basename(p) not in V: os.remove(p)
@@ -76,6 +79,11 @@ for f in MP:
     tags = ['<script src="lib/' + name + '?v=' + V[name] + '"></script>' for name, who in EXTRA if who == '@m']
     if tags and '</head>' in s: s = s.replace('</head>', '<!-- SUITE XIII:MEXTRA:START -->' + ''.join(tags) + '<!-- SUITE XIII:MEXTRA:END -->\n</head>', 1)
     open(R + f, 'w', encoding='utf-8').write(s)
+# empreintes des modules partagés, dans toutes les pages
+for f in sorted(f for f in os.listdir(R) if f.endswith('.html')):
+    s = open(R + f, encoding='utf-8').read(); o = s
+    s = re.sub(r'lib/(p-[\w-]+\.js)\?v=[0-9a-f]+', lambda m: 'lib/' + m.group(1) + '?v=' + V[m.group(1)], s)
+    if s != o: open(R + f, 'w', encoding='utf-8').write(s)
 # 2 quater. saison 6 (ZZ « Zéro erreur dans le journal ») :
 #  • data/meta.json liste les fichiers de données livrés : les outils ne demandent que ceux-là (plus de 404 sur les flux absents)
 #  • écran de chargement : le logo animé logos/<outil>.gif n'est cherché que s'il existe
