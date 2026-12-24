@@ -1,7 +1,14 @@
 {
- "version": "9.25",
+ "version": "9.26",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.26",
+   "lignes": [
+    "Quatre biomes refaits : Égouts, Mine, Forêt pétrifiée et Marais noir",
+    "Fin des ennemis introuvables : les derniers viennent vers toi, une flèche montre ceux hors de l’écran"
+   ]
+  },
   {
    "version": "9.25",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "Difficulté remise à l'endroit : étages 1 à 3 plus doux, vrai pic aux derniers étages",
     "Court répit après un coup au début ; coups plus lourds et cœurs plus rares vers la fin"
-   ]
-  },
-  {
-   "version": "9.21",
-   "lignes": [
-    "Salles de boss générées à chaque partie : 17 thèmes adaptés au boss, au biome et à l'étage",
-    "Entrée toujours dégagée, récompense toujours accessible, sceau gravé au sol"
    ]
   }
  ]
