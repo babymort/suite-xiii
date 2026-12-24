@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.24';
+const VERSION = '9.25';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -3788,6 +3788,7 @@ function packRun() {
     if (skip.has(k)) return undefined;
     if (k === 'bombs' && Array.isArray(v)) return [];
     if (k === 'bg' || k === 'decal' || k === 'founts') return null;
+    if (k === 'beau924') return undefined;   // redessiné avec la salle
     if (v instanceof Set) return { __set: [...v] };
     if (v instanceof Map) return { __map: [...v] };
     if (v instanceof Uint8Array) return { __u8: [...v] };
@@ -17119,7 +17120,7 @@ function lumGather(run, mode) {
     if (typeof feux73 === 'function' && !room.cleared) for (const o of feux73(room)) { const ph = feuPhase(room, o); if (ph >= FEU_FLAMME && ph < FEU_FIN) add(o.x, o.y - 4, 56, 10, '#ff9a3d', 1.0, false); }
   }
   // 6. ennemis de feu ou pâles
-  for (const e of run.ents) { if (e.hp <= 0 || e.ally) continue; const k = e.kind || ''; if (LUM_GLOW.test(k)) add(e.x, e.y - 6, 40, 12, '#ff8a3d', 0.7, false); else if (LUM_PALE.test(k)) add(e.x, e.y - 6, 34, 12, '#a8d8ff', 0.55, false); }
+  for (const e of run.ents) { if (e.hp <= 0 || e.ally || e.boss) continue; const k = e.kind || ''; if (LUM_GLOW.test(k)) add(e.x, e.y - 6, 40, 12, '#ff8a3d', 0.7, false); else if (LUM_PALE.test(k)) add(e.x, e.y - 6, 34, 12, '#a8d8ff', 0.55, false); }
   for (const e of run.ents) if (e.boss && e.hp > 0 && typeof lumBoss916 === 'function') lumBoss916(e, add); else if (e.boss && e.hp > 0) { const k = clamp(1 - e.hp / (e.maxHp || e.hp), 0, 1), pul = 0.5 + 0.5 * Math.sin(LUM.t * (2 + k * 6)); add(e.x, e.y - 10, 70 + k * 30, 14, k > 0.5 ? '#ff3d2a' : '#ff8a5a', 0.35 + 0.35 * pul, false); }
   // 7. tirs (les plus proches)
   const near = (arr, n) => arr.filter(Boolean).map(o => [o, p ? Math.hypot(o.x - p.x, o.y - p.y) : 0]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
@@ -18817,30 +18818,53 @@ biomeIcone = function (id) {
 };
 
 // ====================================================================
-// v9.24 : SALLE TEST des biomes refaits (Oubliettes seulement). Rien ne change dans le jeu tant que BEAU924.on est faux :
-// seule la page d'essai l'allume (window.CAVO_ESSAI). Une fois le style validé, chaque biome aura son entrée dans BEAU924.biomes.
-// Idée du style : ne plus teindre toute la salle d'une couleur. Ombres froides, lumières chaudes, et une salle composée :
-// dalles de tailles différentes, passage usé vers les portes, bords humides, mur avec piliers, fenêtre, chaînes et traits de prisonnier.
+// v9.24 (essai) puis v9.25 : biomes refaits. Un biome = une fiche dans BEAU924.biomes ; un biome sans fiche garde l'ancien rendu.
+// Le style : ne plus teindre toute la salle d'une seule couleur. Ombres froides, lumières chaudes (ou l'inverse), et une salle composée :
+// dalles de tailles différentes, passage usé vers les portes, bords humides, mur avec piliers et détails propres au lieu.
+//   amb, sc, torche, grade, mote   lumière ambiante, couleur et force des torches, teinte finale, lucioles
+//   joint, sol                     couleur des joints ; cinq paires [fond, arête], du bord humide au passage usé
+//   dalles [a, b, c]               chances cumulées d'une dalle 2×2, 2×1, 1×2
+//   mur, haut, mousse              pierres de façade (du noir au clair), couronnement, mousse
+//   grands, petits                 détails de mur (DETAILS924) : les grands sous la fenêtre, les petits près des torches
+//   (au sol, l'eau où l'on marche est claire et mate ; l'eau d'un trou est bleue, brillante et bordée de pierre)
+//   taches, semis, creux           nappes au sol, petites choses posées à plat, aspect des trous ('vide' ou un liquide)
+// Règle de lecture : tout ce qui est au sol reste plat et sombre ; seul ce qui bloque ou se casse a du volume.
 // ====================================================================
 const BEAU924 = {
-  on: typeof window !== 'undefined' && !!window.CAVO_ESSAI,
+  on: true,
   biomes: {
     'OUBLIETTES': {
       amb: [0.38, 0.37, 0.46], sc: '#ff9f45', torche: 0.62, grade: [1.05, 0.99, 0.95], lune: '#9ab8ff',
-      joint: '#241c2a', sol: [['#3b3848', '#565266'], ['#48404b', '#685c68'], ['#564a50', '#7e6c6c'], ['#675650', '#947c6e'], ['#776356', '#ac9078']],   // du bord humide au passage usé
-      mur: ['#1d1824', '#4a3e48', '#74625f', '#ac9080'], haut: ['#52464f', '#8a7670', '#c8ac90'], mousse: ['#3c5a48', '#6a8c54'], paille: ['#8a6a3a', '#cfa858'],
+      joint: '#241c2a', sol: [['#3b3848', '#565266'], ['#48404b', '#685c68'], ['#564a50', '#7e6c6c'], ['#675650', '#947c6e'], ['#776356', '#ac9078']], dalles: [0.2, 0.42, 0.54],
+      mur: ['#1d1824', '#4a3e48', '#74625f', '#ac9080'], haut: ['#52464f', '#8a7670', '#c8ac90'], mousse: ['#3c5a48', '#6a8c54'],
+      grands: ['fenetre', 'chaines', 'traits'], premier: 'fenetre', petits: ['chaines', null], semis: ['paille'], grille: true, creux: 'vide',
+    },
+    'GEÔLES': {
+      amb: [0.36, 0.39, 0.46], sc: '#ffc95e', torche: 0.66, grade: [1.02, 1.0, 0.97], lune: '#a8c8e8',
+      joint: '#171a21', sol: [['#31363f', '#4a505c'], ['#3b4048', '#585e68'], ['#494b50', '#6b6d70'], ['#5b574f', '#857f6d'], ['#6d6350', '#9e8e6a']], dalles: [0.06, 0.34, 0.6],
+      mur: ['#12151b', '#363d48', '#566070', '#929c9e'], haut: ['#3c4350', '#666e7a', '#a8aeac'], mousse: ['#3a5444', '#728c58'],
+      grands: ['cellule', 'cellule', 'clefs', 'traits'], premier: 'cellule', petits: ['chaines', null], semis: ['paille', 'rouille', 'rouille'], taches: [{ ech: 17, seuil: 0.5, fond: '#465664', ombre: '#39465a', clair: '#a0b4c0', eau: true }], grille: true, creux: 'vide', fontaine: true,
+    },
+    'BOURBIER': {
+      amb: [0.35, 0.40, 0.34], sc: '#8fd0ff', torche: 0.55, grade: [1.0, 1.02, 0.94], mote: '#c8f07a',
+      joint: '#181e16', sol: [['#2f3a2c', '#48563c'], ['#3a4634', '#586844'], ['#48503a', '#6a7450'], ['#575640', '#80805a'], ['#645e44', '#969062']], dalles: [0.26, 0.48, 0.6],
+      mur: ['#131a14', '#384636', '#58684e', '#929e72'], haut: ['#3e4c38', '#68764e', '#a8b27e'], mousse: ['#3e6a3a', '#86ac4c'],
+      grands: ['racines', 'suinte', 'racines'], premier: 'racines', petits: ['racines', null], semis: ['joncs', 'lueurs', 'joncs'],
+      taches: [{ ech: 24, seuil: 0.12, fond: '#3c3022', ombre: '#261d16', clair: '#6a5638', grain: '#4c3d2a' }], creux: { haut: '#163440', fond: '#23586a', vague: '#3a7e8c', eclat: '#b8ecec' }, fontaine: true,
     },
   },
 };
-const beau924 = room => BEAU924.on && room && G.run && G.run.chapter && !/devil|angel|secret/.test(room.type) ? BEAU924.biomes[G.run.chapter.name] || null : null;
+const beau924 = room => BEAU924.on && room && G.run && G.run.chapter && room.type !== 'devil' && room.type !== 'angel' && G.run.curse !== 'plagiat' ? BEAU924.biomes[G.run.chapter.name] || null : null;
 const R924 = (x, a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
-// ---------- sol : on pose de grandes dalles, puis on bouche avec des petites ----------
+const solLibre924 = (room, a, b) => a >= 0 && b >= 0 && a < COLS && b < ROWS && room.tiles[b * COLS + a] === T_FLOOR;
+// ---------- sol : de grandes dalles d'abord, des petites pour boucher ----------
 function sol924(x, room, D, rng) {
-  const N = COLS * ROWS, pris = new Uint8Array(N), libre = (a, b) => a < COLS && b < ROWS && !pris[b * COLS + a] && room.tiles[b * COLS + a] !== T_PIT, cx = (COLS - 1) / 2, cy = (ROWS - 1) / 2, P = Object.keys(room.doors).filter(d => !room.doors[d].hidden).map(doorCellOf);
+  const N = COLS * ROWS, pris = new Uint8Array(N), tu = (a, b) => room.tiles[b * COLS + a], libre = (a, b) => a < COLS && b < ROWS && !pris[b * COLS + a] && tu(a, b) !== T_PIT && tu(a, b) !== T_WALL, P = Object.keys(room.doors).filter(d => !room.doors[d].hidden).map(doorCellOf);
+  const cx = room.hole ? (room.hole[0] ? 6 : COLS - 7) : (COLS - 1) / 2, cy = room.hole ? (room.hole[1] ? 3 : ROWS - 4) : (ROWS - 1) / 2;   // les chemins usés se croisent au milieu (salle en L : dans le coin plein)
   const usure = (a, b) => { let d = 9; for (const [u, v] of P) { const L = Math.hypot(cx - u, cy - v) || 1, k = clamp(((a - u) * (cx - u) + (b - v) * (cy - v)) / (L * L), 0, 1); d = Math.min(d, Math.hypot(a - u - (cx - u) * k, b - v - (cy - v) * k)); } return d; };
   for (let b = 0; b < ROWS; b++) for (let a = 0; a < COLS; a++) {
-    if (!libre(a, b)) continue; let w = 1, h = 1; const r = rng.next();
-    if (r < 0.2 && libre(a + 1, b) && libre(a, b + 1) && libre(a + 1, b + 1)) w = h = 2; else if (r < 0.42 && libre(a + 1, b)) w = 2; else if (r < 0.54 && libre(a, b + 1)) h = 2;
+    if (!libre(a, b)) continue; let w = 1, h = 1; const r = rng.next(), q = D.dalles;
+    if (r < q[0] && libre(a + 1, b) && libre(a, b + 1) && libre(a + 1, b + 1)) w = h = 2; else if (r < q[1] && libre(a + 1, b)) w = 2; else if (r < q[2] && libre(a, b + 1)) h = 2;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) pris[(b + j) * COLS + a + i] = 1;
     const mx = a + (w - 1) / 2, my = b + (h - 1) / 2, bord = Math.min(mx, my, COLS - 1 - mx, ROWS - 1 - my), n = clamp(Math.round(2.1 + clamp(1.7 - usure(mx, my), -0.4, 1.7) * 1.05 - (bord < 0.8 ? 1 : 0) + rng.range(-0.8, 0.7)), 0, 4), [f, l] = D.sol[n];
     const X = IX0 + a * 16, Y = IY0 + b * 16, W1 = w * 16, H1 = h * 16; R924(x, X, Y, W1, H1, f);
@@ -18848,64 +18872,117 @@ function sol924(x, room, D, rng) {
     for (let i = 0; i < W1; i++) { if (rng.chance(0.86)) R924(x, X + i, Y, 1, 1, D.joint); if (rng.chance(0.82)) R924(x, X + i, Y + H1 - 1, 1, 1, l); } for (let j = 0; j < H1; j++) { if (rng.chance(0.86)) R924(x, X, Y + j, 1, 1, D.joint); if (rng.chance(0.82)) R924(x, X + W1 - 1, Y + j, 1, 1, l); }
     R924(x, X, Y, 2, 1, D.joint); R924(x, X, Y, 1, 2, D.joint);
     // grain : quelques éclats, jamais de points isolés ; une fissure de temps en temps
-    const e = D.sol[Math.max(0, n - 1)][0]; for (let q = 0; q < w * h; q++) if (rng.chance(0.4)) { const u = X + rng.int(3, W1 - 6), v = Y + rng.int(3, H1 - 5), k = rng.int(2, 3); R924(x, u, v, k, 1, e); R924(x, u + 1, v + 1, k - 1, 1, e); }
-    if (rng.chance(0.13)) { let u = X + rng.int(3, W1 - 5), v = Y + 1; for (let q = 0; q < rng.int(6, 11) && v < Y + H1 - 2; q++) { R924(x, u, v, 1, 1, D.joint); if (rng.chance(0.5)) R924(x, u + 1, v, 1, 1, l); if (rng.chance(0.6)) u = clamp(u + (rng.chance(0.5) ? 1 : -1), X + 1, X + W1 - 3); v++; } }
-    // mousse dans les joints des bords humides
-    if (bord < 1.2 && n < 2 && rng.chance(0.6)) for (let q = 0; q < 3; q++) { const u = X + rng.int(0, W1 - 5), k = rng.int(2, 5); R924(x, u, Y, k, 1, D.mousse[0]); R924(x, u + 1, Y + 1, Math.max(1, k - 2), 1, D.mousse[rng.chance(0.4) ? 1 : 0]); }
+    const e = D.sol[Math.max(0, n - 1)][0]; for (let k0 = 0; k0 < w * h; k0++) if (rng.chance(0.4)) { const u = X + rng.int(3, W1 - 6), v = Y + rng.int(3, H1 - 5), k = rng.int(2, 3); R924(x, u, v, k, 1, e); R924(x, u + 1, v + 1, k - 1, 1, e); }
+    if (rng.chance(0.13)) { let u = X + rng.int(3, W1 - 5), v = Y + 1; for (let k = 0, m = rng.int(6, 11); k < m && v < Y + H1 - 2; k++) { R924(x, u, v, 1, 1, D.joint); if (rng.chance(0.5)) R924(x, u + 1, v, 1, 1, l); if (rng.chance(0.6)) u = clamp(u + (rng.chance(0.5) ? 1 : -1), X + 1, X + W1 - 3); v++; } }
+    if (bord < 1.2 && n < 2 && rng.chance(0.6)) for (let k0 = 0; k0 < 3; k0++) { const u = X + rng.int(0, W1 - 5), k = rng.int(2, 5); R924(x, u, Y, k, 1, D.mousse[0]); R924(x, u + 1, Y + 1, Math.max(1, k - 2), 1, D.mousse[rng.chance(0.4) ? 1 : 0]); }   // mousse dans les joints
   }
-  // de la paille et des os dans les coins : à plat, sombres, pour ne pas ressembler à un objet
-  for (let q = 0; q < Math.round(N / 22); q++) { const a = rng.chance(0.5) ? rng.int(0, 1) : COLS - 1 - rng.int(0, 1), b = rng.int(0, ROWS - 1); if (room.tiles[b * COLS + a] !== T_FLOOR) continue; const X = IX0 + a * 16 + 3, Y = IY0 + b * 16 + 4;
-    for (let k = 0; k < 9; k++) { const u = X + rng.int(0, 10), v = Y + rng.int(0, 8), c = D.paille[rng.chance(0.35) ? 1 : 0]; if (rng.chance(0.5)) R924(x, u, v, 3, 1, c); else { R924(x, u, v, 1, 1, c); R924(x, u + 1, v + 1, 1, 1, c); } } }
-  // une grille d'écoulement, loin des portes
-  if (room.type !== 'start') for (let q = 0; q < 20; q++) { const a = rng.int(2, COLS - 3), b = rng.int(1, ROWS - 2); if (room.tiles[b * COLS + a] !== T_FLOOR || usure(a, b) < 1.4) continue; const X = IX0 + a * 16 + 2, Y = IY0 + b * 16 + 3; R924(x, X, Y, 12, 10, D.joint); R924(x, X + 1, Y + 1, 10, 8, '#100c14'); for (let i = 0; i < 3; i++) { R924(x, X + 2 + i * 3, Y + 1, 2, 8, D.mur[1]); R924(x, X + 2 + i * 3, Y + 1, 1, 8, D.mur[2]); } R924(x, X, Y + 9, 12, 1, D.sol[1][1]); break; }
+  for (const T of D.taches || []) tache924(x, room, D, T, rng, usure);
+  // petites choses posées à plat contre les murs
+  for (let q = 0, n = Math.round(N / 20); q < n; q++) { const haut = rng.chance(0.4), a = haut ? rng.int(0, COLS - 1) : rng.chance(0.5) ? rng.int(0, 1) : COLS - 1 - rng.int(0, 1), b = haut ? ROWS - 1 - rng.int(0, 1) : rng.int(0, ROWS - 1); if (solLibre924(room, a, b) && usure(a, b) > 1) SEMIS924[rng.pick(D.semis)](x, IX0 + a * 16, IY0 + b * 16, D, rng, room); }
+  // une grille d'écoulement, loin des portes (pas dans la salle de départ : elle porte les textes d'aide)
+  if (D.grille && room.type !== 'start') for (let q = 0; q < 20; q++) { const a = rng.int(2, COLS - 3), b = rng.int(1, ROWS - 2); if (!solLibre924(room, a, b) || usure(a, b) < 1.4) continue; const X = IX0 + a * 16 + 2, Y = IY0 + b * 16 + 3; R924(x, X, Y, 12, 10, D.joint); R924(x, X + 1, Y + 1, 10, 8, '#100c14'); for (let i = 0; i < 3; i++) { R924(x, X + 2 + i * 3, Y + 1, 2, 8, D.mur[1]); R924(x, X + 2 + i * 3, Y + 1, 1, 8, D.mur[2]); } R924(x, X, Y + 9, 12, 1, D.sol[1][1]); break; }
 }
-// ---------- façade : assises de pierres, piliers, fenêtre à barreaux, chaînes, traits comptés sur le mur ----------
-function facade924(x, room, D, rng, deco) {
-  const [m0, m1, m2, m3] = D.mur; R924(x, 0, 0, RW, 32, m0);
-  for (let j = 0, y = 14; y < 27; j++, y += 5) for (let u = -(j % 2) * 6 - rng.int(0, 3); u < RW;) { const w = rng.int(8, 14); R924(x, u, y, w - 1, 4, m1); R924(x, u, y, w - 1, 1, rng.chance(0.75) ? m2 : m1); if (rng.chance(0.2)) R924(x, u + 2, y + 2, 3, 1, m0); if (rng.chance(0.1)) R924(x, u + 1, y + 1, w - 3, 2, m2); u += w; }
-  // dessus du mur et corniche
-  R924(x, 0, 0, RW, 11, '#0e0a12'); for (let u = 0; u < RW;) { const w = rng.int(7, 12); R924(x, u, 11, w - 1, 3, D.haut[1]); R924(x, u, 11, w - 1, 1, D.haut[2]); R924(x, u + w - 1, 11, 1, 3, m0); u += w; } R924(x, 0, 14, RW, 1, '#120d18');
-  // soubassement
-  for (let u = 0; u < RW;) { const w = rng.int(11, 17); R924(x, u, 27, w - 1, 5, m1); R924(x, u, 27, w - 1, 1, m3); R924(x, u + w - 1, 27, 1, 5, m0); if (rng.chance(0.4)) { const k = rng.int(3, 7); R924(x, u + 1, 27, k, 1, D.mousse[1]); R924(x, u + 1, 28, k - 1, 1, D.mousse[0]); R924(x, u + 2, 29, 1, rng.int(1, 2), D.mousse[0]); } u += w; } R924(x, 0, 31, RW, 1, m0);
-  if (bigRoom(room) || !deco) return; room.beau924 = { lune: [] };
-  const pil = u => { R924(x, u - 1, 11, 10, 21, m0); R924(x, u, 15, 8, 12, m1); R924(x, u + 1, 15, 2, 12, m2); R924(x, u + 2, 15, 1, 12, m3); R924(x, u - 1, 11, 10, 4, D.haut[1]); R924(x, u - 1, 11, 10, 1, D.haut[2]); R924(x, u - 1, 14, 10, 1, m0); R924(x, u - 1, 27, 10, 5, D.haut[0]); R924(x, u - 1, 27, 10, 1, D.haut[2]); };
-  const depart = room.type === 'start'; for (const u of depart ? [35, 229] : [35, 104, 160, 229]) pil(u); if (depart) return;   // les bannières occupent le mur de la salle de départ
-  const fenetre = u => { R924(x, u - 1, 15, 14, 12, m0); R924(x, u, 14, 12, 1, D.haut[1]); R924(x, u, 16, 12, 10, '#27365e'); R924(x, u + 1, 16, 10, 5, '#4a6aa8'); R924(x, u + 3, 16, 5, 3, '#a8c8f4'); for (let i = 1; i < 12; i += 3) { R924(x, u + i, 15, 1, 12, '#17121c'); } R924(x, u, 20, 12, 1, '#17121c'); R924(x, u - 1, 26, 14, 1, D.haut[2]); room.beau924.lune.push(u + 6); };
-  const chaine = u => { for (const [d, h] of [[0, 9], [7, 6]]) { R924(x, u + d, 15, 1, 1, m3); for (let j = 0; j < h; j++) R924(x, u + d + (j % 2), 16 + j, 1, 1, j % 2 ? '#8a8a96' : '#5d5d6e'); R924(x, u + d - 1, 16 + h, 3, 1, '#8a8a96'); R924(x, u + d - 1, 17 + h, 1, 2, '#5d5d6e'); R924(x, u + d + 1, 17 + h, 1, 2, '#5d5d6e'); } };
-  const traits = u => { for (let g = 0; g < 3; g++) { const X = u + g * 7, n = g < 2 ? 4 : rng.int(1, 3); for (let i = 0; i < n; i++) R924(x, X + i, 18, 1, 5, '#b8a69c'); if (g < 2) for (let i = 0; i < 6; i++) R924(x, X - 1 + i, 22 - Math.round(i * 0.7), 1, 1, '#b8a69c'); } };
-  const g = rng.chance(0.5); fenetre(g ? 58 : 204); (rng.chance(0.5) ? chaine : traits)(g ? 206 : 58); if (rng.chance(0.5)) chaine(g ? 92 : 174);
+// nappe irrégulière (boue, eau) : un bruit coupé net ; bord du haut dans l'ombre, bord du bas éclairé
+function bruit924(rng) { const s = rng.int(1, 99999), P = (i, j) => (((Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(s, 2147483587)) >>> 0) * 2654435761 % 4294967296) / 4294967296, li = v => v * v * (3 - 2 * v); return (a, b) => { const i = Math.floor(a), j = Math.floor(b), f = li(a - i), g = li(b - j); return ((P(i, j) * (1 - f) + P(i + 1, j) * f) * (1 - g) + (P(i, j + 1) * (1 - f) + P(i + 1, j + 1) * f) * g) * 2 - 1; }; }
+function tache924(x, room, D, T, rng, usure) {
+  const w = COLS * 16, h = ROWS * 16, B = bruit924(rng), M = new Uint8Array(w * h), prix = room.beau924;
+  for (let b = 0; b < ROWS; b++) for (let a = 0; a < COLS; a++) { const t = room.tiles[b * COLS + a]; if (t === T_PIT || t === T_WALL) continue; const bord = Math.min(a, b, COLS - 1 - a, ROWS - 1 - b), k = T.seuil + (usure(a, b) < 1 ? 0.3 : 0) - (bord < 1 ? 0.16 : 0);
+    // grand bruit une fois par carré de 4 × 4 ; le petit bruit, qui déchire le bord, seulement là où il peut changer le résultat
+    for (let j = 0; j < 16; j += 4) for (let i = 0; i < 16; i += 4) { const X = a * 16 + i, Y = b * 16 + j, e = T.ech, v0 = B(X / e, Y / e * 1.5) * 0.8, v1 = B((X + 4) / e, Y / e * 1.5) * 0.8, v2 = B(X / e, (Y + 4) / e * 1.5) * 0.8, v3 = B((X + 4) / e, (Y + 4) / e * 1.5) * 0.8, hi = Math.max(v0, v1, v2, v3), lo = Math.min(v0, v1, v2, v3); if (hi + 0.2 <= k) continue;
+      for (let q = 0; q < 4; q++) { if (lo - 0.2 > k) { M.fill(1, (Y + q) * w + X, (Y + q) * w + X + 4); continue; } for (let p = 0; p < 4; p++) { const f = p / 4, g = q / 4, v = (v0 * (1 - f) + v1 * f) * (1 - g) + (v2 * (1 - f) + v3 * f) * g + B((X + p) / 7, (Y + q) / 6) * 0.2; if (v > k) M[(Y + q) * w + X + p] = 1; } } } }
+  const m = (i, j) => i >= 0 && j >= 0 && i < w && j < h && M[j * w + i];
+  for (let j = 0; j < h; j++) { let d = 0, cd = null; for (let i = 0; i <= w; i++) { const c = i === w || !M[j * w + i] ? null : !m(i, j - 1) || !m(i, j - 2) || !m(i - 1, j) ? T.ombre : !m(i, j + 1) ? T.clair : T.fond; if (c === cd) continue; if (cd) R924(x, IX0 + d, IY0 + j, i - d, 1, cd); d = i; cd = c; } }   // par traits : dix fois moins de rectangles
+  for (let k = 0; k < w * h / 260; k++) { const i = rng.int(3, w - 6), j = rng.int(3, h - 4); if (!m(i, j) || !m(i + 4, j) || !m(i, j - 2) || !m(i + 4, j + 2)) continue; if (T.eau) { if (prix && prix.eclats.length < 30) prix.eclats.push([IX0 + i, IY0 + j, T.clair]); } else { R924(x, IX0 + i, IY0 + j, rng.int(2, 4), 1, T.grain); if (rng.chance(0.4)) R924(x, IX0 + i + 1, IY0 + j - 1, 2, 1, T.clair); } }
+}
+const SEMIS924 = {
+  paille(x, X, Y, D, rng) { for (let k = 0; k < 9; k++) { const u = X + 3 + rng.int(0, 10), v = Y + 4 + rng.int(0, 8), c = rng.chance(0.35) ? '#cfa858' : '#8a6a3a'; if (rng.chance(0.5)) R924(x, u, v, 3, 1, c); else { R924(x, u, v, 1, 1, c); R924(x, u + 1, v + 1, 1, 1, c); } } },
+  rouille(x, X, Y, D, rng) { const u = X + rng.int(2, 6), v = Y + rng.int(3, 7); R924(x, u + 1, v, 5, 1, '#5e3f30'); R924(x, u, v + 1, 8, 3, '#5e3f30'); R924(x, u + 2, v + 1, 4, 2, '#7c4e34'); R924(x, u + 2, v + 4, 4, 1, '#5e3f30'); R924(x, u + 8, v + 3, 2, 1, '#5e3f30'); },
+  joncs(x, X, Y, D, rng) { for (let k = 0, n = rng.int(3, 5); k < n; k++) { const u = X + 2 + k * 3 + rng.int(0, 1), v = Y + 13 - rng.int(0, 2), h = rng.int(3, 7); R924(x, u, v - h, 1, h, D.mousse[0]); R924(x, u + (k % 2 ? 1 : -1), v - h, 1, 2, D.mousse[1]); if (rng.chance(0.3)) R924(x, u, v - h - 2, 1, 2, '#7a5a3a'); } },
+  lueurs(x, X, Y, D, rng, room) { for (let k = 0; k < 2; k++) { const u = X + 3 + k * 6 + rng.int(0, 1), v = Y + 9 + rng.int(0, 3); R924(x, u + 1, v, 1, 2, '#c8c8a0'); R924(x, u, v - 1, 3, 1, '#8ac46a'); R924(x, u, v - 2, 2, 1, '#d8ff9a'); } if (room.beau924 && room.beau924.lueurs.length < 6) room.beau924.lueurs.push([X + 7, Y + 8, '#a8f07a']); },
+};
+// ---------- façade ----------
+function assises924(x, D, rng, X0, Y0, w0, h0) {   // rangs de pierres de 5 px, décalés d'un rang à l'autre
+  const [m0, m1, m2] = D.mur; x.save(); x.beginPath(); x.rect(X0, Y0, w0, h0); x.clip(); R924(x, X0, Y0, w0, h0, m0);
+  for (let j = 0, y = Y0; y < Y0 + h0; j++, y += 5) for (let u = X0 - (j % 2) * 6 - rng.int(0, 3); u < X0 + w0;) { const w = rng.int(8, 14); R924(x, u, y, w - 1, 4, m1); R924(x, u, y, w - 1, 1, rng.chance(0.75) ? m2 : m1); if (rng.chance(0.2)) R924(x, u + 2, y + 2, 3, 1, m0); if (rng.chance(0.1)) R924(x, u + 1, y + 1, w - 3, 2, m2); u += w; }
+  x.restore();
+}
+function socle924(x, D, rng, X0, X1, y) {   // soubassement : pierres claires, mousse qui déborde
+  const [m0, m1, , m3] = D.mur; for (let u = X0; u < X1;) { const w = Math.min(rng.int(11, 17), X1 - u); R924(x, u, y, w - 1, 5, m1); R924(x, u, y, w - 1, 1, m3); R924(x, u + w - 1, y, 1, 5, m0); if (w > 8 && rng.chance(0.4)) { const k = rng.int(3, 7); R924(x, u + 1, y, k, 1, D.mousse[1]); R924(x, u + 1, y + 1, k - 1, 1, D.mousse[0]); R924(x, u + 2, y + 2, 1, rng.int(1, 2), D.mousse[0]); } u += w; } R924(x, X0, y + 4, X1 - X0, 1, m0);
+}
+function corniche924(x, D, rng, X0, X1, y) { for (let u = X0; u < X1;) { const w = Math.min(rng.int(7, 12), X1 - u); R924(x, u, y, w - 1, 3, D.haut[1]); R924(x, u, y, w - 1, 1, D.haut[2]); R924(x, u + w - 1, y, 1, 3, D.mur[0]); u += w; } R924(x, X0, y + 3, X1 - X0, 1, '#0e0a12'); }
+const DETAILS924 = {   // u : bord gauche ; largeur utile 14
+  fenetre(x, u, D, rng, room) { const m0 = D.mur[0]; R924(x, u - 1, 15, 14, 12, m0); R924(x, u, 14, 12, 1, D.haut[1]); R924(x, u, 16, 12, 10, '#27365e'); R924(x, u + 1, 16, 10, 5, '#4a6aa8'); R924(x, u + 3, 16, 5, 3, '#a8c8f4'); for (let i = 1; i < 12; i += 3) R924(x, u + i, 15, 1, 12, '#17121c'); R924(x, u, 20, 12, 1, '#17121c'); R924(x, u - 1, 26, 14, 1, D.haut[2]); room.beau924.lune.push(u + 6); },
+  chaines(x, u, D) { for (const [d, h] of [[2, 9], [9, 6]]) { R924(x, u + d, 15, 1, 1, D.mur[3]); for (let j = 0; j < h; j++) R924(x, u + d + (j % 2), 16 + j, 1, 1, j % 2 ? '#8a8a96' : '#5d5d6e'); R924(x, u + d - 1, 16 + h, 3, 1, '#8a8a96'); R924(x, u + d - 1, 17 + h, 1, 2, '#5d5d6e'); R924(x, u + d + 1, 17 + h, 1, 2, '#5d5d6e'); } },
+  traits(x, u, D, rng) { const c = D.mur[3]; for (let g = 0; g < 3; g++) { const X = u - 2 + g * 7, n = g < 2 ? 4 : rng.int(1, 3); for (let i = 0; i < n; i++) R924(x, X + i, 18, 1, 5, c); if (g < 2) for (let i = 0; i < 6; i++) R924(x, X - 1 + i, 22 - Math.round(i * 0.7), 1, 1, c); } },
+  cellule(x, u, D, rng, room) { const X = u - 5, w = 24; R924(x, X - 1, 14, w + 2, 18, D.mur[0]); R924(x, X, 15, w, 17, '#07090b'); R924(x, X, 14, w, 1, D.haut[2]); R924(x, X - 1, 15, 1, 17, D.haut[1]); R924(x, X + w, 15, 1, 17, D.haut[0]); R924(x, X + 2, 28, w - 6, 3, '#14191a'); for (let k = 0; k < 6; k++) R924(x, X + 3 + rng.int(0, w - 9), 28 + rng.int(0, 2), 2, 1, '#5a4a2c');   // une paillasse au fond
+    for (let i = 1; i < w; i += 4) { R924(x, X + i, 15, 2, 17, '#3c4a50'); R924(x, X + i, 15, 1, 17, '#7a8e90'); } for (const y of [18, 27]) { R924(x, X, y, w, 2, '#3c4a50'); R924(x, X, y, w, 1, '#7a8e90'); } R924(x, X + 15, 21, 5, 5, '#5a4a30'); R924(x, X + 15, 21, 5, 1, '#c09a50'); R924(x, X + 17, 23, 1, 2, '#0a0a0a');
+    if (rng.chance(0.65)) room.beau924.yeux.push([X + 6 + rng.int(0, 1) * 4, 23, rng.range(0, 9)]); },
+  clefs(x, u, D) { R924(x, u, 16, 13, 2, '#5a4030'); R924(x, u, 16, 13, 1, '#8a6444'); for (const [d, h, c] of [[2, 5, '#c09a50'], [6, 7, '#8a9a9a'], [10, 4, '#c09a50']]) { R924(x, u + d, 18, 1, h, c); R924(x, u + d - 1, 18, 3, 2, c); R924(x, u + d, 19, 1, 1, D.mur[0]); R924(x, u + d + 1, 17 + h, 1, 1, c); R924(x, u + d + 1, 15 + h, 1, 1, c); } },
+  racines(x, u, D, rng) { for (let k = 0; k < 4; k++) { let X = u + 1 + k * 3 + rng.int(0, 1), h = rng.int(6, 15); for (let j = 0; j < h; j++) { R924(x, X, 14 + j, j < 4 ? 2 : 1, 1, '#5e4a32'); if (j < h - 3) R924(x, X, 14 + j, 1, 1, '#a8895a'); if (rng.chance(0.35)) X += rng.chance(0.5) ? 1 : -1; } if (rng.chance(0.6)) { R924(x, X - 1, 14 + h - 3, 2, 1, D.mousse[1]); R924(x, X + 1, 14 + h - 1, 2, 1, D.mousse[0]); } } },
+  suinte(x, u, D, rng, room) { R924(x, u + 1, 15, 11, 2, D.mousse[0]); R924(x, u + 2, 15, 8, 1, D.mousse[1]); for (const [d, h] of [[3, 14], [6, 10], [9, 13]]) { R924(x, u + d, 16, 1, h, '#3c6a68'); R924(x, u + d - 1, 16, 1, Math.max(2, h - 6), D.mousse[0]); room.beau924.gouttes.push([u + d, 17, h, rng.range(0, 5)]); } },
+};
+function pilier924(x, u, D) { const [m0, m1, m2, m3] = D.mur; R924(x, u - 1, 11, 10, 21, m0); R924(x, u, 15, 8, 12, m1); R924(x, u + 1, 15, 2, 12, m2); R924(x, u + 2, 15, 1, 12, m3); R924(x, u - 1, 11, 10, 4, D.haut[1]); R924(x, u - 1, 11, 10, 1, D.haut[2]); R924(x, u - 1, 14, 10, 1, m0); R924(x, u - 1, 27, 10, 5, D.haut[0]); R924(x, u - 1, 27, 10, 1, D.haut[2]); }
+function facade924(x, room, D, rng) {
+  R924(x, 0, 0, RW, 32, D.mur[0]); assises924(x, D, rng, 0, 14, RW, 13); R924(x, 0, 0, RW, 11, '#0e0a12'); corniche924(x, D, rng, 0, RW, 11); socle924(x, D, rng, 0, RW, 27);
+  const depart = room.type === 'start', torches = lumSconces(room), cases = Math.round((COLS + 4) / 17); pilier924(x, IX0 + 3, D); pilier924(x, IX1 - 11, D); if (depart) return;   // les bannières occupent le mur de la salle de départ
+  let premier = true; for (let i = 0; i < cases; i++) { if (room.hole && room.hole[1] === 0 && room.hole[0] === i) continue; const X = i * 272, loin = (u, w) => torches.every(t => t < u - 6 || t > u + w + 6); pilier924(x, X + 104, D); pilier924(x, X + 160, D); if (i) { pilier924(x, X - 4, D); }
+    const g = rng.chance(0.5), F = [[g ? 58 : 201, 14], [g ? 201 : 58, 14]].map(([u, w]) => [X + u, w]).filter(([u, w]) => loin(u, w)); F.forEach(([u], k) => { const d = premier ? D.premier : rng.pick(D.grands); premier = false;
+      if (k && D.fontaine && rng.chance(0.45)) { room.founts.push(Math.round(u / 16)); return; } DETAILS924[d](x, u, D, rng, room); });
+    for (const u of [X + 90, X + 172]) { const d = rng.pick(D.petits); if (d && loin(u, 10) && rng.chance(0.6)) DETAILS924[d](x, u, D, rng, room); } }
 }
 // ---------- bords vus d'en haut : une rangée de pierres de couronnement, puis le noir ----------
+function couronne924(x, D, rng, X, Y, w, h, dedans) {   // dedans : côté du sol, 'e' 'o' 'n' ou 's' (arête claire)
+  const [c0, c1, c2] = D.haut, long = w > h; for (let k = 0, L = long ? w : h; k < L;) { const q = Math.min(rng.int(8, 14), L - k), a = long ? X + k : X, b = long ? Y : Y + k, u = long ? q - 1 : w, v = long ? h : q - 1; if (u > 0 && v > 0) { R924(x, a, b, u, v, c0); R924(x, a, b, u, 1, c1); R924(x, a, b, 1, v, c1); if (dedans === 'n') R924(x, a, b, u, 1, c2); else if (dedans === 's') R924(x, a, b + v - 1, u, 1, c2); else R924(x, dedans === 'o' ? a : a + u - 1, b, 1, v, c2); } k += q; }
+}
+function ombre924(x, X, Y, w) { x.fillStyle = 'rgba(16,10,24,0.62)'; for (let j = 0; j < 9; j++) for (let i = 0; i < w; i++) if (j < 3 || (j < 6 && (i + j) % 2) || (j >= 6 && (i + j * 2) % 4 === 0)) x.fillRect(X + i, Y + j, 1, 1); }
 function bords924(x, D, rng) {
-  const [c0, c1, c2] = D.haut, noir = (a, b, w, h) => R924(x, a, b, w, h, '#0b0810'); noir(0, IY0, IX0, RH); noir(IX1, IY0, RW, RH); noir(0, IY1, RW, RH);
-  const pierre = (a, b, w, h) => { R924(x, a, b, w, h, c0); R924(x, a, b, w, 1, c1); R924(x, a, b, 1, h, c1); };
-  for (let y = 14; y < IY1 + 9;) { const h = rng.int(8, 13); for (const [a, l] of [[IX0 - 9, IX0 - 1], [IX1, IX1]]) { pierre(a, y, 9, Math.min(h - 1, IY1 + 9 - y)); R924(x, l, y, 1, Math.min(h - 1, IY1 + 9 - y), c2); } y += h; }
-  for (let u = IX0 - 9; u < IX1 + 9;) { const w = Math.min(rng.int(9, 15), IX1 + 9 - u); pierre(u, IY1, w - 1, 9); R924(x, u, IY1, w - 1, 1, c2); u += w; }
-  // au-delà : quelques assises qui se perdent dans le noir (tramé, sans dégradé lisse)
-  for (let k = 0; k < 90; k++) { const v = rng.int(0, 2), t = rng.int(0, 10); let a, b; if (v < 2) { a = v ? IX1 + 10 + t : IX0 - 12 - t; b = rng.int(IY0, RH); } else { a = rng.int(0, RW); b = IY1 + 11 + t; } R924(x, a, b, rng.int(2, 5), 1, t < 5 ? '#221b28' : '#16111b'); }
-  // ombre portée du mur du fond et des côtés : deux niveaux tramés
-  for (let j = 0; j < 9; j++) for (let i = 0; i < IX1 - IX0; i++) if (j < 3 || (j < 6 && (i + j) % 2) || (j >= 6 && (i + j * 2) % 4 === 0)) { x.fillStyle = 'rgba(16,10,24,0.62)'; x.fillRect(IX0 + i, IY0 + j, 1, 1); }
-  for (let j = 9; j < IY1 - IY0; j++) for (const i of [0, 1, 2]) if (i < 1 || (i < 2 && j % 2) || (i === 2 && j % 4 === 0)) { x.fillStyle = 'rgba(16,10,24,0.55)'; x.fillRect(IX0 + i, IY0 + j, 1, 1); x.fillRect(IX1 - 1 - i, IY0 + j, 1, 1); }
+  const noir = (a, b, w, h) => R924(x, a, b, w, h, '#0b0810'); noir(0, IY0, IX0, RH); noir(IX1, IY0, RW, RH); noir(0, IY1, RW, RH);
+  couronne924(x, D, rng, IX0 - 9, 14, 9, IY1 - 5, 'e'); couronne924(x, D, rng, IX1, 14, 9, IY1 - 5, 'o'); couronne924(x, D, rng, IX0 - 9, IY1, IX1 - IX0 + 18, 9, 'n');
+  for (let k = 0; k < 90; k++) { const v = rng.int(0, 2), t = rng.int(0, 10); let a, b; if (v < 2) { a = v ? IX1 + 10 + t : IX0 - 12 - t; b = rng.int(IY0, RH); } else { a = rng.int(0, RW); b = IY1 + 11 + t; } R924(x, a, b, rng.int(2, 5), 1, t < 5 ? '#221b28' : '#16111b'); }   // assises qui se perdent dans le noir
+  ombre924(x, IX0, IY0, IX1 - IX0); x.fillStyle = 'rgba(16,10,24,0.55)'; for (let j = 9; j < IY1 - IY0; j++) for (const i of [0, 1, 2]) if (i < 1 || (i < 2 && j % 2) || (i === 2 && j % 4 === 0)) { x.fillRect(IX0 + i, IY0 + j, 1, 1); x.fillRect(IX1 - 1 - i, IY0 + j, 1, 1); }
+}
+// salle en L : la case absente est un massif de mur (dessus noir, couronnement, façade du côté du sol)
+function massif924(x, room, D, rng) {
+  if (!room.hole) return; const r = holeRect(room), X0 = r.x0 === 0 ? 0 : IX0 + r.x0 * TILE, X1 = r.x1 === COLS - 1 ? RW : IX0 + (r.x1 + 1) * TILE, Y0 = r.y0 === 0 ? 0 : IY0 + r.y0 * TILE, Y1 = r.y1 === ROWS - 1 ? RH : IY0 + (r.y1 + 1) * TILE, bas = Y1 < RH;
+  R924(x, X0, Y0, X1 - X0, Y1 - Y0, '#0b0810'); for (let k = 0; k < 70; k++) R924(x, rng.int(X0, X1 - 6), rng.int(Y0, Y1 - 2), rng.int(2, 5), 1, '#16111b');
+  const F = bas ? Y1 - 21 : Y1; if (Y0 > 0) couronne924(x, D, rng, X0, Y0, X1 - X0, 9, 'n'); if (X0 > 0) couronne924(x, D, rng, X0, Y0, 9, F - Y0, 'o'); if (X1 < RW) couronne924(x, D, rng, X1 - 9, Y0, 9, F - Y0, 'e');
+  if (bas) { corniche924(x, D, rng, X0, X1, F); assises924(x, D, rng, X0, F + 3, X1 - X0, 13); socle924(x, D, rng, X0, X1, Y1 - 5); const a = Math.max(X0, IX0), b = Math.min(X1, IX1); ombre924(x, a, Y1, b - a); }
+  room.founts = room.founts.filter(tx => tx * 16 + 16 <= X0 || tx * 16 >= X1 || Y0 > 0);
 }
 const POINTES924 = {};
 const pointes924 = D => POINTES924[D.joint] || (POINTES924[D.joint] = recolor(X72.spikes[3], (r, g, b) => (r === 0x48 && g === 0x3b) || (r === 0x77 && g === 0x5c) ? [0, 0, 0, 0] : r === 0x22 && g === 0x22 ? hexRgb(D.joint) : null));   // les pointes seules : le sol dessous est celui de la salle
+function trou924(x, room, D, rng, tx, ty) {
+  const X = IX0 + tx * TILE, Y = IY0 + ty * TILE, L = D.creux === 'vide' ? null : D.creux, trou = (a, b) => { const u = tx + a, v = ty + b; return u >= 0 && v >= 0 && u < COLS && v < ROWS && room.tiles[v * COLS + u] === T_PIT; }, h = trou(0, -1) ? 0 : L ? 4 : 7;
+  R924(x, X, Y, 16, 16, L ? L.fond : '#08060b');
+  if (L) { for (let k = 0; k < 4; k++) { const u = X + rng.int(1, 9), v = Y + h + 1 + rng.int(0, 13 - h); R924(x, u, v, rng.int(3, 6), 1, L.vague); } if (h) R924(x, X, Y + h, 16, 2, L.haut); if (room.beau924.eclats.length < 60) for (let k = 0; k < 2; k++) room.beau924.eclats.push([X + rng.int(2, 11), Y + h + 2 + rng.int(0, 11 - h), L.eclat]); if (rng.chance(0.3)) { const u = X + rng.int(2, 9), v = Y + 8 + rng.int(0, 4); R924(x, u, v, 5, 2, D.mousse[0]); R924(x, u + 1, v, 3, 1, D.mousse[1]); } }   // nénuphar
+  if (h) { R924(x, X, Y, 16, h, D.mur[0]); for (let k = 0; k * 3 + 1 < h; k++) for (let i = 0; i < 2; i++) R924(x, X + i * 8 + (k ? 3 : 0), Y + 1 + k * 3, k && i ? 5 : 7, 2, D.mur[1]); R924(x, X, Y - 1, 16, 1, D.haut[1]); }
+  const g = trou(-1, 0) ? 0 : 2, d = trou(1, 0) ? 0 : 2; if (g) { R924(x, X, Y, 2, 16, D.haut[0]); R924(x, X, Y, 1, 16, D.haut[1]); } if (d) { R924(x, X + 14, Y, 2, 16, D.haut[0]); R924(x, X + 15, Y, 1, 16, D.haut[1]); } if (!trou(0, 1)) { R924(x, X, Y + 14, 16, 2, D.haut[1]); R924(x, X, Y + 14, 16, 1, D.haut[2]); }   // margelle : un trou se reconnaît d'un coup d'œil
+  if (h) R924(x, X, Y - 1, 16, 2, D.haut[1]), R924(x, X, Y - 1, 16, 1, D.haut[2]);
+}
 { const _rb = renderRoomBg; renderRoomBg = function (room, ch, rng) {
-  const D = beau924(room); if (!D) return _rb.apply(this, arguments); const c = mk(RW, RH), x = c.getContext('2d'); room.founts = []; facade924(x, room, D, rng, true); sol924(x, room, D, rng); bords924(x, D, rng);
-  for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) { const t = room.tiles[ty * COLS + tx], X = IX0 + tx * TILE, Y = IY0 + ty * TILE, trou = (a, b) => { const u = tx + a, v = ty + b; return u >= 0 && v >= 0 && u < COLS && v < ROWS && room.tiles[v * COLS + u] === T_PIT; };
-    if (t === T_SPIKE) { x.drawImage(pointes924(D), X, Y); continue; } if (t !== T_PIT) continue; R924(x, X, Y, 16, 16, '#08060b');
-    if (!trou(0, -1)) { R924(x, X, Y, 16, 7, D.mur[0]); for (let k = 0; k < 2; k++) for (let i = 0; i < 2; i++) { R924(x, X + i * 8 + (k ? 3 : 0), Y + 1 + k * 3, k && i ? 5 : 7, 2, D.mur[1]); } R924(x, X, Y - 1, 16, 1, D.haut[1]); }
-    if (!trou(-1, 0)) R924(x, X, Y, 1, 16, D.haut[0]); if (!trou(1, 0)) R924(x, X + 15, Y, 1, 16, D.haut[0]); if (!trou(0, 1)) R924(x, X, Y + 15, 16, 1, D.haut[1]); }
-  return c;
+  const D = beau924(room); if (!D) return _rb.apply(this, arguments); const c = mk(RW, RH), x = c.getContext('2d'); room.founts = []; room.beau924 = { lune: [], eclats: [], yeux: [], gouttes: [], lueurs: [] };
+  facade924(x, room, D, rng); sol924(x, room, D, rng); bords924(x, D, rng);
+  for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) { const t = room.tiles[ty * COLS + tx]; if (t === T_SPIKE) x.drawImage(pointes924(D), IX0 + tx * TILE, IY0 + ty * TILE); else if (t === T_PIT) trou924(x, room, D, rng, tx, ty); }
+  massif924(x, room, D, rng); return c;
 }; }
 { const _ds = decorSol; decorSol = function (c, room) { return beau924(room) ? undefined : _ds.apply(this, arguments); }; }   // ces taches salissaient le sol : inutiles ici
 { const _lb = lumBiome; lumBiome = function (run) { const D = run && beau924(run.room); return D || _lb.apply(this, arguments); }; }
-// clair de lune : une lumière froide au sol sous la fenêtre et un rayon où flotte la poussière
-{ const _lg = lumGather; lumGather = function (run) { const g = _lg.apply(this, arguments), D = beau924(run.room), B = D && run.room.beau924; if (D && D.torche) { const c = hex90(D.sc), v = 0.93 + 0.07 * Math.sin(LUM.t * 9); for (const u of lumSconces(run.room)) g.lights.push([u, IY0 + 14, 84, 26, c[0] * D.torche * v, c[1] * D.torche * v, c[2] * D.torche * v, false]); }   // chaque torche fait une vraie flaque de lumière
-  if (B) for (const u of B.lune) { const c = hex90(D.lune); g.lights.push([u, IY0 - 10, 46, 20, c[0] * 0.7, c[1] * 0.7, c[2] * 0.7, false], [u + 16, IY0 + 34, 58, 30, c[0] * 0.85, c[1] * 0.85, c[2] * 0.85, false]); } return g; }; }
+// ---------- lumière : flaques des torches, clair de lune, champignons ----------
+{ const _lg = lumGather; lumGather = function (run) {
+  const g = _lg.apply(this, arguments), D = beau924(run.room), B = D && run.room.beau924; if (!D) return g; const add = (x, y, r, h, col, k) => { const c = hex90(col); g.lights.push([x, y, r, h, c[0] * k, c[1] * k, c[2] * k, false]); }, vu = u => u > CAMX - 90 && u < CAMX + W + 90;
+  const v = 0.93 + 0.07 * Math.sin(LUM.t * 9); for (const u of lumSconces(run.room)) if (vu(u)) add(u, IY0 + 14, 84, 26, D.sc, D.torche * v);
+  if (B) { for (const u of B.lune) if (vu(u)) { add(u, IY0 - 10, 46, 20, D.lune, 0.7); add(u + 16, IY0 + 34, 58, 30, D.lune, 0.85); } B.lueurs.forEach(([a, b, c], i) => { if (i < 4 && vu(a)) add(a, b, 30, 8, c, 0.5 + 0.12 * Math.sin(LUM.t * 1.3 + i * 2)); }); }
+  return g;
+}; }
+// ---------- ce qui bouge : rayon de lune et poussière, éclats sur l'eau, gouttes, yeux dans les cellules ----------
 onHook('sol', x => {
-  const run = G.run, room = run && run.room, D = beau924(room), B = D && room.beau924; if (!B) return;
+  const run = G.run, room = run && run.room, D = beau924(room), B = D && room.beau924; if (!B) return; const t = LUM.t;
   for (const u of B.lune) { x.fillStyle = 'rgba(150,185,255,0.13)'; for (let j = 0; j < 44; j++) { const y = 24 + j, a = u - 5 + Math.round(j * 0.42), w = 11 + Math.round(j * 0.22); x.fillRect(a, y, w, 1); if (j > 6 && j < 40) x.fillRect(a + 3, y, w - 6, 1); }
-    for (let k = 0; k < 7; k++) { const q = (LUM.t * 0.05 + r916(k, 3)) % 1, X = u - 2 + Math.round(q * 18 + r916(k, 5) * 9 + Math.sin(LUM.t * 0.7 + k) * 2), Y = 28 + Math.round(q * 40); x.globalAlpha = 0.75 * Math.sin(q * Math.PI); x.fillStyle = '#dce8ff'; x.fillRect(X, Y, 1, 1); } x.globalAlpha = 1; }
+    for (let k = 0; k < 7; k++) { const q = (t * 0.05 + r916(k, 3)) % 1; x.globalAlpha = 0.75 * Math.sin(q * Math.PI); x.fillStyle = '#dce8ff'; x.fillRect(u - 2 + Math.round(q * 18 + r916(k, 5) * 9 + Math.sin(t * 0.7 + k) * 2), 28 + Math.round(q * 40), 1, 1); } x.globalAlpha = 1; }
+  B.eclats.forEach(([a, b, c], i) => { const q = Math.sin(t * 1.1 + i * 2.4); if (q < 0.1) return; x.globalAlpha = 0.75 * q; x.fillStyle = c; x.fillRect(a + Math.round(Math.sin(t * 0.6 + i) * 1.5), b, q > 0.7 ? 4 : 2, 1); });
+  for (const [a, b, h, o] of B.gouttes) { const q = (t * 0.55 + o) % 1.6; if (q < 1) { x.globalAlpha = 0.95; x.fillStyle = '#c0e8e0'; x.fillRect(a, b + Math.round(q * q * (h + 1)), 1, 2); } else { x.globalAlpha = (1.6 - q); x.fillStyle = '#8ac4ac'; const e = 1 + Math.round((q - 1) * 5); x.fillRect(a - e, IY0 + 3, e * 2 + 1, 1); } }
+  const p = run.player; for (const [a, b, o] of B.yeux) { const q = (t + o) % 5.2; if (q > 5) continue; const d = p ? clamp(Math.round((p.x - a) / 60), -1, 1) : 0; x.globalAlpha = 0.9; x.fillStyle = p && Math.hypot(p.x - a, p.y - b) < 46 ? '#ff7a4a' : '#d8d070'; x.fillRect(a + d, b, 1, 1); x.fillRect(a + 3 + d, b, 1, 1); }   // un prisonnier te suit du regard
+  x.globalAlpha = 1;
 });
 function essai924(on) { BEAU924.on = on; if (!G.run) return; for (const r of G.run.rooms.values()) { r.bg = null; delete r.beau924; } if (G.run.room) G.run.room.bg = roomBg(G.run.room); }
 

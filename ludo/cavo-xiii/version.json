@@ -1,7 +1,14 @@
 {
- "version": "9.24",
+ "version": "9.25",
  "date": "2026-12-24",
  "nouveautes": [
+  {
+   "version": "9.25",
+   "lignes": [
+    "Trois biomes refaits : Oubliettes, Geôles et Bourbier (murs, sols, lumières, détails animés)",
+    "Les trous ont un bord de pierre claire, on ne les confond plus avec le sol"
+   ]
+  },
   {
    "version": "9.24",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "Salles de boss générées à chaque partie : 17 thèmes adaptés au boss, au biome et à l'étage",
     "Entrée toujours dégagée, récompense toujours accessible, sceau gravé au sol"
-   ]
-  },
-  {
-   "version": "9.20",
-   "lignes": [
-    "Pierre solide, bois et poterie cassables : les décors ne se confondent plus",
-    "Blocs de pierre à la couleur de chaque biome"
    ]
   }
  ]
