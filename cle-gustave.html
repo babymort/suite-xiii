@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clé de signature de GUSTAVE</title>
+<style>
+:root{--f:#141210;--s:#1d1a17;--b:rgba(240,232,222,.12);--t:#f0e8de;--m:#b3a89b;--a:#f08a24}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;padding:48px 20px}
+main{max-width:640px;margin:0 auto}h1{font:500 28px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 12px}p{margin:0 0 16px;color:var(--m)}strong{color:var(--t);font-weight:500}
+ol{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:12px}li{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:20px 24px}li[inert]{opacity:.45}
+h2{font-size:17px;font-weight:500;margin:0 0 8px;display:flex;gap:10px;align-items:center}h2 span{font:500 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--m);min-width:16px}li.fait h2 span{color:var(--a)}
+button,a.b{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--b);background:transparent;color:var(--t);font:inherit;font-weight:500;text-decoration:none;cursor:pointer;margin:4px 8px 4px 0}
+button:hover,a.b:hover{background:rgba(240,232,222,.06)}button.p{background:var(--a);border-color:var(--a);color:#1b1005}button.p:hover{background:#ff9b38}:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+code{font:14px "IBM Plex Mono",ui-monospace,monospace;color:var(--t);overflow-wrap:anywhere}#e{color:#ff9d8a}
+</style><main><h1>Clé de signature de GUSTAVE</h1>
+<p>Cette page fabrique deux clés, dans ton navigateur. Rien n’est envoyé nulle part. La clé secrète va dans GitHub, la clé publique va à Claude.</p>
+<p><strong>Ne colle jamais la clé secrète dans une conversation</strong>, même avec Claude. Qui la possède peut envoyer une fausse mise à jour à tous les GUSTAVE.</p>
+<p id="e" role="alert"></p>
+<ol><li><h2><span>1</span>Créer les clés</h2><p>Une seule fois. Garde cette page ouverte jusqu’à l’étape 4.</p><button class="p" id="c">Créer les clés</button></li>
+<li inert><h2><span>2</span>Mettre la clé secrète dans GitHub</h2><p>Copie, ouvre GitHub, puis remplis les deux cases. « Name » : <code>GUSTAVE_CLE</code>. « Secret » : colle. Termine par « Add secret ».</p><button id="s">Copier la clé secrète</button><a class="b" target="_blank" rel="noopener" href="https://github.com/babymort/suite-xiii/settings/secrets/actions/new">Ouvrir GitHub</a><button id="n">Copier le nom</button></li>
+<li inert><h2><span>3</span>En garder une copie</h2><p>Dans ton gestionnaire de mots de passe. GitHub ne la remontre jamais, et sans elle il faudrait réinstaller GUSTAVE partout.</p><button id="s2">Copier la clé secrète</button></li>
+<li inert><h2><span>4</span>Donner la clé publique à Claude</h2><p>Celle-ci n’a rien de secret, elle sera visible dans le dépôt.</p><p><code id="v"></code></p><button id="k">Copier la clé publique</button></li></ol></main>
+<script>
+const $=i=>document.getElementById(i),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));let sec='',pub='';
+const err=t=>$('e').textContent=t;
+$('c').onclick=async()=>{try{const k=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+ sec='-----BEGIN PRIVATE KEY-----\n'+b64(await crypto.subtle.exportKey('pkcs8',k.privateKey))+'\n-----END PRIVATE KEY-----';pub=b64(await crypto.subtle.exportKey('raw',k.publicKey));
+ $('v').textContent=pub;err('');$('c').textContent='Clés créées';$('c').disabled=true;$('c').closest('li').className='fait';document.querySelectorAll('li[inert]').forEach(l=>l.inert=false)}
+ catch(x){err('Ce navigateur ne sait pas créer ce type de clé. Ouvre la page dans une version récente de Chrome, Edge ou Firefox.')}};
+const cop=(i,f)=>$(i).onclick=async()=>{const b=$(i),t=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(f());b.textContent='Copié';b.closest('li').className='fait';setTimeout(()=>b.textContent=t,1600)}catch(x){err('La copie est bloquée par le navigateur. Autorise le presse-papiers pour cette page, puis recommence.')}};
+cop('s',()=>sec);cop('s2',()=>sec);cop('n',()=>'GUSTAVE_CLE');cop('k',()=>pub);
+onbeforeunload=e=>{if(sec&&!$('k').closest('li').className)e.preventDefault()};
+</script></html>
