@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.31';
+const VERSION = '9.32';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -19471,6 +19471,16 @@ const TETES930 = {
   masqueP: { ligne: 0, sur: 1, y: -1, r: ['...44554..', '..4566654.', '..4556654.', '..4566654.', '...45454..', '....343...'] },
   masque: { ligne: 0, sur: 1, y: -1, r: ['....445543..', '...45666554.', '...45566544.', '...45666554.', '....454543..', '.....3443...'] },
 };
+// les mêmes, de face (s) et de dos (n) ; y : première ligne, comptée depuis les yeux
+const FACES930 = {
+  casque: { y: -8, s: ['....5445....', '..34566543..', '.3456665432.', '.4566555432.', '345655554332', 'CDEFFFEEDDCB', 'BCDDEEDDCCBA', '45........32', '4..........2'], n: ['....5445....', '..34566543..', '.3456665432.', '.4566555432.', '345655554332', 'CDEFFFEEDDCB', 'BCDDEEDDCCBA', '456655554432', '.4455555432.'] },
+  heaume: { y: -6, s: ['....5445....', '..34566543..', '.3456665432.', '456665554332', 'CDEFFFEEDDCB', '456655554432', '450oo00oo032', '456655554432', '456040404032', '.3455555432.'], n: ['....5445....', '..34566543..', '.3456665432.', '456665554332', 'CDEFFFEEDDCB', '456655554432', '456655554432', '456655544432', '455555544332', '.3455555432.'] },
+  bonnet: { y: -6, s: ['....4554....', '..45566543..', '.4566655432.', '.4556555432.', 'BDEEEEEDDDCB', '.BCCCCCCCBB.'], n: ['....4554....', '..45566543..', '.4566655432.', '.4556555432.', '.4555555432.', '.BCCCCCCCBB.'] },
+  capuche: { y: -6, s: ['....5445....', '..34566543..', '.3456665432.', '345666555432', '45DEEEEEDC32', '4D........C2', '4D........C2', '4D........C2', '4D........C2', '34D......C32', '.3455555432.'], n: ['....5445....', '..34566543..', '.3456665432.', '345666555432', '456665555432', '456665555432', '456655554432', '455655554432', '455555544432', '345555444322', '.3455544322.'] },
+  visiere: { y: -1, s: ['CDEEEEEEDDCB', '4hhiihhhhhg3', '3ghhhhhhggg2'], n: ['.CDDDDDDDDC.', '.BCCCCCCCCB.'] },
+  couronne: { y: -5, s: ['..5..56..4..', '..665566554.', '..665hh5543.', '..CCCDDCCBB.'], n: ['..5..56..4..', '..665566554.', '..665555543.', '..CCCDDCCBB.'] },
+  masque: { y: -1, s: ['..44555544..', '.4566666554.', '.4500660054.', '.4500660054.', '..45566554..', '..34040443..', '...344443...'].slice(1), n: ['.3333333332.'] },
+};
 const CASQ930 = { cap: 'bonnet', helm: 'casque', greathelm: 'heaume', hood: 'capuche', visor: 'visiere', crown: 'couronne', mask: 'masque' };
 const serre930 = (r, l) => { const n = r[0].length - l; if (n <= 0 || r[0].length > 12 && l === 12) return r; const ote = [5, 6, 3, 8, 4].slice(0, n); return r.map(s => [...s].filter((c, i) => !ote.includes(i)).join('')); };   // petites têtes : on retire des colonnes du milieu
 const VIDE930 = -1, NOIR930 = 0x222222, hexa930 = t => (t[0] << 16) | (t[1] << 8) | t[2];
@@ -19491,7 +19501,7 @@ function info930(sheet) {
   INFO930.set(sheet, I); return I;
 }
 function habille930(sheet, n, p) {
-  const I = info930(sheet), { R, w, h } = I, F = I.img[n], O = GEAR_PAD + 1, W2 = w + O * 2, H2 = h + O * 2, g = new Int32Array(W2 * H2).fill(VIDE930), ic = s => { const id = p.equip[s]; return id && ITEMS[id] ? ITEMS[id].icon : null; };
+  const I = info930(sheet), { R, w, h } = I, V = R.vue, F = I.img[n], O = GEAR_PAD + 1, W2 = w + O * 2, H2 = h + O * 2, g = new Int32Array(W2 * H2).fill(VIDE930), ic = s => { const id = p.equip[s]; return id && ITEMS[id] ? ITEMS[id].icon : null; };
   const at = (x, y) => x + O < 0 || y + O < 0 || x + O >= W2 || y + O >= H2 ? VIDE930 : g[(y + O) * W2 + x + O], put = (x, y, c) => { if (x + O >= 0 && y + O >= 0 && x + O < W2 && y + O < H2) g[(y + O) * W2 + x + O] = c; };
   const ton = (M, ch) => { const t = ton927(TONS928[ch] || ch, M); return hexa930(t); };
   const corps = ic('corps'), forme = corps && corps[0], hausse = corps && forme !== 'cape' && R.torse ? R.torse : 0, couT = R.cou + F.dy, cou = couT - hausse, sol = F.sol, ey = R.oeil[1] + F.dy - hausse, dx = F.dx;
@@ -19506,30 +19516,37 @@ function habille930(sheet, n, p) {
   // robes et jupes : deux jambes sortent de l'ourlet quand on porte un pantalon ou des bottes
   if (R.robe && forme !== 'robe' && (jambes || bot)) for (let y = Math.max(cou + 1, sol - 1); y <= sol; y++) { const L = ligne(y); if (!L.length) continue; const a = Math.max(L[0], bA), b = Math.min(L[L.length - 1], bB), hors = x => x < a + 1 || x > b - 1 || (x > a + 3 && x < b - 3); if (b - a < 7) continue; for (const x of L) if (hors(x)) { put(x, y, x < a || x > b ? VIDE930 : NOIR930); mien.delete(x + ',' + y); } for (let x = 0; x < w; x++) if (!M0(x, y) && at(x, y) === NOIR930 && (x < a || x > b)) put(x, y, VIDE930); }
   // cape, derrière le corps
-  if (forme === 'cape') { const M = matiere928([corps[0], corps[1], corps[2] || corps[1], corps[3]]), vent = n >= 4 && n < 8 ? 1 + n % 2 : n % 4 === 2 ? 1 : 0, y0 = Math.min(cou, sol - 5), y1 = sol - 1; for (let y = y0; y <= y1; y++) { const t = (y - y0) / Math.max(1, y1 - y0), larg = 2 + Math.round(t * (2 + vent)); let x = bA - 1; while (x > -O && at(x, y) !== VIDE930) x--; for (let k = 0; k < larg - (bA - 1 - x > 2 ? 1 : 0); k++) if (at(x - k, y) === VIDE930 && !(y === y1 && k === 1)) put(x - k, y, ton(M, k === 0 ? '5' : k === larg - 1 ? '2' : '4')); } }
+  if (forme === 'cape' && V) { const M = matiere928(corps), y0 = V === 'n' ? cou : cou + 1, y1 = sol - (V === 'n' ? 0 : 1), flot = n >= 4 && n < 8 ? (n < 6 ? -1 : 1) : 0; for (let y = y0; y <= y1; y++) { const t = (y - y0) / Math.max(1, y1 - y0), e = Math.round(t * 2), a = bA - (V === 'n' ? 0 : 1) - e + (t > 0.6 ? flot : 0), b = bB + (V === 'n' ? 0 : 1) + e + (t > 0.6 ? flot : 0); if (V === 'n') for (let x = a - 1; x <= b + 1; x++) put(x, y, x < a || x > b ? NOIR930 : ton(M, x === a ? '2' : x === b ? '5' : x === (a + b >> 1) + (flot > 0 ? 1 : 0) && y > y0 + 1 ? '2' : '4')); else for (const [x, c] of [[a, '2'], [a + 1, '4'], [b - 1, '4'], [b, '5']]) if (at(x, y) === VIDE930) put(x, y, ton(M, c)); } }
+  else if (forme === 'cape') { const M = matiere928([corps[0], corps[1], corps[2] || corps[1], corps[3]]), vent = n >= 4 && n < 8 ? 1 + n % 2 : n % 4 === 2 ? 1 : 0, y0 = Math.min(cou, sol - 5), y1 = sol - 1; for (let y = y0; y <= y1; y++) { const t = (y - y0) / Math.max(1, y1 - y0), larg = 2 + Math.round(t * (2 + vent)); let x = bA - 1; while (x > -O && at(x, y) !== VIDE930) x--; for (let k = 0; k < larg - (bA - 1 - x > 2 ? 1 : 0); k++) if (at(x - k, y) === VIDE930 && !(y === y1 && k === 1)) put(x - k, y, ton(M, k === 0 ? '5' : k === larg - 1 ? '2' : '4')); } }
   const buste = [], bas = sol - (R.torse || R.cotes ? 1 : nj); for (let y = cou; y <= (forme === 'robe' ? sol : R.robe && !jambes ? sol - 1 : Math.max(cou, bas - 1)); y++) buste.push(y);
   if (corps) {
     const M = matiere928(corps), Hh = buste.length;
-    if (forme === 'cape') { ligne(cou).forEach((x, i, L) => put(x, cou, i === L.length - 2 ? ton(M, 'h') : ton(M, i ? '4' : '2'))); }
+    if (forme === 'cape' && V === 'n') { const L = []; for (let x = bA; x <= bB; x++) L.push(x); L.forEach((x, i) => put(x, cou, ton(M, i ? 'D' : 'B'))); } else if (forme === 'cape') { ligne(cou).forEach((x, i, L) => put(x, cou, i === L.length - 2 ? ton(M, 'h') : ton(M, i ? '4' : '2'))); }
     else buste.forEach((y, j) => { let L = ligne(y); if (forme === 'robe' && y > cou + 1 && L.length) { const a = Math.max(bA - 1, Math.min(L[0], bA)), b = Math.max(L[L.length - 1], bB); for (let x = a; x <= b; x++) if (!M0(x, y) && at(x, y) === NOIR930 && x > a && x < b) marque(x, y); L = ligne(y); }
-      const a = L[0], b = L[L.length - 1], fin = j === Hh - 1 && Hh > 2, tete = j === 0 && Hh > 1; for (const x of L) { const u = x - a, v = b - x; let c = u === 0 ? '2' : v === 1 || (v === 2 && j === 1) ? '5' : '4';
-        if (forme === 'plate') { if (tete) c = u < 2 || v < 2 ? 'E' : 'C'; else if (fin) c = v === 2 ? 'h' : 'B'; else if (v === Math.floor((b - a) / 2) && j === 1) c = 'E'; }
-        else if (forme === 'armor') { if (tete) c = u === 0 ? 'B' : 'D'; else if (fin) c = v === 2 ? 'h' : 'B'; else if (v === 3) c = '2'; else if (v === 2) c = '4'; }
-        else if (forme === 'tunic') { if (v === 2 && !fin && j < 2) c = 'E'; else if (fin) c = v === 2 ? 'h' : 'B'; }
-        else if (forme === 'robe') { if (fin) c = u === 0 ? 'B' : 'D'; else if (v === 2) c = 'E'; else if (v === 3 && j === 1) c = 'h'; }
+      const a = L[0], b = L[L.length - 1], fin = j === Hh - 1 && Hh > 2, tete = j === 0 && Hh > 1; for (const x of L) { const u = x - a, v = b - x; const axe = V === 's' ? v === (b - a) >> 1 : V === 'n' ? false : v === 2; let c = u === 0 ? '2' : v === 1 || (v === 2 && j === 1) ? '5' : '4';
+        if (forme === 'plate') { if (tete) c = u < 2 || v < 2 ? 'E' : 'C'; else if (fin) c = axe ? 'h' : 'B'; else if (v === Math.floor((b - a) / 2) && j === 1 && V !== 'n') c = 'E'; }
+        else if (forme === 'armor') { if (tete) c = u === 0 ? 'B' : 'D'; else if (fin) c = axe ? 'h' : 'B'; else if (V === 'n') c = c; else if (v === 3) c = '2'; else if (v === 2) c = '4'; }
+        else if (forme === 'tunic') { if (axe && !fin && j < 2) c = 'E'; else if (fin) c = axe ? 'h' : 'B'; }
+        else if (forme === 'robe') { if (fin) c = u === 0 ? 'B' : 'D'; else if (axe) c = 'E'; else if (V !== 'n' && v === (V ? ((b - a) >> 1) + 1 : 3) && j === 1) c = 'h'; }
         put(x, y, ton(M, c)); } });
   }
   // pantalon et bottes : deux lignes de jambes, la chaussure s'élargit vers l'avant
   if (jambes) { const M = matiere928(pan); for (let y = bas; y <= sol; y++) for (const [a, b] of groupes(ligne(y))) for (let x = a; x <= b; x++) put(x, y, ton(M, y === bas && !R.torse && b - a > 4 ? (x === a ? 'B' : 'D') : x === a ? '2' : x === b ? '5' : '4')); }
   if (bot) { const M = matiere928(bot), G = groupes(ligne(sol)), max = R.buste ? R.buste[1] + dx + 1 : 99, pieds = (G.length === 1 && G[0][1] - G[0][0] > 5 ? [[G[0][0] + 1, G[0][0] + 3], [G[0][1] - 2, G[0][1]]] : G).map(([a, b]) => [a, b, sol]);
     if (pieds.length === 1 && sol - 1 > cou) { const [a, b] = pieds[0], L = ligne(sol - 1), d = L.filter(x => x > b + 1), g0 = L.filter(x => x < a - 1); if (d.length) pieds.push([Math.max(d[0], d[d.length - 1] - 2), d[d.length - 1], sol - 1]); else if (g0.length) pieds.unshift([g0[0], Math.min(g0[g0.length - 1], g0[0] + 2), sol - 1]); }   // un pied en l'air
-    pieds.forEach(([a, b, y], i) => { const suiv = pieds[i + 1], q = Math.max(b, Math.min(Math.max(b + 1, a + 2), suiv ? suiv[0] - 2 : max, max)); for (let x = a; x <= q; x++) put(x, y, ton(M, x === a ? '2' : x === q ? '5' : '4')); const T = ligne(y - 1).filter(x => x >= a - 1 && x <= b + 1); if (!jambes || R.robe) for (const x of T) if (y - 1 > cou && forme !== 'robe') put(x, y - 1, ton(M, 'D')); if (bot[0] === 'wingboots' && !i) { put(a - 1, y - 1, ton(M, 'E')); put(a - 2, y - 2, ton(M, 'E')); put(a - 1, y - 2, ton(M, 'D')); } }); }
+    pieds.forEach(([a, b, y], i) => { const suiv = pieds[i + 1], q = V ? b : Math.max(b, Math.min(Math.max(b + 1, a + 2), suiv ? suiv[0] - 2 : max, max)); for (let x = a; x <= q; x++) put(x, y, ton(M, x === a ? '2' : x === q ? '5' : '4')); const T = ligne(y - 1).filter(x => x >= a - 1 && x <= b + 1); if (!jambes || R.robe) for (const x of T) if (y - 1 > cou && forme !== 'robe') put(x, y - 1, ton(M, 'D')); if (bot[0] === 'wingboots' && !i) { put(a - 1, y - 1, ton(M, 'E')); put(a - 2, y - 2, ton(M, 'E')); put(a - 1, y - 2, ton(M, 'D')); if (V) { const z = pieds[pieds.length - 1][1]; put(z + 1, y - 1, ton(M, 'E')); put(z + 2, y - 2, ton(M, 'E')); put(z + 1, y - 2, ton(M, 'D')); } } }); }
   // contour des pièces ajoutées, puis casque
   const cerne = () => { const L = []; for (let y = -O; y < H2 - O; y++) for (let x = -O; x < W2 - O; x++) if (at(x, y) === VIDE930) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = at(x + i, y + j); if (c !== VIDE930 && c !== NOIR930) { L.push([x, y]); break; } } for (const [x, y] of L) put(x, y, NOIR930); };
   const nettoie = () => { const L = []; for (let y = -O; y < H2 - O; y++) for (let x = -O; x < W2 - O; x++) if (at(x, y) === NOIR930) { let seul = true; for (let j = -1; j <= 1 && seul; j++) for (let i = -1; i <= 1; i++) { const c = at(x + i, y + j); if (c !== VIDE930 && c !== NOIR930) { seul = false; break; } } if (seul) L.push([x, y]); } for (const [x, y] of L) put(x, y, VIDE930); };
   const tampon = (im, X, Y, bord) => { const c = bord ? outline(im, '#222222') : im, o = lisImg930(c), b = bord ? 1 : 0; for (let i = 0; i < o.length; i++) if (o[i] !== VIDE930) put(X - b + i % c.width, Y - b + Math.floor(i / c.width), o[i]); };
   const ca = ic('casque'), nomC = ca && CASQ930[ca[0]];
-  if (nomC) { const T = R.l < 12 && TETES930[nomC + 'P'] || TETES930[nomC], M = matiere928(ca), bord = ey - 2, X = R.X + dx; let r = serre930(T.r, R.l + (T.large || 0)), lig = T.ligne; if (R.l < 12 && !T.sur && nomC !== 'couronne' && nomC !== 'heaume') { r = r.filter((s, i) => i !== 1); lig--; }
+  if (nomC && V) { const T = FACES930[nomC], M = matiere928(ca), L0 = R.l, sur = nomC === 'visiere' || nomC === 'masque', bas0 = L0 < 12 && !sur && nomC !== 'couronne' ? 1 : 0, rows = (T[V] || T.s).filter((q, i) => !(bas0 && i === 1)).map(q => L0 < 12 ? [...q].filter((c, i) => i !== 4 && i !== 7).join('') : q), Y = ey + T.y + bas0, X = R.X, e0 = R.ailes ? X : -O, e1 = R.ailes ? X + L0 : W2 - O, lim = nomC === 'couronne' && !/knight|wizzard/.test(sheet) ? -O : sur ? -O : ey - 2;
+    for (let y = -O; y < lim; y++) for (let x = e0; x < e1; x++) put(x, y, VIDE930);
+    if (nomC === 'heaume') for (let y = ey - 2; y < Math.min(cou, ey + 4); y++) for (let x = e0; x < e1; x++) put(x, y, VIDE930);
+    if (nomC === 'capuche') for (let y = ey - 2; y < ey + 4; y++) for (let x = e0; x < e1; x++) if (x < X + 2 || x > X + L0 - 3 || V === 'n') put(x, y, VIDE930);
+    const P0 = (i, j) => j >= 0 && j < rows.length && i >= 0 && i < L0 && rows[j][i] !== '.'; rows.forEach((s, j) => { for (let i = 0; i < L0; i++) { const ch = s[i]; if (ch === '.') { if (!sur && nomC !== 'capuche' && (P0(i, j - 1) || (nomC === 'couronne' && (P0(i - 1, j) || P0(i + 1, j) || P0(i, j + 1)))) && at(X + i, Y + j) !== VIDE930) put(X + i, Y + j, NOIR930); continue; } if (nomC === 'masque' && at(X + i, Y + j) === VIDE930) continue; put(X + i, Y + j, ch === '0' ? NOIR930 : ch === 'o' ? 0xfdf7ed : ton(M, ch)); } });
+    if (!sur && nomC !== 'capuche') for (let i = 0; i < L0; i++) if (P0(i, rows.length - 1) && at(X + i, Y + rows.length) !== VIDE930) put(X + i, Y + rows.length, NOIR930); if (nomC !== 'couronne' && !sur) for (const i of F.cornes) { const x = i % w, y = Math.floor(i / w) - hausse - 3; if (at(x, y) === VIDE930) put(x, y, F.px[i]); } nettoie(); }
+  else if (nomC) { const T = R.l < 12 && TETES930[nomC + 'P'] || TETES930[nomC], M = matiere928(ca), bord = ey - 2, X = R.X + dx; let r = serre930(T.r, R.l + (T.large || 0)), lig = T.ligne; if (R.l < 12 && !T.sur && nomC !== 'couronne' && nomC !== 'heaume') { r = r.filter((s, i) => i !== 1); lig--; }
     const Y = T.sur ? ey + T.y : bord - lig, cornes = F.cornes.map(i => [i % w, Math.floor(i / w) - hausse, F.px[i]]);
     if (!T.sur && (nomC !== 'couronne' || /knight|wizzard/.test(sheet))) { const g0 = R.ailes ? R.ailes + dx : -O, lim = nomC === 'couronne' ? bord : bord - (nomC === 'casque' ? 1 : 0); for (let y = -O; y < lim; y++) for (let x = g0; x < W2 - O; x++) put(x, y, VIDE930); }
     if (T.plein) for (let y = bord; y < Math.min(cou, ey + 4); y++) for (let x = R.ailes ? R.ailes + dx : -O; x < W2 - O; x++) put(x, y, VIDE930);
@@ -19543,9 +19560,11 @@ function habille930(sheet, n, p) {
   cerne();
   // gants, anneau, bouclier, arme
   const arme = ic('arme'), hx = arme ? Math.max(bB + 1, R.X + dx + R.l) : bB + 1, hy = Math.min(sol - 1, cou + 2), gl = ic('gants'), def = ic('defense'), rg = ic('anneau1') || ic('anneau2');
+  const dessus = V === 'n' ? g.slice() : null;   // de dos, l'arme et le bouclier passent derrière le corps
   if (def && (def[0] === 'shield' || def[0] === 'roundshield')) tampon(piece928('bouclier', def, 's'), bA - 5, Math.min(cou, sol - 5), true);
   if (arme) { const bw = bigWeapon(p.equip.arme), m = bw || null; if (m && m.p) tampon(m.r, Math.min(hx + 1 - m.p[0], W2 - O - 1 - m.w), hy - m.p[1], true); else if (m) tampon(m.r, Math.round(hx - m.w / 2), hy + 2 - m.h, true); else tampon(miniWeapon(p.equip.arme).r, hx - 3, hy - 9, true); }
-  if (gl) { const M = matiere928(gl), c = mk(2, 2), x = c.getContext('2d'); [['5', 0, 0], ['4', 1, 0], ['4', 0, 1], ['2', 1, 1]].forEach(([t, i, j]) => { x.fillStyle = '#' + (ton(M, t) | 1 << 24).toString(16).slice(1); x.fillRect(i, j, 1, 1); }); tampon(c, hx, hy, true); }
+  if (dessus) for (let i = 0; i < g.length; i++) if (dessus[i] !== VIDE930) g[i] = dessus[i];
+  if (gl) { const M = matiere928(gl), c = mk(2, 2), x = c.getContext('2d'); [['5', 0, 0], ['4', 1, 0], ['4', 0, 1], ['2', 1, 1]].forEach(([t, i, j]) => { x.fillStyle = '#' + (ton(M, t) | 1 << 24).toString(16).slice(1); x.fillRect(i, j, 1, 1); }); tampon(c, hx, hy, true); if (V) tampon(c, bA - 3, hy, true); }
   if (rg) put(hx + (gl || arme ? 0 : -1), hy + 1, hexa930(hexRgb(rg[3] || rg[1])));
   // auréole
   if (ca && ca[0] === 'halo') { const M = matiere928(ca); let top = 99; for (let y = -O; y < h && top === 99; y++) for (let x = -O; x < W2 - O; x++) if (at(x, y) !== VIDE930) { top = y; break; } const X = R.X + dx + Math.floor((R.l - 9) / 2), L = ['..45554..', '5.......5', '..24442..'], c = mk(9, 3), q = c.getContext('2d'); L.forEach((s, j) => [...s].forEach((ch, i) => { if (ch !== '.') { q.fillStyle = '#' + (ton(M, ch) | 1 << 24).toString(16).slice(1); q.fillRect(i, j, 1, 1); } })); q.fillStyle = '#' + (ton(M, '4') | 1 << 24).toString(16).slice(1); q.fillRect(1, 0, 1, 1); q.fillRect(7, 0, 1, 1); q.fillRect(1, 2, 1, 1); q.fillRect(7, 2, 1, 1); tampon(c, X, Math.max(2 - O, top - 4), true); }
@@ -19676,6 +19695,92 @@ const FRONTONS931 = {
 // ---------- salles de boss : chaque biome a ses thèmes préférés ----------
 for (const [b, L] of Object.entries({ garnison: ['cage', 'tonneaux', 'duel'], ossuaire: ['rangees', 'colonnade', 'ruines'], tour: ['piliers', 'ilot', 'diagonale'], forge: ['fosses', 'pont', 'douves', 'croissant'] })) for (const id of L) { const T = THEMES921[id]; T.bio = (T.bio || []).concat(b); }
 { const _s = salleBoss921; salleBoss921 = function (seed, f, room, deja, set) { const D = !set && G.run && G.run.chapter && BEAU924.biomes[G.run.chapter.name]; return _s.call(this, seed, f, room, deja, set || (D && D.boss) || set); }; }
+
+// ====================================================================
+// v9.32 : les héros de face et de dos. Chaque vue = une tête, un buste et trois poses de jambes, dessinés avec les couleurs du sprite de côté.
+// Le rebond (hauteur de la tête et des pieds) est repris image par image sur le sprite de côté : la marche garde le même rythme.
+//   couleurs   pour chaque lettre, un point du sprite de côté où la lire (les variantes teintées suivent toutes seules)
+//   y, cou     ligne du haut de la tête et première ligne du buste, sur la première image ; oeil : ligne des yeux
+//   tissu      lettres reteintes par les vêtements ; robe : pas de jambes
+//   s, n       face et dos : t = tête, b = buste, j = jambes [debout, pas gauche, pas droit]. '.' = vide, '#' = contour
+// ====================================================================
+const miroir932 = R => R.map(r => [...r].reverse().join('')), glisse932 = (R, d) => R.map(r => d > 0 ? ('.' + r).slice(0, 16) : (r + '.').slice(1));
+const jambes932 = (D, G) => [D, G, miroir932(G)], ourlet932 = J => [J, glisse932(J, -1), glisse932(J, 1)];
+const VUES932 = {
+  knight_m: { couleurs: { a: [5, 10], b: [7, 9], c: [4, 14], d: [11, 13], e: [7, 14] }, y: 8, cou: 21, oeil: 16, tissu: 'cde',
+    s: { t: ['......####......', '.....#abbb#.....', '.....#aabb#.....', '......#aab#.....', '....###aa###....', '...#cccccccd#...', '..#cceeeeeecd#..', '..#cecccccced#..', '..#cececceced#..', '..#cececceced#..', '..#cececceced#..', '..#cecccccced#..', '..#cceeeeeecd#..'],
+      b: ['...#cccccccd#...', '...#eeeeeeec#...', '...#cccеeccd#...'.replace('е', 'e'), '...#ccceeccd#...'], j: jambes932(['...#ee####ee#...', '...#ee#..#ee#...', '...####..####...'], ['...#ee####ee#...', '...#ee#..####...', '...####.........']) },
+    n: { t: ['......####......', '.....#abbb#.....', '....#aabbbb#....', '....#aabbbb#....', '....#aabbb##....', '...#c#abb#cd#...', '..#cc#abb#ccd#..', '..#cc#ab#cccd#..', '..#ccc#a#cccd#..', '..#cccc#ccccd#..', '..#cccccccccd#..', '..#cccccccccd#..', '..#eeeeeeeeec#..'],
+      b: ['...#cccccccd#...', '...#eeeeeeec#...', '...#ccceeccd#...', '...#cccccccd#...'], j: jambes932(['...#ee####ee#...', '...#ee#..#ee#...', '...####..####...'], ['...#ee####ee#...', '...#ee#..####...', '...####.........']) } },
+  elf_f: { couleurs: { a: [5, 13], b: [6, 14], c: [2, 17], d: [7, 16], e: [6, 17], f: [3, 26], g: [6, 24] }, y: 12, cou: 21, oeil: 17, tissu: 'fg', robe: 1,
+    s: { t: ['.....######.....', '....#aabbbb#....', '...#abbbbbbb#...', '..#abbbbbbbbb#..', '..#abbddbddbb#..', '.#cabeeddeebac#.', '.#ccdeeddeedcc#.', '..#abddddddbb#..', '..#abddddddbb#..', '.#aabffddffbba#.', '.#aabggggggbba#.', '.##a#gggggg#a##.'],
+      b: ['....#gggggg#....', '...#gggggggg#...'], j: ourlet932(['..#ffffffffff#..', '..############..']) },
+    n: { t: ['.....######.....', '....#aabbbb#....', '...#abbbbbbb#...', '..#abbbbbbbbb#..', '..#abbbbbbbbb#..', '.#cabbbbbbbbbc#.', '.#ccabbbbbbbcc#.', '..#aabbbbbbbb#..', '..#aabbabbbbb#..', '.#aaabbabbbbba#.', '.#aabbbabbabba#.', '.##gabbabbaag##.'],
+      b: ['....#gabbag#....', '...#gggggggg#...'], j: ourlet932(['..#ffffffffff#..', '..############..']) } },
+  wizzard_m: { couleurs: { a: [4, 10], b: [8, 13], c: [4, 18], d: [5, 18], e: [6, 17], f: [9, 18] }, y: 9, cou: 22, oeil: 18, tissu: 'ab', robe: 1,
+    s: { t: ['.......##.......', '......#aa#......', '......#aab#.....', '.....#aabb#.....', '....#aabbbb#....', '....#aaaaaa#....', '...#aabbbbbb#...', '.##############.', '..#cdddffdddd#..', '..#cf##ff##fd#..', '..#ce##ff##ed#..', '..#cdeffffedd#..', '..#cddddddddd#..', '..#bcdddddddb#..'],
+      b: ['...#bcdddddb#...', '...#bbcdddbb#...', '..#bbbbcddbbb#..'], j: ourlet932(['..#aaaacdaaaa#..', '..############..']) },
+    n: { t: ['.......##.......', '......#aa#......', '......#aab#.....', '.....#aabb#.....', '....#aabbbb#....', '....#aaaaaa#....', '...#aabbbbbb#...', '.##############.', '..#cddddddddd#..', '..#cdddcddddd#..', '..#cdddcddcdd#..', '..#ccddcddcdd#..', '..#bccdddcddb#..', '..#bbbbbbbbbb#..'],
+      b: ['...#abbbbbbb#...', '...#abbbbbbb#...', '..#abbbbbbbbb#..'], j: ourlet932(['..#aaaaaaaaaa#..', '..############..']) } },
+  lizard_f: { couleurs: { a: [3, 10], b: [5, 10], c: [3, 14], d: [6, 17], e: [10, 19], f: [9, 21], g: [5, 23], h: [5, 24] }, y: 9, cou: 20, oeil: 15, tissu: 'cdfgh',
+    s: { t: ['......####......', '......#ab#......', '.....#aabb#.....', '...###aabb###...', '..#cccccccccc#..', '..#cccccccccc#..', '..#c##cccc##c#..', '..#c##cccc##c#..', '..#cdc#cc#cdc#..', '..#cccccccccc#..', '...#deeeeeed#...'],
+      b: ['...#cffffffc#...', '...#cffffffc#...', '...#cffffffc#...', '...#gggggggg#...', '...#hhhhhhhh#...'], j: jambes932(['...#cc#hh#cc#...', '...#cc####cc#...', '...####..####...'], ['...#cc#hh#cc#...', '...#cc#######...', '...####.........']) },
+    n: { t: ['......####......', '......#ab#......', '.....#aabb#.....', '...###aabb###...', '..#cccaabbccc#..', '..#cccaabcccc#..', '..#ccccaacccc#..', '..#ccccaacccc#..', '..#cccccccccc#..', '..#cccccccccc#..', '...#cccccccc#...'],
+      b: ['...#cccccccc#...', '...#cdccccdc#...', '...#cccccccc#...', '...#gggccggg#...', '...#hhcccchh#...'], j: jambes932(['...#cc#cc#cc#...', '...#cc#dd#cc#...', '...##########...'], ['...#cc#cc#cc#...', '...#cc#dd####...', '...#######......']) } },
+};
+// petites jambes de deux pixels, communes à plusieurs héros : c = couleur des jambes, m = ce qu'on voit entre elles
+const deux932 = (c, m = '##') => { const a = `...#${c}${c}#${m}#${c}${c}#...`, f = m === '##' ? '..' : '##'; return jambes932([a, `...#${c}${c}#${f}#${c}${c}#...`, '...####..####...'], [a, `...#${c}${c}#${f}####...`, '...####.........']); };
+const CHAPEAU932 = ['.......##.......', '......#aa#......', '......#aab#.....', '.....#aabb#.....', '....#aabbbb#....', '....#aaaaaa#....', '...#aabbbbbb#...', '.##############.'];
+const TIF932 = ['......####......', '.....#aaaa#.....', '....#aaaaaa#....', '...#aaaaaaaa#...', '...#baaaaaaa#...', '..#baaaaaaaaa#..', '..#baaaaaaaaa#..', '..#baaaaaaaaa#..'];
+const nain932 = sourcils => ({ couleurs: { a: [11, 8], b: [3, 12], c: [7, 15], d: [7, 16], e: [4, 23], f: [4, 25] }, y: 7, cou: 24, oeil: 18, tissu: 'abef',
+  s: { t: [...TIF932, '..#baccccccaa#..', '..#acddddddca#..', sourcils, '.#cdd##dd##ddc#.', '.#ddd##dd##ddd#.', '..#dddccccddd#..', '..#aaddddddaa#..', '..#baaddddaaa#..', '..#ebaaaaaaae#..'], b: ['..#eebaaaabee#..'], j: deux932('f', 'bb') },
+  n: { t: [...TIF932, '..#baaaaaaaaa#..', '..#baaaaaaaaa#..', '.##baaaaaaaaa##.', '.#cdbaaabaaadc#.', '.#ddbaabaabadd#.', '..#baabaabaab#..', '..#bbaabaabbb#..', '..#ebbbbbbbbe#..', '..#eeeeeeeeee#..'], b: ['..#eeeeeeeeee#..'], j: deux932('f', 'ee') } });
+const HALO932 = ['.....######.....', '....#bbbbbb#....', '....########....', '...#ddbbbbbb#...', '.###dbbbbbbb###.'], PETIT932 = { X: 4, l: 10, buste: [5, 12] };
+Object.assign(VUES932, {
+  knight_f: VUES932.knight_m,
+  elf_m: { couleurs: { a: [4, 10], b: [9, 10], c: [7, 12], d: [7, 13], e: [6, 15], f: [4, 19], g: [4, 20], h: [4, 24] }, y: 9, cou: 19, oeil: 15, tissu: 'fgh',
+    s: { t: ['....########....', '...#aabbbbbb#...', '..#aabbbbbbbb#..', '..#aabcbbcbbb#..', '..#abcddddcbb#..', '.#d#dddddddd#d#.', '.#cddeeddeeddc#.', '..#ddeeddeedd#..', '..#addccccddb#..', '..#aaddddddba#..', '...#ffddddff#...'], b: ['...#ggfddfgg#...', '...#gggffggg#...', '...#gggffggg#...', '...#ggggfggg#...', '...#hhhhhhhh#...'], j: deux932('h') },
+    n: { t: ['....########....', '...#aabbbbbb#...', '..#aabbbbbbbb#..', '..#abbbbbbbbb#..', '..#abbbbbbbbb#..', '.#d#bbbbbbbb#d#.', '.#cdbbbabbbbdc#.', '..#abbbabbabb#..', '..#aabbabbabb#..', '..#aaabaabaab#..', '...#ffaaaaff#...'], b: ['...#gggggggg#...', '...#gggggggg#...', '...#gggggggg#...', '...#gggggggg#...', '...#hhhhhhhh#...'], j: deux932('h') } },
+  wizzard_f: { couleurs: { a: [3, 9], b: [6, 12], c: [2, 16], d: [5, 16], e: [6, 16], f: [8, 16] }, y: 8, cou: 21, oeil: 17, tissu: 'ab', robe: 1,
+    s: { t: [...CHAPEAU932, '..#ceffffffee#..', '.#eef##ff##fee#.', '.#ecd##ff##dee#.', '..#edffffffde#..', '..#eeffffffee#..', '.#eeeaffffaeee#.', '.#eebbabbabbee#.', '.##e#bbbbbb#e##.'], b: ['....#bbbbbb#....', '...#bbbbbbbb#...'], j: ourlet932(['..#aaaaaaaaaa#..', '..############..']) },
+    n: { t: [...CHAPEAU932, '..#eeeeeeeeee#..', '.#ceeeeeeeeeec#.', '.#ceeceeeeceec#.', '..#ceceeeecee#..', '..#ceceeceece#..', '.#cceeceeceeec#.', '.#ceeceeeeceec#.', '.##beeceeceeb##.'], b: ['....#bceecb#....', '...#bbbbbbbb#...'], j: ourlet932(['..#aaaaaaaaaa#..', '..############..']) } },
+  lizard_m: { couleurs: { a: [2, 11], b: [7, 12], c: [3, 13], d: [9, 20], e: [4, 23], f: [4, 24] }, y: 9, cou: 20, oeil: 15, tissu: 'acdef',
+    s: { t: ['..##........##..', '..#a#......#a#..', '..#aa#....#aa#..', '..#aaa####aaa#..', '..#cccccccccc#..', '..#cccccccccc#..', '..#c##cccc##c#..', '..#c##cccc##c#..', '..#cac#cc#cac#..', '..#cccccccccc#..', '...#abbbbbba#...'], b: ['...#cddddddc#...', '...#cddddddc#...', '...#cddddddc#...', '...#eeeeeeee#...', '...#ffffffff#...'], j: deux932('c', 'ff') },
+    n: { t: ['..##........##..', '..#a#......#a#..', '..#aa#....#aa#..', '..#aaa####aaa#..', '..#cccccccccc#..', '..#ccccaacccc#..', '..#ccccaacccc#..', '..#ccccaacccc#..', '..#cccccccccc#..', '..#cccccccccc#..', '...#cccccccc#...'], b: ['...#cccccccc#...', '...#cacaacac#...', '...#cccccccc#...', '...#eeecceee#...', '...#ffccccff#...'], j: jambes932(['...#cc#cc#cc#...', '...#cc#aa#cc#...', '...##########...'], ['...#cc#cc#cc#...', '...#cc#aa####...', '...#######......']) } },
+  dwarf_f: nain932('.##ddaaddaadd##.'), dwarf_m: nain932('.##daaaaaaaad##.'),
+  'mob:goblin': Object.assign({ couleurs: { a: [7, 12], b: [6, 8], c: [8, 8] }, y: 6, cou: 14, oeil: 10, tissu: 'b', torse: 3,
+    s: { t: ['....########....', '...#bccccccb#...', '...#bccccccb#...', '...#cccccccc#...', '...#c##cc##c#...', '..##c##cc##c##..', '..#ccabccbacc#..', '..#cbaaccaabc#..'], b: [], j: deux932('b') },
+    n: { t: ['....########....', '...#bccccccb#...', '...#bccbcccb#...', '...#bccbcccc#...', '...#bccbcccc#...', '..##cccccccc##..', '..#cccccccccc#..', '..#bccccccccb#..'], b: [], j: deux932('b') } }, PETIT932),
+  'mob:imp': Object.assign({ couleurs: { a: [8, 10], b: [8, 6], c: [6, 9], d: [8, 12] }, y: 5, cou: 14, oeil: 10, tissu: 'b', torse: 3, cornes: 3,
+    s: { t: ['....#......#....', '...#b#....#b#...', '...#b######b#...', '...#bccccccb#...', '...#cccccccc#...', '...#caaccaac#...', '...#caaccaac#...', '...#cccddccc#...', '...#cccccccc#...'], b: [], j: deux932('b') },
+    n: { t: ['....#......#....', '...#b#....#b#...', '...#b######b#...', '...#bccccccb#...', '...#cccccccc#...', '...#cccccccc#...', '...#cccccccc#...', '...#cccbbccc#...', '...#ccccbccc#...'], b: [], j: deux932('b') } }, PETIT932),
+  'mob:skelet': Object.assign({ couleurs: { a: [8, 9], b: [5, 9] }, y: 3, cou: 12, oeil: 6, tissu: 'ab', cotes: 3,
+    s: { t: ['...##########...', '...#baaaaaaa#...', '...#baaaaaaa#...', '...#b##aa##a#...', '...#b##aa##a#...', '...#baa##aaa#...', '...#baaaaaaa#...', '...#ba#aa#aa#...', '...####bb####...'], b: ['....#a#aa#a#....', '.....##aa##.....', '....##aaaa##....'], j: jambes932(['....#b####b#....', '....###..###....'], ['....#b######....', '....###.........']) },
+    n: { t: ['...##########...', '...#baaaaaaa#...', '...#baaaaaaa#...', '...#baaaaaaa#...', '...#baaaaaaa#...', '...#baaaaaaa#...', '...#baaaaaaa#...', '...#bbaaaabb#...', '...####bb####...'], b: ['....#a#bb#a#....', '.....##bb##.....', '....##abba##....'], j: jambes932(['....#b####b#....', '....###..###....'], ['....#b######....', '....###.........']) } }, PETIT932, { buste: [6, 11] }),
+  'mob:necromancer': { couleurs: { a: [8, 12], b: [4, 8], c: [8, 9], d: [8, 10] }, y: 6, cou: 15, oeil: 12, tissu: 'bcd', robe: 1, X: 3,
+    s: { t: ['..############..', '..#bbbbbbbbbb#..', '..#bccccccccb#..', '..#bcddddddcb#..', '..#bcddddddcb#..', '..#bcddddddcb#..', '..#bcaaddaacb#..', '..#bcaaddaacb#..', '..#bcddddddcb#..'], b: ['..#bbcddddcbb#..', '..#bbbcddcbbb#..', '..#bbbbccbbbb#..', '..#bbbbccbbbb#..'], j: ourlet932(['..#cccccccccc#..', '..############..']) },
+    n: { t: ['..############..', '..#bbbbbbbbbb#..', '..#bbbbbbbbbb#..', '..#bbbbbbbbbb#..', '..#bbbbbbbbbb#..', '..#bbbbbbbbbb#..', '..#bccbbbbccb#..', '..#bbbccccbbb#..', '..#bbbbccbbbb#..'], b: ['..#bbbbbbbbbb#..', '..#bbbdbbdbbb#..', '..#bbbdbbdbbb#..', '..#bbbdbbdbbb#..'], j: ourlet932(['..#cccccccccc#..', '..############..']) } },
+  'mob:orc_shaman': Object.assign({ couleurs: { a: [7, 12], b: [6, 7], c: [7, 7], d: [10, 7], e: [6, 15], f: [6, 16] }, y: 6, cou: 14, oeil: 10, tissu: 'acef',
+    s: { t: ['....########....', '...#bcddddcb#...', '...#bccddccb#...', '...#cbbccbbc#...', '...#c##cc##c#...', '..##c##cc##c##..', '..#ccabccbacc#..', '..#cbaaccaabc#..'], b: ['...#cccccccc#...', '...#eaeaaeae#...', '...#ffafafff#...', '...#ffffffff#...'], j: deux932('e') },
+    n: { t: ['....########....', '...#bccccccb#...', '...#bccbcccb#...', '...#bccbcccb#...', '...#bccbcccc#...', '..##cccccccc##..', '..#cccccccccc#..', '..#bccccccccb#..'], b: ['...#cccccccc#...', '...#eeeeeeee#...', '...#ffffffff#...', '...#ffffffff#...'], j: deux932('e') } }, PETIT932, { buste: null }),
+  'mob:angel': Object.assign({ couleurs: { a: [4, 8], b: [11, 8], c: [7, 8], d: [9, 8], e: [8, 9], f: [9, 10], g: [9, 12], h: [8, 14] }, y: 4, cou: 14, oeil: 10, tissu: 'h', torse: 3, ailes: 1,
+    s: { t: [...HALO932, '#ac#deeeeeeb#ca#', '#ac#effeeffe#ca#', '#ac#effeeffe#ca#', '#cc#egeeeege#cc#', '.#c#eeeeeeee#c#.'], b: [], j: deux932('h') },
+    n: { t: [...HALO932, '#aa#dbbbbbbb#aa#', '#aaac#dbbd#caaa#', '#acaac#dd#caaca#', '#cacaac##caacac#', '.#c#caaccaac#c#.'], b: [], j: deux932('h') } }, PETIT932),
+});
+// ---------- fabrique : neuf images par vue, comme les sprites de côté (4 au repos, 4 en marche, 1 touché) ----------
+const POSES932 = [0, 0, 0, 0, 1, 1, 2, 2, 0];
+function vue932(sheet, d) {
+  const nom = sheet + '@' + d, fait = X72.hero[nom]; if (fait) return fait; const base = VUES932[sheet] ? sheet : sheet.split(':')[0], V = VUES932[base], I = V && info930(sheet); if (!V || !I || !I.R) return null;
+  const P = { '#': NOIR930 }, w = I.w, o = (w - 16) >> 1, h = I.h, v = V[d]; for (const k in V.couleurs) { const [x, y] = V.couleurs[k]; P[k] = I.img[0].px[y * w + x]; }
+  const R = { vue: d, oeil: [5 + o, V.oeil], X: V.X || 2, l: V.l || 12, cou: V.cou, robe: V.robe, torse: V.torse, cotes: V.cotes, buste: V.buste, ailes: V.ailes }, img = [], F = [];
+  for (let n = 0; n < 9; n++) { const { dy, sol } = I.img[n], px = new Int32Array(w * h).fill(VIDE930), ok = new Uint8Array(w * h), J = v.j[POSES932[n]], pose = (L, y) => L.forEach((r, j) => { const Y = y + j; if (Y < 0 || Y >= h) return; for (let i = 0; i < 16; i++) if (r[i] !== '.') { px[Y * w + i + o] = P[r[i]]; ok[Y * w + i + o] = V.tissu.includes(r[i]) ? 1 : 0; } });
+    const yj = sol + 2 - J.length, yb = yj - v.b.length, yt = V.y + dy, bt = yt + v.t.length; for (let y = Math.min(bt, yb); y < yb; y++) pose([v.b[0] || v.t[v.t.length - 1]], y); pose(v.b, yb); pose(J, yj); pose(v.t, yt);   // le buste s'allonge quand la tête monte
+    for (let i = 0; i < ok.length; i++) if (Math.floor(i / w) < V.cou + dy) ok[i] = 0;
+    const c = mk(w, h), x = c.getContext('2d'), id = x.createImageData(w, h); for (let i = 0; i < px.length; i++) if (px[i] !== VIDE930) { id.data[i * 4] = px[i] >> 16; id.data[i * 4 + 1] = px[i] >> 8 & 255; id.data[i * 4 + 2] = px[i] & 255; id.data[i * 4 + 3] = 255; } x.putImageData(id, 0, 0);
+    img.push({ px, dx: 0, dy, sol, ok, cornes: V.cornes ? [...px.keys()].filter(i => px[i] === P.b && Math.floor(i / w) < yt + V.cornes) : [], n }); IMG930.set(c, [nom, n]); F.push({ r: c, l: c }); }
+  INFO930.set(nom, { R, w, h, anneau: I.anneau, img }); return X72.hero[nom] = { idle: F.slice(0, 4), run: F.slice(4, 8), hit: F[8] };
+}
+{ const _h = heroFrames; heroFrames = function (p) { const H = _h.apply(this, arguments); if (!H) return H; const d = p.hold ? 's' : p.headDir; if (d !== 's' && d !== 'n') return H; const ch = CHARS.find(c => c.id === p.charId); return (ch && vue932(ch.sheet, d)) || H; }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
