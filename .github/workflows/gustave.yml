@@ -138,3 +138,21 @@ jobs:
           git commit -qm "GUSTAVE $(python -c 'import json; print(json.load(open("gustave/version.json"))["version"])') : version préparée depuis OS XIII"
           git pull -q --rebase origin beta      # si gustave/ a changé entre-temps, ça s'arrête ici : le passage suivant s'en charge
           git push -q origin HEAD:beta
+  telecharger:
+    # Le chemin de la personne : l'installateur seul, qui va chercher la version signée sur GitHub et vérifie sa signature.
+    needs: [essais, windows, signer]
+    if: always() && needs.essais.result == 'success' && needs.windows.result == 'success' && needs.signer.result != 'failure'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Installer depuis GitHub
+        shell: cmd
+        env: { GUSTAVE_SILENCE: '1' }
+        run: |
+          curl -sSfL -o Installer-GUSTAVE-beta.cmd https://raw.githubusercontent.com/babymort/suite-xiii/beta/gustave/installer/Installer-GUSTAVE-beta.cmd
+          call Installer-GUSTAVE-beta.cmd
+      - name: Icônes et version
+        shell: pwsh
+        run: |
+          Get-Content "$env:LOCALAPPDATA\GUSTAVE\etat.json"
+          foreach ($d in 'Programs','Desktop','Startup') { if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath($d)) 'GUSTAVE.lnk'))) { throw "icône absente : $d" } }
