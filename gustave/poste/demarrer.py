@@ -21,7 +21,10 @@ def cerveau():
 
 def controle():
     import importlib, pkgutil, signature, xiii                                     # noqa: F401
-    for m in pkgutil.iter_modules(xiii.__path__): importlib.import_module("xiii." + m.name)
+    for m in pkgutil.iter_modules(xiii.__path__):
+        try: importlib.import_module("xiii." + m.name)
+        except ModuleNotFoundError as e:
+            if e.name != "cairo": raise                  # le dessin de PDF d'OS XIII, chargé seulement par les factures : sans objet ici
     from xiii import competences, distance, francais
     class Ecran:
         def __getattr__(self, _n): return lambda *_a: None
