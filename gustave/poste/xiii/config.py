@@ -7,16 +7,21 @@ DOSSIER = os.path.join(GLib.get_user_config_dir(), "xiii")
 FICHIER = os.path.join(DOSSIER, "reglages.json")
 FONDS = "/usr/share/xiii/wallpapers"
 
+def partage(nom):
+    """Les données livrées avec le code : /usr/share/xiii sur OS XIII, « partage » à côté du cerveau dans l'application Windows."""
+    d = os.path.join("/usr/share/xiii", nom); a = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "partage", nom)
+    return a if os.path.isdir(a) else d
+
 DEFAUTS = {
-    "theme": "studio", "studio_migre": False, "studio_lot2": False, "studio_lot5": False, "gustave_actif": True, "mode_pages": {}, "renommer_regles": {},      # thèmes : studio (défaut, 17/12) | studionuit | studioauto | sombre | clair | auto | sobre | sobrec | w2k | xp | mac9 | onze | macos | cyber | term | gb | regie | soleil | rainbow | sepia | perso
+    "theme": "studio", "studio_migre": False, "studio_lot2": False, "studio_lot5": False, "studio_lot6": False, "gustave_actif": True, "mode_pages": {}, "renommer_regles": {},      # thèmes : studio (défaut, 17/12) | studionuit | studioauto | sombre | clair | auto | sobre | sobrec | w2k | xp | mac9 | onze | macos | cyber | term | gb | regie | soleil | rainbow | sepia | perso
     "theme_perso": {"name": "Minuit bleu", "bg": "#0d1320", "panel": "#16203a", "text": "#e6ecf7", "accent": "#4fc3f7", "radius": "m", "shadow": "m", "glass": 0},
     "contraste": False,
-    "sorties_multiples": [], "coin_bureau": True, "barre_masquee": False, "barre_position": "bas", "barre_forme": "classique", "dock_masquage": True, "dock_grossissement": True, "dock_rebond": True, "barre_taille": "normale", "notif_petites": True, "imitation_apparence": "clair", "flou_panneaux": False, "barre_auto": False, "barre_tournage": True, "ecran_principal": None, "barre_tous_ecrans": True, "barre_applis_ecrans": "toutes", "modes_ecrans": {}, "avant_imitation": None, "ile_survol": True, "ile_minuteur": True, "ile_tally": True, "ile_media": True, "ile_meteo": True, "barre_modes_masquee": True, "haut_applis": False,
+    "tailscale_serveur": "", "sorties_multiples": [], "coin_bureau": True, "barre_masquee": False, "barre_position": "bas", "barre_forme": "classique", "dock_masquage": True, "dock_grossissement": True, "dock_rebond": True, "barre_taille": "normale", "notif_petites": True, "imitation_apparence": "clair", "flou_panneaux": False, "barre_auto": False, "barre_tournage": True, "ecran_principal": None, "barre_tous_ecrans": True, "barre_applis_ecrans": "toutes", "modes_ecrans": {}, "avant_imitation": None, "ile_survol": True, "ile_minuteur": True, "ile_tally": True, "ile_media": True, "ile_meteo": True, "barre_modes_masquee": True, "haut_applis": False,
     "lecteur_ecran": False, "clavier_visuel": False, "soustitres_source": "pc", "soustitres_taille": 28,
     "densite": "normal",
     "accent": "#f0b378",
     "transparence": True,
-    "animations": True, "animations_fenetres": True, "scene": False,
+    "animations": True, "animations_fenetres": True, "fen_memoire": True, "fen_projet": True, "bureaux_projets": False, "sauvegarde_branchement": True, "bilan_semaine": True, "bilan_vu": "", "plateau_coupe": None, "couleurs_projets": {}, "notifs_par_projet": False, "scene": False,
     "vieux_pc": False, "allegement_fait": False,     # mode léger : effets coupés, icônes moins souvent relues
     "fond": FONDS + "/xiii-studio-clair.jpg",
     "fond_mode": "fill",
@@ -36,11 +41,10 @@ DEFAUTS = {
     "barre_recherche": True,
     "barre_meteo": True,
     "barre_badge": True,
-    "epingles": ["xiii-parametres.desktop", "com.anthropic.Claude.desktop", "firefox-esr.desktop", "xiii-fichiers.desktop",
-                 "org.xfce.mousepad.desktop", "mpv.desktop", "xiii-bilan.desktop"],
-    "menu_epingles": ["xiii-parametres.desktop", "com.anthropic.Claude.desktop", "xiii-claude-code.desktop", "xiii-suite-accueil.desktop", "xiii-tally.desktop", "firefox-esr.desktop", "xiii-fichiers.desktop", "org.xfce.mousepad.desktop",
-                      "mpv.desktop", "steam.desktop", "xiii-bilan.desktop", "xiii-pilotes.desktop", "xiii-demarrage.desktop",
-                      "org.gnome.DiskUtility.desktop", "pavucontrol.desktop", "xiii-webcam.desktop"],
+    "epingles": ["xiii-fichiers.desktop", "firefox-esr.desktop", "xiii-boite.desktop", "xiii-calendrier.desktop", "xiii-gustave.desktop", "xiii-suite-accueil.desktop", "xiii-parametres.desktop"],
+    "menu_epingles": ["xiii-boite.desktop", "xiii-calendrier.desktop", "xiii-fichiers.desktop", "firefox-esr.desktop",
+                      "xiii-gustave.desktop", "xiii-ensemble-notes.desktop", "xiii-suite-accueil.desktop", "xiii-parametres.desktop"],
+    "rangement": False, "vue": "complete", "metier": "",                 # A2 : « simple » ne montre que les outils du métier choisi (metiers.py)
     "menu_recommandes": True,
     "menu_vue": "epingles",          # epingles | categories
     "haut_titre": True,
@@ -55,7 +59,7 @@ DEFAUTS = {
     "widgets_bureau": [], "compte_nom": "", "compte_date": "",
     # saison 3 — phase C (ergonomie)
     "premiers_pas_fait": False, "dnd_auto": True,
-    "backup_destination2": "", "backup_vers_suite": True, "backup_ejecter": False, "backup_proxies": "non",
+    "backup_destination2": "", "backup_destination_disque": None, "backup_destination2_disque": None, "backup_branchement": "", "backup_regles": {}, "backup_vers_suite": True, "backup_ejecter": False, "backup_proxies": "non",
     "prompteur_vitesse": 60, "prompteur_taille": 64, "prompteur_marge": 12, "prompteur_miroir": False, "lufs_cible": "ebu", "regie_antenne": "", "lut_reference": "",
     "timecode_source": "horloge", "multiview_cases": 4, "multiview_tally": {}, "multiview_sources": [],
     "fichiers_verifier": True, "corbeille_jours": 30, "fichiers_col_mac": 240, "dnd_visio": True, "barre_badges_apps": True, "presse_epingles": [], "menu_taille": "normal", "gestes": True,
@@ -92,6 +96,9 @@ DEFAUTS = {
     "visite_faite": False,
 }
 
+EPINGLES_AVANT = {x + ".desktop" for x in ("xiii-parametres", "com.anthropic.Claude", "xiii-claude-code", "xiii-suite-accueil", "xiii-tally", "firefox-esr", "xiii-fichiers", "org.xfce.mousepad", "mpv", "steam",
+                                           "xiii-bilan", "xiii-pilotes", "xiii-demarrage", "org.gnome.DiskUtility", "pavucontrol", "xiii-webcam")}
+
 def charger():
     c = copy.deepcopy(DEFAUTS)
     try:
@@ -104,6 +111,13 @@ def charger():
     for k in ("epingles", "menu_epingles"):      # Thunar remplacé par Fichiers XIII (doublon retiré en saison 2)
         if isinstance(c.get(k), list) and "thunar.desktop" in c[k]:
             c[k] = list(dict.fromkeys("xiii-fichiers.desktop" if x == "thunar.desktop" else x for x in c[k]))
+    if not c.get("rangement"):           # rangement (25/12) : épingles d'origine remplacées par celles du quotidien ; les vôtres restent, outils réunis compris
+        c["rangement"] = True
+        for k in ("epingles", "menu_epingles"):
+            if set(c.get(k) or []) <= EPINGLES_AVANT: c[k] = list(DEFAUTS[k])
+            else:
+                from .ensemble import remplacer
+                c[k] = remplacer(c[k])
     # styles en double retirés de la galerie (02/12) : chaque ancien choix est rangé sur le style gardé le plus proche
     for k, m in (("alttab_style", {"grille": "vignettes", "eventail": "vignettes"}), ("lanceur_style", {"haut": "centre", "sections": "centre"}),
                  ("modes_affichage", {"tuiles": "colonnes", "rail": "colonnes"}), ("theme", {"graphite": "sombre", "fluent": "onze"}),
@@ -122,6 +136,9 @@ def charger():
         if c.get("theme", "studio").startswith("studio"):
             if c.get("lanceur_style", "centre") == "centre": c["lanceur_style"] = "spotlight"
             if c.get("barre_taille", "normale") == "normale": c["barre_taille"] = "petite"        # barre fine
+    if not c.get("studio_lot6"):         # lot 6 (24/12) : paysage vivant par défaut, sauf si un fond a été choisi
+        c["studio_lot6"] = True
+        if not c.get("fond_dynamique") and not c.get("fond_anime") and c.get("fond", "").startswith(FONDS + "/xiii-studio"): c["fond_dynamique"] = "vivant"
     if not c.get("studio_lot5"):         # lot 5 (19/12) : écran de connexion et verrou « Épuré », une fois
         c["studio_lot5"] = True
         if c.get("theme", "studio").startswith("studio") and c.get("connexion_modele", "xiii") == "xiii": c["connexion_modele"] = "epure"
@@ -146,6 +163,23 @@ def ecrire_json(f, d, droits=0o644, **k):
     finally:
         if os.path.exists(t): os.remove(t)
 
+
+def adapter_deb(f):
+    """Paquet fait pour Ubuntu : certaines bibliothèques y portent un nom en « t64 » que Debian n'a pas pris. Même bibliothèque, on corrige le nom demandé."""
+    import re, shutil, subprocess, tempfile
+    def connu(p):
+        o = subprocess.run(["apt-cache", "policy", p], capture_output=True, text=True, env=dict(os.environ, LC_ALL="C")).stdout
+        return "Candidate:" in o and "Candidate: (none)" not in o
+    dep = subprocess.run(["dpkg-deb", "-f", f, "Depends"], capture_output=True, text=True).stdout
+    N = [n for n in set(re.findall(r"[a-z0-9.+-]+t64\b", dep)) if not connu(n) and connu(n[:-3])]
+    if not N: return f
+    d = tempfile.mkdtemp()
+    try:
+        subprocess.run(["dpkg-deb", "-R", f, d + "/p"], check=True); c = d + "/p/DEBIAN/control"; t = open(c).read()
+        for n in N: t = re.sub(r"(?<![a-z0-9.+-])%s(?![a-z0-9.+-])" % re.escape(n), n[:-3], t)
+        open(c, "w").write(t); subprocess.run(["dpkg-deb", "--root-owner-group", "-b", d + "/p", f], check=True, capture_output=True)
+    finally: shutil.rmtree(d, ignore_errors=True)
+    return f
 
 def telecharger(url, dest, avance=None, delai=60):
     """Télécharge url dans dest. Une connexion qui ne répond plus s'arrête au bout de « delai » secondes, un fichier incomplet n'est jamais gardé."""

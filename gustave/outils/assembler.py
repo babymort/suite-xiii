@@ -6,7 +6,9 @@
 # Application développée par Matthieu Lamotte.
 import ast, datetime, hashlib, json, os, re, shutil, subprocess, sys
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); POSTE = os.path.join(ICI, "poste")
-RACINES = ["cerveau", "gustave", "majordome", "codeur", "programmes", "images"]
+RACINES = ["cerveau", "gustave", "majordome", "codeur", "programmes", "images", "page_locale", "competences"]
+PARTAGE = ["gustave-web", "competences"]              # données lues par le cerveau : la page de la fenêtre, les compétences livrées
+ESSAIS = {"pont.py": "essais_pont.py", "page_locale.py": "essais_page.py", "competences.py": "essais_competences.py"}
 ECARTES = {"maj"}                                     # la mise à jour d'OS XIII ne concerne pas les autres systèmes
 FENETRE = {"Gtk", "Gdk", "Adw", "Pango", "WebKit", "GdkPixbuf", "Gtk4LayerShell", "Vte", "Gst"}
 
@@ -63,7 +65,9 @@ def main():
     open(os.path.join(dest, "__init__.py"), "w").close()
     for m in L:
         with open(os.path.join(dest, m + ".py"), "w", encoding="utf-8", newline="\n") as o: o.write(lire(os.path.join(source, m + ".py")))
-    shutil.copyfile(os.path.join(depot, "tests", "pont.py"), os.path.join(ICI, "outils", "essais_pont.py"))         # essais de la porte vers la Suite, joués aussi sous Windows
+    for x in PARTAGE:
+        d = os.path.join(POSTE, "partage", x); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(depot, "config/includes.chroot/usr/share/xiii", x), d)
+    for a, b in ESSAIS.items(): shutil.copyfile(os.path.join(depot, "tests", a), os.path.join(ICI, "outils", b))      # essais d'OS XIII joués aussi sous Windows
     fm, fv = os.path.join(ICI, "manifeste.json"), os.path.join(ICI, "version.json"); f = fichiers()
     ancien = json.loads(lire(fm)) if os.path.exists(fm) else {"numero": 0, "fichiers": {}}; v = json.loads(lire(fv)) if os.path.exists(fv) else {"nouveautes": []}
     print("%d modules : %s" % (len(L), ", ".join(L)))

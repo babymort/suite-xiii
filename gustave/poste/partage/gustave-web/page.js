@@ -1,0 +1,322 @@
+/* GUSTAVE Web — application développée par Matthieu Lamotte. Aucun texte reçu n'est jamais interprété comme du HTML. */
+"use strict";
+const $ = i => document.getElementById(i), H = (n, p = {}, ...e) => { const x = Object.assign(document.createElement(n), p); x.append(...e.filter(y => y != null)); return x; };
+let pcId = "", noms = {}, auto = false, conseil = "", ici = null, flux = null, suite = 0, occupe = false, joints = [], essai = 0, brouillon = null, attend = 0;
+/* Le PC choisi (GD4) : les demandes passent par celui qui sert la page. Ce qui touche à cet appareil reste chez lui. */
+const voie = u => pcId && !/^\/api\/(reglages|push|cle|absence|courrier|verrouiller|ouvrir|defi|code|quitter|associer|pcs|reveil)\b/.test(u) ? "/pc/" + pcId + u : u;
+const lien = id => "/" + (pcId ? `#pc.${pcId}${id ? "." + id : ""}` : id ? "#" + id : ""), lireLien = h => { const m = h.match(/^#(?:pc\.([0-9a-f]{8})(?:\.|$))?([\w-]*)$/); return m ? { pc: m[1] || "", id: m[2] } : { pc: "", id: "" }; };
+async function api(u, d) {
+  const r = await fetch(voie(u), d === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) }).catch(() => { throw Object.assign(Error("Le PC ne répond pas"), { coupe: true }); }), j = await r.json().catch(() => ({}));
+  if (r.status === 401) { porte(j.ici); throw Error(""); } if (r.status === 423) { fermer(j); throw Error(""); } if (!r.ok) throw Error(j.erreur || "Le PC ne répond pas"); return j;
+}
+const etat = t => { $("etat").textContent = t; };
+
+/* --- association --- */
+function porte(ici) { if (ici) { $("fporte").replaceChildren(H("h1", { textContent: "GUSTAVE" }), H("p", { textContent: "Cette fenêtre n'est plus reliée. Ferme-la, puis ouvre GUSTAVE depuis son icône." })); $("tout").hidden = $("verrou").hidden = true; $("porte").hidden = false; return; } $("tout").hidden = $("verrou").hidden = true; $("reglages").close(); $("porte").hidden = false; const u = navigator.userAgent; if (!$("nom").value) $("nom").value = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Téléphone Android" : /Windows/.test(u) ? "PC Windows" : /Mac/.test(u) ? "Mac" : "Ordinateur"; }
+$("fporte").onsubmit = async e => {
+  e.preventDefault(); $("refus").textContent = "";
+  try { await api("/api/associer", { code: $("code").value, nom: $("nom").value, ouverture: $("ouverture").value }); $("code").value = $("ouverture").value = ""; $("porte").hidden = true; demarrer(); } catch (x) { $("refus").textContent = x.message || "Le PC ne répond pas"; }
+};
+$("quitter").onclick = () => partir("Retirer cet appareil ? Il faudra un nouveau code pour revenir.");
+
+/* --- ouverture : code, empreinte ou visage --- */
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), un64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+let serrure = {}, veille = 0;
+function fermer(j) {
+  serrure = j; flux?.close(); $("tout").hidden = true; $("reglages").close(); $("porte").hidden = true; if (!$("verrou").hidden) return; $("verrou").hidden = false; $("vcode").value = $("vrefus").textContent = "";
+  $("vtitre").textContent = j.code ? "GUSTAVE est fermé" : "Choisis un code"; $("vdit").textContent = j.code ? "" : "Six chiffres au moins. Il sera demandé à chaque ouverture de la page, sur cet appareil."; $("vcode").autocomplete = j.code ? "current-password" : "new-password"; $("fverrou").querySelector(".fort").textContent = j.code ? "Ouvrir" : "Garder ce code";
+  $("empreinte").hidden = !(j.empreinte?.length && window.PublicKeyCredential); $("oubli").hidden = !j.code; if (matchMedia("(pointer:fine)").matches) $("vcode").focus();
+}
+async function entrer(f) { $("vrefus").textContent = ""; try { await f(); $("verrou").hidden = true; $("vcode").value = ""; demarrer(); } catch (x) { $("vrefus").textContent = x.name === "NotAllowedError" ? "Annulé. Tapez le code." : x.message; $("vcode").value = ""; } }
+$("fverrou").onsubmit = e => { e.preventDefault(); const code = $("vcode").value; entrer(() => api(serrure.code ? "/api/ouvrir" : "/api/code", { code })); };
+$("empreinte").onclick = () => entrer(async () => {
+  const { defi } = await api("/api/defi", {}), c = await navigator.credentials.get({ publicKey: { challenge: un64(defi), userVerification: "required", allowCredentials: serrure.empreinte.map(id => ({ type: "public-key", id: un64(id), transports: ["internal"] })) } });
+  await api("/api/ouvrir", { cle: c.id, client: b64(c.response.clientDataJSON), donnees: b64(c.response.authenticatorData), signature: b64(c.response.signature) });
+});
+async function partir(q) { if (!confirm(q)) return; await api("/api/quitter", {}).catch(() => {}); location.reload(); }
+$("oubli").onclick = () => partir("Retirer cet appareil ? Tu l'associeras de nouveau avec un code affiché par le PC, et tu choisiras un autre code d'ouverture.");
+/* Page laissée ouverte sans y toucher : elle se referme, comme sur le PC. */
+const toucher = () => { clearTimeout(veille); veille = setTimeout(() => { if (!$("tout").hidden && !occupe) api("/api/verrouiller", {}).then(pc).catch(() => {}); else toucher(); }, 6e5); }; for (const e of ["pointerdown", "keydown"]) addEventListener(e, toucher, { passive: true }); toucher();
+
+/* --- texte simple vers éléments --- */
+function enLigne(p, t) {
+  for (const [i, x] of t.split(/(\*\*.+?\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)>\]]+)/).entries()) {
+    if (!x) continue; if (!(i % 2)) { p.append(x); continue; }
+    const l = x.match(/^\[(.+)\]\((.+)\)$/); if (x.startsWith("**")) p.append(H("b", { textContent: x.slice(2, -2) })); else if (x.startsWith("`")) p.append(H("code", { textContent: x.slice(1, -1) }));
+    else p.append(H("a", { href: l ? l[2] : x, target: "_blank", rel: "noopener noreferrer", textContent: l ? l[1] : x }));
+  } return p;
+}
+function mise(t) {
+  const v = H("div", { className: "rep" }); t.split(/```[\w+#.-]*\n?/).forEach((bloc, i) => {
+    if (!bloc.trim()) return; if (i % 2) { v.append(H("pre", { textContent: bloc.trimEnd() })); return; }
+    let liste = null, para = null; for (const l of bloc.split("\n")) {
+      const m = l.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.+)/), h = l.match(/^#{1,6}\s+(.+)/);
+      if (m) { para = null; const g = m[1] ? "OL" : "UL"; if (!liste || liste.tagName !== g) { liste = v.appendChild(H(g)); if (m[1]) liste.start = +m[1]; } liste.append(enLigne(H("li"), m[2])); continue; }
+      if (/^\s*\|.*\|\s*$/.test(l)) { liste = null; if (/^[\s|:-]+$/.test(l)) continue; if (!para || para.tagName !== "TABLE") para = v.appendChild(H("table")); para.append(H("tr", {}, ...l.trim().slice(1, -1).split("|").map(c => enLigne(H("td"), c.trim())))); continue; }
+      liste = null; if (!l.trim()) { para = null; continue; } if (h) { para = null; v.append(enLigne(H("h3"), h[1])); continue; }
+      if (para && para.tagName === "P") para.append(H("br")); else para = v.appendChild(H("p")); enLigne(para, l);
+    }
+  }); return v;
+}
+
+/* --- le fil --- */
+function poser(e) { const f = $("fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 120; f.querySelector(".vide")?.remove(); f.append(e); if (bas) f.scrollTop = f.scrollHeight; return e; }
+function montrer(e) {
+  if (e.t === "flux") { const f = $("fil"), bas = f.scrollHeight - f.scrollTop - f.clientHeight < 120; if (!brouillon) brouillon = poser(H("div", { className: "rep" }, H("p"))); brouillon.firstChild.textContent = e.texte; if (bas) f.scrollTop = f.scrollHeight; return etat("Écrit"); }
+  if (brouillon) { brouillon.remove(); brouillon = null; }
+  if (e.t === "moi") { poser(H("div", { className: "moi" }, H("div", { textContent: e.texte }))); $("fil").scrollTop = 1e9; if (occupe) etat("Réfléchit"); }
+  else if (e.t === "reponse") poser(mise(e.texte)); else if (e.t === "outil") { poser(H("p", { className: "outil", textContent: e.texte })); etat("Travaille"); } else if (e.t === "etat") etat(e.texte);
+  else if (e.t === "image") poser(H("a", { className: "photo", target: "_blank", href: voie(`/api/image?id=${ici}&n=${e.n}&e=${e.i ?? ""}`) }, H("img", { alt: "Image de GUSTAVE", src: voie(`/api/image?id=${ici}&n=${e.n}&e=${e.i ?? ""}`) })));
+  else if (e.t === "accord") carte(e); else if (e.t === "choix") { const c = $("a" + e.n); if (c) c.lastChild.replaceWith(H("p", { className: "fait", textContent: e.ok ? "Autorisé" : "Refusé" })); etat("Travaille"); }
+  else if (e.t === "fin") finir();
+}
+function fiche(e, fait) {
+  const [titre, ...reste] = e.texte.split("\n"), dit = ok => async () => { b.querySelectorAll("button").forEach(x => x.disabled = true); try { await api("/api/accord", { n: e.n, ok }); fait?.(); } catch (x) { etat(x.message); b.querySelectorAll("button").forEach(x => x.disabled = false); } };
+  const b = H("div", { className: "b" }, H("button", { textContent: "Refuser", onclick: dit(false) }), H("button", { className: "fort", textContent: "Autoriser", onclick: dit(true) }));
+  return H("div", { className: "accord", id: "a" + e.n }, H("div", {}, H("b", { textContent: titre }), e.source ? H("small", { textContent: e.source }) : null), reste.join("").trim() ? H("pre", { textContent: reste.join("\n") }) : null, b);
+}
+function carte(e) { if (!$("a" + e.n)) poser(fiche(e)); etat("Attend ton accord"); }
+/* Accords venus d'ailleurs : une tâche programmée, le PC, une autre conversation. */
+let montres = "";
+function attente(e) {
+  const L = e.accords.filter(a => a.cid !== ici || !occupe), k = JSON.stringify([e.arret, L.map(a => a.n)]); if (k === montres) return; montres = k;
+  $("attente").replaceChildren(...e.arret ? [H("div", { className: "bandeau" }, H("span", { textContent: "Tout est arrêté." }), H("button", { textContent: "Reprendre", onclick: () => arreter(false) }))] : [], ...L.map(a => fiche(Object.assign(a, { source: a.source + ", " + new Date(a.t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }), pc)));
+  $("arret").textContent = e.arret ? "Reprendre" : "Tout arrêter"; $("arret").dataset.on = e.arret ? "1" : "";
+}
+async function arreter(on) { try { await api("/api/arret", { reprendre: !on }); } catch (x) { etat(x.message); } fermerVolet(); pc(); }
+$("arret").onclick = () => { if ($("arret").dataset.on) return arreter(false); if (confirm("Tout arrêter ? GUSTAVE cesse ce qu'il fait et ne change plus rien sur le PC jusqu'à ce que tu appuies sur Reprendre.")) arreter(true); };
+function occuper(on) { occupe = on; document.body.classList.toggle("occupe", on); taille(); }
+function finir() { flux?.close(); flux = null; occuper(false); pc(); lister(); }
+/* Suit la réponse. Réseau coupé ou téléphone en veille : on reprend au numéro suivant, rien n'est perdu. */
+function suivre() {
+  flux?.close(); clearTimeout(attend); const id = ici, s = flux = new EventSource(voie(`/api/suivre?id=${id}&depuis=${suite}`));
+  s.onmessage = m => { if (id !== ici) return s.close(); const e = JSON.parse(m.data); essai = 0; if (e.i !== undefined) suite = e.i + 1; montrer(e); };
+  s.onerror = () => { s.close(); if (id !== ici || !occupe || flux !== s) return; etat("Liaison coupée, nouvel essai"); attend = setTimeout(reprendre, Math.min(15000, 1000 * 2 ** essai++)); };
+}
+async function reprendre() { const id = ici; try { const c = await api("/api/conversation?id=" + id); if (id !== ici) return; if (c.occupe) suivre(); else ouvrir(id); } catch { if (id === ici && occupe) attend = setTimeout(reprendre, Math.min(15000, 1000 * 2 ** essai++)); } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("tout").hidden) { if (occupe) reprendre(); else pc(); } });
+
+const IDEES = ["Où en est mon agenda ?", "Résume mes messages", "Comment va ce PC ?"];
+function neuve() { flux?.close(); flux = null; ici = null; suite = 0; brouillon = null; occuper(false); history.replaceState(0, "", lien()); $("fil").replaceChildren(H("div", { className: "vide" }, H("h1", { textContent: "Que veux-tu faire ?" }), H("p", { textContent: !invite ? "GUSTAVE agit sur ton PC, et demande ton accord avant de changer quelque chose." : invite.role === "demander" ? `Tu es invité sur « ${invite.projet} ». GUSTAVE en voit les fichiers et rien d'autre. Chaque changement attend l'accord du propriétaire.` : `Tu es invité sur « ${invite.projet} ». Pose tes questions sur ses fichiers ; tu ne peux rien y changer.` }), ...(invite ? ["Liste les fichiers", "Quels sont les derniers fichiers modifiés ?"] : IDEES).map(x => H("button", { textContent: x, onclick: () => envoyer(x) })))); fermerVolet(); marquer(); }
+async function ouvrir(id) {
+  flux?.close(); flux = null; const c = await api("/api/conversation?id=" + id).catch(x => { etat(x.message); }); if (!c) return neuve();
+  ici = id; suite = 0; brouillon = null; history.replaceState(0, "", lien(id)); $("fil").replaceChildren(); occuper(c.occupe); dessinerLieu(c.dossier); c.messages.forEach(montrer); $("fil").scrollTop = 1e9; fermerVolet(); marquer(); montres = ""; if (c.occupe) suivre(); else pc();
+}
+async function envoyer(t) {
+  t = (t ?? $("texte").value).trim(); if (occupe && t && !joints.length) {                             /* pendant qu'il répond : la suite attend son tour (GD6) */
+    try { await api("/api/travaux", { ajouter: [t] }); $("texte").value = ""; taille(); etat("Ajouté aux travaux"); pc(); } catch (x) { etat(x.message); } return; }
+  if (occupe) { api("/api/arreter", { id: ici }).catch(x => etat(x.message)); return; } if (!t && !joints.length) return; if (joints.some(j => !j.chemin)) return etat("Le fichier part encore");
+  occuper(true); try { if (auto && !ici && !joints.length) await choisirPc((await api("/api/pcs")).conseil, true); const r = await api("/api/demander", { id: ici, texte: t, fichiers: joints.map(j => j.chemin), dossier: ici ? undefined : lieu }); $("texte").value = ""; taille(); joints = []; dessinerJoints(); ici = r.id; suite = 0; history.replaceState(0, "", lien(ici)); suivre(); } catch (x) { occuper(false); etat(x.message || "Le PC ne répond pas"); }
+}
+$("ecrire").onsubmit = e => { e.preventDefault(); envoyer(); };
+const taille = () => { const t = $("texte"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; document.body.classList.toggle("ajoute", occupe && !!t.value.trim()); $("envoyer").ariaLabel = !occupe ? "Envoyer" : t.value.trim() ? "Ajouter aux travaux" : "Arrêter"; };
+$("texte").oninput = taille; $("texte").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); envoyer(); } };
+
+/* --- fichiers joints --- */
+$("joindre").onclick = () => $("fichiers").click();
+$("fichiers").onchange = e => { for (const f of e.target.files) joindre(f); e.target.value = ""; };
+document.addEventListener("dragover", e => e.preventDefault()); document.addEventListener("drop", e => { e.preventDefault(); if (!$("tout").hidden) for (const f of e.dataTransfer.files) joindre(f); });
+async function joindre(f) {
+  const j = { nom: f.name || "photo.jpg" }; joints.push(j); dessinerJoints();
+  try { const r = await fetch(voie("/api/fichier?nom=" + encodeURIComponent(j.nom)), { method: "POST", body: f, headers: { "Content-Type": "application/octet-stream" } }), d = await r.json(); if (!r.ok) throw Error(d.erreur); j.chemin = d.chemin; }
+  catch (x) { joints = joints.filter(y => y !== j); etat(x.message || "Le fichier n'est pas parti"); } dessinerJoints();
+}
+function dessinerJoints() { $("joints").replaceChildren(...joints.map(j => H("button", { type: "button", textContent: j.nom + (j.chemin ? "  ×" : "  envoi…"), ariaLabel: "Enlever " + j.nom, onclick: () => { joints = joints.filter(y => y !== j); dessinerJoints(); } }))); }
+
+/* --- le dossier où l'on travaille --- */
+let lieu = "", vueLieu = null; const court = c => c.replace(/[\/\\]+$/, "").split(/[\/\\]/).pop() || c;
+function dessinerLieu(d) { lieu = d || ""; $("lieudit").textContent = lieu ? court(lieu) : "Tout l'ordinateur"; $("choisirlieu").title = lieu || "Travailler dans un dossier"; $("lieuoter").hidden = !lieu; $("lieu").classList.toggle("choisi", !!lieu); }
+async function poserLieu(d) { if (ici) { try { d = (await api("/api/dossiers", { id: ici, dossier: d })).dossier; } catch (x) { return etat(x.message); } } dessinerLieu(d); $("lieux").close(); $("texte").focus(); }
+async function montrerLieux(d) {
+  $("lerreur").textContent = ""; try { vueLieu = await api("/api/dossiers" + (d ? "?d=" + encodeURIComponent(d) : "")); } catch (x) { $("lerreur").textContent = x.message; return; }
+  const v = vueLieu, L = v.racines || v.dossiers.map(n => ({ nom: n, chemin: v.chemin.replace(/[\/\\]$/, "") + "/" + n })), n = v.fichiers || 0;
+  $("lhaut").hidden = !!v.racines; $("lchoisir").hidden = !!v.racines; if (v.chemin) $("lchoisir").textContent = `Travailler dans « ${v.nom} »`; $("ldit").textContent = v.racines ? "GUSTAVE cherche, lit et range d'abord là. Il demande toujours avant de changer quelque chose." : `${v.chemin}, ${n ? n + (n > 1 ? " fichiers" : " fichier") : "aucun fichier"}`;
+  $("llieux").replaceChildren(...L.map(x => H("button", { textContent: x.nom, onclick: () => montrerLieux(x.chemin) })), ...(L.length ? [] : [H("p", { className: "second", textContent: "Pas de sous-dossier." })])); $("llieux").scrollTop = 0;
+}
+$("choisirlieu").onclick = async () => { await montrerLieux(lieu); if (!vueLieu) await montrerLieux(""); $("lieux").showModal(); }; $("lhaut").onclick = () => montrerLieux(vueLieu.parent); $("lchoisir").onclick = () => poserLieu(vueLieu.chemin); $("lieuoter").onclick = () => poserLieu("");
+
+/* --- compétences (GA1 à GA3) --- */
+const FAMILLES = [["Les tiennes", c => c.a_moi], ["Livrées avec GUSTAVE", c => c.origine === "innee"], ["Références pour le code, le design et les jeux", c => c.origine === "reference"]]; let comps = [], ouverte = null;
+const faireComp = (faire, plus) => api("/api/competence", { faire, ...plus });
+async function lireComps() { comps = (await api("/api/competences")).liste; dessinerComps(); }
+function dessinerComps() {
+  const nu = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), q = nu($("cchercher").value.trim()), ouverts = new Set([...$("lcomps").querySelectorAll("details[open]")].map(d => d.dataset.f));
+  $("lcomps").replaceChildren(...FAMILLES.map(([nom, dedans], i) => { const L = comps.filter(dedans).filter(c => !q || nu(c.titre + " " + c.description).includes(q)); if (!L.length) return i || q ? "" : H("p", { className: "second", textContent: "Tu n'en as pas encore ajouté." });
+    const d = H("details", { open: !i || !!q || ouverts.has(nom) }, H("summary", {}, nom, H("small", { textContent: ` ${L.length}` })), ...L.map(c => H("div", { className: "comp" }, H("button", { onclick: () => ouvrirComp(c) }, H("span", { textContent: c.titre }), H("small", { textContent: c.alerte ? "À relire : " + c.alerte : (c.toujours ? "Toujours active. " : "") + c.description })),
+      H("button", { className: "inter", role: "switch", ariaChecked: String(c.actif), ariaLabel: c.titre, onclick: async () => { $("cerreur").textContent = ""; try { await faireComp(c.actif ? "eteindre" : "allumer", { c: c.id }); await lireComps(); } catch (x) { $("cerreur").textContent = x.message; if (c.alerte) ouvrirComp(c); } } })))); d.dataset.f = nom; return d; }));
+}
+async function ouvrirComp(c) {
+  ouverte = c; const x = c ? await api("/api/competence?c=" + encodeURIComponent(c.id)) : { titre: "Nouvelle compétence", texte: "", a_moi: true }; $("cotitre").textContent = x.titre; $("coneuf").hidden = !!c; $("conom").value = $("cowhen").value = $("coerreur").textContent = ""; $("cotexte").value = x.texte; $("cotexte").readOnly = !x.a_moi;
+  $("coalerte").textContent = x.alerte ? `Attention : ${x.alerte}. Lis-la en entier avant de l'allumer.` : ""; $("cogarder").hidden = !x.a_moi; $("cogarder").textContent = "Enregistrer"; $("coeffacer").hidden = !c || !x.a_moi; $("cotoujours").hidden = !c; $("cotoujours").textContent = x.alerte ? "Je l'ai lue, l'allumer" : c?.toujours ? "Seulement quand elle sert" : "Toujours active"; if (!$("comp").open) $("comp").showModal();
+}
+const tenterComp = f => async e => { e?.preventDefault(); $("coerreur").textContent = ""; try { await f(); $("comp").close(); await lireComps(); } catch (x) { $("coerreur").textContent = x.message; } };
+$("fcomp").onsubmit = tenterComp(() => faireComp("ecrire", ouverte ? { c: ouverte.id, texte: $("cotexte").value } : { nom: $("conom").value || "Compétence", declencheurs: $("cowhen").value || $("conom").value, texte: $("cotexte").value }));
+$("cotoujours").onclick = tenterComp(() => faireComp(ouverte.alerte ? "relue" : ouverte.toujours ? "parfois" : "toujours", { c: ouverte.id })); $("coeffacer").onclick = tenterComp(async () => { if (!confirm(`Mettre « ${ouverte.titre} » à la corbeille ?`)) return; await faireComp("effacer", { c: ouverte.id }); });
+async function ajouterComp(source) { $("cerreur").textContent = ""; $("cdit").textContent = "Ajout en cours"; try { const r = await faireComp("ajouter", { source }), n = r.ajoutees.length; $("cdit").textContent = `${n > 1 ? n + " compétences ajoutées" : "Ajoutée"} : ${r.ajoutees.slice(0, 5).join(", ")}${n > 5 ? "…" : ""}` + (r.alertes ? ". À relire avant de s'en servir." : ""); await lireComps(); } catch (x) { $("cdit").textContent = ""; $("cerreur").textContent = x.message; } }
+async function fichiersComp(L) { for (const f of L) { try { const r = await fetch(voie("/api/fichier?nom=" + encodeURIComponent(f.name)), { method: "POST", body: f, headers: { "Content-Type": "application/octet-stream" } }), d = await r.json(); if (!r.ok) throw Error(d.erreur); await ajouterComp(d.chemin); } catch (x) { $("cerreur").textContent = x.message; } } }
+$("ouvrircomp").onclick = async () => { fermerVolet(); $("cdit").textContent = $("cerreur").textContent = $("cchercher").value = ""; try { await lireComps(); $("comps").showModal(); } catch (x) { etat(x.message); } };
+$("cfichier").onclick = () => $("cfichiers").click(); $("cfichiers").onchange = e => { fichiersComp([...e.target.files]); e.target.value = ""; }; $("cecrire").onclick = () => ouvrirComp(null); $("cchercher").oninput = dessinerComps; $("cdossier").onclick = () => faireComp("ouvrir").catch(x => { $("cerreur").textContent = x.message; });
+$("fgit").onsubmit = e => { e.preventDefault(); ajouterComp($("cgit").value).then(() => { if (!$("cerreur").textContent) $("cgit").value = ""; }); }; $("comps").addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); fichiersComp([...e.dataTransfer.files]); });
+
+/* --- dicter (GS3) : le téléphone enregistre, le PC transcrit, le texte se relit avant de partir --- */
+let prise = null; const parler = on => { $("parler").classList.toggle("ecoute", on); $("parler").ariaLabel = on ? "Finir la dictée" : "Dicter"; };
+$("parler").onclick = async () => {
+  if (prise) return prise.stop(); if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return etat("Ce navigateur ne sait pas enregistrer");
+  let m; try { m = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true } }); } catch { return etat("Micro refusé sur cet appareil"); }
+  const L = []; prise = new MediaRecorder(m); const fin = setTimeout(() => prise?.stop(), 58000); prise.ondataavailable = e => L.push(e.data); prise.start(); parler(true); etat("Je t'écoute");
+  prise.onstop = async () => {
+    clearTimeout(fin); m.getTracks().forEach(t => t.stop()); prise = null; parler(false); etat("Je transcris"); $("parler").disabled = true;
+    try {
+      const x = new AudioContext(), a = await x.decodeAudioData(await new Blob(L).arrayBuffer()); x.close(); const o = new OfflineAudioContext(1, Math.max(1, Math.ceil(a.duration * 16000)), 16000), s = o.createBufferSource(); s.buffer = a; s.connect(o.destination); s.start();
+      const f = (await o.startRendering()).getChannelData(0), b = new Int16Array(f.length); for (let i = 0; i < f.length; i++) b[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+      const r = await fetch(voie("/api/voix"), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: b }), d = await r.json(); if (!r.ok) throw Error(d.erreur || "Le PC ne répond pas");
+      if (d.texte) { const t = $("texte"); t.value = (t.value.trimEnd() + " " + d.texte).trim(); taille(); t.focus(); etat("Relis, puis envoie"); } else etat("Je n'ai rien entendu");
+    } catch (x) { etat(x.message || "Je n'ai pas pu lire ce son"); } $("parler").disabled = false;
+  };
+};
+
+/* --- liste et état --- */
+async function lister() { const r = await api("/api/conversations").catch(() => null); if (!r) return; $("liste").replaceChildren(...r.liste.map(c => { const b = H("button", { onclick: () => ouvrir(c.id) }, H("span", { textContent: c.titre }), H("small", { textContent: c.occupe ? "En cours" : new Date(c.date * 1000).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })); b.dataset.id = c.id; return b; })); marquer(); }
+function marquer() { for (const b of $("liste").children) if (b.dataset.id === ici) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+async function pc() { try { const e = await api("/api/etat"); attente(e); $("pc").textContent = e.pc; $("ntravaux").textContent = e.travaux || ""; $("parler").hidden = !e.voix; $("ouvrirecran").hidden = !e.ecran || e.ecran === "non"; commeInvite(e.invite); if (e.courrier) preparerCourrier(e.courrier).catch(() => {}); if ($("travaux").open) travaux(); if (!occupe) etat(e.pret ? "Prêt" + (e.modele ? ", modèle " + e.modele : "") : e.message); } catch (x) { if (x.coupe) couper(); if (!occupe) etat(x.message && x.coupe ? "Le PC ne répond pas" : x.message); } }
+/* Un invité (GD8) n'a que son projet : pas d'autre PC, pas de travaux, pas d'écran. */
+let invite = null; function commeInvite(i) { const neuf = JSON.stringify(i || null) !== JSON.stringify(invite); invite = i || null; document.body.classList.toggle("invite", !!i); if (!i || !neuf) return; $("ouvrirreglages").textContent = "Quitter ce projet"; $("joindre").hidden = i.role !== "demander"; if ($("fil").querySelector(".vide")) neuve(); }
+const fermerVolet = () => document.body.classList.remove("volet");
+$("menu").onclick = () => { document.body.classList.add("volet"); lister(); $("fermer").focus(); }; $("fermer").onclick = $("voile").onclick = fermerVolet; addEventListener("keydown", e => { if (e.key === "Escape") fermerVolet(); });
+$("nouvelle").onclick = $("nouvelle2").onclick = () => { neuve(); pc(); $("texte").focus(); };
+setInterval(() => { if (!document.hidden && !$("tout").hidden) pc(); }, 20000);
+/* --- réglages de cet appareil --- */
+let G = null; const D = $("reglages"), Ab = () => navigator.serviceWorker?.getRegistration().then(r => r?.pushManager?.getSubscription());
+async function reglages() {
+  $("rdit").textContent = ""; G = await api("/api/reglages"); const p = "PushManager" in window && "serviceWorker" in navigator && G.possible, s = p && await Ab(), on = !!(s && G.push);
+  $("push").disabled = !p; $("push").textContent = on ? "Couper" : "Activer"; $("push").dataset.on = on ? "1" : ""; if (!p) $("pushdit").textContent = /iPhone|iPad/.test(navigator.userAgent) ? "Sur iPhone, ajoute d'abord la page à l'écran d'accueil, puis ouvre-la depuis son icône." : "Ce navigateur ne sait pas les recevoir.";
+  const c = G.possible && window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false); $("cle").disabled = !c && !G.empreinte; $("cle").textContent = G.empreinte ? "Retirer" : "Activer"; if (!c && !G.empreinte) $("cledit").textContent = "Cet appareil n'en propose pas à cette page.";
+  const a = G.absence; $("fabs").hidden = !!a; $("absfin").hidden = !a; $("absdit").textContent = a ? `Dans ${a.dossier}, sans redemander : ${a.gestes.map(k => G.gestes[k].toLowerCase()).join(", ")}. Jusqu'au ${new Date(a.fin * 1000).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.` : "GUSTAVE pourra changer des fichiers dans un seul dossier sans attendre ton accord. Corbeille, impression, commandes et extinction le demandent toujours.";
+  $("dossiers").replaceChildren(...G.dossiers.map(d => H("option", { value: d }))); if ($("gestes").children.length < 2) $("gestes").append(...Object.entries(G.gestes).map(([k, n]) => H("label", {}, H("input", { type: "checkbox", value: k }), n)));
+}
+const tenter = f => async e => { e?.preventDefault(); $("rdit").textContent = ""; try { await f(); await reglages(); } catch (x) { $("rdit").textContent = x.name === "NotAllowedError" ? "Refusé sur cet appareil. Change-le dans les réglages du navigateur." : x.message; } };
+$("ouvrirreglages").onclick = async () => { if (invite) return partir("Quitter ce projet ? Il faudra une nouvelle invitation pour revenir."); try { await reglages(); fermerVolet(); D.showModal(); } catch (x) { etat(x.message); } }; $("rfermer").onclick = () => D.close();
+$("push").onclick = tenter(async () => {
+  if ($("push").dataset.on) { await (await Ab())?.unsubscribe(); return api("/api/push", {}); }
+  const w = await navigator.serviceWorker.register("/veilleur.js"); await navigator.serviceWorker.ready; if (await Notification.requestPermission() !== "granted") throw Object.assign(Error(), { name: "NotAllowedError" });
+  await (await w.pushManager.getSubscription())?.unsubscribe(); const s = await w.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: un64(G.cle) }); await api("/api/push", { abonnement: s.toJSON() });
+});
+$("cle").onclick = tenter(async () => {
+  if (G.empreinte) return api("/api/cle", { retirer: true }); const { defi } = await api("/api/defi", {});
+  const c = await navigator.credentials.create({ publicKey: { challenge: un64(defi), rp: { name: "GUSTAVE" }, user: { id: un64(G.id), name: G.nom, displayName: G.nom }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" } } });
+  await api("/api/cle", { id: c.id, der: b64(c.response.getPublicKey()), client: b64(c.response.clientDataJSON), donnees: b64(c.response.getAuthenticatorData()) });
+});
+$("fabs").onsubmit = tenter(() => api("/api/absence", { dossier: $("dossier").value, gestes: [...$("gestes").querySelectorAll(":checked")].map(x => x.value), heures: +$("heures").value })); $("absfin").onclick = tenter(() => api("/api/absence", { fin: true }));
+/* --- choix de l'ordinateur --- */
+const garde = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+async function choisirPc(id, muet) { if (id === pcId) return; pcId = id; montres = ""; $("ntravaux").textContent = ""; if (!muet) { neuve(); lister(); pc(); } }
+const ditPc = e => e.en_ligne ? [e.arret ? "Tout est arrêté" : e.occupe ? "Occupé" : e.pret ? "Libre" : e.message || "Pas prêt", e.file ? e.file + (e.file > 1 ? " travaux en attente" : " travail en attente") : "", e.accords ? "attend ton accord" : "", e.modele && "modèle " + e.modele, e.libre !== undefined && e.libre + " Go libres"].filter(Boolean).join(", ") : e.delie ? "À lier de nouveau dans ses Paramètres" : "Éteint ou hors ligne" + (e.vu ? ", vu " + new Date(e.vu * 1000).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+async function pcs(frais) {
+  const r = await api("/api/pcs" + (frais ? "?frais=1" : "")), ligne = (nom, dit, on, clic, ...plus) => { const l = H("div", { className: "pc" }, H("button", { onclick: clic }, H("span", { textContent: nom }), H("small", { textContent: dit })), ...plus); if (on) l.setAttribute("aria-current", "true"); return l; }; conseil = r.conseil; noms = Object.fromEntries(r.liste.map(e => [e.id, e.nom]));
+  const prendre = (id, a) => () => { auto = a; garde("pc", a ? "auto" : id); $("pcs").close(); choisirPc(id); };
+  $("lpcs").replaceChildren(...r.liste.length > 1 ? [ligne("GUSTAVE choisit", "Pour chaque nouvelle conversation, le plus capable de ceux qui sont libres. En ce moment : " + noms[conseil], auto, prendre(conseil, true))] : [], ...r.liste.map(e => ligne(e.nom, ditPc(e), !auto && e.id === pcId, e.en_ligne ? prendre(e.id, false) : () => { $("pcdit").textContent = e.nom + " ne répond pas."; },
+    e.reveil ? H("button", { textContent: "Réveiller", onclick: async v => { v.target.disabled = true; try { await api("/api/reveil", { pc: e.id }); $("pcdit").textContent = `Réveil envoyé à ${e.nom}. Il lui faut une à deux minutes, s'il est branché par câble et si sa carte mère l'autorise.`; } catch (x) { $("pcdit").textContent = x.message; } } }) : null)));
+  $("pcdit").textContent = r.liste.length > 1 ? "" : "Pour en ajouter un : sur ce PC, Paramètres, GUSTAVE, Accès à distance, « Lier un ordinateur ».";
+}
+$("qui").onclick = async () => { if (invite) return; $("pcdit").textContent = ""; try { await pcs(); $("pcs").showModal(); pcs(true).catch(() => {}); } catch (x) { etat(x.message); } };
+for (const b of document.querySelectorAll("dialog .ferme")) b.onclick = () => b.closest("dialog").close();
+
+/* --- file de travaux --- */
+const ETATS = { attente: "En attente", encours: "En cours", pause: "En pause", coupe: "Coupé en route", fait: "Fait", rate: "N'a pas abouti", annule: "Annulé" };
+async function travaux() {
+  const r = await api("/api/travaux"), L = r.liste, vifs = L.filter(x => !["fait", "rate", "annule"].includes(x.etat)), ouverts = new Set([...$("ltravaux").querySelectorAll("details[open]")].map(d => d.dataset.id)), faits = L.filter(x => x.etat === "fait").length;
+  $("tbilan").textContent = L.length ? `${faits} fait${faits > 1 ? "s" : ""}, ${vifs.length} à venir${r.pause ? ". La file est en pause" : ""}` : ""; $("tbouton").hidden = !vifs.length; $("tbouton").textContent = r.pause ? "Reprendre" : "Mettre en pause"; $("tbouton").dataset.o = r.pause ? "reprendre" : "pause"; $("tvider").hidden = vifs.length === L.length;
+  const un = x => {
+    const b = (t, o) => H("button", { textContent: t, onclick: () => ordre(o, x.id) }), a = x.avance || {}, B = x.bilan, h = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), liste = (t, L, c = "") => L?.length ? [H("small", { textContent: t }), H("ul", { className: c }, ...L.map(y => H("li", { textContent: y })))] : [];
+    const d = B && (B.texte || B.faits.length || B.rates.length) ? H("details", { open: ouverts.has(x.id) }, H("summary", { textContent: "Bilan" }), mise(B.texte || ""), ...liste("Fait", B.faits), ...liste("Raté ou refusé", B.rates, "rate"), ...liste("Fichiers", B.fichiers.map(f => f.split("/").pop()))) : null; if (d) d.dataset.id = x.id;
+    return H("div", { className: "travail" }, H("div", {}, H("span", { textContent: x.texte.split("\n")[0] }), H("small", { textContent: [B?.question ? "A une question" : x.etat === "encours" && a.accord ? "Attend ton accord" : ETATS[x.etat], x.etat === "encours" && a.n ? `étape ${a.n} : ${a.dit}` : x.fin ? "à " + h(x.fin) : "", x.source].filter(Boolean).join(", ") })), d,
+      H("div", { className: "b" }, x.cid ? H("button", { textContent: B?.question ? "Répondre" : "Voir", onclick: () => { $("travaux").close(); ouvrir(x.cid); } }) : null, ...{ attente: [b("Passer devant", "monter"), b("Annuler", "annuler")], encours: [b("Pause", "pause"), b("Annuler", "annuler")], pause: [b("Reprendre", "reprendre"), b("Annuler", "annuler")], coupe: [b("Reprendre", "reprendre"), b("Annuler", "annuler")], rate: [b("Refaire", "refaire")], annule: [b("Refaire", "refaire")] }[x.etat] || []));
+  };
+  $("ltravaux").replaceChildren(...vifs.map(un), ...L.filter(x => !vifs.includes(x)).reverse().map(un));
+}
+async function ordre(o, id = "") { $("tdit").textContent = ""; try { await api("/api/travaux", { ordre: o, travail: id }); } catch (x) { $("tdit").textContent = x.message; } travaux().catch(() => {}); }
+async function montrerTravaux() { try { $("tdit").textContent = ""; await travaux(); fermerVolet(); if (!$("travaux").open) $("travaux").showModal(); } catch (x) { etat(x.message); } }
+$("ouvrirtravaux").onclick = montrerTravaux; $("tbouton").onclick = () => ordre($("tbouton").dataset.o); $("tvider").onclick = () => ordre("vider");
+$("ftravaux").onsubmit = async e => { e.preventDefault(); $("tdit").textContent = ""; try { await api("/api/travaux", { ajouter: $("ttexte").value.split("\n") }); $("ttexte").value = ""; await travaux(); } catch (x) { $("tdit").textContent = x.message; } };
+setInterval(() => { if (!document.hidden && $("travaux").open) travaux().catch(() => {}); }, 3000);
+
+/* --- voir l'écran et prendre la main (GD9) --- */
+let vuOn = false, main = false, zoom = 1, vsuite = 0, gestes = [], part = false, avec = new Set(); const V = $("vue"), I = $("vimage"), ditVue = t => { $("vudit").textContent = t; }, sortieVue = () => $("vsortie").value || "";
+async function ouvrirVue() {
+  fermerVolet(); try { const r = await api("/api/ecrans"); $("vsortie").replaceChildren(...r.sorties.map((s, i) => H("option", { value: s, textContent: "Écran " + (i + 1) }))); $("vsortie").hidden = r.sorties.length < 2; $("vmain").hidden = r.mode !== "main"; } catch (x) { return etat(x.message); }
+  $("vuetitre").textContent = $("pc").textContent; lienPhoto(); prendre(false); zoomer(1); I.removeAttribute("src"); ditVue("Connexion à l'écran"); V.showModal(); vuOn = true; regarder(++vsuite);
+}
+const lienPhoto = () => { $("vphoto").href = voie("/api/ecran?plein=1&s=" + encodeURIComponent(sortieVue())); };
+/* Une image à la fois : le PC attend qu'elle change, la suivante n'est demandée qu'une fois celle-ci affichée. */
+async function regarder(n) {
+  let v = "", rate = 0; const l = Math.max(.3, Math.min(1, $("vcadre").clientWidth * devicePixelRatio / 1920));
+  while (vuOn && n === vsuite) {
+    if (document.hidden) { await new Promise(r => setTimeout(r, 500)); continue; }
+    try {
+      const r = await fetch(voie(`/api/ecran?s=${encodeURIComponent(sortieVue())}&e=${Math.min(1, l * zoom).toFixed(2)}&v=${v}`)); if (r.status === 423 || r.status === 401) { V.close(); return pc(); } if (r.status === 204) { rate = 0; continue; }
+      if (!r.ok) throw Error((await r.json().catch(() => ({}))).erreur || "Le PC ne répond pas"); v = r.headers.get("X-Vue") || ""; const u = URL.createObjectURL(await r.blob()), a = I.src; if (n !== vsuite) return URL.revokeObjectURL(u); I.src = u; await I.decode().catch(() => {}); if (a) URL.revokeObjectURL(a); ditVue(""); rate = 0;
+    } catch (x) { ditVue(x instanceof TypeError ? "Liaison coupée, nouvel essai" : x.message); if (!(x instanceof TypeError) && ++rate > 2) return; await new Promise(r => setTimeout(r, 2000)); }
+  }
+}
+V.onclose = () => { vuOn = false; vsuite++; prendre(false); if (I.src) URL.revokeObjectURL(I.src); I.removeAttribute("src"); };
+$("ouvrirecran").onclick = ouvrirVue; $("vsortie").onchange = () => { lienPhoto(); regarder(++vsuite); };
+function zoomer(z) { zoom = z; $("vcadre").style.setProperty("--z", z); $("vzoom").textContent = z + "×"; } $("vzoom").onclick = () => { zoomer(zoom === 1 ? 2 : zoom === 2 ? 3 : 1); regarder(++vsuite); };
+function prendre(on) { main = on; V.classList.toggle("main", on); $("vprendre").setAttribute("aria-pressed", on); $("vprendre").textContent = on ? "Rendre la main" : "Prendre la main"; $("voutils").hidden = !on; $("vaide").textContent = !on ? "Pour cliquer et écrire sur le PC." : matchMedia("(pointer:fine)").matches ? "Clique et tape directement dans l'image." : "Touche l'image pour cliquer, appuie longtemps pour le clic droit."; avec.clear(); touches(); if (on && matchMedia("(pointer:fine)").matches) $("vcadre").focus(); }
+$("vprendre").onclick = () => prendre(!main);
+/* Les gestes partent dans l'ordre, un envoi à la fois ; pendant ce temps, les déplacements se fondent en un seul. */
+async function geste(...L) {
+  for (const g of L) { if (g[0] === "m" && gestes.at(-1)?.[0] === "m") gestes.pop(); gestes.push(g); } if (part) return; part = true;
+  try { while (gestes.length) await api("/api/main", { s: sortieVue(), g: gestes.splice(0, 100) }); } catch (x) { gestes = []; ditVue(x.message); } part = false; toucher();
+}
+const ou = e => { const r = I.getBoundingClientRect(), f = (a, b, t) => Math.max(0, Math.min(65535, Math.round((a - b) / t * 65535))); return ["m", f(e.clientX, r.left, r.width), f(e.clientY, r.top, r.height)]; };
+let appui = null; const clic = (e, b) => geste(ou(e), ["b", b, 1], ["b", b, 0]);
+I.onpointerdown = e => { if (!main) return; if (e.pointerType === "mouse") { e.preventDefault(); $("vcadre").focus(); I.setPointerCapture(e.pointerId); return geste(ou(e), ["b", [0, 2, 1][e.button] ?? 0, 1]); } appui = { x: e.clientX, y: e.clientY, t: setTimeout(() => { if (appui) { appui = null; navigator.vibrate?.(20); clic(e, 1); } }, 550) }; };
+I.onpointermove = e => { if (!main) return; if (e.pointerType === "mouse") return geste(ou(e)); if (appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 10) { clearTimeout(appui.t); appui = null; } };
+I.onpointerup = e => { if (!main) return; if (e.pointerType === "mouse") return geste(ou(e), ["b", [0, 2, 1][e.button] ?? 0, 0]); if (appui) { clearTimeout(appui.t); appui = null; clic(e, 0); } }; I.onpointercancel = () => { if (appui) clearTimeout(appui.t); appui = null; }; I.oncontextmenu = e => { if (main) e.preventDefault(); };
+let roule = 0; $("vcadre").addEventListener("wheel", e => { if (!main) return; e.preventDefault(); roule += e.deltaY / (e.deltaMode ? 3 : 100); const n = Math.trunc(roule); if (n) { roule -= n; geste(ou(e), ["r", n, 0]); } }, { passive: false });
+const XKB = { Enter: "Return", Backspace: "BackSpace", Tab: "Tab", Escape: "Escape", Delete: "Delete", Insert: "Insert", ArrowLeft: "Left", ArrowRight: "Right", ArrowUp: "Up", ArrowDown: "Down", Home: "Home", End: "End", PageUp: "Prior", PageDown: "Next", " ": "space" };
+$("vcadre").onkeydown = e => { if (!main || e.isComposing) return; const m = [e.ctrlKey && "ctrl", e.altKey && !e.getModifierState("AltGraph") && "alt", e.metaKey && "logo"].filter(Boolean), k = XKB[e.key] || (/^F\d+$/.test(e.key) ? e.key : ""); if (k) geste(["k", k, e.shiftKey ? [...m, "shift"] : m]); else if (e.key.length === 1) geste(m.length ? ["k", e.key.toLowerCase(), e.shiftKey ? [...m, "shift"] : m] : ["t", e.key]); else return; e.preventDefault(); e.stopPropagation(); };
+V.addEventListener("cancel", e => { if (main) e.preventDefault(); });
+$("vtaper").onsubmit = e => { e.preventDefault(); const t = $("vtexte").value; if (t) geste(["t", t]); $("vtexte").value = ""; };
+function touches() {
+  const m = (k, t) => { const b = H("button", { type: "button", textContent: t, onclick: () => { avec.has(k) ? avec.delete(k) : avec.add(k); touches(); } }); b.setAttribute("aria-pressed", avec.has(k)); return b; }, k = (x, t, n) => H("button", { type: "button", textContent: t, ariaLabel: n || t, onclick: () => { geste(["k", x, [...avec]]); if (avec.size) { avec.clear(); touches(); } } }), r = (n, t, l) => H("button", { type: "button", textContent: t, ariaLabel: l, onclick: () => geste(["r", n, 0]) });
+  $("vtouches").replaceChildren(k("Return", "Entrée"), k("BackSpace", "Effacer"), k("Escape", "Échap"), k("Tab", "Tab"), r(-3, "Monter", "Faire défiler vers le haut"), r(3, "Descendre", "Faire défiler vers le bas"), m("ctrl", "Ctrl"), m("alt", "Alt"), m("shift", "Maj"), m("logo", "Super"), k("Left", "←", "Flèche gauche"), k("Up", "↑", "Flèche haut"), k("Down", "↓", "Flèche bas"), k("Right", "→", "Flèche droite"), k("Delete", "Suppr"), k("F4", "F4"));
+}
+
+/* --- liaison coupée : la demande passe par Google Drive (GD7) --- */
+const rangement = (m, f) => new Promise((ok, non) => { const o = indexedDB.open("gustave", 1); o.onupgradeneeded = () => o.result.createObjectStore("c"); o.onerror = () => non(o.error); o.onsuccess = () => { const q = f(o.result.transaction("c", m).objectStore("c")); q.onsuccess = () => { o.result.close(); ok(q.result); }; q.onerror = () => non(q.error); }; });
+const P256 = n => ({ name: n, namedCurve: "P-256" }), INFO = "GUSTAVE courrier 1", octets = t => new TextEncoder().encode(t); let pretCourrier = false;
+/* La clé qui signe ne peut pas sortir de ce navigateur, même lue par cette page. */
+async function preparerCourrier(c) {
+  if (pretCourrier) return; pretCourrier = true; const v = await rangement("readonly", s => s.get("courrier")).catch(() => null);
+  if (!(v && c.connu && v.cle === c.cle && v.app === c.app)) { const k = await crypto.subtle.generateKey(P256("ECDSA"), false, ["sign", "verify"]); await rangement("readwrite", s => s.put({ k, cle: c.cle, app: c.app, nom: $("pc").textContent }, "courrier")); await api("/api/courrier", { cle: b64(await crypto.subtle.exportKey("spki", k.publicKey)) }); }
+  await navigator.serviceWorker?.register("/veilleur.js");
+}
+async function enveloppe(texte, code) {
+  const S = crypto.subtle, c = await rangement("readonly", s => s.get("courrier")), e = await S.generateKey(P256("ECDH"), false, ["deriveBits"]), eph = await S.exportKey("raw", e.publicKey), z = await S.deriveBits({ name: "ECDH", public: await S.importKey("raw", un64(c.cle), P256("ECDH"), false, []) }, e.privateKey, 256);
+  const k = await S.deriveKey({ name: "HKDF", hash: "SHA-256", salt: eph, info: octets(INFO) }, await S.importKey("raw", z, "HKDF", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+  const m = { v: 1, app: c.app, pc: c.cle, eph: b64(eph), iv: b64(iv), c: b64(await S.encrypt({ name: "AES-GCM", iv }, k, octets(JSON.stringify({ texte, code, t: Date.now() / 1000, n: b64(crypto.getRandomValues(new Uint8Array(16))) })))) };
+  m.s = b64(await S.sign({ name: "ECDSA", hash: "SHA-256" }, c.k.privateKey, octets([INFO, m.app, m.pc, m.eph, m.iv, m.c].join("|")))); return JSON.stringify(m);
+}
+const secours = () => rangement("readonly", s => s.get("courrier")).catch(() => null);
+async function couper() { if (!$("tout").hidden && await secours() && !$("fbandeau")) { montres = ""; $("attente").replaceChildren(H("div", { className: "bandeau", id: "fbandeau" }, H("span", { textContent: "Liaison coupée." }), H("button", { textContent: "Passer par Drive", onclick: ouvrirSecours }))); } }
+async function ouvrirSecours() { const c = await secours(); if (!c) return false; $("tout").hidden = $("verrou").hidden = $("porte").hidden = true; $("secours").hidden = false; $("srefus").textContent = ""; $("secdit").textContent = `${c.nom} ne répond pas en direct. Ta demande peut l'attendre dans ton Google Drive : elle est chiffrée, et il la relève chaque minute s'il est allumé.`; if ($("texte").value) $("stexte").value = $("texte").value; return true; }
+let pretes = null; $("stexte").oninput = $("scode").oninput = () => { pretes = null; };
+$("fsecours").onsubmit = async e => {
+  e.preventDefault(); $("srefus").textContent = ""; try {
+    pretes ||= new File([await enveloppe($("stexte").value.trim(), $("scode").value)], `gustave-demande-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`, { type: "text/plain" });
+    if (navigator.canShare?.({ files: [pretes] })) await navigator.share({ files: [pretes] }); else { const u = URL.createObjectURL(pretes); H("a", { href: u, download: pretes.name }).click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
+    $("secdit").textContent = "Enregistre ce fichier dans ton Drive, à n'importe quel endroit. La réponse viendra dans le dossier GUSTAVE, puis Résultats."; $("stexte").value = $("scode").value = $("texte").value = ""; pretes = null;
+  } catch (x) { $("srefus").textContent = x.name === "NotAllowedError" ? "Appuie encore une fois : la demande est prête." : x.name === "AbortError" ? "Pas enregistré. Appuie encore pour recommencer." : "Ce navigateur ne sait pas préparer la demande."; }
+};
+$("sretour").onclick = () => { $("secours").hidden = true; demarrer(); };
+
+async function aller(h) { const l = lireLien(h); if (l.pc !== pcId && (l.pc || l.id)) await choisirPc(l.pc, true); lister(); if (l.id === "travaux") { neuve(); montrerTravaux(); } else if (l.id && l.id !== "accords") await ouvrir(l.id); else neuve(); pc(); }
+navigator.serviceWorker?.addEventListener("message", e => { if (e.data?.lien && !$("tout").hidden) aller(e.data.lien.slice(1)); else pc(); });
+
+async function demarrer() {
+  const h = location.hash, g = garde("pc"); auto = g === "auto"; pcId = ""; const r = await api("/api/etat").catch(x => x); if (r instanceof Error && !r.message) return; if (r.coupe && await ouvrirSecours()) return;
+  $("secours").hidden = true; $("tout").hidden = false; if (/^[0-9a-f]{8}$/.test(g || "") && !lireLien(h).id) { pcId = g; if (await api("/api/etat").then(() => false, x => !!x.message)) { pcId = ""; etat("L'autre PC ne répond pas"); } } await aller(h);
+}
+/* Arrivée par le QR code : le code est après le #, il ne part donc dans aucun journal. */
+const q = location.hash.match(/^#code=([A-Z0-9]{8})$/); if (q) { history.replaceState(0, "", "/"); porte(); $("code").value = q[1].slice(0, 4) + " " + q[1].slice(4); $("nom").focus(); } else demarrer();

@@ -48,6 +48,44 @@ jobs:
       - run: python -I -B gustave/poste/demarrer.py --controle
       - run: python -I -B gustave/outils/essais.py
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_page.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -I -B gustave/outils/installateur.py --verifier
+  windows:
+    # L'installateur, le lanceur, le moteur et le vrai modèle sur un vrai Windows : ce que fera la personne.
+    needs: suivre
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: gustave, path: gustave }
+      - uses: actions/cache@v4
+        with: { path: '~/.local/share/xiii/gustave/modeles', key: gustave-qwen3.5-2b-windows }
+      - name: Installer
+        shell: cmd
+        env: { GUSTAVE_SILENCE: '1', GUSTAVE_CANAL: beta }
+        run: |
+          set GUSTAVE_SOURCE=%CD%\gustave
+          call gustave\installer\Installer-GUSTAVE-beta.cmd
+      - name: Outils de Windows
+        if: always()
+        shell: pwsh
+        run: |
+          $env:GUSTAVE_DOSSIER = "$env:LOCALAPPDATA\GUSTAVE"; $py = "$env:LOCALAPPDATA\GUSTAVE\python\tools\python.exe"; if (-not (Test-Path $py)) { $py = 'python' }
+          & $py -X utf8 -B gustave/outils/essais_windows.py
+      - name: Essai réel
+        shell: pwsh
+        run: |
+          python -m pip install -q playwright; python -X utf8 -B gustave/outils/essai_reel.py fenetre.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fenetre, path: fenetre.png, if-no-files-found: ignore, retention-days: 7 }
+      - name: Retirer
+        shell: cmd
+        env: { GUSTAVE_SILENCE: '1' }
+        run: |
+          call "%LOCALAPPDATA%\GUSTAVE\Retirer-GUSTAVE.cmd"
+          ping -n 8 127.0.0.1 >nul
+          if exist "%LOCALAPPDATA%\GUSTAVE" exit /b 1
   mac:
     needs: suivre
     runs-on: macos-latest
@@ -61,7 +99,7 @@ jobs:
       - run: python -I -B gustave/outils/essais.py
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
   signer:
-    needs: [suivre, essais]
+    needs: [suivre, essais, windows]
     if: needs.suivre.outputs.signer == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 10

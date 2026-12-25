@@ -30,6 +30,8 @@ def interdit(p, L=None):
 def modifie(o): return bool(o[3]) or o[0] in ECRIT
 def refus(o, args):
     """Pourquoi cette action est impossible, ou « »."""
+    from .accords import arrete
+    if (modifie(o) or o[0] == "ouvrir") and arrete(): return "tout est arrêté, je ne touche à rien. Pour reprendre : Paramètres › GUSTAVE › Accès à distance"
     if modifie(o) and lecture_seule(): return "je suis en lecture seule, je n'ai rien changé. Dis « tu peux modifier » pour me redonner la main"
     L = interdits()
     if not L: return ""
@@ -87,7 +89,7 @@ def lire(lectures=False, n=200):
     for x in _lignes():
         if "annule" in x: D.add(x["annule"])
         elif "id" in x: A.append(x)
-    return [dict(x, annule=x["id"] in D) for x in reversed(A) if lectures or x.get("modifie")][:n]
+    return [dict(x, annule=x["id"] in D) for x in reversed(A) if lectures or x.get("modifie") or x.get("outil") == "grande_ia"][:n]        # ce qui est parti chez une grande IA se voit toujours
 
 def vider():
     shutil.rmtree(os.path.join(dossier(), "avant"), ignore_errors=True)
@@ -127,7 +129,7 @@ def annuler(ids):
 
 def dernier_lot():
     """Les actions de la dernière demande qu'on peut annuler."""
-    L = [x for x in lire(n=60) if annulable(x)]; return [x["id"] for x in reversed(L) if x["lot"] == L[0]["lot"]] if L else []
+    L = [x for x in lire(n=60) if annulable(x) and not x.get("auteur")]; return [x["id"] for x in reversed(L) if x["lot"] == L[0]["lot"]] if L else []
 
 def _defaire(genre, *v):
     from . import outils_gustave as O, francais as F

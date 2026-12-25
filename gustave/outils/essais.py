@@ -73,7 +73,7 @@ dire(essai() == ("a_jour", ""), "Cette version n'est plus proposée ensuite")
 # --- le vrai lanceur, avec de vraies pannes après installation
 shutil.copy(os.path.join(ICI, "lanceur.py"), base); L = os.path.join(base, "lanceur.py")
 def lancer(fin, delai=60, **env):
-    p = subprocess.Popen([sys.executable, "-I", "-B", L], env=dict(os.environ, GUSTAVE_ATTENTE="9999", **env), stderr=subprocess.DEVNULL); t = time.time()
+    p = subprocess.Popen([sys.executable, "-I", "-B", L], env=dict(os.environ, GUSTAVE_ATTENTE="9999", GUSTAVE_SANS_MOTEUR="1", **env), stderr=subprocess.DEVNULL); t = time.time()
     while time.time() - t < delai and p.poll() is None and not fin(): time.sleep(0.2)
     vivant = p.poll() is None and fin(); p.kill(); p.wait(); time.sleep(1.5); return vivant
 TEMOIN = os.path.join(base, "temoin")
