@@ -1,11 +1,18 @@
 {
- "version": "0.33",
+ "version": "0.34",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "7c876fcbc9ea7f824de02ecbc8b9fe7c639e3cb0"
+  "commit": "8e2b50d1f87043ca4605eeda1fa0e3ce3a7d4f25"
  },
  "nouveautes": [
+  {
+   "version": "0.34",
+   "date": "2026-12-25",
+   "lignes": [
+    "Mêmes noms partout pour Claude, Gemini et ChatGPT"
+   ]
+  },
   {
    "version": "0.33",
    "date": "2026-12-25",
@@ -141,13 +148,6 @@
    "date": "2026-12-25",
    "lignes": [
     "ChatGPT avec le compte de la personne, Perplexity par sa page"
-   ]
-  },
-  {
-   "version": "0.14",
-   "date": "2026-12-25",
-   "lignes": [
-    "Connexion aux grandes IA sans terminal ; feuille de route et passation"
    ]
   }
  ]
