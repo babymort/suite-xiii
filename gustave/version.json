@@ -1,11 +1,18 @@
 {
- "version": "0.21",
+ "version": "0.22",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "f6f3d7b8696b5830b99044b08f8f2ce222da7feb"
+  "commit": "be7a8b6f82724b921f42d66be736bde5e4f10496"
  },
  "nouveautes": [
+  {
+   "version": "0.22",
+   "date": "2026-12-25",
+   "lignes": [
+    "Comparer deux modèles, revenir en arrière (GA9, GA10) ; rétablit la recherche par action du menu, écrasée ce matin"
+   ]
+  },
   {
    "version": "0.21",
    "date": "2026-12-25",
@@ -144,13 +151,6 @@
    "date": "2026-12-24",
    "lignes": [
     "La Suite XIII peut lui poser des questions depuis le navigateur, après un code affiché sur le PC"
-   ]
-  },
-  {
-   "version": "0.2",
-   "date": "2026-12-24",
-   "lignes": [
-    "Améliorations du cerveau de GUSTAVE"
    ]
   }
  ]

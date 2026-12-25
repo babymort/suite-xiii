@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.21",
- "numero": 21,
+ "version": "0.22",
+ "numero": 22,
  "date": "2026-12-25",
  "fichiers": {
   "cle-publique.txt": [
@@ -313,16 +313,16 @@
    20755
   ],
   "partage/gustave-web/index.html": [
-   "494ab77c0398e11eb12b10e35073852c3dc19f8a9041007290c78dc2cc35b156",
-   20373
+   "f509a177fd23d0350f7eecfa72af47805997efee432a4e0ebab037a385f7c76f",
+   21808
   ],
   "partage/gustave-web/page.css": [
-   "9915c793785548c9915c07c447f3db85af72ad7a8d035f121123a785a4f2cee5",
-   16756
+   "0179b2e5d5d66bc9dcd7d25a6562bd4906d9ae1b33f9472577cee7a302e3fe08",
+   17181
   ],
   "partage/gustave-web/page.js": [
-   "26c64fbed50fcc59ce29f72150561ad4a57b157c44f632b87212926cc839f56d",
-   73759
+   "92671b0d98126cf1f434e7a1579ab66b93a57ad761376dc175117837673b90eb",
+   80625
   ],
   "partage/gustave-web/veilleur.js": [
    "b1893fc1e5912763c856fed2ba376c73f0396f4c95603e22506826c983576792",
@@ -339,6 +339,14 @@
   "xiii/accords.py": [
    "8dcb18b5eb3f8764ba2c15635e373275ca36e96ef41bc896a7dba19a72805353",
    8324
+  ],
+  "xiii/arriere.py": [
+   "3e41f149627788786662fa2b6b53863c22599006be53518650884e9f1ab6fb01",
+   12010
+  ],
+  "xiii/banc.py": [
+   "e9966fe28e99df3d25b88598dc76b665a6d9b396e7a22cfac071c9301c0af96d",
+   7966
   ],
   "xiii/boitier.py": [
    "dff187b92e210a365ea2dcdda12198d743198619a43fbd72a3770b7fc0ddfd8b",
@@ -381,8 +389,8 @@
    16925
   ],
   "xiii/distance.py": [
-   "6a9ef7606c537704a184f2c70baaab408e23f62cb1348e34afc5c164d813116e",
-   44982
+   "95c7962632074568bd3869e022d43c4753060fa1e7b5b7ba42f28601294e1080",
+   44994
   ],
   "xiii/documents.py": [
    "6cd87f6f3389764d94f67f87a90535af0850a8fe7c67d0a51ad6b2bbf1f63a63",
@@ -425,8 +433,8 @@
    11958
   ],
   "xiii/gustave.py": [
-   "969b4f4aa47f0a3fa0bc58100faaa96d4f5ed2c34ab9b52c0e30542848dc1fb6",
-   28277
+   "274d08c3a4d75d0f986b753736f07daad8b8214bc4322c14f20803360a8bd1b0",
+   28329
   ],
   "xiii/ia_code.py": [
    "d59584547d1e0480912e751ca74142757ab697c58eaea2b7541bc12dffeecbdf",
@@ -441,8 +449,8 @@
    7994
   ],
   "xiii/images.py": [
-   "7e919e1624a4d4ee8fbe55c64013f3c04e86a9ac12464a8c752b918f9bac77e7",
-   7554
+   "f578e513144a5ea8097750f08f94758991a259ba4ab686c2bc726e10a0f42acb",
+   7600
   ],
   "xiii/imitation.py": [
    "5dae8e56ee645d868f74c20cdfb7a5bf1ee90c5c93aed29de50c89a617f632d8",
@@ -457,8 +465,8 @@
    4597
   ],
   "xiii/majordome.py": [
-   "2121241efee68af996d2f6f31b4ec000b88604c7c47d2c4f85a66710b502d9bf",
-   191114
+   "dcbb0e19e5db8e28c01991aa8225a63a4283a01b5fdee44782926b33f37619fb",
+   191759
   ],
   "xiii/melangeur.py": [
    "36775a2e7628ad8d5d03e79f83c222dc0e228e3162b4c9221303144ec48e871e",
@@ -469,24 +477,24 @@
    3604
   ],
   "xiii/moteurs.py": [
-   "16a438f05adb3b754ecd0c2bc723d7e7f0bd10b0eb7ffde1e9a2ca0f1e5bc2a4",
-   45032
+   "5c90b523fd8ffec4571bb33a8ad0fecf931469de1bc2397fe60d386a74df4d8f",
+   46566
   ],
   "xiii/ordis.py": [
    "df10b94a138a023bfa58ff4ef4a02ff79cc122e094fa8722d22ef904ab5ed665",
    13391
   ],
   "xiii/outils_gustave.py": [
-   "e4fe854dbecd0b12801a3f602db12a473a76719c3c64bd1d958e096605cff7ad",
-   47562
+   "0b51534be45b506ca26ba3e3283656260f6f9fc841b4151922191f54e148f45f",
+   48202
   ],
   "xiii/pack.py": [
    "258b444ff6dd37686bfcab64d5c5146c052d868c56c47d5b2a415538025ce274",
    24251
   ],
   "xiii/page_locale.py": [
-   "29bcf70d40b508af685a19ab7662bbc8fe9d01164c4ee7927b799981f73f477a",
-   9215
+   "4ea7ffaa25acee556ab766bb66044bddca85a3f9231005d2d942d97ad2868d29",
+   9479
   ],
   "xiii/pont.py": [
    "5b339179bfdf11163c224f002736d710f1440a252b665d23a9170795deb18d0e",
@@ -560,7 +568,7 @@
    "940e311492c8acce02b74243c992c174b39d45e3d34999bb2df7d3b629189ccd",
    10326
   ],
-  "xiii/trouver.py": [
+  "xiii/trouver_competences.py": [
    "18bacd4174a4cb4c7ecc2f66654a3837773646c7a6ad4eab7cbc42627911f23b",
    19590
   ]
