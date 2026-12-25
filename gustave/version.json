@@ -1,11 +1,18 @@
 {
- "version": "0.25",
+ "version": "0.26",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "a1b2725247aa010bc4dba95b28ebd920cb1f9a59"
+  "commit": "b9eb5df88d216c74a100fd7619a414ceb7681336"
  },
  "nouveautes": [
+  {
+   "version": "0.26",
+   "date": "2026-12-25",
+   "lignes": [
+    "Ne confond plus un modèle et ses fichiers annexes"
+   ]
+  },
   {
    "version": "0.25",
    "date": "2026-12-25",
@@ -137,13 +144,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Améliorations du cerveau de GUSTAVE"
-   ]
-  },
-  {
-   "version": "0.6",
-   "date": "2026-12-25",
-   "lignes": [
-    "Premiers mots d'un deuil, œuvres inconnues, faits mis en doute, « rappelle-moi » ; compétences santé et impayés"
    ]
   }
  ]
