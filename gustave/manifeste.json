@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.19",
- "numero": 19,
+ "version": "0.20",
+ "numero": 20,
  "date": "2026-12-25",
  "fichiers": {
   "cle-publique.txt": [
@@ -453,8 +453,8 @@
    4597
   ],
   "xiii/majordome.py": [
-   "3561eb79ad6865758aa6ebd14e722ad00d836da8b3a5bc6eb6e53bf76542be99",
-   190644
+   "4af714bd0d63a748247e24ee4dc762a27d76d7597f20b15ab4182ed5cfe14407",
+   190843
   ],
   "xiii/melangeur.py": [
    "36775a2e7628ad8d5d03e79f83c222dc0e228e3162b4c9221303144ec48e871e",
@@ -465,8 +465,8 @@
    13395
   ],
   "xiii/outils_gustave.py": [
-   "a90792589c3ee01d4db9b23f79815fe903e1f17cd205f60a0b1a352fb57ac7b4",
-   47128
+   "5998cd6d66519eb558887ef6294056337e9c1e62aacef47b9ffeb62a7841e73e",
+   47160
   ],
   "xiii/pack.py": [
    "258b444ff6dd37686bfcab64d5c5146c052d868c56c47d5b2a415538025ce274",
@@ -489,8 +489,8 @@
    7151
   ],
   "xiii/programmes.py": [
-   "e45eb1ecd3afee1d921408ffdc9d2893dc28c789dc37b8dfa309775dcd0b7414",
-   19818
+   "f05857ec685a3539c918889f4a833bff145e874fb9247b06ea835b49559826b3",
+   19826
   ],
   "xiii/projets.py": [
    "8a8e8220d7ffa631288497e7410f65bcd8828e5e5c3c6de65e45235c1beaccac",
@@ -509,8 +509,8 @@
    11438
   ],
   "xiii/registre.py": [
-   "2ac1212fd4cfbd1d7ed6fe0ef06ac25a6c5a2db69d32c24ad7383b4b7b21dfb3",
-   11177
+   "27c51d23ce2c929dc0f8129f59b14525d341cd9e974fa9233044372a7a0ce04e",
+   11185
   ],
   "xiii/renfort.py": [
    "cb8b474d4babfc870a4e71d66d251201cd1859716223bf46121558092c99ac67",
@@ -527,6 +527,10 @@
   "xiii/souvenirs.py": [
    "2234d69531fa604a1563a1a77a934518b4cd021d371e99bce8376e7ada21eb57",
    13981
+  ],
+  "xiii/studio_donnees.py": [
+   "959167e5ef9ad4790981d8262aab662b6b7f739ac7448e0e4d087d0f7221abe7",
+   7111
   ],
   "xiii/systeme.py": [
    "9a712030a964980074f48ed5ca9dbddd5a2a17e26410665afd0e39eb5473cea3",
@@ -545,8 +549,8 @@
    10367
   ],
   "xiii/trouver.py": [
-   "c2c4cdd9f1c99e80497955e98289290880b0c57806f9d630d6537c42d9512689",
-   18805
+   "1ed85bb2ce95bb3e48122666edbc755976574bf34c6d29071ae5488894f41000",
+   19594
   ]
  }
 }

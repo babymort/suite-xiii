@@ -1,11 +1,18 @@
 {
- "version": "0.19",
+ "version": "0.20",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "139877b77d343178aa4edd76ed0b0b70cf0c6c40"
+  "commit": "a2f0980b71637c423398696069704439d6b90d59"
  },
  "nouveautes": [
+  {
+   "version": "0.20",
+   "date": "2026-12-25",
+   "lignes": [
+    "Tâches, mémos et « c'est quoi… » marchent aussi dans l'application Windows ; propositions de compétences plus franches"
+   ]
+  },
   {
    "version": "0.19",
    "date": "2026-12-25",
