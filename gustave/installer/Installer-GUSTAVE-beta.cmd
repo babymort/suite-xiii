@@ -12,7 +12,7 @@ exit /b %CODE%
 $base = Join-Path $env:LOCALAPPDATA 'GUSTAVE'; $canal = if ($env:GUSTAVE_CANAL) { $env:GUSTAVE_CANAL } else { 'beta' }; $source = $env:GUSTAVE_SOURCE
 $pyVersion = '3.13.9'; $pyEmpreinte = 'ea7541c98f77b6f344460b88db6e677573069979bcbf0ba18747cc2c125aba25'
 function Dire($t) { Write-Host $t }
-function Prendre($url, $vers) { for ($i = 1; ; $i++) { try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $vers; return } catch { if ($i -ge 3) { throw "téléchargement impossible, vérifiez la connexion ($url)" }; Start-Sleep 3 } } }
+function Prendre($url, $vers) { for ($i = 1; ; $i++) { try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $vers; return } catch { if ($i -ge 7) { throw "téléchargement impossible, vérifiez la connexion ($url : $_)" }; Start-Sleep ($i * 4) } } }
 Dire "GUSTAVE s'installe dans $base"; Dire ''
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'GUSTAVE demande un Windows 64 bits.' }
 if ((Get-PSDrive -Name $base.Substring(0, 1)).Free -lt 4GB) { throw 'il faut 4 Go libres sur le disque.' }
