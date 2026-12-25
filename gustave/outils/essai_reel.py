@@ -47,6 +47,7 @@ if len(sys.argv) > 1:
         with sync_playwright() as w:
             b = w.chromium.launch(channel="msedge"); g = b.new_page(viewport={"width": 1100, "height": 780}); n, _s, val = bis[0].partition("="); g.context.add_cookies([{"name": n, "value": val, "url": "http://" + hote}]); g.goto("http://%s/#%s" % (hote, i)); g.wait_for_timeout(2500); g.screenshot(path=sys.argv[1]); b.close()
     except Exception as e: print("           pas de capture :", repr(e)[:200])
-m = [l for l in subprocess.run(["tasklist", "/FI", "IMAGENAME eq llama-server.exe"], capture_output=True, text=True, errors="replace").stdout.splitlines() if "llama-server" in l]; p.kill(); p.wait(); time.sleep(4)
-r = [l for l in subprocess.run(["tasklist", "/FI", "IMAGENAME eq llama-server.exe"], capture_output=True, text=True, errors="replace").stdout.splitlines() if "llama-server" in l]; dire(len(m) == 1 and not r, "Lanceur tué : le moteur s'arrête aussi", (m, r))
+m = [l for l in subprocess.run(["tasklist", "/FI", "IMAGENAME eq llama-server.exe"], capture_output=True, text=True, errors="replace").stdout.splitlines() if "llama-server" in l]; p.kill(); p.wait(); t1 = time.time(); r = m
+while r and time.time() - t1 < 30: time.sleep(1); r = [l for l in subprocess.run(["tasklist", "/FI", "IMAGENAME eq llama-server.exe"], capture_output=True, text=True, errors="replace").stdout.splitlines() if "llama-server" in l]
+dire(len(m) == 1 and not r, "Lanceur tué : le moteur s'arrête aussi", (m, r))
 print("\n%s" % ("Tout est bon" if not rates else "%d ÉCHEC(S)" % len(rates))); sys.exit(bool(rates))

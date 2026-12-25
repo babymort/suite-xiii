@@ -1,11 +1,18 @@
 {
- "version": "0.9",
+ "version": "0.10",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "b7521aba0fce63a1a8602d4027ed501ef9d4d1c9"
+  "commit": "79df209eb30f021b9b18673c64340e2a469d4c3f"
  },
  "nouveautes": [
+  {
+   "version": "0.10",
+   "date": "2026-12-25",
+   "lignes": [
+    "Ne prétend jamais avoir envoyé un message"
+   ]
+  },
   {
    "version": "0.9",
    "date": "2026-12-25",
