@@ -1,11 +1,20 @@
 {
- "version": "0.32",
+ "version": "0.33",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "f2ed0cfde881e1268df21cf2e9daecba923a8eff"
+  "commit": "7c876fcbc9ea7f824de02ecbc8b9fe7c639e3cb0"
  },
  "nouveautes": [
+  {
+   "version": "0.33",
+   "date": "2026-12-25",
+   "lignes": [
+    "Claude peut tenir une conversation entière avec ses outils, le relais ne perd plus rien ; reprendre une question, chercher, sans trace, plan coché, choix à toucher",
+    "Tous ses réglages sont dans sa fenêtre, la même sous OS XIII et sous Windows ; les Paramètres n'en gardent aucun",
+    "Changer de modèle ne le rend plus jamais muet"
+   ]
+  },
   {
    "version": "0.32",
    "date": "2026-12-25",
@@ -139,13 +148,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Connexion aux grandes IA sans terminal ; feuille de route et passation"
-   ]
-  },
-  {
-   "version": "0.13",
-   "date": "2026-12-25",
-   "lignes": [
-    "Installation de Claude Code sous Windows, même lancée depuis PowerShell 7"
    ]
   }
  ]

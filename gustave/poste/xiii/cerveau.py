@@ -144,7 +144,7 @@ def appel(url, messages, modele, cle="", outils=OUTILS, flux=None, arret=None, m
         return m
     finally: c.close()
 
-def pour_moteur(messages, ctx=8192):
+def pour_moteur(messages, ctx=8192, fixe=18500):
     """Ce qu'on envoie vraiment : la date devant la première question de chaque jour, les vieux résultats raccourcis, et le tout tient en mémoire."""
     L = []; n = len(messages); savoir = max((i for i, m in enumerate(messages) if m.get("savoir")), default=-1); joint = max((i for i, m in enumerate(messages) if m.get("contexte")), default=-1)
     for i, m in enumerate(messages):
@@ -153,8 +153,9 @@ def pour_moteur(messages, ctx=8192):
         if m["role"] == "user" and m.get("jour"): c = "[%s]\n%s" % (m["jour"], c)
         if i == joint: c += "\n\n" + m["contexte"]                   # seulement le plus récent : les anciens états du programme n'aident plus
         if i == savoir: c = m["savoir"] + "\n\n" + c                 # de même pour le savoir-faire joint
+        if L and m["role"] == L[-1]["role"] == "assistant" and not m.get("tool_calls") and not L[-1].get("tool_calls"): L[-1]["content"] += "\n\n" + c; continue          # Claude parle parfois en plusieurs fois
         L.append(dict({k: v for k, v in m.items() if k in ("role", "tool_calls", "tool_call_id")}, content=c))
-    place = int((ctx - 4900) * 2.8)                                  # environ 2,8 caractères par mot-machine en français ; 4900 pour les consignes, les outils et la réponse
+    place = max(2500, int((ctx - 1500 - fixe / 3.2) * 2.8))          # environ 2,8 caractères par mot-machine en français ; fixe : consignes et outils, puis 1500 pour la réponse
     while len(L) > 2 and sum(len(m["content"]) + len(json.dumps(m.get("tool_calls", ""))) for m in L[1:]) > place:
         del L[1]
         while len(L) > 2 and L[1]["role"] != "user": del L[1]        # on repart toujours d'une question
@@ -202,6 +203,8 @@ class Dialogue:
     metier = ""                                                       # le spécialiste qui vient de répondre (moteurs.py)
     effort = ""; niveau = "faible"; reflechi = 0.0                    # le niveau choisi pour cette conversation, celui de la demande en cours, et le temps passé à réfléchir
     comp = comp_avant = retour = None; retours_dits = frozenset()    # la compétence dont vient de servir la réponse, et la correction proposée (GA3)
+    avec = ""; claude = None; relais = ""; entame = ()                          # « claude » : il tient cette conversation (avec_claude.py) ; son fil ; où il en était s'il a été coupé
+    plan = (); plan_dabord = plan_ok = prive = False; choix = ()     # le plan en cours, et si la personne veut l'accepter avant tout changement ; conversation sans trace ; les choix touchés
     prete = None; prete_dit = ""                                      # le PC dont on emprunte le modèle pour cette demande
     def __init__(self, ecran, moteur=moteur, outils=OUTILS, consignes=systeme, resume=None):
         self.ecran, self.moteur, self.outils, self.consignes, self.resume = ecran, moteur, outils, consignes, resume or globals()["resume"]
@@ -225,7 +228,7 @@ class Dialogue:
     def petit(self):
         """Un petit modèle local ou emprunté : il lui faut les guides."""
         from . import gustave as G
-        return self.local() and G.petit(self.palier())
+        return self.local() and (G.petit if self.prete else G.guide)(self.palier())
 
     def emprunter(self):
         """Au début d'une demande : un PC plus capable est-il libre ?"""
@@ -243,9 +246,11 @@ class Dialogue:
 
     def appeler(self, L, outils=None, rattraper=True, flux=True, **o):
         """Un tour de modèle. Si le PC emprunté lâche, il est refait ici ; rattraper=False : lève emprunt.Perdu pour que l'appelant change de méthode."""
-        from . import emprunt
-        for _ in range(2):
+        from . import emprunt, gustave as G
+        for essai in range(3):
             url, modele, cle = self.cerveau(); t0 = time.time(); dernier = [0.0]
+            if modele == "gustave" and url == G.API and not G.pret() and G.bientot(): G.attendre_pret(self.arret.is_set, self.ecran.etat)          # un modèle qui démarre : la question l'attend
+            if self.arret.is_set(): return {}
             def penser(n):
                 if time.time() - dernier[0] > .8: dernier[0] = time.time(); self.ecran.etat("Réfléchit depuis %d s" % (time.time() - t0) if time.time() - t0 > 2 else "Réfléchit")
                 self.reflechi = max(self.reflechi, time.time() - t0)
@@ -253,24 +258,33 @@ class Dialogue:
                 m = appel(url, L, modele, cle, outils, self.ecran.flux if flux else None, self.arret, penser=penser, **o)
                 if modele == "gustave" and m.get("timings"): effort.mesurer(self.palier(), m["timings"])
                 return m
+            except (ConnectionError, http.client.HTTPException):     # le moteur vient de s'arrêter ou de changer de modèle : la même demande, une fois revenu
+                if self.arret.is_set(): return {}
+                if modele != "gustave" or url != G.API or essai > 1: raise
+                time.sleep(1); self.ecran.etat("Le modèle redémarre, je reprends"); G.attendre_pret(self.arret.is_set, self.ecran.etat) or time.sleep(2)
             except emprunt.Perdu as e:
                 if self.arret.is_set(): return {}
                 self.perdre(e)
                 if not rattraper: raise
 
     def demander(self, texte, contexte=""):
-        self.messages[0]["content"] = self.consignes(); F.travail(self.dossier or None); jour = date_du_jour(); vus = [m.get("jour", "")[:19] for m in self.messages]
+        from . import souvenirs
+        self.messages[0]["content"] = self.consignes(); F.travail(self.dossier or None); souvenirs.sans_trace(self.prive); jour = date_du_jour(); vus = [m.get("jour", "")[:19] for m in self.messages]
         if len(self.messages) == 1 and any(o[0] == "retenir" for o in self.outils):
-            from . import souvenirs
             jour += ("\n" + souvenirs.tout()).rstrip()                 # avec la première question : les consignes, elles, ne changent jamais
         self.messages.append(dict({"role": "user", "content": texte}, **({} if jour[:19] in vus else {"jour": jour}), **({"contexte": contexte} if contexte else {})))
-        self.lot = self.origine + uuid.uuid4().hex[:8]; self.arret = Arret(); DIRE[0], ARRET[0] = self.ecran.etat, self.arret; faits = {}; self.precedente = None; self.vus = set(); self.renfort = ""; self.prete = None
+        self.lot = self.origine + uuid.uuid4().hex[:8]; self.arret = Arret(); DIRE[0], ARRET[0] = self.ecran.etat, self.arret; faits = {}; self.precedente = None; self.vus = set(); self.renfort = ""; self.prete = None; self.plan = []; self.plan_ok = False; self.choix = []; self.relais = ""
         x = conduite.urgence(texte, self.danger)                      # vie en danger : la réponse est écrite d'avance, et passe avant tout
         if x: self.danger = self.danger or x[0] == "suicide"; return self.finir(x[1])
         if any(o[0] == "retenir" for o in self.outils):
             n = effort.demande_reglage(texte)
             if n: effort.regler(n); self.effort = ""; return self.finir("C'est réglé : réflexion %s. %s" % (effort.nom(n).lower(), effort.NIVEAUX[n][1]))
         self.niveau, self.niveau_de = effort.pour(self, texte); self.reflechi = 0.0
+        if self.avec:                                                # Claude tient cette conversation ; s'il ne peut pas, la suite se fait ici, avec ce qu'il avait commencé
+            from . import avec_claude
+            r = avec_claude.tenter(self, texte)
+            if r is not None: return self.finir(r)
+            if self.relais: contexte = (contexte + "\n\n" + self.relais).strip(); self.messages[-1]["contexte"] = contexte
         if self.dossier:                                             # un projet Git : GUSTAVE y travaille avec les outils du projet
             from . import chantier
             try: r = chantier.repondre(self, texte)
@@ -292,6 +306,9 @@ class Dialogue:
         if r is None and not guide and not CE_PC.search(texte): r = renfort.au_besoin(self, texte)        # avec un guide, il ne le fait qu'une fois sûr que ce n'est pas une action
         if r is not None: return self.finir(r)
         if self.moteur()[1] == "gustave": self.emprunter(); guide = next((g for g in self.guides if g.convient()), None)
+        if guide and self.relais and self.entame:
+            from . import avec_claude
+            return self.finir(avec_claude.point(self))
         if guide:                                                    # petit modèle : le code comprend et agit, le modèle ne fait que classer, discuter ou écrire le programme
             return self.guider(guide, texte, contexte)
         if len(self.messages) == 2 and self.cerveau()[1] == "gustave":
@@ -313,6 +330,7 @@ class Dialogue:
             self.messages.append({k: v for k, v in m.items() if k in ("role", "content", "tool_calls")})
             if m.get("content"):
                 if not m.get("tool_calls"): m["content"] = self.messages[-1]["content"] = self.proposer_retour(texte, self.soigner(texte, m["content"]))
+                if not m.get("tool_calls"): self.traces()
                 self.ecran.reponse(m["content"])
             if not m.get("tool_calls"):
                 if not m.get("content"): self.ecran.reponse("Je n'ai pas trouvé de réponse. Reformulez, ou choisissez un modèle plus capable en bas du chat.")
@@ -370,7 +388,19 @@ class Dialogue:
     def finir(self, r):
         """Range la réponse dans la conversation, avec le nom de la grande IA si c'est elle qui l'a écrite."""
         if self.arret.is_set(): return self.ecran.etat("Arrêté")
-        self.messages.append(dict({"role": "assistant", "content": r}, **({"renfort": self.renfort} if self.renfort else {}))); self.ecran.reponse(r)
+        self.messages.append(dict({"role": "assistant", "content": r}, **({"renfort": self.renfort} if self.renfort else {}))); self.traces(); self.ecran.reponse(r); self.proposer()
+
+    def traces(self):
+        """Le plan suivi et les choix touchés restent avec la réponse, pour qui rouvre la conversation."""
+        self.messages[-1].update(**({"plan": list(self.plan)} if self.plan else {}), **({"choix": [list(x) for x in self.choix]} if self.choix else {}))
+
+    def proposer(self):
+        """Un guide attend une réponse parmi une liste, ou un oui : la page en fait des boutons."""
+        f = getattr(self.ecran, "rapides", None); a = next((g.attente for g in self.guides if getattr(g, "attente", None)), None)
+        if not f: return
+        L = (a or {}).get("choix") or []
+        if L: f([[str(i), os.path.basename(str(x[0] if isinstance(x, (list, tuple)) else x).rstrip("/"))[:60] or str(i)] for i, x in enumerate(L[:6], 1)])
+        elif re.search(r"Réponds « oui »\.\s*$", self.messages[-1].get("content") or ""): f([["oui", "Oui"], ["non", "Non"]])
 
     def ouvrir_direct(self, texte):
         """« Ouvre la Boîte » : fait tout de suite, sans le modèle, si une appli porte ce nom."""
@@ -388,7 +418,7 @@ class Dialogue:
             except Exception:
                 if self.arret.is_set(): return {}
                 raise
-        L = pour_moteur(self.messages, self.ctx()); m = un(L)
+        L = pour_moteur(self.messages, self.ctx(), len(self.messages[0]["content"]) + (len(json.dumps(schemas(self.outils), ensure_ascii=False)) if self.outils else 0)); m = un(L)
         if m.get("content") and not m.get("tool_calls") and tourne_en_rond(m["content"], self.messages):
             L[-1]["content"] += ("\n(Tu m'as déjà demandé ça et je viens de répondre. Ne repose pas la question : agis maintenant avec ce que j'ai dit, en choisissant toi-même ce qui manque.)")
             m = un(L, forcer=bool(self.outils))
@@ -416,11 +446,15 @@ class Dialogue:
         except (ValueError, AttributeError): return "Erreur : arguments illisibles"
         manque = [k for k in o[2]["required"] if k not in args]
         if manque: return "Erreur : il manque " + ", ".join(manque)
+        from .outils_gustave import ICI
+        ICI.d = self
+        if f["name"] in ("montrer_plan", "proposer_choix"): return o[4](**args)          # la page les montre elle-même
         cle = f["name"] + json.dumps(args, sort_keys=True); faits[cle] = faits.get(cle, 0) + 1
         meme, self.precedente = self.precedente == cle, cle
         if meme and faits[cle] > 1: return "Déjà fait juste avant, avec le même résultat. Donne ta réponse."
         if f["name"] == "mettre_a_la_corbeille" and not SUPPRIMER.search(" ".join(m["content"] for m in self.messages if m["role"] == "user")):
             return "L'utilisateur n'a pas demandé de supprimer quoi que ce soit. Réponds à sa demande."
+        if self.plan_dabord and not self.plan_ok and J.modifie(o): return "La personne veut d'abord voir ton plan : appelle montrer_plan avec toutes les étapes. Elle l'accepte ou non, puis tu agis."
         phrase = self.resume(f["name"], args)
         res = J.executer(o, args, phrase, self.ecran.autoriser if self.a_confirmer(o, args) else None, self.ecran.outil, self.lot)[0]
         if res is None: return "L'utilisateur a refusé cette action. N'insiste pas."
