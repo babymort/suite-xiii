@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.46';
+const VERSION = '9.47';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -1251,7 +1251,12 @@ function shootOf(code) { for (const a in SHOOT_ACT) if ((KEYMAP[a] || []).includ
 let KEYMAP = JSON.parse(JSON.stringify(KEY_DEFAULT));
 try { const km = JSON.parse(localStorage.getItem('cavo-xiii-keys') || 'null'); if (km) Object.assign(KEYMAP, km); } catch (e) { logErr('04-input-audio', e); }
 function saveKeys() { try { localStorage.setItem('cavo-xiii-keys', JSON.stringify(KEYMAP)); } catch (e) { logErr('04-input-audio', e); } }
-function keyLabel(code) { return code ? code.replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('ArrowLeft', '←').replace('ArrowRight', '→').replace('Escape', 'ÉCHAP').replace(/^Key/, '').replace(/^Digit/, '').replace('Space', 'ESPACE').replace('Tab', 'TAB').replace('ShiftLeft', 'MAJ').replace('ShiftRight', 'MAJ D').replace('ControlLeft', 'CTRL').replace('Enter', 'ENTRÉE').toUpperCase() : '—'; }
+// v9.47 : la lettre écrite sur la touche (un clavier français a Z là où un anglais a W) ; apprise à la frappe, devinée avant
+const DISPO = { map: {}, az: /^fr/i.test((typeof navigator !== 'undefined' && navigator.language) || 'fr') };
+const AZERTY = { KeyW: 'Z', KeyZ: 'W', KeyA: 'Q', KeyQ: 'A', Semicolon: 'M' };
+try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { if (m.size) { DISPO.az = m.get('KeyQ') === 'a'; m.forEach((v, k) => { if (/^[a-z]$/i.test(v)) DISPO.map[k] = v.toUpperCase(); }); } }).catch(() => {}); } catch (e) { logErr('disposition clavier', e); }
+function lettreDe(code) { if (code === 'KeyM') return 'M'; return DISPO.map[code] || (DISPO.az && AZERTY[code]) || code.replace(/^Key/, ''); }   // KeyM : la touche marquée M ouvre la carte partout
+function keyLabel(code) { return code ? (/^Key[A-Z]$|^Semicolon$/.test(code) ? lettreDe(code) : code).replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('ArrowLeft', '←').replace('ArrowRight', '→').replace('Escape', 'ÉCHAP').replace(/^Key/, '').replace(/^Digit/, '').replace('Space', 'ESPACE').replace('Tab', 'TAB').replace('ShiftLeft', 'MAJ').replace('ShiftRight', 'MAJ D').replace('ControlLeft', 'CTRL').replace('Enter', 'ENTRÉE').toUpperCase() : '—'; }
 const Input = {
   keys: new Set(), tapped: new Set(), prevActions: new Set(), actions: new Set(), shootStack: [],
   move: { x: 0, y: 0 }, shoot: null, pad: null, touch: { move: null, shoot: null, btn: new Set() }, typed: [],
@@ -1263,6 +1268,8 @@ const Input = {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat) {
         this.keys.add(e.code); this.tapped.add(e.code); this.lastKey = e.code;
+        if (/^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { DISPO.map[e.code] = e.key.toUpperCase(); if (e.code === 'KeyQ') DISPO.az = /a/i.test(e.key); }
+        if (/^m$/i.test(e.key) && e.code !== 'KeyM') { this.keys.add('KeyM'); this.tapped.add('KeyM'); this.mCode = e.code; }   // v9.47 : sur AZERTY, M n'est pas à la place du M anglais
         const sd = shootOf(e.code);
         if (sd) { this.shootStack = this.shootStack.filter(d => d !== sd); this.shootStack.push(sd); }
         if (e.key.length === 1) this.typed.push(e.key); else if (e.key === 'Backspace') this.typed.push('\b');
@@ -1270,7 +1277,7 @@ const Input = {
       SFX.init();
     });
     addEventListener('keyup', e => {
-      this.keys.delete(e.code);
+      this.keys.delete(e.code); if (e.code === this.mCode) this.keys.delete('KeyM');
       const sd = shootOf(e.code);
       if (sd) this.shootStack = this.shootStack.filter(d => d !== sd);
     });
@@ -6136,6 +6143,7 @@ function secondChance(p) {
 }
 // ---------- l'arbre (onglet ARBRE de Progression) ----------
 const SK_X0 = 17, SK_DX = 34, SK_Y0 = 44, SK_DY = 13, SK_BW = 22, SK_BH = 10;
+function skX(ci) { return typeof livre84 === 'function' && livre84() && TS() === 1 ? (ci < 4 ? 28 : CX + 28) + (ci % 4) * 27 : SK_X0 + ci * SK_DX; }   // v9.47 : quatre branches par page
 function skAt(ci, ri) { return skillCol(SKILL_CATS[ci].id)[ri]; }
 function skillInput() {
   G.skCol = G.skCol || 0; G.skRow = G.skRow || 0; G.skConfirm = Math.max(0, (G.skConfirm || 0) - 1 / 60);
@@ -6149,7 +6157,7 @@ function skillInput() {
   if (G.click && G.click.y >= 30) {
     const c = G.click; G.click = null;
     if (c.y > H - 16 && c.x > CX) return skillResetPress();
-    const ci = Math.floor(c.x / SK_DX), ri = Math.floor((c.y - SK_Y0 + 3) / SK_DY);
+    const ci = SKILL_CATS.reduce((m, _, i) => Math.abs(skX(i) - c.x) < Math.abs(skX(m) - c.x) ? i : m, 0), ri = Math.floor((c.y - SK_Y0 + 3) / SK_DY);
     if (ci >= 0 && ci < nCol && ri >= 0 && ri < skillCol(SKILL_CATS[ci].id).length) { if (ci === G.skCol && ri === G.skRow) buyTalent(skAt(ci, ri)); G.skCol = ci; G.skRow = ri; SFX.play('menu'); }
   }
 }
@@ -6157,9 +6165,9 @@ function skillResetPress() { if (G.skConfirm > 0) { G.skConfirm = 0; resetSkills
 function drawSkillTree(x) {
   const pts = talentPoints();
   // tronc : une barre horizontale d'où partent les 8 branches
-  x.fillStyle = '#6b4a2e'; x.fillRect(SK_X0, 41, SK_DX * 7, 1);
+  const lv = typeof livre84 === 'function' && livre84() && TS() === 1; x.fillStyle = '#6b4a2e'; if (lv) { x.fillRect(skX(0), 41, 81, 1); x.fillRect(skX(4), 41, 81, 1); } else x.fillRect(SK_X0, 41, SK_DX * 7, 1);
   SKILL_CATS.forEach((cat, ci) => {
-    const cx = SK_X0 + ci * SK_DX, L = skillCol(cat.id);
+    const cx = skX(ci), L = skillCol(cat.id);
     L.forEach((s, ri) => {
       const q = skillReq(s), y0 = q ? SK_Y0 + L.indexOf(q) * SK_DY + SK_BH : 41, y1 = SK_Y0 + ri * SK_DY;
       x.fillStyle = q && talentRank(q.id) ? cat.col : '#6b4a2e';
@@ -6180,6 +6188,16 @@ function drawSkillTree(x) {
   });
   // fiche du nœud choisi
   const s = skAt(G.skCol || 0, G.skRow || 0), r = talentRank(s.id), max = s.c.length, cat = SKILL_CATS[G.skCol || 0];
+  if (lv) {   // fiche : ce que ça fait à gauche, ce que ça coûte à droite
+    const L0 = 16, R0 = CX + 14, R1 = W - 16, c = r < max ? skillCost(s, r) : 0, ok = skillPrereqOk(s); let y = 126;
+    x.fillStyle = '#6d5a48'; x.fillRect(L0, y - 5, CX - 30, 1); x.fillRect(R0, y - 5, CX - 30, 1);
+    drawText(x, s.name.toUpperCase(), L0, y, cat.col); y += 9; wrapPx(r < max ? skillTxt(s, r) : skillTxt(s, max - 1), CX - 30).slice(0, 3).forEach(l => { drawText(x, l, L0, y, C.cream); y += 7; });
+    drawText(x, 'PALIER ' + r + ' / ' + max, R0, 126, C.muted); drawText(x, pts + ' POINT' + (pts > 1 ? 'S' : ''), R1, 126, pts > 0 ? C.gold : C.muted, 1, 'right');
+    if (r >= max) drawText(x, 'MAÎTRISÉ', R0, 135, C.gold); else if (ok) drawText(x, 'COÛT : ' + c + ' POINT' + (c > 1 ? 'S' : ''), R0, 135, pts >= c ? C.green : C.red); else wrapPx('Débloque d’abord : ' + skillReq(s).name, CX - 30).slice(0, 3).forEach((l, i) => drawText(x, l, R0, 135 + i * 7, C.red));
+    if (G.skConfirm > 0) { drawText(x, 'APPUIE ENCORE SUR R', LX86(), H - 12, C.red, 1, 'center'); drawText(x, 'TOUT REPRENDRE : -10 % XP', RX86(), H - 12, C.red, 1, 'center'); }
+    else aideLivre86(x, kl('confirm') + ' : DÉBLOQUER   ⟦keyr⟧ : RÉINIT.', kl('inv') + ' : ONGLETS   ' + kl('back') + ' : RETOUR');
+    return;
+  }
   const py = 125; x.fillStyle = '#1d1611'; x.fillRect(6, py - 3, W - 12, 34);
   drawText(x, s.name.toUpperCase(), 10, py, cat.col);
   drawText(x, 'PALIER ' + r + '/' + max, W - 10, py, C.muted, 1, 'right');
@@ -6229,23 +6247,27 @@ function controlsUpdate() {
   if (Input.pressed('back')) controlsExit();
 }
 function controlsExit() { G.state = G.optReturn ? 'options' : 'title'; G.optReturn = null; G.menu = 0; G.ctlWait = null; }
-function ctrlGeo() { const big = G.opts.bigText, lh = big ? 14 : 8, vis = big ? 8 : 16, n = ctrlRowsN(); return { lh, vis, y0: 34, top: clamp((G.ctlRow || 0) - Math.floor(vis / 2), 0, Math.max(0, n - vis)), cx1: 150, cx2: 218, sc: big ? 2 : 1 }; }
+function ctrlLivre() { return typeof livre84 === 'function' && livre84() && !G.opts.bigText; }   // v9.47 : actions à gauche, touches à droite, rien sur la pliure
+function ctrlGeo() { if (ctrlLivre()) { const n = ctrlRowsN(), vis = 15; return { livre: true, lh: 8, vis, y0: 38, top: clamp((G.ctlRow || 0) - Math.floor(vis / 2), 0, Math.max(0, n - vis)), cx1: CX + 38, cx2: CX + 94, sc: 1 }; }
+  const big = G.opts.bigText, lh = big ? 14 : 8, vis = big ? 8 : 16, n = ctrlRowsN(); return { lh, vis, y0: 34, top: clamp((G.ctlRow || 0) - Math.floor(vis / 2), 0, Math.max(0, n - vis)), cx1: 150, cx2: 218, sc: big ? 2 : 1 }; }
 function drawControls(x) {
   const g = ctrlGeo(), n = ctrlRowsN();
-  drawText(x, 'COMMANDES', typeof livre84 === 'function' && livre84() ? Math.round(CX / 2) : CX, 4, C.copper, 2, 'center');
-  drawText(x, 'CLAVIER', g.cx1, 25, G.ctlCol === 0 ? C.amber : C.muted, 1, 'center'); drawText(x, 'MANETTE', g.cx2, 25, G.ctlCol === 1 ? C.amber : C.muted, 1, 'center');
+  drawText(x, 'COMMANDES', typeof livre84 === 'function' && livre84() ? Math.round(CX / 2) : CX, g.livre ? 12 : 4, C.copper, 2, 'center');
+  drawText(x, 'CLAVIER', g.cx1, g.livre ? 26 : 25, G.ctlCol === 0 ? C.amber : C.muted, 1, 'center'); drawText(x, 'MANETTE', g.cx2, g.livre ? 26 : 25, G.ctlCol === 1 ? C.amber : C.muted, 1, 'center');
   for (let i = g.top; i < Math.min(n, g.top + g.vis); i++) {
     const y = g.y0 + (i - g.top) * g.lh, sel = i === G.ctlRow;
+    if (i === CTRL_ROWS.length && g.livre) { if (sel) { x.fillStyle = 'rgba(240,180,41,0.14)'; x.fillRect(13, y - 2, CX - 26, g.lh - 1); } drawText(x, 'TOUT RÉINITIALISER', 16, y, sel ? C.amber : C.red); drawText(x, 'DISPOSITION ISAAC', Math.round((g.cx1 + g.cx2) / 2), y, C.muted, 1, 'center'); continue; }
     if (i === CTRL_ROWS.length) { drawText(x, 'TOUT RÉINITIALISER (DISPOSITION ISAAC)', CX, y, sel ? C.amber : C.red, 1, 'center'); continue; }
     const r = CTRL_ROWS[i], wk = G.ctlWait && G.ctlWait.act === r[0];
-    if (sel) { x.fillStyle = 'rgba(240,180,41,0.14)'; x.fillRect(4, y - 2, W - 8, g.lh - 1); }
-    let lab = r[1].toUpperCase(); while (textWidth(lab) > 112 && lab.length > 3) lab = lab.slice(0, -2) + '…';
-    drawText(x, lab, 8, y, sel ? C.amber : C.cream);
+    if (sel) { x.fillStyle = 'rgba(240,180,41,0.14)'; if (g.livre) { x.fillRect(13, y - 2, CX - 26, g.lh - 1); const cl = G.ctlCol === 1 ? g.cx2 : g.cx1, l = G.ctlCol === 1 ? 32 : 22; x.fillRect(cl - l, y - 2, l * 2, g.lh - 1); } else x.fillRect(4, y - 2, W - 8, g.lh - 1); }
+    let lab = r[1].toUpperCase(); while (textWidth(lab) > (g.livre ? CX - 32 : 112) && lab.length > 3) lab = lab.slice(0, -2) + '…';
+    drawText(x, lab, g.livre ? 16 : 8, y, sel ? C.amber : C.cream);
     const kt = wk && !G.ctlWait.pad ? '…APPUIE…' : (KEYMAP[r[0]] || []).map(keyLabel).join(' / ');
     const pt = r[2] ? r[2] : wk && G.ctlWait.pad ? '…APPUIE…' : padLabel((PADMAP[r[0]] || [])[0]);
     drawText(x, kt, g.cx1, y, sel && G.ctlCol === 0 ? C.amber : C.cream, 1, 'center');
     drawText(x, pt, g.cx2, y, r[2] ? C.muted : sel && G.ctlCol === 1 ? C.amber : C.cream, 1, 'center');
   }
+  if (g.livre) { if (G.ctlWait) { drawText(x, G.ctlWait.pad ? 'APPUIE SUR UN BOUTON' : 'APPUIE SUR UNE TOUCHE', LX86(), H - 12, C.red, 1, 'center'); drawText(x, 'ÉCHAP : ANNULER', RX86(), H - 12, C.red, 1, 'center'); } else aideLivre86(x, '⟦nav⟧ : CHOISIR', kl('confirm') + ' : CHANGER   ' + kl('back') + ' : RETOUR'); return; }
   drawText(x, G.ctlWait ? (G.ctlWait.pad ? 'APPUIE SUR UN BOUTON DE LA MANETTE (ÉCHAP : ANNULER)' : 'APPUIE SUR UNE TOUCHE (ÉCHAP : ANNULER)') : '↑ ↓ ← → : CHOISIR   ENTRÉE : CHANGER   ÉCHAP : RETOUR', CX, H - 9, G.ctlWait ? C.red : C.amber, 1, 'center');
 }
 
@@ -9158,13 +9180,13 @@ BOSS_THEME.contremaitre = 'b_ogre'; BOSS_THEME.cerf_pierre = 'b_nature';
 { const _tree = drawFloorTree; drawFloorTree = function (x, cx, y, opts = {}) {
   const run = G.run; if (!biomeMode(run)) return _tree.apply(this, arguments);
   const last = lastFloor(), x0 = Math.round(cx - floorTreeW() / 2), tiers = [0, 1, 2, 3, 4, 5].map(c => Object.values(BIOMES).filter(b => b.tier === c));
-  const rows = Math.max(...tiers.map(t => t.length)), h = rows * 7 - 2;
+  const rows = Math.max(...tiers.map(t => t.length)), pas = rows > 5 ? 6 : 7, h = rows * pas - (pas - 5);   // v9.47 : sept biomes par palier
   if (opts.bg !== false) { x.fillStyle = 'rgba(15,10,6,0.85)'; x.fillRect(x0 - 4, y - 3, floorTreeW() + 8, h + 6); }
   let prev = null;
   tiers.forEach((bs, c) => {
     const X = x0 + c * 22, ch0 = run.biomes[c];
     bs.forEach((b, k) => {
-      const Y = y + k * 7 + Math.floor((rows - bs.length) * 3.5), on = ch0 === b.id, tint = CHAPTERS[b.ch].tint;
+      const Y = y + k * pas + Math.floor((rows - bs.length) * pas / 2), on = ch0 === b.id, tint = CHAPTERS[b.ch].tint;
       for (let f = 0; f < 2; f++) {
         const fl = c * 2 + f + 1, px = X + f * 7;
         x.fillStyle = fl > last ? '#2a1f17' : on ? (fl > run.floor ? '#6b5a48' : tint) : '#3a2e24'; x.fillRect(px, Y, 5, 5);
@@ -9195,7 +9217,7 @@ function tracePath(x, pts, k, col) {
     left -= d; if (left <= 0 && k < 1) { const hx = bx !== ax ? ax + Math.sign(bx - ax) * u : ax, hy = bx !== ax ? ay : ay + Math.sign(by - ay) * u; x.fillStyle = '#fff5d6'; x.fillRect(hx - 1, hy - 1, 3, 3); }
   }
 }
-function treeH() { if (!biomeMode()) return 18; const rows = Math.max(...[0, 1, 2, 3, 4, 5].map(c => Object.values(BIOMES).filter(b => b.tier === c).length)); return rows * 7 - 2; }
+function treeH() { if (!biomeMode()) return 18; const rows = Math.max(...[0, 1, 2, 3, 4, 5].map(c => Object.values(BIOMES).filter(b => b.tier === c).length)); return rows > 5 ? rows * 6 - 1 : rows * 7 - 2; }
 // arrivée dans un nouveau biome : animation de l'arbre et grand nom
 onHook('floor', () => { const run = G.run; if (biomeMode(run) && run.floor > 1 && run.floor % 2 && run.floor < 13) { G.treeAnim = { floor: run.floor, t0: G.t }; G.floorBanner = Math.max(G.floorBanner || 0, 3.4); } });
 
@@ -9823,7 +9845,8 @@ function renderGame() {
     const bs = X72.boss[bi.kind].idle[Math.floor(G.t * 6) % 4].l, sc = 1;
     ctx.drawImage(bs, Math.round(lerp(W + 40, 222, k) - bs.width * sc / 2), Math.max(50, 110 - bs.height * sc), bs.width * sc, bs.height * sc);
     drawText(ctx, 'VS', CX - 10, 62, C.red, 4, 'center');
-    drawText(ctx, def.name, CX, 112, C.cream, 2, 'center');
+    // v9.47 : le nom s'écarte des grands boss au lieu de leur marcher dessus
+    { const nw = textWidth(def.name, 2), mx = Math.round(222 - bs.width * sc / 2) - 6; drawText(ctx, def.name, nw < mx - 8 ? Math.min(CX, Math.round(mx - nw / 2)) : CX, 112, C.cream, 2, 'center'); }
   }
   if (G.fade) { const a = 1 - Math.abs(G.fade.t / G.fade.dur * 2 - 1); ctx.fillStyle = `rgba(0,0,0,${clamp(a * 1.2, 0, 1)})`; ctx.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
   if (G.state === 'dying') { ctx.fillStyle = `rgba(60,0,0,${clamp((1.5 - G.dieT) / 1.5, 0, 0.6)})`; ctx.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
@@ -10072,7 +10095,8 @@ function renderMenus() {
     x.fillStyle = 'rgba(15,10,6,0.6)'; x.fillRect(0, 0, W, H);
     const l = acctLevel(), axp = G.stats.axp || 0, a = acctNeed(l), b = acctNeed(l + 1);
     const lv84 = livre84(); ['ARBRE', 'SUCCÈS', 'HISTO', 'BILAN', 'QUÊTES', 'BÊTES', 'COMBOS', 'PALIERS'].forEach((t, i) => { const tx = lv84 ? (i < 4 ? 14 : CX + 14) + ((i % 4) + 0.5) * (CX - 28) / 4 : W / (2 * PROG_N) + i * W / PROG_N; if (G.progTab === i) { x.fillStyle = 'rgba(240,180,41,0.22)'; x.fillRect(Math.round(tx - textWidth(t) / 2 - 3), 3, textWidth(t) + 6, 10); } drawText(x, t, tx, 6, G.progTab === i ? C.amber : C.muted, 1, 'center'); });
-    drawText(x, 'NIVEAU GLOBAL ' + l + ' · ' + acctTitle(l).toUpperCase() + ' · XP ' + axp + (l < SKILL_MAX_LVL ? '/' + b : ''), lv84 ? Math.round(CX / 2) : CX, 17, '#cae6f5', 1, 'center');
+    if (lv84) { drawText(x, 'NIVEAU ' + l + ' · ' + acctTitle(l).toUpperCase(), LX86(), 18, '#cae6f5', 1, 'center'); drawText(x, 'XP ' + axp + (l < SKILL_MAX_LVL ? ' / ' + b : ''), RX86(), 18, '#cae6f5', 1, 'center'); }   // v9.47 : tenait sur la reliure
+    else drawText(x, 'NIVEAU GLOBAL ' + l + ' · ' + acctTitle(l).toUpperCase() + ' · XP ' + axp + (l < SKILL_MAX_LVL ? '/' + b : ''), lv84 ? Math.round(CX / 2) : CX, 17, '#cae6f5', 1, 'center');
     { const bx = lv84 ? 16 : 40, bw = lv84 ? CX - 32 : W - 80; x.fillStyle = '#1f1833'; x.fillRect(bx, 26, bw, 3); x.fillStyle = '#5956bd'; x.fillRect(bx, 26, Math.round(bw * clamp((axp - a) / Math.max(1, b - a), 0, 1)), 3); }
     if (typeof progLivre86 === 'function' && livre84() && progLivre86(x)) { /* v8.6 : onglet en deux pages */ }
     else if (G.progTab === 7) drawPaliers(x);   // v5.0 : arbre des déblocages
@@ -10138,7 +10162,7 @@ const SLOT_ABBR = { casque: 'CAS', corps: 'COR', pantalon: 'PAN', chaussures: 'C
 function invCells(p) {
   const cells = SLOTS.map((sl, i) => ({ id: 'e' + i, kind: 'e', i, x: SLOT_POS[i][0], y: SLOT_POS[i][1], s: 18 }));
   const gb = bagGrid(p.bagMax);   // v8.2 : sac agrandi = cases plus petites, jamais de rangée en plus
-  for (let i = 0; i < p.bagMax; i++) cells.push({ id: 'b' + i, kind: 'b', i, x: 129 + (i % gb.cols) * gb.s, y: 17 + Math.floor(i / gb.cols) * gb.s, s: gb.s });
+  for (let i = 0; i < p.bagMax; i++) cells.push({ id: 'b' + i, kind: 'b', i, x: 129 + Math.floor((136 - gb.cols * gb.s) / 2) + (i % gb.cols) * gb.s, y: 17 + Math.floor(i / gb.cols) * gb.s, s: gb.s });
   return cells;
 }
 function updateInv() {
@@ -10216,7 +10240,7 @@ function drawInv(x) {
   drawBagMarks(x, p, cells);
   // détails de la case choisie
   const id = cellItem(p, sel);
-  const dx = 132, dy = p.bagMax > 32 ? 108 : p.bagMax > 24 ? 92 : 76, bottom = H - 14;
+  const dx = 132, dy = 76, bottom = H - 14;
   if (!skinPanel(x, dx - 6, dy - 6, W - dx + 5, bottom - dy + 9)) { x.fillStyle = '#1f1712'; x.fillRect(dx - 4, dy - 4, W - dx, bottom - dy + 6); }
   if (id) {
     drawItemPanel(x, p, sel, id, dx, dy, bottom);
@@ -10462,6 +10486,7 @@ function drawBagMarks(x, p, cells) {
     if (c.kind !== 'b') continue; const id = p.bag[c.i]; if (!id || !ITEMS[id].slot || ITEMS[id].egg) continue;
     // v3.5 : flèche en haut à gauche selon le total des stats face à l'équipé (rien si égal)
     const cmp = itemCompare(p, id);
+    if (c.s < 17) { if (cmp) { x.fillStyle = '#1d1611'; x.fillRect(c.x + 1, c.y + 1, 4, 4); x.fillStyle = cmp === -1 ? C.red : C.green; x.fillRect(c.x + 1, c.y + 1, 3, 1); x.fillRect(c.x + 1, c.y + 2, 2, 1); x.fillRect(c.x + 1, c.y + 3, 1, 1); } continue; }   // v9.47 : petite case, petit coin de couleur
     if (cmp === 1 || cmp === -1 || cmp === 2) { x.fillStyle = '#1d1611'; x.fillRect(c.x + 1, c.y + 1, 6, 7); drawText(x, cmp === -1 ? '↓' : '↑', c.x + 4, c.y + 2, cmp === -1 ? C.red : C.green, 1, 'center', null); }
   }
 }
@@ -10509,7 +10534,7 @@ function drawBigMap(x) {
   drawText(x, floorName(run.floor).toUpperCase(), CX, 6, C.copper, 1, 'center');
   const R = [...run.rooms.values()].filter(r => r.seen || r.visited); if (!R.length) return;
   const minx = Math.min(...R.map(r => r.gx)), maxx = Math.max(...R.map(r => r.gx + (r.cw || 1) - 1)), miny = Math.min(...R.map(r => r.gy)), maxy = Math.max(...R.map(r => r.gy + (r.ch || 1) - 1));
-  const cw = Math.min(18, Math.floor(170 / (maxx - minx + 1))), ch = Math.min(12, Math.floor(102 / (maxy - miny + 1))), ox = 12 + Math.floor((172 - (maxx - minx + 1) * cw) / 2), oy = 18 + Math.floor((110 - (maxy - miny + 1) * ch) / 2);
+  const cw = Math.min(18, Math.floor(170 / (maxx - minx + 1))), hc = H - 34 - (biomeMode(run) ? treeH() : 18), ch = Math.min(12, Math.floor((hc - 4) / (maxy - miny + 1))), ox = 12 + Math.floor((172 - (maxx - minx + 1) * cw) / 2), oy = 18 + Math.floor((hc - (maxy - miny + 1) * ch) / 2);
   const types = new Set();
   for (const r of R) {
     const X = ox + (r.gx - minx) * cw, Y = oy + (r.gy - miny) * ch, col = ROOM_ICONS[r.type] || { treasure: C.gold, shop: '#97da3f', boss: '#e05070', secret: '#8a7f70', curse: '#c77dff', sacrifice: '#da4e38', start: '#cae6f5' }[r.type];
@@ -10522,7 +10547,7 @@ function drawBigMap(x) {
   for (const t of types) { if (ly > H - 20) break; const col = ROOM_ICONS[t] || { treasure: C.gold, shop: '#97da3f', boss: '#e05070', secret: '#8a7f70', curse: '#c77dff', sacrifice: '#da4e38', start: '#cae6f5' }[t] || C.cream; x.fillStyle = col; if (!mapIcon(x, t, 194, ly - 2)) x.fillRect(196, ly, 4, 4);
     let nm = ((ROOM_BANNERS[t] && ROOM_BANNERS[t].title) || { treasure: 'Trésor', shop: 'Boutique', boss: 'Boss', secret: 'Secrète', curse: 'Maudite', sacrifice: 'Sacrifice', start: 'Départ', miniboss: 'Mini-boss' }[t] || t).toUpperCase().replace(/^(LA |LE |L’)/, '');
     while (textWidth(nm) > 66) nm = nm.slice(0, -2) + '…'; drawText(x, nm, 204, ly, C.cream); ly += 9; }
-  drawFloorTree(x, 98, H - 42, { bg: false });   // v3.6 : arbre des étages
+  drawFloorTree(x, 98, biomeMode(run) ? H - 15 - treeH() : H - 42, { bg: false, label: false });   // v3.6 : arbre des étages
   drawText(x, 'M OU ÉCHAP : RETOUR', CX, H - 9, C.amber, 1, 'center');
 }
 // ---------- 8. stats qui clignotent quand elles changent ----------
@@ -10897,7 +10922,7 @@ function flashGarde() {
   drawBagMarks = function (x, p, cells) {
     _bm.apply(this, arguments);
     for (const c of cells) {
-      if (c.kind !== 'b') continue; const id = p.bag[c.i], it = id && ITEMS[id]; if (!it || !it.slot) continue;
+      if (c.kind !== 'b') continue; const id = p.bag[c.i], it = id && ITEMS[id]; if (!it || !it.slot || (c.s < 17 && !G.opts.cb)) continue;   // v9.47 : le filet de couleur suffit dans le grand sac
       const r = it.rarity || 0, col = RARITY[r].col;
       x.fillStyle = '#1d1611'; x.fillRect(c.x + 1, c.y + c.s - 4, (r + 1) * 2 + 1, 3);
       x.fillStyle = col; for (let i = 0; i <= r; i++) x.fillRect(c.x + 2 + i * 2, c.y + c.s - 3, 1, 1);
@@ -10915,8 +10940,16 @@ function flashGarde() {
 // ====================================================================
 const UI = { img: null, c: {} };
 (() => { const im = new Image(); im.onload = () => { UI.img = im; }; im.src = 'data:image/png;base64,' + UI_B64; })();
+const TOUCHE_FR = { key_Space: 'ESPACE', key_Escape: 'ÉCHAP' };
+const LETTRE_FR = { E: ['####', '##..', '###.', '##..', '####'], S: ['.###', '##..', '.##.', '..##', '###.'], P: ['###.', '##.#', '###.', '##..', '##..'], A: ['.##.', '##.#', '####', '##.#', '##.#'], C: ['.###', '##..', '##..', '##..', '.###'], H: ['##.#', '##.#', '####', '##.#', '##.#'] };
+function toucheFr(mot) {
+  const w = mot.length * 5 + 5, c = mk(w, 13), x = c.getContext('2d'), R = (a, b, l, h, q) => { x.fillStyle = q; x.fillRect(a, b, l, h); };
+  R(1, 0, w - 2, 13, '#1f1610'); R(0, 1, w, 11, '#1f1610'); R(1, 1, w - 2, 11, '#4a3424'); R(1, 1, w - 2, 9, '#8a623e'); R(1, 12, w - 2, 1, '#4a3424');
+  [...mot].forEach((l, i) => { const X = 3 + i * 5; LETTRE_FR[l === 'É' ? 'E' : l].forEach((r, j) => [...r].forEach((q, k) => { if (q === '#') R(X + k, 3 + j, 1, 1, '#f3ecde'); })); if (l === 'É') R(X + 2, 1, 1, 1, '#f3ecde'); });
+  return c;
+}
 function uiSpr(k) {
-  if (UI.c[k]) return UI.c[k]; if (!UI.img || !UI_AT[k]) return null;
+  if (UI.c[k]) return UI.c[k]; if (!UI.img || !UI_AT[k]) return null; if (TOUCHE_FR[k]) return UI.c[k] = toucheFr(TOUCHE_FR[k]);   // v9.47 : ESPACE et ÉCHAP, comme sur un clavier français
   const [x, y, w, h] = UI_AT[k], c = mk(w, h); c.getContext('2d').drawImage(UI.img, x, y, w, h, 0, 0, w, h); return UI.c[k] = c;
 }
 function uiExpl() { if (!UI.img) return null; if (!UI.expl) UI.expl = [2, 3, 4, 5, 6, 7, 8].map(i => uiSpr('expl' + i)); return UI.expl; }
@@ -10990,7 +11023,7 @@ function keySegs(s) {
       if (t === 'OU') keys.push({ txt: '/' });
       else if (KEYTOK[t]) keys.push({ k: KEYTOK[t] });
       else if (/^[A-Z]$/.test(t)) keys.push({ k: t });
-      else if (t === 'ZQSD') for (const c of t) keys.push({ k: c });
+      else if (t === 'ZQSD') for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) keys.push({ k: lettreDe(c), mv: true });
       else return null;
     }
     out.push({ keys, label: m[2] });
@@ -11001,7 +11034,7 @@ function keyImgs(seg) {
   const pad = devPad(), out = [];   // v4.7 : dernière touche utilisée
   if (pad) {
     const arrows = seg.keys.filter(k => ['Up', 'Down', 'Left', 'Right'].includes(k.k));
-    const zqsd = seg.keys.length === 4 && seg.keys.every(k => 'ZQSD'.includes(k.k));
+    const zqsd = seg.keys.length === 4 && seg.keys.every(k => k.mv);
     if (zqsd || /BOUGER/.test(seg.label)) return [uiSpr('pad_JoyL')];
     if (arrows.length && /TIRER/.test(seg.label)) return [uiSpr('pad_JoyR')];
     for (const k of seg.keys) { if (k.txt) { out.push(k.txt); continue; } const dp = ({ Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right' })[k.k]; out.push(dp ? uiSpr('pad_' + dp) : padFor(k.k) || uiSpr('key_' + k.k)); }
@@ -11019,19 +11052,19 @@ function keyTextW(segs) {
   segs.forEach((sg, i) => { if (i) w += 10; for (const im of keyImgs(sg)) w += (typeof im === 'string' ? textWidth(im) : Math.round(im.width * iconK(im))) + 1; w += 2 + textWidth(sg.label); });
   return w;
 }
-function drawKeyText(x, segs, cx, y, col, align) {
+function drawKeyText(x, segs, cx, y, col, align, ombre) {   // v9.47 : l'ombre demandée suit (elle bavait sur le parchemin)
   KEY_Y = y; const w = keyTextW(segs); let px = align === 'center' ? Math.round(cx - w / 2) : align === 'right' ? cx - w : cx;
   segs.forEach((sg, i) => {
     if (i) px += 10;
-    for (const im of keyImgs(sg)) { if (typeof im === 'string') { _dtKeys(x, im, px, y, col); px += textWidth(im) + 1; } else { const k = iconK(im), w = Math.round(im.width * k), h = Math.round(im.height * k); x.drawImage(im, px, Math.min(Math.round(y + 2 - h / 2), H - h), w, h); px += w + 1; } }
-    px += 2; _dtKeys(x, sg.label, px, y, col); px += textWidth(sg.label);
+    for (const im of keyImgs(sg)) { if (typeof im === 'string') { _dtKeys(x, im, px, y, col, 1, 'left', ombre); px += textWidth(im) + 1; } else { const k = iconK(im), w = Math.round(im.width * k), h = Math.round(im.height * k); x.drawImage(im, px, Math.min(Math.round(y + 2 - h / 2), H - h), w, h); px += w + 1; } }
+    px += 2; _dtKeys(x, sg.label, px, y, col, 1, 'left', ombre); px += textWidth(sg.label);
   });
 }
 const _dtKeys = drawText;
 drawText = function (x, s, px, y, col, sc = 1, align = 'left', shadow) {
   if (sc === 1 && !G.opts.noKeyIcons && UI.img && typeof s === 'string') {   // v4.7 : partout, pas seulement en bas d'écran
     const segs = keySegs(s); KEY_HI = !!x.__hi;
-    if (segs && segs.every(sg => keyImgs(sg).every(Boolean))) { const ga = x.globalAlpha; drawKeyText(x, segs, px, y, col, align); x.globalAlpha = ga; return keyTextW(segs); }
+    if (segs && segs.every(sg => keyImgs(sg).every(Boolean))) { const ga = x.globalAlpha; drawKeyText(x, segs, px, y, col, align, shadow); x.globalAlpha = ga; return keyTextW(segs); }
   }
   return _dtKeys.apply(this, arguments);
 };
@@ -11364,7 +11397,7 @@ function markSpr(k) {
 // étoile dorée = capacité unique ; « +N » = amélioration ; étoile bleue = enchantement
 function drawItemMarks(x, id, cx, cy, s, lift = 0) {   // lift : au-dessus des points de rareté du sac
   const it = ITEMS[id]; if (!it || !it.slot || it.egg) return;
-  if (itemInfo(id).special) x.drawImage(markSpr('mini'), cx + s - 5, cy);
+  if (itemInfo(id).special && s < 17) { x.fillStyle = '#1b120c'; x.fillRect(cx + s - 4, cy + 1, 3, 3); x.fillStyle = '#ffd43b'; x.fillRect(cx + s - 3, cy + 1, 2, 2); } else if (itemInfo(id).special) x.drawImage(markSpr('mini'), cx + s - 5, cy);
   let xp = null; try { xp = itemXPeek(id); } catch (e) { logErr('marks', e); }
   if (xp && xp.plus) { const t = '+' + xp.plus, w = textWidth(t); x.fillStyle = '#1b120c'; x.fillRect(cx, cy + s - 7 - lift, w + 2, 7); drawText(x, t, cx + 1, cy + s - 6 - lift, '#ffd43b', 1, 'left', null); }
   if (xp && xp.ench) x.drawImage(markSpr('miniB'), cx + s - 5, cy + s - 5 - lift);
@@ -12223,13 +12256,17 @@ function devPad() { return G.lastDev ? G.lastDev === 'pad' : UI.dev === 'pad'; }
 const PAD_SPR = { 0: 'pad_A', 1: 'pad_B', 2: 'pad_X', 3: 'pad_Y', 4: 'pad_LB', 5: 'pad_RB', 8: 'pad_Select', 9: 'pad_Start', 12: 'pad_Up', 13: 'pad_Down', 14: 'pad_Left', 15: 'pad_Right' };
 // images (ou texte court si l'image manque) de la touche d'une action
 function actIcons(act) {
+  if (act === 'keyr') return [uiSpr('key_R') || 'R'];
   if (act === 'nav') return devPad() ? [uiSpr('pad_JoyL') || 'CROIX'] : ['key_Up', 'key_Down', 'key_Left', 'key_Right'].map(k => uiSpr(k) || '');
   if (devPad()) { const i = act === 'confirm' ? 0 : act === 'back' ? 1 : (PADMAP[act] || [])[0]; return [i == null ? '-' : (PAD_SPR[i] && uiSpr(PAD_SPR[i])) || PAD_NAMES[i]]; }
   const code = act === 'confirm' ? 'Enter' : act === 'back' ? 'Escape' : (KEYMAP[act] || [])[0]; if (!code) return ['-'];
-  const k = code.replace(/^Key/, '').replace(/^Arrow/, ''); return [uiSpr('key_' + k) || keyLabel(code)];
+  const k = /^Key[A-Z]$|^Semicolon$/.test(code) ? lettreDe(code) : code.replace(/^Arrow/, ''); return [uiSpr('key_' + k) || keyLabel(code)];
 }
 const TOK = /⟦(\w+)⟧/gi, ICON_K = 0.7;
-function tokParts(s) { const out = []; let i = 0; for (const m of s.matchAll(TOK)) { if (m.index > i) out.push(s.slice(i, m.index)); out.push({ act: m[1].toLowerCase() }); i = m.index + m[0].length; } if (i < s.length) out.push(s.slice(i)); return out; }
+function tokParts(s) { const out = []; let i = 0; for (const m of s.matchAll(TOK)) { if (m.index > i) out.push(s.slice(i, m.index)); out.push({ act: m[1].toLowerCase() }); i = m.index + m[0].length; } if (i < s.length) out.push(s.slice(i));
+  // v9.47 : après une icône, plus de « : » (la moitié des écrans en avait, l'autre non)
+  for (let j = 1; j < out.length; j++) if (typeof out[j] === 'string' && out[j].startsWith(' : ') && out[j - 1].act && actIcons(out[j - 1].act).every(im => typeof im !== 'string')) out[j] = ' ' + out[j].slice(3);
+  return out; }
 function tokPlain(s) { return s.replace(TOK, (_, a) => (a = a.toLowerCase()) === 'nav' ? (devPad() ? 'CROIX' : '↑ ↓ ← →') : klTxt(a)); }
 const _twTok = textWidth;
 textWidth = function (s, sc = 1) {
@@ -12375,6 +12412,17 @@ setTimeout(() => { try { checkUnlocks(); } catch (e) { logErr('07zn-v50', e); } 
 // onglet PALIERS de la Progression : ↑ ↓ choisissent un palier
 function drawPaliers(x) {
   const axp = acctXp(), got = palierAt(axp), sel = clamp(G.progSel || 0, 0, PALIERS.length - 1);
+  if (typeof livre84 === 'function' && livre84() && TS() === 1) {   // v9.47 : la liste à gauche, le contenu du palier à droite
+    const L0 = 16, L1 = CX - 16, R0 = CX + 14, R1 = W - 16;
+    PALIERS.forEach((need, i) => { const y = 36 + i * 16, on = i === sel, ok = got > i, prev = i ? PALIERS[i - 1] : 0;
+      if (on) { x.fillStyle = 'rgba(240,180,41,0.18)'; x.fillRect(L0 - 3, y - 3, L1 - L0 + 6, 15); }
+      drawText(x, 'PALIER ' + (i + 1), L0, y, ok ? C.green : on ? C.amber : C.muted); drawText(x, need + ' XP', L1, y, ok ? C.green : '#8a7f70', 1, 'right');
+      x.fillStyle = '#2a1f17'; x.fillRect(L0, y + 7, L1 - L0, 2); x.fillStyle = ok ? C.green : '#5956bd'; x.fillRect(L0, y + 7, Math.round((L1 - L0) * clamp((axp - prev) / (need - prev), 0, 1)), 2); });
+    const ok = got > sel, list = DEBLOCAGES.filter(u => u.t === sel), pas = Math.min(9, Math.floor((H - 22 - 52) / Math.max(1, list.length))); let y = 52;
+    drawText(x, PALIER_NOMS[sel].toUpperCase(), RX86(), 34, C.copper, 1, 'center'); drawText(x, ok ? 'ATTEINT' : 'ENCORE ' + Math.max(0, PALIERS[sel] - axp) + ' XP', RX86(), 42, ok ? C.green : C.amber, 1, 'center');
+    for (const u of list) { if (y > H - 20) break; const col = !u.ready ? '#6d5a48' : ok ? C.green : C.cream; x.fillStyle = col; x.fillRect(R0, y + 1, 3, 3); drawText(x, fitTxt(u.name.toUpperCase() + (u.ready ? '' : ' (À VENIR)'), R1 - R0 - 7), R0 + 7, y, col); y += pas; }
+    aideLivre86(x, '↑ ↓ : PALIER', kl('inv') + ' : ONGLETS   ' + kl('back') + ' : RETOUR'); return;
+  }
   PALIERS.forEach((need, i) => {
     const y = 36 + i * 16, on = i === sel, ok = got > i, prev = i ? PALIERS[i - 1] : 0;
     if (on) { x.fillStyle = 'rgba(240,180,41,0.18)'; x.fillRect(4, y - 3, 86, 15); }
@@ -14168,7 +14216,7 @@ Object.assign(WEAPONS, {
 { const _sm = synergyMods; synergyMods = function (p) {
   const out = _sm.apply(this, arguments), run = G.run; if (!run || run.player !== p) return out;
   if (run.weapon === 'dagues') out.push(['arme:dagues', { delayMul: 0.5, dmgMul: 0.62, range: -35, shotSpeed: 0.5 }]);
-  if (run.weapon === 'canon') out.push(['arme:canon', { delayMul: 2.4, dmgMul: 2.8, size: 2, shotSpeed: -0.2, fl: { knock: true } }]);
+  if (run.weapon === 'canon') out.push(['arme:canon', { delayMul: 2.2, dmgMul: 3.3, size: 2, shotSpeed: -0.2, fl: { knock: true } }]);
   if (run.weapon === 'bouclier') out.push(['arme:bouclier', { delayMul: 1.3 }]);
   return out;
 }; }
@@ -15927,7 +15975,7 @@ function surTrappe79() {
 // v8.0 : une icône de bouton seule au-dessus de la trappe, jamais de texte
 function actionIcone() {
   if (typeof devPad === 'function' && devPad()) { const i = (PADMAP.interact || [])[0]; const n = PAD_ICON[i] || ({ 10: 'JoyL', 11: 'JoyR', 6: 'LB', 7: 'RB' })[i]; return n ? uiSpr('pad_' + n) : null; }
-  const k = (KEYMAP.interact || [])[0] || 'KeyX'; return uiSpr('key_' + k.replace(/^Key/, '').replace(/^Digit/, ''));
+  const k = (KEYMAP.interact || [])[0] || 'KeyX'; return uiSpr('key_' + lettreDe(k).replace(/^Digit/, ''));
 }
 { const _dr = drawRoom; drawRoom = function (x) {
   const r = _dr.apply(this, arguments);
@@ -16328,7 +16376,7 @@ function opt82Rows() { const L = optionItems(), vis = optVisible(); return { L, 
   drawText(x, 'OPTIONS', OPT82.LX, 8, C.copper, 2, 'center');
   OPT_SHORT.forEach((n, t) => { const y = 32 + t * 11, on = t === t0;
     if (on) { x.fillStyle = 'rgba(240,180,41,0.16)'; x.fillRect(OPT82.LX - 40, y - 2, 80, 10); }
-    drawText(x, (on && G.optTabRow ? '‹ ' + n + ' ›' : n), OPT82.LX, y, on ? (G.optTabRow ? '#ffd977' : C.amber) : C.muted, 1, 'center'); });
+    drawText(x, (on && G.optTabRow ? '< ' + n + ' >' : n), OPT82.LX, y, on ? (G.optTabRow ? '#ffd977' : C.amber) : C.muted, 1, 'center'); });
   const cur = !G.optTabRow && L[G.menu] ? L[G.menu].split(' : ')[0] : null, dk = cur && Object.keys(OPT_DESC82).find(k => cur.startsWith(k));
   if (dk) wrapPx(OPT_DESC82[dk], 104).forEach((s, i) => drawText(x, s, OPT82.LX, 112 + i * 9, C.cream, 1, 'center'));
   drawText(x, '⟦nav⟧ : CHOISIR', OPT82.LX, H - 12, '#8a7f70', 1, 'center');
@@ -16339,7 +16387,7 @@ function opt82Rows() { const L = optionItems(), vis = optVisible(); return { L, 
     const y = OPT82.y0 + r * OPT82.step, on = i === G.menu && !G.optTabRow, [nm, val] = L[i].split(' : ');
     if (on) { x.fillStyle = 'rgba(240,180,41,0.16)'; x.fillRect(CX + 12, y - 3, W - CX - 24, 17); }
     drawText(x, nm, CX + 16, y, on ? C.amber : C.cream, 1, 'left');
-    if (val != null) drawText(x, on ? '‹ ' + val + ' ›' : val, W - 16, y + 8, on ? '#ffd977' : C.muted, 1, 'right');
+    if (val != null) drawText(x, on ? '< ' + val + ' >' : val, W - 16, y + 8, on ? '#ffd977' : C.muted, 1, 'right');
   });
   if (top > 0) drawText(x, '↑', W - 12, OPT82.y0 - 9, C.amber); if (top + OPT82.rows < list.length) drawText(x, '↓', W - 12, OPT82.y0 + OPT82.rows * OPT82.step - 4, C.amber);
   drawText(x, 'RETOUR', OPT82.RX, H - 26, back === G.menu && !G.optTabRow ? C.amber : C.muted, 1, 'center');
@@ -16402,8 +16450,8 @@ function optNom83(nm) { let s = nm.replace(/\s*\([^)]*\)\s*$/, ''); return fitTx
 // gauche : titre en haut, stats en bas ; les 4 héros au milieu (2 par page) ; droite : bonus en bas
 function drawChars83(x) {
   const LX = Math.round(CX / 2), RX = Math.round(CX + CX / 2), PW = CX - 26;
-  drawText(x, 'CHOISIS', LX, 6, C.copper, 1, 'center');
-  drawText(x, 'TON HÉROS', LX, 14, C.copper, 2, 'center');
+  drawText(x, 'CHOISIS', LX, 11, C.copper, 1, 'center');
+  drawText(x, 'TON HÉROS', LX, 20, C.copper, 2, 'center');
   let info = null;
   if (G.coop) info = [coopLine(), '#72d6ce'];
   else if (G.mode === 'perso') info = ['THIS IS MY GAME !', C.amber];
@@ -16413,7 +16461,7 @@ function drawChars83(x) {
   if (G.pendingSeed) info = ['GRAINE ' + G.pendingSeed, C.muted];
   if (info) wrapPx(info[0], PW).slice(0, 2).forEach((s, i) => drawText(x, s, RX, 10 + i * 8, info[1], 1, 'center'));
   const st = charWin();
-  if (st > 0) drawText(x, '<', 8, 70, C.amber); if (st + 4 < CHARS.length) drawText(x, '>', W - 12, 70, C.amber);
+  if (st > 0) drawText(x, '<', 13, 70, C.amber); if (st + 4 < CHARS.length) drawText(x, '>', W - 16, 70, C.amber);
   CHARS.slice(st, st + 4).forEach((c, j) => {
     const i = st + j, cx = CX + CHAR_COLS[j], sel = i === G.charSel, by = 92, locked = !isUnlocked(c);
     if (sel) { x.fillStyle = 'rgba(240,180,41,0.18)'; x.fillRect(cx - 20, 40, 40, 62); x.fillStyle = C.amber; x.fillRect(cx - 20, 40, 40, 1); x.fillRect(cx - 20, 101, 40, 1); }
@@ -16530,7 +16578,7 @@ function livre84() { return G.opts.livreMenus !== false && typeof BOOK_STATES !=
   const run = G.run, p = run.player, LX = Math.round(CX / 2), RX = Math.round(CX + CX / 2), PW = CX - 28;
   skinScreen(x, 'rgba(10,6,4,0.96)');
   // gauche : titre, étage, malédiction, stats, découvertes
-  drawText(x, 'PAUSE', LX, 8, C.copper, 3, 'center');
+  drawText(x, 'PAUSE', LX, 13, C.copper, 2, 'center');
   let y = 30; wrapPx(floorName(run.floor) + ' · ' + (run.perso ? 'THIS IS MY GAME !' : 'GRAINE ' + run.seedStr), PW).slice(0, 2).forEach(s => { drawText(x, s, LX, y, run.perso ? C.amber : C.muted, 1, 'center'); y += 6; });
   if (run.curse) { wrapPx(CURSES[run.curse].name.toUpperCase() + ' : ' + CURSES[run.curse].desc, PW).slice(0, 3).forEach(s => { drawText(x, s, LX, y, CURSES[run.curse].col, 1, 'center'); y += 6; }); }
   y += 4; const st = p.st;
@@ -16574,7 +16622,7 @@ function progLivre86(x) {
     }
     const cp = G.balCopied > 0 ? 'BILAN COPIÉ : COLLE-LE DANS LA CONVERSATION' : G.balCopied < 0 ? 'CODE AFFICHÉ : SÉLECTIONNE-LE ET COPIE-LE' : 'C : COPIER LE CODE DE BILAN';
     wrapPx(cp, PW).slice(0, 2).forEach((l, i) => drawText(x, l, RX86(), H - 30 + i * 7, G.balCopied > 0 ? C.green : '#cae6f5', 1, 'center'));
-    aideLivre86(x, 'TAB OU ← → : ONGLETS', 'ÉCHAP : RETOUR');
+    aideLivre86(x, kl('inv') + ' : ONGLETS', kl('back') + ' : RETOUR');
     return true;
   }
   if (t === 2) {   // HISTORIQUE
@@ -16585,7 +16633,7 @@ function progLivre86(x) {
     if (!h.length) wrapPx('Aucune partie terminée pour l’instant.', PW).forEach((l, i) => drawText(x, l, RX86(), 50 + i * 8, C.muted, 1, 'center'));
     h.slice(0, 9).forEach((r, i) => { const yy = 40 + i * 14; drawText(x, String(r.d).slice(5, 10), R0, yy, C.muted); drawText(x, fitTxt((r.hero || '').toUpperCase(), R1 - R0 - 40), R0 + 24, yy, C.cream); drawText(x, fmtTime(r.time), R1, yy, C.muted, 1, 'right');
       drawText(x, fitTxt(String(r.floor).toUpperCase() + (r.win ? ' · VICTOIRE' : ''), R1 - R0 - 30), R0 + 24, yy + 6, r.win ? C.green : '#8f8273'); drawText(x, String(r.mode || '').toUpperCase(), R1, yy + 6, '#cae6f5', 1, 'right'); });
-    aideLivre86(x, kl('bomb') + ' ' + kl('active') + ' : ONGLETS', kl('back') + ' : RETOUR');
+    aideLivre86(x, kl('inv') + ' : ONGLETS', kl('back') + ' : RETOUR');
     return true;
   }
   if (t === 1) {   // SUCCÈS : deux colonnes par page, détail en bas
@@ -16596,7 +16644,7 @@ function progLivre86(x) {
     const a2 = ACHIEVEMENTS[G.progSel] || ACHIEVEMENTS[0], ok = hasAch(a2.id);
     x.drawImage(ICON[a2.reward], L0, H - 38); wrapPx(a2.name + (ok ? ' (obtenu)' : ''), PW - 20).slice(0, 2).forEach((l, i) => drawText(x, l.toUpperCase(), L0 + 20, H - 36 + i * 7, ok ? C.green : C.amber));
     wrapPx(a2.desc + ' → ' + ITEMS[a2.reward].name, PW).slice(0, 3).forEach((l, i) => drawText(x, l, R0, H - 38 + i * 7, C.cream));
-    aideLivre86(x, '⟦nav⟧ : CHOISIR', kl('bomb') + ' ' + kl('active') + ' : ONGLETS   ' + kl('back') + ' : RETOUR');
+    aideLivre86(x, '⟦nav⟧ : CHOISIR', kl('inv') + ' : ONGLETS   ' + kl('back') + ' : RETOUR');
     return true;
   }
   if (t === 4) {   // QUÊTES : la moitié à gauche, l'autre à droite
@@ -16607,14 +16655,14 @@ function progLivre86(x) {
       drawText(x, fitTxt(q.name.toUpperCase(), x1 - x0), x0, y, done ? C.green : act ? C.amber : C.cream); y += 7;
       drawText(x, tag, x0, y, done ? C.green : act ? C.amber : '#8f8273'); y += 8;
       wrapPx(done ? '→ ' + q.reward : q.how, x1 - x0).slice(0, 3).forEach(l => { drawText(x, l, x0, y, done ? '#cae6f5' : C.muted); y += 7; }); });
-    aideLivre86(x, 'TAB OU ← → : ONGLETS', 'ÉCHAP : RETOUR');
+    aideLivre86(x, kl('inv') + ' : ONGLETS', kl('back') + ' : RETOUR');
     return true;
   }
   if (t === 5 || t === 6) {   // BÊTES et COMBOS : liste à gauche, fiche à droite
     const beast = t === 5, rank = talentRank(beast ? 'bestiaire' : 'grimoire');
-    if (rank < 1) { drawText(x, (beast ? 'BESTIAIRE' : 'GRIMOIRE') + ' VERROUILLÉ', LX86(), 70, C.muted, 1, 'center'); wrapPx('À débloquer dans l’arbre : branche Savoir', PW).forEach((l, i) => drawText(x, l.toUpperCase(), LX86(), 82 + i * 8, C.amber, 1, 'center')); aideLivre86(x, 'TAB OU ← → : ONGLETS', 'ÉCHAP : RETOUR'); return true; }
+    if (rank < 1) { drawText(x, (beast ? 'BESTIAIRE' : 'GRIMOIRE') + ' VERROUILLÉ', LX86(), 70, C.muted, 1, 'center'); wrapPx('À débloquer dans l’arbre : branche Savoir', PW).forEach((l, i) => drawText(x, l.toUpperCase(), LX86(), 82 + i * 8, C.amber, 1, 'center')); aideLivre86(x, kl('inv') + ' : ONGLETS', kl('back') + ' : RETOUR'); return true; }
     const L = beast ? beastList() : comboList();
-    if (!L.length) { drawText(x, 'AUCUN MONSTRE CROISÉ', LX86(), 70, C.muted, 1, 'center'); aideLivre86(x, 'TAB : ONGLETS', 'ÉCHAP : RETOUR'); return true; }
+    if (!L.length) { drawText(x, 'AUCUN MONSTRE CROISÉ', LX86(), 70, C.muted, 1, 'center'); aideLivre86(x, kl('inv') + ' : ONGLETS', kl('back') + ' : RETOUR'); return true; }
     const f942 = !beast, sel = clamp(G.progSel, 0, L.length - 1), n = f942 ? 14 : 15, y942 = f942 ? 43 : 34, top = clamp(sel - 7, 0, Math.max(0, L.length - n));
     L.slice(top, top + n).forEach((k, i) => { const j = top + i, y = y942 + i * 8, known = beast || DISCOVERED.has(k), nm = beast ? beastName(k) : known ? synInfo(k).name : '? ? ?';
       drawText(x, (j === sel ? '> ' : '') + fitTxt(nm.toUpperCase(), L1 - L0 - 8), L0, y, j === sel ? C.amber : known ? (!beast && k.startsWith('t:') ? '#c77dff' : !beast && k.startsWith('tri_') ? '#ee8e2e' : C.cream) : C.muted); });
@@ -16638,7 +16686,7 @@ function progLivre86(x) {
         drawText(x, 'EFFET', R0, 102, C.green); wrapPx(info.desc || '', R1 - R0).slice(0, 5).forEach((l, i) => drawText(x, l, R0, 110 + i * 7, C.cream)); }
       if (!synUnlocked()) drawText(x, 'SYNERGIES INACTIVES', RX86(), H - 22, C.red, 1, 'center');
     }
-    aideLivre86(x, f942 ? '↑ ↓ : PARCOURIR   ' + kl('sort') + ' : FILTRE' : '↑ ↓ : PARCOURIR', 'TAB : ONGLETS   ÉCHAP : RETOUR');
+    aideLivre86(x, f942 ? '↑ ↓ : PARCOURIR   ' + kl('sort') + ' : FILTRE' : '↑ ↓ : PARCOURIR', kl('inv') + ' : ONGLETS   ' + kl('back') + ' : RETOUR');
     return true;
   }
   return false;
@@ -17331,7 +17379,7 @@ const opt95Maj = () => typeof BOOK !== 'undefined' && BOOK.prevOn && G.opts.livr
   rows.slice(p0, p0 + OPT95.nL + OPT95.nR).forEach((idx, j) => { const { x0, x1, y } = opt95Pos(j), on = idx === G.menu, [nm, val] = L[idx];
     if (on) { x.fillStyle = 'rgba(240,180,41,0.18)'; x.fillRect(x0 - 3, y - 2, x1 - x0 + 6, 10); }
     drawText(x, fitTxt(nm, (x1 - x0) * (val ? 0.6 : 1)), x0, y, on ? C.amber : C.cream);
-    if (val) drawText(x, on ? '‹ ' + val + ' ›' : val, x1, y, on ? '#ffd977' : C.muted, 1, 'right'); });
+    if (val) drawText(x, on ? '< ' + val + ' >' : val, x1, y, on ? '#ffd977' : C.muted, 1, 'right'); });
   if (p0 > 0) drawText(x, '↑', CX - 12, OPT95.y0 - 9, C.amber); if (p0 + OPT95.nL + OPT95.nR < rows.length) drawText(x, '↓', W - 12, OPT95.y0 + OPT95.nR * OPT95.step, C.amber);
   // explication du réglage choisi, en bas de la page de droite
   const cur = L[G.menu] && L[G.menu][0], dk = cur && Object.keys(OPT_DESC82).find(k => cur.startsWith(k.trim()));
@@ -21681,6 +21729,78 @@ BIOME_PISTE_IDX.hor = CHIP.tracks.length; CHIP.tracks.push(BIOME_PISTES.hor);
 SALLES75.hor = [['.............', '.............', '..g.......g..', '......#......', '..e.......e..', '.............', '.............'],
   ['.............', '......f......', '.............', '.#..g...g..#.', '.............', '......t......', '.............']];
 TUTO_PAGES.push({ title: 'L’Horlogerie', text: ['Les engrenages t’emportent, toi, les monstres et les objets. Toutes les treize secondes, l’horloge sonne et ils changent de sens.', 'Le point où deux roues se touchent broie tout ce qui marche. Pousse les monstres dedans ; saute-le d’une roulade.', 'Une bombe emballe les roues : elles éjectent ce qu’elles portent.'] });
+
+// ====================================================================
+// v9.47 : grand audit, volet interface (les corrections de fond sont faites dans les fichiers d'origine)
+//  - écrans à onglets : le cadre des pages descend, les onglets sont posés au-dessus, comme des marque-pages
+//  - messages et quêtes en cours : dans le livre, comme les autres menus
+// ====================================================================
+const ONGLETS947 = new Set(['progress', 'options']);
+const BAS947 = 11;   // de combien le haut du cadre descend
+// à partir du livre normal : la bande du haut redevient du parchemin nu, puis le haut du cadre est reposé plus bas
+function livreOnglets947(src) {
+  const c = mk(src.width, src.height), x = c.getContext('2d'), ox = VIEW.ox || 0; x.drawImage(src, 0, 0);
+  for (const [a, l] of [[ox + 9, CX - 13], [ox + CX + 3, CX - 12]]) {
+    const haut = mk(l, 11); haut.getContext('2d').drawImage(src, a, 3, l, 11, 0, 0, l, 11);
+    x.drawImage(src, a + 6, 60, l - 12, 3 + BAS947, a, 2, l, 3 + BAS947);   // parchemin pris au milieu de la page
+    for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(90,60,30,' + (0.22 - i * 0.035) + ')'; for (const g of [ox + CX - 1 - i, ox + CX + i]) if (g >= a && g < a + l) x.fillRect(g, 2, 1, 3 + BAS947); }   // l'ombre de la pliure
+    x.drawImage(haut, a, 3 + BAS947);
+  }
+  return c;
+}
+{ const _bg = drawBookBg; drawBookBg = function (x) {
+  _bg.apply(this, arguments); if (x !== G.ctx || !BOOK.bg || !ONGLETS947.has(G.state)) return;
+  if (!BOOK.bg947 || BOOK.bg947.width !== BOOK.bg.width || BOOK.de947 !== BOOK.bg) { BOOK.bg947 = livreOnglets947(BOOK.bg); BOOK.de947 = BOOK.bg; }
+  x.drawImage(BOOK.bg947, -(VIEW.ox || 0), 0);
+}; }
+BOOK_STATES.add('log'); BOOK_DEPTH.log = 2;
+{ const _dl = drawLog; drawLog = function (x) {
+  if (!livre84() || TS() !== 1) return _dl.apply(this, arguments);
+  skinScreen(x, 'rgba(10,6,4,0.96)'); const { L0, L1, R0, R1, LX, RX, PW } = L88();
+  drawText(x, 'QUÊTES', LX, 12, C.copper, 2, 'center'); let y = 34;
+  const Q9 = QUESTS.filter(q => qActive(q.id)); if (!Q9.length) wrapPx('Aucune quête en cours. Parle aux gens que tu croises.', PW).forEach(l => { drawText(x, l, LX, y, C.muted, 1, 'center'); y += 8; });
+  for (const q of Q9) { if (y > H - 40) break; const n = Q(q.id).n || 0, g = q.goal || 1, fin = n >= g; drawText(x, fitTxt(q.name.toUpperCase(), L1 - L0 - 28), L0, y, C.amber); drawText(x, g > 1 ? Math.min(n, g) + ' / ' + g : '', L1, y, fin ? C.green : C.cream, 1, 'right'); y += 8; wrapPx(q.how, L1 - L0).slice(0, 3).forEach(l => { drawText(x, l, L0, y, C.muted); y += 7; }); y += 5; }
+  drawText(x, 'DERNIERS MESSAGES', RX, 14, C.copper, 1, 'center'); y = 30; const L = G.msgLog || [];
+  if (!L.length) drawText(x, 'AUCUN MESSAGE', RX, 34, C.muted, 1, 'center');
+  for (const t of L) { const m = wrapPx(t, R1 - R0).slice(0, 3); if (y + m.length * 7 > H - 18) break; m.forEach(l => { drawText(x, l, R0, y, t === L[0] ? C.cream : C.muted); y += 7; }); y += 4; }
+  drawText(x, kl('back') + ' : RETOUR', RX, H - 12, C.amber, 1, 'center');
+}; }
+
+// ====================================================================
+// v9.47 : grand audit, volet équilibrage (robot, 48 parties complètes + 32 avec chaque arme)
+// Constat : 37 % de morts à l'étage 10, puis 0 % au 11, dont le boss était tiré parmi ceux du début (abattu en 10 à 28 s).
+//  - étage 11 : un grand boss du palier précédent, jamais celui qu'on vient de battre
+//  - étages 7 à 11 : un plancher de points de vie de base, pour qu'aucun boss ne tombe en dix secondes
+//  - l'Archange déchu avait 560 PV de base contre 360 à 430 pour ses pairs de l'étage 10
+// ====================================================================
+const GRANDS947 = ['ver_magma', 'archiviste', 'momie', 'soleil', 'coucou', 'archange'];
+const PLANCHER947 = { 7: 320, 8: 330, 9: 370, 10: 400, 11: 440 };
+BOSSES.archange.hp = 450;
+onHook('floor', () => {
+  const run = G.run; if (run.floor !== 11 || !biomeMode(run) || run.perso || run.mode === 'greed') return;
+  const b = biomeNow(run); if (b && b.bosses && b.bosses.some(Boolean)) return;   // Jardins, Envers : ils ont le leur
+  const deja = run.boss947 || [], L = GRANDS947.filter(k => BOSSES[k] && !deja.includes(k)), k = L.length ? subRng(run.seed, 'grandboss', 11).pick(L) : null;
+  if (k) for (const r of run.rooms.values()) if (r.type === 'boss' && !['boss_heros', 'ombre'].includes(r.bossKind)) r.bossKind = k;
+});
+{ const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) {
+  const e = _se.apply(this, arguments), run = G.run; if (!e || !isBoss || !run || !actif922()) return e;
+  const deja = run.boss947 = run.boss947 || []; if (!deja.includes(kind)) deja.push(kind);
+  const min = PLANCHER947[run.floor], base = BOSSES[kind] && BOSSES[kind].hp;
+  if (min && base && base < min && run.room && run.room.type === 'boss') { const k = min / base; e.hp *= k; e.maxHp *= k; }
+  return e;
+}; }
+// ---------- premières parties : on apprend avant de souffrir ----------
+// Compte neuf au robot (24 parties) : 53 % de morts à l'étage 2 et 78 % au 3, contre 12 % et 9 % pour un compte complet.
+// Avant le palier 1 de compte et jusqu'à l'étage 4 : plus de cœurs trouvés, boss un peu moins solides, coups mieux espacés.
+const DEBUT947 = { coeurs: 1.5, boss: 0.85, repit: 0.3 };
+const debutant947 = () => { const run = G.run; return !!run && run.floor <= 4 && palierAt() < 1 && actif922() && !run.challenge && !run.daily; };
+{ const _pr = pr; pr = function (k) { const v = _pr.apply(this, arguments); return k === 'heals' && debutant947() ? v * DEBUT947.coeurs : v; }; }
+{ const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) { const e = _se.apply(this, arguments); if (e && isBoss && debutant947()) { e.hp *= DEBUT947.boss; e.maxHp *= DEBUT947.boss; } return e; }; }
+{ const _hu = hurt; hurt = function () { const p = G.p, av = p ? p.hp + p.soul : 0, r = _hu.apply(this, arguments); if (p && G.state === 'play' && p.hp + p.soul < av && debutant947()) p.invuln += DEBUT947.repit; return r; }; }
+// ---------- le boss final redevient le plus dur des trois derniers ----------
+// au robot : 4,8 coups pris contre 8,6 à l'étage 11 et 9,9 au 10
+const FINAL947 = { pv: 1.12, nerfs: 1.15 };
+{ const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) { const e = _se.apply(this, arguments), run = G.run; if (e && isBoss && run && actif922() && run.floor === 12 && run.room && run.room.type === 'boss') { e.hp *= FINAL947.pv; e.maxHp *= FINAL947.pv; e.tempo = (e.tempo || 1) * FINAL947.nerfs; } return e; }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
