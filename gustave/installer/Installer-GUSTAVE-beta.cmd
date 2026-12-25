@@ -10,7 +10,7 @@ exit /b %CODE%
 #---PS---
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'
 $base = Join-Path $env:LOCALAPPDATA 'GUSTAVE'; $canal = if ($env:GUSTAVE_CANAL) { $env:GUSTAVE_CANAL } else { 'beta' }; $source = $env:GUSTAVE_SOURCE
-$pyVersion = '3.13.9'; $pyEmpreinte = 'inconnue'
+$pyVersion = '3.13.9'; $pyEmpreinte = 'ea7541c98f77b6f344460b88db6e677573069979bcbf0ba18747cc2c125aba25'
 function Dire($t) { Write-Host $t }
 function Prendre($url, $vers) { for ($i = 1; ; $i++) { try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $vers; return } catch { if ($i -ge 3) { throw "téléchargement impossible, vérifiez la connexion ($url)" }; Start-Sleep 3 } } }
 Dire "GUSTAVE s'installe dans $base"; Dire ''

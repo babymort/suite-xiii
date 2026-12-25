@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.5",
- "numero": 5,
+ "version": "0.6",
+ "numero": 6,
  "date": "2026-12-25",
  "fichiers": {
   "cle-publique.txt": [
@@ -61,8 +61,8 @@
    939
   ],
   "partage/competences/argent.md": [
-   "a53d2368f2358b1bb8d7a73dc6340a04c61f6e6e2d808fe9582c8e79bf56c1dc",
-   1036
+   "bd321fc23183992911585fe118fefe1880eeffe6899a97862be39eaed706d620",
+   1081
   ],
   "partage/competences/client-mecontent.md": [
    "72a901e136e815a00d1a87908746f207a2f87f7ebf28c251a045887698118535",
@@ -345,12 +345,12 @@
    9429
   ],
   "xiii/competences.py": [
-   "6c46f1e53f7735e81924b55341fc54e82e607fb8bf1356551136054e15a2b1ae",
-   30205
+   "e3fb1af22c16c3f12770843226f7a9734d3933a953d4004698e53fd58928623d",
+   30244
   ],
   "xiii/conduite.py": [
-   "86358a02096cc40ddb6fb74098e3bc22144fda7da68ec9eacfe03e67e1650594",
-   19385
+   "e6db2aa55a5e8759a06d85a796294f896e1a970b35ef85cbbb8d8e337f137871",
+   20643
   ],
   "xiii/config.py": [
    "22ae7420869ecc211b856f484dcbdd93aa40d86bc061700e2cab0d4a6aa713b7",
@@ -441,8 +441,8 @@
    4597
   ],
   "xiii/majordome.py": [
-   "69214b7dd2e8946955625d2f9d198f6b873224bdaafc3d52a5718cf63eca0216",
-   187144
+   "e4cc73676f166a4ae7e82528100b3395dd378adfe0c81010ab368ba416023ea2",
+   188095
   ],
   "xiii/melangeur.py": [
    "36775a2e7628ad8d5d03e79f83c222dc0e228e3162b4c9221303144ec48e871e",

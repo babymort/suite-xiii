@@ -5,7 +5,7 @@
 # Application développée par Matthieu Lamotte.
 import os, sys
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "installer")
-PYTHON, EMPREINTE, PYPDF = "3.13.9", "inconnue", "7.4.2"
+PYTHON, EMPREINTE, PYPDF = "3.13.9", "ea7541c98f77b6f344460b88db6e677573069979bcbf0ba18747cc2c125aba25", "7.4.2"
 m = open(os.path.join(D, "modele.cmd"), encoding="utf-8").read(); ok = True
 for nom, canal in (("Installer-GUSTAVE.cmd", "public"), ("Installer-GUSTAVE-beta.cmd", "beta")):
     t = m.replace("@CANAL@", canal).replace("@PYVERSION@", PYTHON).replace("@PYHASH@", EMPREINTE).replace("@PYPDF@", PYPDF).replace("\n", "\r\n").encode(); f = os.path.join(D, nom)
