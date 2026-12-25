@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.39';
+const VERSION = '9.40';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -2465,7 +2465,7 @@ UNIQUES.push(
   ['gant_defi', 'Gant du défi maudit', 'gants', 3, { rvButin: 1, rvPieces: 1, rvFort: -1 }, ['glove', '#62232f', '#9f294e'], true],
   ['armure_orgueil', 'Armure de l’orgueil', 'corps', 3, { rvTrophee: 1, rvDeg: 1, rvFort: -1 }, ['armor', '#62232f', '#9f294e'], true],
   ['urne_ames', 'Urne des âmes', 'bijou', 3, { amMax: 1 }, ['orb', '#a884f3', '#cae6f5']],
-  ['lanterne_ames', 'Lanterne des âmes', 'bijou', 3, { amCapture: 1, luck: 1 }, ['orb', '#a884f3', '#cae6f5']],
+  ['lanterne_ames', 'Lanterne des âmes', 'bijou', 3, { amCapture: 1, luck: 1, voitSecret: 1 }, ['orb', '#a884f3', '#cae6f5']],
   ['faux_ames', 'Faux des âmes', 'arme', 3, { amDeg: 1, dmg: 0.4 }, ['sword', '#a884f3', '#cae6f5']],
   ['anneau_communion', 'Anneau de communion', 'anneau', 2, { amSoin: 1 }, ['ring', '#a884f3', '#cae6f5']],
   ['filet_ames', 'Filet à âmes', 'gants', 3, { amCommun: 1 }, ['glove', '#a884f3', '#cae6f5']],
@@ -2753,7 +2753,7 @@ const MEC_TXT = {
   rvButin: 'Rival vaincu : un objet de plus', rvDeg: 'Dégâts ×1,5 contre le rival', rvPieces: 'Rival vaincu : 10 pièces de plus',
   rvSoin: 'Rival vaincu : vie pleine', rvTrophee: 'Dégâts +0,2 par rival vaincu dans la partie', rvPatience: 'Le rival attend deux fois plus longtemps avant de piller',
   rvFaible: 'Le rival a 30 % de vie en moins', rvFort: 'Le rival a 50 % de vie en plus',
-  amMax: 'Une âme de plus au maximum', amCapture: 'Âmes capturées deux fois plus souvent', amDeg: 'Les âmes font 50 % de dégâts en plus',
+  voitSecret: 'Sa lueur bleue montre les murs qui cachent un passage', amMax: 'Une âme de plus au maximum', amCapture: 'Âmes capturées deux fois plus souvent', amDeg: 'Les âmes font 50 % de dégâts en plus',
   amSoin: 'Âme capturée : un demi-cœur', amCommun: 'Les ennemis normaux donnent parfois une âme (5 %)', amVitesse: 'Les âmes tournent deux fois plus vite',
   amGrande: 'Une âme capturée sur 3 est une grande âme', amDegJoueur: 'Dégâts +0,15 par âme qui t’entoure', amFragile: 'Coup reçu : une âme s’envole',
   // v6.6 : vague 2, mécaniques légendaires
@@ -9611,17 +9611,7 @@ function drawRoom(x) {
     x.drawImage(s, Math.round(t.x - s.width / 2), Math.round(t.y - t.z - s.height / 2)); }
   for (const b of run.ebul) { const s = SPR.ebul[b.r]; x.drawImage(s, Math.round(b.x - s.width / 2), Math.round(b.y - b.z - s.height / 2)); }
   // rayon continu du joueur
-  if (run.beam) {
-    const [ddx, ddy] = DIRS[run.beam.dir], sx = p.x + ddx * 5, sy = p.y - 7 + ddy * 3, fl = Math.floor(G.t * 30) % 2;
-    for (const an of beamAngles(p, run.beam.dir)) {
-      const haut = Math.sin(an) < -0.7 ? 10 : 0, L = Math.max(4, beamLen(p, run.beam.dir, an) - haut);   // v9.39 : vers le haut, le rayon part au-dessus de la tête
-      const dos = Math.cos(an) * ddx + Math.sin(an) * ddy < -0.5;   // v9.17 : le rayon arrière part du dos
-      x.save(); x.translate(Math.round(dos ? p.x - ddx * 5 : sx), Math.round(dos ? p.y - 7 - ddy * 3 : sy) - haut); x.rotate(an);
-      if (window.drawBeam98) drawBeam98(x, p, an, L, an !== beamAngles(p, run.beam.dir)[0]); else {
-      x.fillStyle = p.fl.torch ? 'rgba(218,78,56,0.6)' : 'rgba(238,142,46,0.55)'; x.fillRect(0, -3 - fl, L, 6 + fl * 2); x.fillStyle = p.fl.prism && an !== beamAngles(p, run.beam.dir)[0] ? '#72d6ce' : '#facb3e'; x.fillRect(0, -2, L, 4); x.fillStyle = '#fdf7ed'; x.fillRect(0, -1, L, 2); }
-      x.restore();
-    }
-  }
+  if (run.beam) rayonHeros940(x, p, false);   // v9.40 : le rayon vers le haut est dessiné avant le héros, derrière sa tête
   // jauge du tir chargé
   if (p.fl && p.fl.charge && p.chargeT > 0.05) {
     const w = 14, k = p.chargeT; x.fillStyle = '#1f1712'; x.fillRect(Math.round(p.x - w / 2 - 1), Math.round(p.y - 29), w + 2, 4);
@@ -20725,7 +20715,8 @@ onHook('renderAfter', x => {
 // ---------- 4. rayon : il naît d'une boule de lumière, puis s'étire ----------
 // demi-hauteurs d'un bout rond de rayon R, colonne par colonne
 const rond939 = R => Array.from({ length: R }, (_, k) => Math.round(Math.sqrt(R * R - (R - k - 0.5) * (R - k - 0.5))));
-{ const _ra = rayon98; rayon98 = function (x, L, col, t, gros = 0) {
+var RAYON_NU940;
+{ const _ra = RAYON_NU940 = rayon98; rayon98 = function (x, L, col, t, gros = 0) {
   const [c1, c2] = RAY98[col] || RAY98.ambre, H = 5 + gros, B = H + 1 + (Math.floor(t / 4) % 2), M = 2 * B + 1;   // H : demi-largeur du trait ; la boule respire d'un pixel
   if (L < M + 6) { x.save(); x.translate(0, 0); disque939(x, H, H, c1, c2); x.restore(); return; }
   x.save(); x.translate(B, 0); _ra.call(this, x, L - B, col, t, gros); x.restore(); disque939(x, B, B, c1, c2);
@@ -20745,6 +20736,112 @@ function laser939(x, z) {
 }
 RAY98.braise = ['#ee8e2e', '#da4e38'];
 delete VIS98.rayon;
+
+// ====================================================================
+// v9.40 : le rayon du héros sort de sa bouche ; fin des jeux de lumière (butin, Kraken, Corbeau, lanterne, appliques, lever de soleil).
+// ====================================================================
+// ---------- 1. rayon : de la bouche, derrière la tête de dos, devant le corps de face ----------
+// hauteur de la bouche au-dessus des pieds : deux pixels sous les yeux du sprite
+function bouche940(p) {
+  const H = heroFrames(p); if (!H) return p.headDir === 's' ? 11 : 12;   // Treize
+  const ch = CHARS.find(c => c.id === p.charId), I = ch && info930(ch.sheet), R = I && I.R; if (!R) return Math.round((H.idle[0].r.height - 2) * 0.55);
+  const V = VUES932[ch.sheet] || VUES932[ch.sheet.split(':')[0]], oeil = p.headDir === 's' && V ? V.oeil : R.oeil[1];
+  return clamp(I.h - 2 - oeil - (p.headDir === 's' ? 4 : 2), 4, 20);   // de face, les yeux restent visibles
+}
+const versHaut940 = an => Math.sin(an) < -0.7;
+// départ du rayon : au centre de la bouche de face et de dos, au bord des lèvres de profil
+function depart940(p, an) { const c = Math.cos(an); return [Math.round(p.x) + (Math.abs(c) > 0.7 ? Math.sign(c) * 3 : 0), Math.round(p.y) - bouche940(p)]; }
+function rayonHeros940(x, p, haut) {
+  const run = G.run, b = run && run.beam; if (!b || p !== run.player) return; const A = beamAngles(p, b.dir), [dx, dy] = DIRS[b.dir];
+  for (const an of A) { if (versHaut940(an) !== haut) continue;
+    const [X, Y] = depart940(p, an), c = Math.cos(an), s = Math.sin(an), av = ((p.x + dx * 5) - X) * c + ((p.y - 7 + dy * 3) - Y) * s, L = Math.max(4, beamLen(p, b.dir, an) + av);
+    x.save(); x.translate(X, Y); x.rotate(an); souffle940(x, L, an !== A[0] && p.fl.prism ? 'glace' : effetJoueur98(p) || 'ambre', Math.floor(G.t * 30), large917(p)); x.restore(); }
+}
+// le souffle : bout rond et étroit aux lèvres, qui s'ouvre jusqu'à la largeur du rayon
+function souffle940(x, L, col, t, gros = 0) {
+  const [c1, c2] = RAY98[col] || RAY98.ambre, plein = 5 + gros, n = 7 + gros * 2 + (Math.floor(t / 4) % 2); if (L < n + 8) { disque939(x, 3, 3, c1, c2); return; }
+  x.save(); x.translate(n, 0); RAYON_NU940.call(null, x, L - n, col, t, gros); x.restore();
+  for (let k = 0; k < n; k++) { const h = Math.min(plein, Math.round(2 + (plein - 2) * Math.sqrt(k / n))); for (const [m, c] of [[0, OUT98], [1, c2], [3, c1]]) if (h - m >= 0) { x.fillStyle = c; x.fillRect(k, -(h - m), 1, 2 * (h - m) + 1); } if (k > 0) { x.fillStyle = '#fdf7ed'; const w = k < 3 ? 0 : 1; x.fillRect(k, -w, 1, 2 * w + 1); } }
+  x.fillStyle = OUT98; x.fillRect(-1, -1, 1, 3);
+}
+{ const _dp = drawPlayer; drawPlayer = function (x, p) {
+  if (!x || !G.run || !G.run.beam || p !== G.run.player) return _dp.apply(this, arguments);
+  rayonHeros940(x, p, true); return _dp.apply(this, arguments);   // de dos : le rayon passe derrière la tête
+}; }
+
+// ---------- 2. butin : une colonne de lumière à la couleur de la rareté ----------
+const BUTIN940 = { chest: '#ffd98a', gold: '#ffd43b' }, DUREE940 = 1.1;
+function butins940(run) {   // [x, y, couleur, force, hauteur]
+  const L = [];
+  for (const o of run.peds || []) { const it = o.item && ITEMS[o.item]; if (!it || !it.slot || !(it.rarity >= 3) || run.curse === 'aveugle') continue; if (o.vu940 === undefined || o.quoi940 !== o.item) { o.vu940 = G.t; o.quoi940 = o.item; }
+    const a = clamp((G.t - o.vu940) / 0.5, 0, 1); L.push([o.x, o.y - 2, RARITY[it.rarity].col, (it.rarity > 3 ? 1 : 0.7) * a, (it.rarity > 3 ? 46 : 32) * a]); }
+  for (const o of run.picks || []) { const c = o.open && BUTIN940[o.kind], d = c ? G.t - o.openT : 9; if (d >= 0 && d < DUREE940) L.push([o.x, o.y - 5, c, 1 - d / DUREE940, 40 * Math.min(1, d * 6)]); }
+  return L;
+}
+onHook('profondeur', (x, list) => { const run = G.run; if (!run) return; for (const [bx, by, col, k, h] of butins940(run)) { if (h < 2) continue; list.push(drRec(by + 3, 0, () => {
+  const ga = x.globalAlpha, X = Math.round(bx), Y = Math.round(by), f = Math.floor(G.t * 6) % 2;
+  for (let i = 0; i < 4; i++) { const hh = Math.round(h * (1 - i * 0.22)), w = 11 - i * 2 - (i === 0 ? f : 0); x.globalAlpha = ga * k * 0.11; x.fillStyle = i === 3 ? '#fff8e0' : col; x.fillRect(X - (w >> 1), Y - hh, w, hh); }
+  if (!calm()) for (let i = 0; i < 3; i++) { const q = (G.t * 0.7 + i / 3) % 1; x.globalAlpha = ga * k * (1 - q); x.fillStyle = i ? col : '#fdf7ed'; x.fillRect(X - 4 + ((i * 5 + 2) % 9), Y - Math.round(q * h), 1, 1); }
+  x.globalAlpha = ga; }, 0)); } });
+
+// ---------- 3. le Kraken éteint les appliques, l'ombre du Corbeau passe sur le sol ----------
+const NOIR940 = { k: 0, cycle: 0 };
+const bossDe940 = (run, m) => run && run.ents.find(e => e.boss && e.hp > 0 && m.test(e.kind || ''));
+onHook('play', dt => { if (!dt) return; const e = bossDe940(G.run, /^kraken/); if (!e) { NOIR940.cycle = 0; NOIR940.k = Math.max(0, NOIR940.k - dt * 2); return; }
+  NOIR940.cycle += dt; const q = NOIR940.cycle % 12, noir = q > 7; NOIR940.k = clamp(NOIR940.k + (noir ? dt * 2.5 : -dt * 1.5), 0, 1); });
+const PLUME940 = {};
+function ailes940(i) {   // trois battements, dessinés en aplat
+  if (PLUME940[i]) return PLUME940[i]; const c = mk(73, 40), x = c.getContext('2d'); x.fillStyle = '#08060c'; const bat = [0, 5, 9][i];
+  for (let k = 0; k <= 34; k++) { const h = Math.round(13 * Math.sqrt(1 - k / 36)), y = 14 + Math.round(bat * Math.sin(k / 34 * 1.6)) - Math.round(k * 0.12), dents = k > 10 ? (k % 6) : 0; for (const s of [-1, 1]) x.fillRect(36 + s * k, y, 1, Math.max(2, h - dents)); }
+  x.fillRect(33, 8, 7, 22); x.fillRect(34, 5, 5, 4); x.fillRect(32, 28, 9, 5); return (PLUME940[i] = c);
+}
+onHook('sol', x => { const run = G.run, e = bossDe940(run, /^corbeau/); if (!e || !lumActif()) return; const p = run.player, im = ailes940([0, 1, 2, 1][Math.floor(G.t * 7) % 4]); let X, Y, a;
+  if (e.state === 'parti') { const r = 34 * clamp(e.t, 0, 1), q = G.t * 3; X = p.x + Math.cos(q) * r; Y = p.y + Math.sin(q) * r * 0.6; a = 0.42; } else { X = e.x; Y = e.y + 16; a = e.state === 'pique' ? 0.45 : 0.28; }
+  const ga = x.globalAlpha; x.globalAlpha = ga * a; x.drawImage(im, Math.round(X - 36), Math.round(Y - 20)); x.globalAlpha = ga; });
+
+// ---------- 4. lanterne bleue et couronnes ----------
+const lanterne940 = p => !!p && eqMod(p, 'voitSecret') > 0;
+const couronne940 = p => { const id = p && p.equip && p.equip.casque, it = id && ITEMS[id]; return it && it.icon && it.icon[0] === 'crown' && !it.cursed ? it : null; };
+
+// ---------- 5. appliques vivantes : la flamme se couche au passage du héros et au souffle des explosions, et fume ----------
+const VENT940 = new Map();
+onHook('play', dt => { const run = G.run; if (!dt || !run || !run.room) return; const p = run.player;
+  for (const sx of lumSconces(run.room)) { let v = VENT940.get(sx) || 0, but = 0; if (p && p.y < IY0 + 44 && Math.abs(p.x - sx) < 36) but = clamp(p.vx / 55, -2, 2) * (p.roll ? 1.6 : 1);
+    for (const q of LUM.pulses) if (q.r >= 100 && Math.hypot(q.x - sx, q.y - IY0) < 110) but = (sx >= q.x ? 1 : -1) * 3; v += (but - v) * Math.min(1, dt * 9); VENT940.set(sx, Math.abs(v) < 0.05 ? 0 : v); } });
+onHook('floor', () => { VENT940.clear(); NOIR940.k = 0; NOIR940.cycle = 0; });
+{ const _ds = drawSconce; drawSconce = function (x, sx, col, t) {
+  if (!G.run || G.state === 'title') return _ds.apply(this, arguments); const v = VENT940.get(sx) || 0, noir = NOIR940.k > 0.5;
+  if (!v && !noir) _ds.apply(this, arguments);
+  else { x.fillStyle = '#1b120c'; x.fillRect(sx - 2, 21, 5, 2); x.fillRect(sx - 1, 19, 3, 6); x.fillStyle = '#4a3a2c'; x.fillRect(sx - 1, 19, 3, 1);
+    if (noir) { x.fillStyle = '#8f4029'; x.fillRect(sx, 18, 1, 1); }
+    else { const c = hex90(col), sh = k => 'rgb(' + c.map(w => Math.round(Math.min(255, w * 255 * k + (k > 1 ? (k - 1) * 120 : 0)))).join(',') + ')', hh = [5, 6, 4][Math.floor(t * 10) % 3] - (Math.abs(v) > 2 ? 1 : 0);
+      for (let j = 0; j < hh; j++) { const d = Math.round(v * j / hh * 1.3), w = j < hh - 2 ? 3 : j < hh - 1 ? 2 : 1; x.fillStyle = sh(0.7); x.fillRect(sx - 1 + d, 18 - j, w, 1); if (j < hh - 1) { x.fillStyle = sh(j < 2 ? 1.35 : 1); x.fillRect(sx + d, 18 - j, 1, 1); } } } }
+  if (calm()) return; const ga = x.globalAlpha, n = noir ? 4 : 2;   // la fumée monte ; elle est plus épaisse quand la flamme vient de mourir
+  for (let i = 0; i < n; i++) { const q = (t * 0.35 + i / n + sx * 0.017) % 1, Y = 12 - Math.round(q * 11); if (Y < 1) continue; x.globalAlpha = ga * (1 - q) * (noir ? 0.5 : 0.28); x.fillStyle = '#9a9088'; x.fillRect(sx + Math.round(Math.sin(q * 7 + i * 2) * 1.5 + v * (0.6 + q * 2)), Y, q > 0.5 ? 2 : 1, 1); }
+  x.globalAlpha = ga;
+}; }
+
+// ---------- 6. lever de soleil à la victoire ----------
+const AUBE940 = { t: 0 };
+const aube940 = run => !!run && G.winT > 0 && run.floor >= lastFloor();
+onHook('play', dt => { AUBE940.t = aube940(G.run) ? AUBE940.t + (dt || 0) : 0; });
+const jour940 = () => { const k = clamp(AUBE940.t / 2, 0, 1); return k * k * (3 - 2 * k); };
+
+// ---------- lumières de cette version ----------
+{ const _lg = lumGather; lumGather = function (run) {
+  const g = _lg.apply(this, arguments); if (!run || !g || !g.lights) return g; const L = g.lights, p = run.player, neuf = [], add = (x, y, r, h, c, k) => { const q = hex90(c); neuf.push([x, y, r, h, q[0] * k, q[1] * k, q[2] * k, false]); };
+  if (NOIR940.k > 0) { const m = 1 - NOIR940.k * (calm() ? 0.4 : 0.92), a = 1 - NOIR940.k * (calm() ? 0.1 : 0.3); for (const l of L) if ((l[1] === IY0 + 4 && l[2] === 92) || (l[1] === IY0 + 14 && l[2] === 84)) { l[4] *= m; l[5] *= m; l[6] *= m; } LUM.ambK = (LUM.ambK || [1, 1, 1]).map(v => v * a); }
+  for (const [x, y, c, k] of butins940(run).slice(0, 4)) add(x, y - 10, 46, 16, c, 0.75 * k);
+  if (p && p.hp > 0) { if (couronne940(p)) add(p.x, p.y - 20, 30, 8, '#ffd76a', 0.45);
+    if (lanterne940(p)) { const c = hex90('#8ac4ff'); if (L[0]) { const m = Math.max(L[0][4], L[0][5], L[0][6]); for (let i = 0; i < 3; i++) L[0][4 + i] += (c[i] * m - L[0][4 + i]) * 0.55; }
+      if (!bigRoom(run.room)) for (const d in run.room.doors || {}) { if (!run.room.doors[d].hidden) continue; const s = d[0], q = s === 'n' ? [CX, IY0 + 1] : s === 's' ? [CX, IY0 + ROWS * TILE - 1] : s === 'w' ? [IX0 + 1, CY] : [IX0 + COLS * TILE - 1, CY]; add(q[0], q[1], 48, 8, '#8ac4ff', 0.7 + 0.25 * Math.sin(LUM.t * 3)); } } }
+  if (AUBE940.t > 0) { const k = jour940(); LUM.ambK = (LUM.ambK || [1, 1, 1]).map((v, i) => v * (1 + k * [1.15, 0.85, 0.45][i])); for (const l of L) if (l[2] === 160 || l[2] === 200) for (const i of [4, 5, 6]) l[i] *= 1 - 0.75 * k; add(CX, IY0 + 6, 230, 60, '#ffc070', 0.35 * k); }
+  L.splice(1, 0, ...neuf); return g;
+}; }
+// les rayons du jour descendent du mur du fond, par paliers
+onHook('renderAfter', x => { if (!(AUBE940.t > 0) || !G.run || G.state !== 'play' || !lumActif()) return; const k = jour940(); inWorld(x, () => { const ga = x.globalAlpha;
+  for (let i = 0; i < 4; i++) { const X0 = CX - 78 + i * 46, w = 14 + (i % 2) * 6, H0 = Math.round((IY1 - 20) * Math.min(1, k * 1.4 - i * 0.08)); if (H0 < 1) continue; for (const [m, a] of [[0, 0.13], [4, 0.12]]) { x.globalAlpha = ga * a * k; x.fillStyle = m ? '#fff4d6' : '#ffd08a'; for (let y = 0; y < H0; y += 2) x.fillRect(X0 + m + Math.round(y * 0.35), 20 + y, w - 2 * m + Math.round(y * 0.06), 2); } }
+  x.globalAlpha = ga; }); });
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
