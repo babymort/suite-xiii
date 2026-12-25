@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.34';
+const VERSION = '9.35';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -11366,6 +11366,7 @@ function cmpText(c) { return c === 2 ? ['EMPLACEMENT LIBRE', C.green] : c === 1 
 const MARK_SPR = {};
 function markSpr(k) {
   if (MARK_SPR[k]) return MARK_SPR[k];
+  if (k === 'mini' || k === 'miniB') { const c = mk(5, 5), x = c.getContext('2d'), P = [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]]; x.fillStyle = '#1b120c'; for (const [i, j] of P) x.fillRect(i, j, 3, 3); x.fillStyle = k === 'mini' ? '#ffd43b' : '#6fa8dc'; for (const [i, j] of P) x.fillRect(i + 1, j + 1, 1, 1); x.fillStyle = '#fffbe0'; x.fillRect(2, 2, 1, 1); return MARK_SPR[k] = c; }   // v9.35 : petit éclat, il ne cache plus l'icône
   const rows = { star: ['..#..', '.###.', '#####', '.###.', '.#.#.'] }[k === 'blue' ? 'star' : k], col = k === 'blue' ? '#6fa8dc' : '#ffd43b', c = mk(7, 7), x = c.getContext('2d');
   x.fillStyle = '#1b120c'; rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') x.fillRect(i, j, 3, 3); });
   x.fillStyle = col; rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') x.fillRect(i + 1, j + 1, 1, 1); });
@@ -11374,10 +11375,10 @@ function markSpr(k) {
 // étoile dorée = capacité unique ; « +N » = amélioration ; étoile bleue = enchantement
 function drawItemMarks(x, id, cx, cy, s, lift = 0) {   // lift : au-dessus des points de rareté du sac
   const it = ITEMS[id]; if (!it || !it.slot || it.egg) return;
-  if (itemInfo(id).special) x.drawImage(markSpr('star'), cx + s - 7, cy);
+  if (itemInfo(id).special) x.drawImage(markSpr('mini'), cx + s - 5, cy);
   let xp = null; try { xp = itemXPeek(id); } catch (e) { logErr('marks', e); }
   if (xp && xp.plus) { const t = '+' + xp.plus, w = textWidth(t); x.fillStyle = '#1b120c'; x.fillRect(cx, cy + s - 7 - lift, w + 2, 7); drawText(x, t, cx + 1, cy + s - 6 - lift, '#ffd43b', 1, 'left', null); }
-  if (xp && xp.ench) x.drawImage(markSpr('blue'), cx + s - 7, cy + s - 7 - lift);
+  if (xp && xp.ench) x.drawImage(markSpr('miniB'), cx + s - 5, cy + s - 5 - lift);
 }
 // nom affiché avec son amélioration (+N) ; l'étoile bleue est dessinée à côté par nameMarks
 function itemNameX(id) { let xp = null; try { xp = itemXPeek(id); } catch (e) { logErr('nom', e); } return ITEMS[id].name + (xp && xp.plus ? ' +' + xp.plus : ''); }
@@ -18076,7 +18077,7 @@ const FIXES918 = new Set(['slot', 'beggar', 'bloodbank', 'altar', 'die', 'greedb
 function casesCoffre918(o, C) { const L = [], cx = Math.floor((o.x - IX0) / TILE), cy = Math.floor((o.y - IY0) / TILE); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (Math.hypot(IX0 + (cx + i) * TILE + 8 - o.x, IY0 + (cy + j) * TILE + 8 - o.y) < 12) L.push((cy + j) * C + cx + i); return L; }
 function reste918(room, x, y, murs) {   // cases atteignables quand `murs` est interdit
   const C = roomCols(room), R = roomRows(room), s = Math.floor((y - IY0) / TILE) * C + Math.floor((x - IX0) / TILE), seen = new Set([s]), Q = [s];
-  while (Q.length) { const k = Q.pop(), a = k % C, b = (k / C) | 0; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = a + i, v = b + j, q = v * C + u; if (u < 0 || v < 0 || u >= C || v >= R || seen.has(q) || murs.has(q)) continue; const t = tileAt(room, u, v); if (t !== T_FLOOR && t !== T_SPIKE) continue; seen.add(q); Q.push(q); } }
+  while (Q.length) { const k = Q.pop(), a = k % C, b = (k / C) | 0; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = a + i, v = b + j, q = v * C + u; if (u < 0 || v < 0 || u >= C || v >= R || seen.has(q) || murs.has(q)) continue; const t = tileAt(room, u, v); if (t !== T_FLOOR && t !== T_SPIKE && t !== T_RUBBLE) continue; seen.add(q); Q.push(q); } }
   return seen;
 }
 onHook('play', dt => {
@@ -19986,6 +19987,225 @@ Object.assign(FRONTONS931, {
 });
 function RNG934(k) { return subRng('biblio', k); }
 for (const [b, L] of Object.entries({ cata: ['colonnade', 'piliers', 'ruines'], village: ['tonneaux', 'murets'], lava: ['arene'], biblio: ['colonnade', 'duel'], tomb: ['coins', 'piliers', 'colonnade'], jardins: ['jardin', 'douves', 'ilot', 'coins'], envers: ['cage', 'diagonale', 'duel', 'murets'] })) for (const id of L) { const T = THEMES921[id]; T.bio = (T.bio || []).concat(b); }
+
+// ====================================================================
+// v9.35 : les icônes d'équipement refaites, dans la technique des armes (v9.27 : tons de matière, contour teinté).
+//  - DEMI935 : moitié gauche (7 colonnes) ; la droite est son reflet, un ton plus sombre (la lumière vient de la gauche)
+//  - PLEIN935 : dessins de 14 colonnes, quand l'objet n'est pas symétrique
+//  - REGLES935 : le nom décide de la forme (un cor est un cor, plus une bague)
+// Lettres : voir v927 (1-6 matière, A-F seconde matière, g h i gemme, r s t u bois ou peau, w blanc, 0 creux)
+// ====================================================================
+const DEMI935 = {
+  // --- anneaux ---
+  bague: '.....gh ....ghi ....ghh ....CDE ...4566 ..45633 .4562.. .4552.. .455... .345... .3452.. ..34533 ...3444 ....222',
+  force: '...CDEE ...Dihh ...Dhhg ...CDDD ..45666 .456533 .4552.. 45552.. 4455... 4455... .4452.. .344533 ..34444 ...2333',
+  vitesse: 'E...... FE...gh EFE.ghi .DEFDhh ..CD456 ..45633 .4562.. .4552.. .455... .345... .3452.. ..34533 ...3444 ....222',
+  chance: '....ih. ...ihhh ....hhg ...ihhh ....ihC ...4566 ..45633 .4562.. .455... .345... .3452.. ..34533 ...3444 ....222',
+  cadence: '...g.hi ..ghgih ..CgDhh ...CDEE ...4566 ..45633 .4562.. .4552.. .455... .345... .3452.. ..34533 ...3444 ....222',
+  portee: '......i .....hi ....ghi ....ghh .....gh ...CDEE ..45633 .4562.. .455... .455... .3452.. ..34533 ...3444 ....222',
+  ame: '......h .....hi ....hii ....h0i ....ghh ...CDEE ..45633 .4562.. .4552.. .455... .3452.. ..34533 ...3444 ....222',
+  jonc: '....345 ..34566 .345665 .45D533 3455... 4552... 4D5.... 455.... 4552... 3455... .34D533 .234555 ..23344 ....222',
+  epinesBague: '......6 .6...45 ..5.456 ...4565 6.45633 .5562.. ..452.. 65455.. ..345.. .5452.. 6.34533 ..53444 .6..345 ......5',
+  // --- têtes ---
+  bonnet: '......D .....DE ......D ....455 ..34566 .345665 .456655 3456555 3455554 CDEEEDD CDEDEDD BCDCDCC',
+  casque: '.....45 ...4566 ..45665 .456655 .456555 3455554 CDEEEEF CD000DE 345000D 3450..D 345...C .34.... .23....',
+  heaume: '...3455 ..45666 .345665 .345665 .345655 CDDDDEE 3000005 .34555D .34505D .34555D .34505D .34555D ..3455C ...2344',
+  cornes: 'F...... EF...45 DE..456 DEF4566 .DE4565 ..C4565 ..34555 ..CDDEE ..35000 ..3500D ..345.C ...34..',
+  couronne: '5.....5 6.....6 64...45 565..56 4564456 4556556 3455555 CDEDDEE 3gh5ghi 3hg4hhh CDDDDDD .234444',
+  diademe: '......h .....hi .....gh 4...CDE 5..CD56 54CD565 65D565D .56665D ..45555 ...3444',
+  aureole: 'F.....F .F..... ....455 ..45666 .456555 4565... 456.... 455.... 4565... .345655 ..34555 ....344',
+  capuche: '......4 ....456 ...4565 ..45655 ..4550B .4550AA .455AAA .45AhAA .45AAAA .455AAA 3456AAB 3456655 3455555 2344444',
+  masque: '...4555 ..45666 .456666 .456655 4560065 4500065 4560655 4556655 .455565 .455000 .345505 ..34555 ...2344',
+  effroi: '...4555 ..45666 .456666 .450666 4500056 4500056 4550566 4556650 .455655 .455500 .345000 ..34500 ...2344',
+  crane: '...4566 ..45666 .456666 4566666 4500066 450h006 4500066 .455660 ..45560 ..34555 ...4040 ...5050 ...3040',
+  visiere: '...3455 ..45666 .345666 .345555 CDDDDDD ghhiiih ghhiihh gghhhhh CDDDDDD .34.... .23....',
+  lunettes: '..CDDC. .CghhDC .DhiihE CDhihhE 4DghhgD 3CghggC ..CCCC.',
+  antenne: '......i ......h ......D ......D ...4566 ..45665 .456655 .456555 CDEEEEF 345.... 345.... .34....',
+  speleo: '....455 ..45666 .4566CD .456Dhi 3456Dii 3455Chh 34555CD CDEEEEE DEEEEEE BC..... .C..... .BC....',
+  lanterne: '....CDD ...C... ...C..D ....CDD ...CDEE ...4ghi ...5hii ...5hiw ...5hii ...4ghi ...CDEE ..CDDDD ..BCCCC',
+  joug: 'CDDDDDD 4566666 4566600 4506000 4006000 4506000 CDDD600 DEEEEEE 4566666 3455555 2344444',
+  // --- corps ---
+  cotte: '..45500 .456650 4565655 4545456 3456565 3445454 .345656 ..35454 ..36565 ..35454 ..CDDEE ..35454 ..23434',
+  plastron: '..45.00 .456500 4566650 4565666 3.45665 ..45665 ..45656 ..45565 ..CDDEE ..34555 ..34455 ...2344',
+  armure: '..45500 CDE5500 DEEF655 DEE4566 CDD4566 BC.4565 ...455D ...45DE ...CDEE ...4556 ..45545 ..34434 ...2...',
+  armepines: '6...... 56.4500 .5CE655 6DEE566 .CD4566 5..4565 .65455D ...45DE .65CDEE 5..4556 ..45545 ..34434',
+  armeos: '..45500 CD55500 DE66655 DE.4566 .D55566 ..5.456 ..45656 ..5.456 ..45556 ...5.45 ..CDDDE ..C454D ...45.4',
+  tunique: '...4500 .456650 4566665 4556665 345.566 .3.4566 ...4566 ...4556 ...CDEE ...4556 ..45566 ..34455 ..CCDDD',
+  croisade: '...4500 .456650 456666D 455666D 345.5DD .3.45DD ...456D ...455D ...CDEE ...4556 ..45566 ..34455 ..CCDDD',
+  gilet: '...CD.. ..45D.. .4565D. .4566D0 ..456Dw ..456Dw ..4565D ..4565E ..4555D ..4D55E ..4555D ..34455 ...2334',
+  tablier: '...C... ...C... ...D555 ...4566 ...4565 ...4566 .CDDDDE ..45666 ..45CDD ..45DEE ..45CDD ..45655 ..34555 ...3444',
+  manteau: '...CD00 ..CDEE0 .4565DE 45665DE 45635D4 4543455 34.455D .3.4565 ...4565 ..45655 ..45655 .345545 .CDDDDD',
+  robe: '....450 ...4560 ..456D0 .4566DE 45645DE 454345D 34.455D ...CDEE ..4565D ..4566D .45665D .45655D 3455545 CDDDDDC',
+  linceul: '...4555 ..45666 ..45000 ..450h0 ..45000 .456600 .456655 4566565 455.565 34.4565 ..45655 ..45.65 .455.45 .34...4',
+  cape: '....CDh ...CDDD ..45666 ..45656 .456565 .456565 .456555 4565655 4565655 4555645 3455544 345.345 23...2.',
+  plumesCape: '....CDh ...CDDD ..45666 .454565 .456454 4545665 4564546 4654565 5456454 4564545 3454.54 45.5.45 4..4..4',
+  ailes: '.4..... 45..... 456.... 4566... 45666.. 3456655 4556665 3445655 .45565C ..3455D ...445D ....34D ......C',
+  coeur: '.4555.. 456665. 4666655 4666555 4566555 3456555 .345555 ..34555 ...3455 ....345 .....34 ......2',
+  coeurVerre: '.4555.. 456665. 4666605 4666055 4566505 3456550 .345505 ..34055 ...3505 ....345 .....34 ......2',
+  sac: '....DCC ....D.. ..CDDDD .455666 4566666 456CDDD 456D565 455D5Ch 455CDDD 3455555 3445555 .233444',
+  bourse: '...4.45 ....455 .....45 ....CDE ...C456 ..45666 .456666 45666DE 4566DEE 45655DE 3455555 .344555 ..23344',
+  harnais: 'DE..... CDE.... .CDE... ..CDE.. ...CD45 ....456 ....455 ...CD34 ..CDE.. .CDE... CDEEEEE 45D56Dh CDDDDDD',
+  // --- boucliers ---
+  rondache: '....455 ..45666 .456CDD .46CDEE 45CDEEE 46DEE45 46DEE56 45DEE45 45CDDDE .34CDDD .345CCD ..34455 ....233',
+  pavois: '.455555 .46665D .46655D .46655E .4DDDEE .4CDDDE .45655D .45655D .45555D .45555D .34555D ..3455D ...234C',
+  ecu: '45....5 4655566 4666665 46666CD 4666CDE 466CDED 46CDED5 45DED55 .45D555 .345555 ..34555 ...3455 ....234',
+  miroir: '...CDDD .CDDEEE .Dhhhhh .Dhiihh CDiihhh CDihhhg CDhhhgi CDhhgii .Dhhiih .CDhhhh ..CDhhh ...CDDD .....CC',
+  tombe: '...3455 ..45666 .456655 .45665D .4565DD .45665D .45665D .456555 .455CDC .455555 .344444 CDDDDDD BCCCCCC',
+  boucos: '.5..... 565..56 4665566 .456666 D460066 D450066 DE56660 CD45555 .D50505 .CD4545 ..CDDDD ...CDDD .....CC',
+  belier: '.DEEE.. DE..EF4 D.DE456 DEED566 .DD4566 ...4506 ...4506 ...4566 ....456 ....456 ....345 ....350 .....44',
+  egide: '.455555 E46666D FE4666D EF466DD FE46DDh EF46Dhi FE46DDh .E4566D .D4556D ..D455D ...445D ....34D ......C',
+  ronces: '5.D...5 465D566 46665D6 4666665 D466665 4D66655 466D655 45665D5 .D55555 .34D555 ..345D5 ...3455 ....234',
+  assistant: '...4555 ..45666 .CDDDDD .CDDDDD .456666 .450066 .450066 .455665 .455500 ..45555 ...3444',
+  mouche: '.hhi... hhii... hhiih.4 .hhii45 ..ghi56 ..g4450 ...456D ...456D ...45DD ....45D .....45',
+  talisman: '...4555 ..45... ..4.... ..45... ...4555 ..45665 .45665D .4565DE .455DE5 .455EDD ..4555D ..34555 ....344',
+  satellite: '......h ......5 CDCD..4 DEDE.45 CDCD456 DEDE456 CDCD456 DEDE345 CDCD.34 .....C5 ....C.h ......i',
+  totem: '.DE.455 .CD4566 ...4566 ..45006 ..45006 ..45666 ..45000 ..CDEEE D.45665 DE45066 CD45655 ..34500 ..CDDDD',
+  // --- jambes ---
+  braies: '..CDDEE ..45666 ..45665 ..45665 ..45665 ..4565. ..4565. ..4565. ..CDDD. ..BCCC.',
+  jambieres: '..CDDEE ..45665 ..45665 ..4565. ..CDEE. ..DEFE. ..CDED. ..4565. ..4565. ..4565. ..4555. ..3455. ..CDDD. .CDDDD.',
+  cuissardes: '..CDDhi ..CDDDD ..4566D ..4566. ..4566. ..4566. ..CDDD. ..4565. ..4565. ..4565. ..CDDD. ..4555. .45555. .34444.',
+  combat: '..CDDEE ..45666 ..45665 ..45665 ..4565. ..4565. ..4DED. ..4EED. ..4DDD. ..4565. ..4555. ..4555. ..3455. ..2344.',
+  poches: '..CDDEE ..45666 ..45665 ..45665 .CDD65. .DEE65. .DDD65. ..4565. ..4565. ..4565. ..4555. ..4555. ..CDDD.',
+  chausses: '..CDDhi ..45666 ..45665 ..45665 ..4565. ..4565. ..4565. ..4565. ...455. ...455. ...455. ...455. ..3455. .34455.',
+  haillons: '..CDDCC ..45665 ..4.665 ..45665 ..4565. ..4D55. ..DED5. ..4D55. ..4565. ..455.. ..45.5. ..4.5.. ....4..',
+  osseux: '..455.5 ..56656 ..6.656 ..45566 ..565.. ..565.. ..565.. ..5665. ..4554. ..565.. ..565.. ..565.. ..5665. ..4454.',
+  chaines: '......E .....DE ....DE. ...DE.. ..DE... ..D.... .4555.. 456665. 45..55. 4....5. 4....5. 45..54. .34443.',
+  ceinture: '.345556 4566666 456D6CD 456D6Dh 455D5D0 3455DCD .334555 ...CDC. ..CDDD. ..CDhD. ..CDDD. ...CC..',
+  // --- bijoux ---
+  collier: '.4..... 45..... 4...... 54..... .5..... .45.... ..45... ...45.C ....4CD ....CDh ....Dhi ....Chh .....CD ......C',
+  crocs: '4...... 54..... 45..... .54.... .w5.... .w.54.. .ww.45. ..w.w54 ....ww5 ....w.w ......w ......w',
+  chapelet: '....45. ..45..4 .45.... 45..... 54..... 45..... .54.... ..45..5 ....45D ......E ...CDEF ......E ......E ......D',
+  medaille: '.CDD... .CDDD.. ..CDDD. ..CDDDE ...CDDE ....CDD ....455 ...4566 ..4566h ..456hi ..4556h ...4555 ....334',
+  medaillon: '...4555 ..45... ..4.... ..45... ...45CD ...4555 ..45665 .4566Dh .456Dhi .456Dhh .34555D ..34555 ....344',
+  embleme: '.CDDEEE .D45666 .D45665 .D455hi .D45hii .D455hh .CD4555 ..D4555 ..CD455 ...CD45 .CC.CDD CDDC..C .CDC...',
+  coupe: '..45666 DE45665 D.45665 D.45665 DE45655 .DE4565 ....455 .....45 ......5 .....45 ...CDDE ...CDhi ..CDDDD',
+  calice: '..4hhii ..4ghhh ..45666 ..45665 ..455Dh ...4555 ....455 ......5 ......6 .....56 ......5 ....456 ..44555',
+  urne: '....455 ...CDEE ....345 ...4566 .D45666 D.45666 D4CDDDE .D45665 ..45655 ...4565 ...3455 ....345 ...CDDE',
+  sablier: '.CDDEEE .BCDDDD ..56666 ..5hhii ...5hhi ....5hh .....5h ....56h ...566h ..566hh ..5hhii .CDDEEE .BCDDDD',
+  cloche: '.....CD .....D. ....455 ...4566 ...4565 ..45665 ..45665 ..45665 .456655 .CDDDDE 4566555 3444444 .....CD ......C',
+  etendard: '......h .CDDDDE .456666 .45666D .45666D .456DDD .456DDD .45666D .45665D .45655D .45555. .4544.. .34....',
+  de: '.345555 4566666 4600666 4600666 4666666 4666660 4666660 4666666 4600666 4600666 4566666 2344444',
+  aimant: '..45555 .456666 4566655 45665.. 4566... 4566... 4566... 4566... CDDE... DEEF... DEEF... CDDD...',
+  balance: '......h ......5 .455556 4.5...5 4..5..5 DEEEE.5 CDDDC.5 .CCC..5 ......5 .....56 ...4566 ..CDDDE',
+  ecrin: '.345555 4566666 4566666 CDDDDEE 0000000 45666Dh 45666Dh 456665D 4555555 CDDDDDD',
+  oeil: '....455 ..45666 .456666 45666gh 4666gh0 4666gh0 45666gh 3456666 .345555 ..34455 ....233',
+  trefle: '..455.. .46665. .466665 ..45665 ...4556 ..45566 .466655 .466654 ..4554D ......D .....CD .....C.',
+  fer: '...4555 ..45666 .4566D5 .46D5.. 45665.. 4665... 46D5... 4665... 45665.. .46D5.. .45665. ..4554. ..344..',
+  dent: '..45.45 .456656 .466666 .466666 .456665 ..45665 ..4565. ..456.. ..455.. ...45.. ...4...',
+  bougie: '......h .....hi .....hi ......g ......0 ....455 ....566 ....465 ....465 ....465 ....455 ..CDDEE ...CDDD',
+  piece: '....455 ..45666 .465555 .4556DE 45566DE 455666D 455666D 45566DE .4556DE .345555 ..34455 ....233',
+  montre: '.....45 .....4. ......5 ...4555 ..45www .45wwww .4wwww0 45wwww0 45wwww0 .4wwwwD .45wwww ..45www ...3444',
+  bracelet: '....455 ..45665 .456... 45..... 46..... 4D..... 46D...C .456Dhi ..45Dhh ...34CD',
+  brassard: '..CDDEE ..45666 ..45665 ...4Dhi ...4Dhh ...4566 ...4565 ...4556 ..CDDEE ..BCDDD',
+  flamme: '......4 .....45 .4...45 .45.456 .45.566 4564566 4566655 466655h 46655hh 4655hhi 3455hii .345hii ..34hhi',
+  oeuf: '.....45 ....456 ...4566 ..45666 ..456DD .4566DE .456666 .4D6666 .DE6665 .456655 .345D55 ..34555 ...2344',
+};
+const PLEIN935 = {
+  serpent: '......45554... .....4566h65.. ...34455555gg. ..4553.2344... .4552....354.. .455......45.. 455.......455. 45D.......D45. 345.......454. .455.....354.. .3455...3544.. ..34D55D443... ...2344432....',
+  bandeau: '...3455554.... .345666665543. .45666D6665543 .4556DhD655443 .34555D5554453 ...2333332.453 ...........354 ..........453. .........453.. .........43...',
+  epines: '...5...5...5.. .5.45.45.5.4.. ..4D54E54D45.5 .45E45D45E544. 5.4D54E54D45.. .45E45D45E54.5 ..4D54E54D45.. .5..4.54.4.5.. .....5...5....',
+  peste: '....345554.... ...45666554... ..4566665554.. ..456DDD6554.. ..45DhiD5554.. .4566DhD5543.. 456665D55543.. 66555555543... 5543.455543... 43...445543... ....CDEEEDC... ....BCDDDCB...',
+  janus: '....4566EDC... ..456666EEDDC. .4566666EEEDDC .4566666EEEDDC .4500666EE00DC .4500666EE00DC .4566666EEEDDC .4556665EEDDDC .4506660EE00DC .4560006E0EE0C ..455666EEEDC. ...34555DDDC.. .....344CC....',
+  lentille: '....CDDDC..... ..CDghhhDC.... .CDhiihhhDC... .DghiihhhgD... .DghhhhhhgD... .DghhhhhhgD... .CDghhhhgDC... ..CDgghgDC4... ....CDDDC.54.. ...........45. ............4. ...........45. ...........5..',
+  corbeau: '...34555...... ..4566h54..... EFE5665554.... .D44555555.... ...3455665543. ....4566665554 ....4565566554 ....3455655544 .....345555443 ......34444455 ......D.D..344 ......D.D...33 .....DD.DD....',
+  orbe: '.....ghhg..... ...ghhhhhhg... ..ghiihhhhgg.. ..hiiihhhhhg.5 .ghiihhhhhgg56 .ghhhhhhhg4564 .ghhhhhg4565.. .gghhg45654... ..445654hgg... 45665ghhhg.... 664.ggggg..... 5.............',
+  gant: '......45...... ...45.56.45... ...56.56.56.4. ...5665665645. 45.5666666556. 56.4666666654. 566566666654.. .5666666655... ..566666554... ...45555544... ...CDEEEDDC... ...BCDDDCCB... ...45555443... ...34444332...',
+  gantGemme: '......45...... ...45.56.45... ...56.56.56.4. ...5665665645. 45.566DD66556. 56.46DhiD6654. 56656DhhD654.. .56666DD655... ..566666554... ...45555544... ...CDEEEDDC... ...BCDDDCCB... ...45555443... ...34444332...',
+  mitaine: '......tu...... ...tu.tu.tu... ...tu.tu.tu.s. ...4565565645. tu.5666666556. 56.4666666654. 566566666654.. .5666666655... ..566666554... ...45555544... ...CDEEEDDC... ...45555443... ...34444332...',
+  gantArcher: '......45...... ...45.56.tu... ...56.56.tu.s. ...566566tust. tu.5666665555. tu.4D6666D654. 56656D66D654.. .56666DD655... ..566666554... ...45555544... ...CDEhEDDC... ...BCDDDCCB... ...45555443... ...34444332...',
+  gantVoleur: '......45...... ...45.56.45... ...56.56.56.4. ...5665665645. 45.5666666556. 56.4666666654. 56656CCCC654.. .56CDEEEDC5... ..56C6CC655... ...45555544... ...45D5D544... ...455D5554... ...45D5D544... ...34444332...',
+  gantelet: '......4555.... ..CDD45666555. .CDEE566655665 .DEEF565545654 .DEEF566655665 .DEEE565545654 .DEED556655655 .CDDD445544544 ..CDD.344554.. ......2333....',
+  poing: '......4555.6.. ..CDD456665556 .CDEE5666556.. .DEEF565545656 .DEEF5666556.. .DEEE565545656 .DEED5566556.. .CDDD445544546 ..CDD.344554.. ......2333.5..',
+  griffes: '......5...5..5 .....56..56.56 ....56..56.56. ....5..56.56.. ...56..5..5... ..CD.CD.CD.... ..DEDDEDDEDD.. ..456666665.6. ..4566666654.. ..456666654... ...4566554.... ...CDEEEDC.... ...BCDDDCB....',
+  filet: '...CDDDDC..... ..Dw.w.w.DC... .D.www.w.wD... .Dw.w.www.D... .D.www.w.wD... .Dw.w.www.D... ..D.www.wDC... ...CDDDDCtu... ..........tu.. ...........tu. ............tu .............s',
+  botte: '...CDDEEDC.... ...BCDDDCB.... ...4566554.... ...4566554.... ...4566554.... ...4566554.... ...4566554.... ...45666554... ...456666655.. ...4566666665. ...45666666655 ...34555555554 ...AABBBBBBAA. ...AA....AAAA.',
+  bottePlis: '..CDEFEEDDC... ..CDDEEDDCC... ..BCCDDDCBB... ...4566554.... ...4556544.... ...4566554.... ...4D666D4.... ...45DDD554... ...456666655.. ...4566666665. ...45666666655 ...34555555554 ...AABBBBBBAA. ...AA....AAAA.',
+  sandale: '...tu.tu...... ...CDDDDC..... ...tuuut...... ...tuuuu...... ...CDDDDD..... ...tuuuuut.... ...tuCDEuuut.. ...tuuCDEuuut. ...tuuuCDEuuut ..344555566665 ..344444555554 ..22.....2222.',
+  course: '...CDDC....... ...4565....... ...45665...... ...456D65..... ..4566DE65.... ..45665DEw5... ..456665DEw55. ..4D666665w665 ..4DE666666666 ..455555555555 ..wwwwwwwwwwww ..BBCCBBCCBBCC',
+  lourde: '..CDEEEDC..... ..CDDDDDC..... ..45666554.... ..CDEEEDC..... ..45666554.... ..45666554.... ..CDEEEDDC.... ..4566665545.. .4566666666655 .4566665566666 .4556655455665 .CDDDDDDDDDDDD .AABBAABBAABBA',
+  chausson: '...45554...... ..456665....ih ..456666...Dhh ..4566665..45. ..45666666565. ..CDD66666654. ..45DD666554.. ..34555555.... ...BBBBBB.....',
+  ailee: '....CDDEEDC... .F..4566554... .EF.4566554... FDEF4566554... EDDE4566554... FEDD4566554... .EDD4566654... ..CD45666554.. ....456666655. ....4566666665 ....3455555554 ....AABBBBBBA. ....AA...AAAA.',
+  crampons: '...CDDEEDC.... ...BCDDDCB.... ...4566554.... ...45D6D54.... ...456D554.... ...45D6D54.... ...4566554.... ...45666554... ...456666655.. ...4566666665. ...34555555554 ...AABBBBBBAAA ...6.6..6.6.6. ...5.5..5.5.5.',
+  plume: '...........56. .........4566. .......456665. ......4566D65. .....4566D655. ....4566D655.. ...4566D6554.. ...456D6554... ...45D6554.... ...4D5544..... ...D443....... ..D........... .hD........... .h............',
+  cor: '..........45.. .........4566. D.......456664 DE.....4566655 .D....45666554 456..456665544 4565CDE665443. .4556DE55443.. ..3445DE443... ....3333......',
+  trompette: '............56 ..........4566 .....h..456666 456DDDE4566665 456DEEF5666665 .33CCCD4455554 ....4..5344444 ....4..5..3344 ....34445....3 .....3333.....',
+  aile: '..........456. .......456666. .....45666665. ...4566666654. ..45665566654. .456655666554. .45D55666554.. 45DD5665554... 45D5565554.... .4D5555D...... .34D44D....... ..33CD........',
+  livre: '..45666666654. .456666666654. .45666DDD6654. .4566DhhD6654. .4566DhiD6654. .45666DDD6654. .456666666654. .456666666654. .456666666654. .455555555554. .4wwwwwwwwww3. .3wwwwwwwwww2. ..33333333332.',
+  cle: '..455......... .46665........ 456.564....... 46...65....... 456.5654...... .4666556...... ..4554.56..... ........56.... .........56... ........4.56.. .........4456. ........54..56 .........5.54. ..........5...',
+  cles: '....DDDD...... ...D....D..... ...D....D..... ....DDDDD..... ...455..566... ..46.54.56.... ..45.54..56... ...455...56... ...45....566.. ...45.....56.. ...455....566. ...45......56. ...455........ ...44.........',
+  patte: '......CDDC.... ......DhhD.... ......CDDC.... .....45665.... ....4566654... ....4666654... ....4666654... ...45666654... ...46666665... ..466666665... ..4D66D6654... ..45D56D554... ...344444.....',
+  petard: '.........i.h.. ..........h... ........t.i.h. .......t...... ....CDEEDC.... ....456654.... ....456654.... ....CDEEDC.... ....456654.... ....456654.... ....456654.... ....CDEEDC.... .....CDDC.....',
+  carapace: '....345554.... ..3456666543.. .34565D565443. .456D666D6543. 456D66566D5543 45D6665666D543 456D66566D5543 .456D666D6543. .34565D565443. ..3445555443.. ....233332....',
+};
+const GRILLE935 = {}; for (const k in DEMI935) GRILLE935[k] = DEMI935[k].split(' ').map(r => r + r.split('').reverse().map(c => ({ 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', B: 'A', C: 'B', D: 'C', E: 'D', F: 'E', i: 'h', t: 's', u: 't' })[c] || c).join(''));
+for (const k in PLEIN935) GRILLE935[k] = PLEIN935[k].split(' ');
+Object.assign(GRILLE935, { os: ARMES927.os, fleau: ARMES927.masse });
+// le nom décide ; à défaut, la famille de l'ancienne icône ; plusieurs formes = tirage stable sur le nom
+const REGLES935 = {
+  anneau: [[/^Bague de force/, 'force'], [/^Bague de vitesse/, 'vitesse'], [/^Bague de chance/, 'chance'], [/^Bague de cadence/, 'cadence'], [/^Bague de portée/, 'portee'], [/^Bague des âmes|des âmes$|du souvenir/, 'ame'], [/^Cor /, 'cor'], [/^Clés /, 'cles'], [/^Chevalière|^Sceau/, 'force'], [/^Trèfle/, 'trefle'], [/^Sablier/, 'sablier'], [/^Chaîne/, 'chaines'], [/^Bourse/, 'bourse'], [/^Collier/, 'crocs'], [/^Médaillon/, 'medaillon'], [/balance/, 'balance'], [/venin|tentation|Judas/, 'serpent'], [/épines|crochet/, 'epinesBague'], [/lierre|sève/, 'chance'], [/givre|verre/, 'portee'], [/vent$|tornade|houle/, 'vitesse'], [/titan|dette|avar|trésorier|riche|usure/, 'force'], [/^Serment|^Pacte|sang/, 'bague'], [/./, ['bague', 'cadence', 'jonc', 'portee']]],
+  bijou: [[/^Médaillon/, 'medaillon'], [/^Médaille/, 'medaille'], [/^Coupe|^Trophée/, 'coupe'], [/^Registre/, 'livre'], [/^Urne/, 'urne'], [/^Lanterne/, 'lanterne'], [/^Pendule/, 'montre'], [/^Calice/, 'calice'], [/^Sablier/, 'sablier'], [/^Reliquaire|^Écrin/, 'ecrin'], [/^Sac/, 'sac'], [/^Cœur/, 'coeur'], [/^Œil/, 'oeil'], [/de la rage/, 'flamme'], [/^Cor /, 'cor'], [/^Trompette/, 'trompette'], [/^Étendard/, 'etendard'], [/^Collier de trophées/, 'crocs'], [/^Collier|^Pendentif|^Amulette/, 'collier'], [/^Aile/, 'aile'], [/^Dé /, 'de'], [/^Plume/, 'plume'], [/^Bracelet/, 'bracelet'], [/^Cloche/, 'cloche'], [/^Balance/, 'balance'], [/^Chapelet/, 'chapelet'], [/^Emblème/, 'embleme'], [/^Aimant/, 'aimant'], [/^Fer à cheval/, 'fer'], [/^Pièce|^Jeton/, 'piece'], [/^Patte/, 'patte'], [/^Clé/, 'cle'], [/^Pétard/, 'petard'], [/^Dent/, 'dent'], [/^Trèfle/, 'trefle'], [/^Bougie/, 'bougie'], [/^Osselet/, 'os'], [/^Bourse/, 'bourse'], [/./, 'talisman']],
+  casque: [[/^Bandeau/, 'bandeau'], [/^Capuche/, 'capuche'], [/^Bonnet/, 'bonnet'], [/épines/, 'epines'], [/^Diadème/, 'diademe'], [/^Couronne/, 'couronne'], [/^Auréole|^Halo/, 'aureole'], [/rân|crâne/, 'crane'], [/^Joug/, 'joug'], [/bélier|^Corne|cri de guerre|tonnerre/, 'cornes'], [/antenne/, 'antenne'], [/spéléo/, 'speleo'], [/^Lanterne/, 'lanterne'], [/^Lentille|^Œil/, 'lentille'], [/^Lunette/, 'lunettes'], [/^Visière|^Fil/, 'visiere'], [/peste/, 'peste'], [/Janus|doute|jumeau/, 'janus'], [/effroi|terreur|supplicié|rancune/, 'effroi'], [/psychopompe|funéraire/, 'crane'], [/^Masque/, 'masque'], [/^Heaume/, 'heaume'], [/./, 'casque']],
+  corps: [[/^Cœur de verre/, 'coeurVerre'], [/^Cœur/, 'coeur'], [/^Ailes/, 'ailes'], [/corbeau/, 'plumesCape'], [/^Cape/, 'cape'], [/^Sac/, 'sac'], [/^Harnais/, 'harnais'], [/^Gilet|^Veste/, 'gilet'], [/^Tablier/, 'tablier'], [/^Linceul|spectrale/, 'linceul'], [/^Robe/, 'robe'], [/^Manteau/, 'manteau'], [/épin/, 'armepines'], [/moelle|ossuaire/, 'armeos'], [/croix/, 'croisade'], [/^Tunique/, 'tunique'], [/^Cotte/, 'cotte'], [/^Plastron|^Cuirasse/, 'plastron'], [/./, 'armure']],
+  defense: [[/^Corbeau/, 'corbeau'], [/^Mouche/, 'mouche'], [/^Assistant/, 'assistant'], [/^Totem/, 'totem'], [/^Talisman/, 'talisman'], [/^Orbe/, 'orbe'], [/atellite/, 'satellite'], [/^Pierre tombale/, 'tombe'], [/bélier/, 'belier'], [/carcasse/, 'carapace'], [/ d’os/, 'boucos'], [/^Égide/, 'egide'], [/miroir|spectral|d’âme/, 'miroir'], [/ronces|mousse/, 'ronces'], [/^Pavois|sacré|martyr|sanctuaire|vertu/, 'pavois'], [/^Rondache|en bois|duel|solitaire/, 'rondache'], [/./, 'ecu']],
+  gants: [[/^Fléau/, 'fleau'], [/^Filet/, 'filet'], [/^Brassards/, 'brassard'], [/^Griffe/, 'griffes'], [/^Poing|explosifs|de choc|piégés|^Poignes/, 'poing'], [/^Mitaines|infirmier|forgeron/, 'mitaine'], [/archer|précision|croisée/, 'gantArcher'], [/voleur|pickpocket|pendu|aimantés/, 'gantVoleur'], [/^Gantelets/, 'gantelet'], [/chaîne/, 'gantelet'], [/^Gants (de cuir|de fer|d’acier|de mithril|d’ambre)$/, 'gant'], [/./, 'gantGemme']],
+  pantalon: [[/^Bourse/, 'bourse'], [/^Ceinture/, 'ceinture'], [/^Chaînes|enchaînées/, 'chaines'], [/^Haillons/, 'haillons'], [/fossiles/, 'osseux'], [/^Braies/, 'braies'], [/^Jambières/, 'jambieres'], [/^Cuissardes/, 'cuissardes'], [/poches|cargo/, 'poches'], [/^Chausses|ninja|sprinteur/, 'chausses'], [/./, 'combat']],
+  chaussures: [[/ailées|Hermès|colombe|éclair|comète|acrobate|sept lieues/, 'ailee'], [/^Sandales/, 'sandale'], [/^Chaussons/, 'chausson'], [/^Sabots/, 'lourde'], [/crampons/, 'crampons'], [/^Baskets|de course|sprinteur|coursier|pressé/, 'course'], [/lourdes|escorte|chasseur de boss/, 'lourde'], [/^Bottes (de cuir|de fer|d’acier|de mithril|d’ambre)$/, 'botte'], [/./, ['bottePlis', 'botte', 'crampons']]],
+  familier: [[/^Œuf/, 'oeuf']],
+};
+const FAMILLE935 = { cap: 'bonnet', helm: 'casque', greathelm: 'heaume', hood: 'capuche', visor: 'visiere', crown: 'couronne', mask: 'masque', halo: 'aureole', glove: 'gant', gauntlet: 'gantelet', ring: 'bague', signet: 'force', tunic: 'tunique', armor: 'cotte', plate: 'armure', robe: 'robe', cape: 'cape', pants: 'combat', boots: 'botte', wingboots: 'ailee', roundshield: 'rondache', shield: 'ecu', egg: 'oeuf', orb: 'talisman', sat: 'satellite', buddy: 'assistant', drone: 'corbeau', fly: 'mouche' };
+function forme935(it) {
+  for (const [re, k] of REGLES935[it.slot] || []) if (re.test(it.name || '')) return Array.isArray(k) ? k[fnv1a(it.name.replace(/ éveillée?s?$/, '')) % k.length] : k;
+  return null;
+}
+// une matière presque noire serait illisible sur le fond du sac : on la remonte un peu
+const GEMME935 = { force: '#da4e38', vitesse: '#5698cc', chance: '#4ba747', cadence: '#ee8e2e', portee: '#b468f0', ame: '#72d6ce' };   // la gemme des bagues dit ce qu'elles donnent
+const lisible935 = c => { const [r, g, b] = hexRgb(c), l = r * 0.3 + g * 0.59 + b * 0.11; return l < 62 ? shade(c, 0.3) : c; };
+function icone935(it) {
+  const k = forme935(it); if (!k) return null; const I = it.icon || (it.tcol && ['', it.tcol[0], it.tcol[1]]); if (!I) return null;
+  const a = lisible935(I[1]), b0 = I[2] || a, b = b0 === I[1] ? shade(a, -0.35) : lisible935(b0), m = { P: rampe927(a), S: rampe927(b), G: rampe927(I[3] || (it.slot === 'anneau' && GEMME935[k]) || (GRILLE935[k].join('').match(/[A-F]/) ? shade(b, 0.25) : b)), B: rampe927('#c98a5c') }, r = GRILLE935[k];
+  const d = cerne927(dessine927(r, m)), c = mk(16, 16); c.getContext('2d').drawImage(d, 0, (16 - d.height) >> 1); return c;
+}
+function icones935(seuls) { for (const id in ITEMS) { const it = ITEMS[id]; if (!it.slot || it.slot === 'arme' || (seuls && !it.trinket)) continue; const c = icone935(it); if (c) ICON[id] = c; } if (typeof ATL !== 'undefined' && ATL.img) ATL.img.clear(); }
+{ const _mc = makeCurseGfx; makeCurseGfx = function () { icones935(); return _mc.apply(this, arguments); }; }
+{ const _mt = makeTrinketIcons; makeTrinketIcons = function () { const r = _mt.apply(this, arguments); icones935(true); return r; }; }
+// l'atelier : les objets créés par le joueur prennent les mêmes formes
+{ const _mi = makeItemIcons; makeItemIcons = function () { const r = _mi.apply(this, arguments); if (ITEM_SHAPES) for (const f in FAMILLE935) if (ITEM_SHAPES[f]) { const R = GRILLE935[FAMILLE935[f]]; ITEM_SHAPES[f] = (P, O, x, a, b, g) => x.drawImage(dessine927(R, { P: rampe927(a), S: rampe927(b || shade(a, -0.35)), G: rampe927(g || b || a), B: rampe927('#c98a5c') }), 0, (14 - R.length) >> 1); } return r; }; }
+
+// ====================================================================
+// v9.35 : un grand décor de mur pour les sept premiers biomes. Les 22 biomes en ont un.
+// ====================================================================
+const P935 = (x, X) => s => (i, j, w, h, c) => R924(x, s > 0 ? X + 24 + i : X + 24 - i - w, j, w, h, c);   // dessine à droite (1) ou à gauche (-1) du milieu
+Object.assign(FRONTONS931, {
+  oubliettes(x, X, D, room) { const [c0, c1, c2] = D.haut, n = '#0b0912', o = '#d8ccb0', q = '#8e8470', f = '#6a6a7c', F = '#a8a8b8'; lisere934(x, X, D); R924(x, X, 14, 48, 18, D.mur[1]);   // grande grille sur la lune, deux prisonniers oubliés
+    for (const [j, l] of [[14, 9], [15, 11], [16, 12], [17, 13]]) R924(x, X + 24 - l, j, l * 2, 1, c2); R924(x, X + 11, 18, 26, 13, c1); R924(x, X + 11, 18, 1, 13, c2); R924(x, X + 36, 18, 1, 13, c0); for (const [j, l] of [[15, 8], [16, 10], [17, 11]]) R924(x, X + 24 - l, j, l * 2, 1, '#27365e'); R924(x, X + 13, 18, 22, 11, '#27365e'); R924(x, X + 13, 24, 22, 5, '#1c2848');
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (Math.hypot(i, j) < 4.5) R924(x, X + 27 + i, 20 + j, 1, 1, i + j > 3 ? '#a8bce0' : '#e8f0ff'); R924(x, X + 26, 19, 2, 1, '#b8c8e8'); R924(x, X + 28, 22, 1, 1, '#b8c8e8'); for (const [i, j] of [[16, 19], [20, 17], [15, 25]]) R924(x, X + i, j, 1, 1, '#c8d8ff'); for (let i = 14; i < 35; i += 4) { R924(x, X + i, 15, 1, 14, n); R924(x, X + i + 1, 16, 1, 13, f); } R924(x, X + 13, 23, 22, 1, n); R924(x, X + 11, 29, 26, 2, c1); R924(x, X + 11, 29, 26, 1, c2);
+    for (const s of [1, -1]) { const P = P935(x, X)(s); P(16, 15, 1, 5, f); P(20, 15, 1, 5, F); P(15, 19, 1, 3, o); P(21, 19, 1, 3, o); P(17, 20, 3, 3, o); P(17, 21, 1, 1, n); P(19, 21, 1, 1, n); P(18, 23, 1, 6, o); P(16, 24, 5, 1, q); P(16, 26, 5, 1, q); P(17, 29, 1, 3, o); P(19, 29, 1, 3, q); } room.beau924.lune.push(X + 24); },
+  geoles(x, X, D, room) { const b = '#74523a', l = '#a87c52', o = '#4a3224', n = '#07090b', F = '#7a8e90', f = '#3c4a50'; lisere934(x, X, D);   // la guillotine, entre deux cellules
+    for (const s of [0, 34]) { R924(x, X + s, 15, 14, 17, n); R924(x, X + s, 14, 14, 1, D.haut[2]); for (let i = 1; i < 14; i += 3) { R924(x, X + s + i, 15, 1, 17, F); R924(x, X + s + i + 1, 15, 1, 17, f); } R924(x, X + s, 22, 14, 1, F); room.beau924.yeux.push([X + s + 5, 19, s]); } R924(x, X + 14, 14, 20, 18, D.mur[1]);
+    for (const a of [15, 30]) { R924(x, X + a, 13, 3, 19, o); R924(x, X + a, 13, 2, 19, b); R924(x, X + a, 13, 1, 19, l); } R924(x, X + 13, 12, 22, 3, o); R924(x, X + 13, 12, 22, 2, b); R924(x, X + 13, 12, 22, 1, l); R924(x, X + 23, 15, 1, 2, '#c8a870'); for (let j = 0; j < 7; j++) { const w = 12; R924(x, X + 18, 17 + j, Math.max(2, w - (j > 3 ? (j - 3) * 3 : 0)), 1, j < 1 ? '#5e6a72' : '#9cacb4'); } for (let j = 4; j < 7; j++) R924(x, X + 18 + 12 - (j - 3) * 3 - 1, 17 + j, 2, 1, '#e8f4f8'); R924(x, X + 18, 18, 12, 1, '#c8d8dc'); R924(x, X + 20, 23, 2, 2, '#9c2f3a');
+    R924(x, X + 15, 26, 18, 4, o); R924(x, X + 15, 26, 18, 3, b); R924(x, X + 15, 26, 18, 1, l); R924(x, X + 21, 26, 6, 3, n); R924(x, X + 13, 30, 22, 2, b); R924(x, X + 13, 30, 22, 1, l); R924(x, X + 22, 30, 3, 2, '#7c2430'); room.beau924.lueurs.push([X + 24, 30, '#ffc060']); },
+  bourbier(x, X, D, room) { const v = '#5e7a48', l = '#94b464', o = '#364a32', n = '#101810', w = D.creux; lisere934(x, X, D); R924(x, X, 14, 48, 18, D.mur[1]);   // crapaud de pierre qui crache l'eau du marais
+    for (const s of [1, -1]) { const P = P935(x, X)(s), k = s < 0 ? 1 : 0; P(0, 17, 14, 11, v); P(14, 19, 2, 8, o); P(4, 14, 8, 4, v); P(5, 13, 6, 1, l); P(4, 14, 1, 4, l); P(0, 17, 5, 1, l); P(6, 15, 5, 3, '#e8c040'); P(6, 15, 5, 1, '#ffe88a'); P(8, 15, 1, 3, n); P(1, 19, 1, 1, n); P(0, 21, 13, 1, l); P(0, 22, 13, 4, n); P(13, 21, 1, 2, n); P(0, 26, 12, 2, o); P(0, 25, 9, 1, '#b8505c'); P(14, 27, 6, 4, o); P(14, 27, 5, 3, v); P(14, 27, 5, 1, l); for (const [i, j] of [[10, 19], [3, 18], [12, 24], [16, 28]]) P(i, j, 2, 1, k ? l : o); for (let i = 0; i < 3; i++) { P(20 + (i % 2), 14 + i * 5, 1, 4, D.mousse[0]); P(21, 15 + i * 5, 2, 1, D.mousse[1]); } }
+    R924(x, X + 20, 23, 8, 9, w.fond); R924(x, X + 21, 23, 3, 9, w.vague); R924(x, X + 26, 24, 1, 8, w.vague); room.beau924.lueurs.push([X + 16, 18, '#ffe060'], [X + 32, 18, '#ffe060']); room.beau924.jets.push([X + 21, 24, 8, w.eclat, w.vague], [X + 25, 24, 8, w.eclat, w.vague]); },
+  egouts(x, X, D, room) { const a = '#4e5a58', b = '#7c8c84', c = '#b4c4b0', n = '#0c100e', w = D.creux; lisere934(x, X, D); R924(x, X, 14, 48, 18, D.mur[1]);   // le grand collecteur, sa grille tordue et ses deux tuyaux
+    for (let j = -9; j <= 9; j++) for (let i = -11; i <= 11; i++) { const d = Math.hypot(i / 1.18, j); if (23 + j < 14 || 23 + j > 31 || d > 9.3) continue; R924(x, X + 24 + i, 23 + j, 1, 1, d > 8.4 ? n : d > 6.6 ? (i + j < -4 ? c : i + j > 5 ? a : b) : n); } for (const [i, j] of [[-9, 0], [9, 0], [-6, -6], [6, -6]]) R924(x, X + 24 + i, 23 + j, 1, 1, n); for (const i of [-5, -1, 3]) { R924(x, X + 24 + i, 18, 1, i === 3 ? 5 : 9, a); R924(x, X + 25 + i, 18, 1, i === 3 ? 4 : 9, b); } R924(x, X + 28, 23, 3, 1, b); R924(x, X + 18, 26, 12, 6, w.fond); R924(x, X + 18, 26, 12, 1, w.eclat); R924(x, X + 20, 27, 3, 5, w.vague); R924(x, X + 26, 27, 2, 5, w.vague);
+    for (const s of [1, -1]) { const P = P935(x, X)(s); P(13, 17, 11, 5, n); P(13, 17, 11, 4, a); P(13, 17, 11, 2, b); P(13, 17, 11, 1, c); P(17, 16, 2, 7, n); P(17, 16, 1, 6, c); P(18, 16, 1, 6, a); P(20, 22, 2, 3, w.vague); P(20, 25, 1, 3, w.fond); } room.beau924.jets.push([X + 20, 26, 6, w.eclat, w.vague], [X + 26, 26, 6, w.eclat, w.vague]); room.beau924.yeux.push([X + 25, 20, 2]); room.beau924.lueurs.push([X + 24, 32, '#a8f040']); },
+  mine(x, X, D, room) { const a = '#4a3224', b = '#74523a', c = '#a87c52', n = '#08070b', g = D.mousse; lisere934(x, X, D); R924(x, X + 5, 16, 38, 16, n); R924(x, X + 9, 20, 30, 12, '#100e14');   // galerie étayée, wagonnet plein d'or, deux lampes
+    for (const s of [1, -1]) { const P = P935(x, X)(s); P(19, 14, 5, 18, a); P(19, 14, 4, 18, b); P(s > 0 ? 19 : 22, 14, 1, 18, c); for (let i = 0; i < 5; i++) P(18 - i, 17 + i, 2, 2, b); P(13, 17, 1, 2, '#5d5d6e'); P(12, 19, 3, 4, '#ffd070'); P(13, 20, 1, 2, '#fff4d0'); P(12, 23, 3, 1, a); } R924(x, X - 1, 12, 50, 5, a); R924(x, X - 1, 12, 50, 3, b); R924(x, X - 1, 12, 50, 1, c); for (const i of [3, 23, 44]) { R924(x, X + i, 13, 1, 1, '#c8c8c8'); }
+    for (let i = 0; i < 4; i++) R924(x, X + 13 + i * 6, 31, 4, 1, a); R924(x, X + 11, 30, 26, 1, '#8c8a90'); for (const [j, i, w] of [[17, 21, 5], [18, 19, 10], [19, 17, 14], [20, 16, 16]]) { R924(x, X + i, j, w, 1, g[1]); for (let k = j % 2; k < w; k += 3) R924(x, X + i + k, j, 1, 1, k % 2 ? g[0] : '#fff0a8'); } R924(x, X + 15, 21, 18, 1, '#a8a8b8'); R924(x, X + 15, 22, 18, 6, '#4c4c5c'); R924(x, X + 16, 22, 15, 5, '#6c6c80'); R924(x, X + 16, 22, 2, 5, '#8c8ca0'); R924(x, X + 23, 22, 2, 6, '#4c4c5c'); for (const i of [18, 27]) { R924(x, X + i, 27, 4, 4, n); R924(x, X + i, 27, 3, 3, '#8c8a90'); R924(x, X + i + 1, 28, 1, 1, n); } room.beau924.lueurs.push([X + 11, 26, D.sc], [X + 37, 26, D.sc]); room.beau924.brille.push([X + 21, 17], [X + 28, 19]); },
+  foret(x, X, D, room) { const a = '#3e4444', b = '#6a6c62', c = '#a4a088', n = '#0c1212', [m0, m1] = D.mousse; lisere934(x, X, D); R924(x, X, 14, 48, 18, D.mur[1]);   // le vieil arbre de pierre a un visage
+    for (let j = 12; j < 32; j++) { const l = j < 16 ? 13 - (j - 12) : j < 24 ? 9 : 9 + Math.round((j - 24) * (j - 24) * 0.14); R924(x, X + 24 - l, j, l * 2, 1, a); R924(x, X + 24 - l, j, Math.round(l * 1.4), 1, b); R924(x, X + 24 - l + 1, j, 2, 1, c); }
+    for (const [i, j, h] of [[-6, 13, 4], [-2, 12, 4], [4, 13, 3], [-8, 25, 5], [-3, 29, 3], [3, 28, 4], [8, 25, 5], [9, 18, 4]]) R924(x, X + 24 + i, j, 1, h, n); for (const [i, j, h] of [[-5, 25, 6], [1, 13, 4], [6, 27, 4]]) R924(x, X + 24 + i, j, 1, h, c);
+    for (const s of [1, -1]) { const P = P935(x, X)(s); for (let k = 0; k < 11; k++) { P(12 + k, 17 - Math.round(Math.sin(k * 0.45) * 3), 2, k < 6 ? 3 : 2, a); P(12 + k, 17 - Math.round(Math.sin(k * 0.45) * 3), 2, 1, b); } P(16, 18, 1, 4, a); P(20, 13, 1, 3, a);
+      P(2, 18, 2, 3, n); P(4, 17, 2, 4, n); P(6, 17, 1, 3, n); P(3, 19, 2, 1, '#d8f07a'); P(4, 18, 1, 2, '#ffffe0'); P(1, 17, 2, 1, c); P(3, 16, 4, 1, c); P(0, 25, 3, 5, n); P(3, 26, 1, 3, n); P(0, 24, 3, 1, c);
+      for (const [i, j, w] of [[13, 14, 4], [18, 16, 5], [10, 30, 4], [1, 12, 5]]) { P(i, j, w, 1, m1); P(i, j + 1, w - 1, 1, m0); } for (const [i, h] of [[14, 6], [18, 9], [22, 5]]) { P(i, 17, 1, h, m0); for (let q = 1; q < h; q += 2) P(i - (q % 4 === 1 ? 1 : 0), 17 + q, 2, 1, m1); } }
+    R924(x, X + 23, 21, 3, 3, a); R924(x, X + 23, 20, 1, 4, c); R924(x, X + 26, 26, 1, 1, c); room.beau924.lueurs.push([X + 20, 22, '#c8f07a'], [X + 28, 22, '#c8f07a']); },
+  marais(x, X, D, room) { const n = '#0a080f', f = '#2c2a38', F = '#54506a', l = '#8c86a8', v = '#8ae04a', V = '#d8ff9a', o = '#c8bca0', q = '#7e745e', b = '#5e4632', B = '#8c6c48'; lisere934(x, X, D); R924(x, X, 14, 48, 18, D.mur[1]); R924(x, X + 12, 14, 24, 18, n);   // le chaudron de la sorcière, deux totems de crânes
+    for (const s of [1, -1]) { const P = P935(x, X)(s); P(17, 14, 2, 18, b); P(s > 0 ? 17 : 18, 14, 1, 18, B); for (const j of [14, 20, 26]) { P(15, j, 6, 4, o); P(16, j + 4, 4, 1, q); P(s > 0 ? 20 : 15, j, 1, 4, s > 0 ? q : o); P(16, j + 1, 1, 2, n); P(19, j + 1, 1, 2, n); } P(14, 25, 1, 3, B); P(21, 25, 1, 3, B); P(10, 14, 2, 1, F); P(11, 15, 1, 6, F); }
+    for (const [j, w] of [[21, 22], [22, 20], [23, 20], [24, 20], [25, 20], [26, 18], [27, 18], [28, 16], [29, 12]]) { R924(x, X + 24 - (w >> 1), j, w, 1, j === 21 ? l : f); R924(x, X + 24 - (w >> 1) + 1, j, w >> 1, 1, j === 21 ? l : F); R924(x, X + 24 - (w >> 1) + 2, j, 2, 1, l); } R924(x, X + 15, 20, 18, 1, v); R924(x, X + 17, 19, 6, 1, v); R924(x, X + 25, 18, 4, 2, v); R924(x, X + 18, 19, 2, 1, V); R924(x, X + 26, 18, 1, 1, V); R924(x, X + 21, 16, 2, 2, v); R924(x, X + 27, 15, 1, 1, V); R924(x, X + 16, 21, 2, 4, v); R924(x, X + 30, 21, 1, 3, v); for (const [i, h] of [[17, 2], [21, 3], [25, 3], [29, 2]]) { R924(x, X + i, 32 - h, 2, h, '#ff9a3c'); R924(x, X + i, 32 - h, 1, 1, '#ffe08a'); } room.beau924.lueurs.push([X + 24, 22, '#a0f060'], [X + 24, 32, '#ff9a40']); room.beau924.flammes.push([X + 23, 30, '#ffb050']); },
+});
+for (const [n, f, b] of [['OUBLIETTES', 'oubliettes', 'oub'], ['GEÔLES', 'geoles', 'geo'], ['BOURBIER', 'bourbier', 'bou'], ['ÉGOUTS', 'egouts', 'sewer'], ['MINE ABANDONNÉE', 'mine', 'mine'], ['FORÊT PÉTRIFIÉE', 'foret', 'forest'], ['MARAIS NOIR', 'marais', 'mar']]) Object.assign(BEAU924.biomes[n], { fronton: f, boss: b });
+for (const [b, L] of Object.entries({ oub: ['coins', 'colonnade', 'duel', 'tonneaux'], geo: ['cage', 'rangees', 'murets', 'coins'], bou: ['jardin', 'fosses', 'ruines', 'douves'], mar: ['croissant', 'ilot', 'ruines', 'fosses'], forest: ['ruines', 'jardin'], mine: ['rangees'] })) for (const id of L) { const T = THEMES921[id]; if (!(T.bio || []).includes(b)) T.bio = (T.bio || []).concat(b); }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
