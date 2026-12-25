@@ -60,6 +60,8 @@ jobs:
       - run: python -B gustave/outils/essais_atelier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_videos.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_veille.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_alpha.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_chantier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -I -B gustave/outils/installateur.py --verifier
   windows:
     # L'installateur, le lanceur, le moteur et le vrai modèle sur un vrai Windows : ce que fera la personne.

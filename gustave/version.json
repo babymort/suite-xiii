@@ -1,11 +1,26 @@
 {
- "version": "0.26",
+ "version": "0.28",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "b9eb5df88d216c74a100fd7619a414ceb7681336"
+  "commit": "b27f307ce8575f7ab736e7385453b8a4e680d4fa"
  },
  "nouveautes": [
+  {
+   "version": "0.28",
+   "date": "2026-12-25",
+   "lignes": [
+    "Résout les problèmes à énoncé, calculs faits par le programme",
+    "ALPHA, niveaux de réflexion, méthode de travail, projets et consigne générale"
+   ]
+  },
+  {
+   "version": "0.27",
+   "date": "2026-12-25",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
   {
    "version": "0.26",
    "date": "2026-12-25",
@@ -130,20 +145,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Santé, argent, droit et sécurité, la fiche telle quelle avec le plus petit modèle ; explications plus courtes et plus sûres"
-   ]
-  },
-  {
-   "version": "0.8",
-   "date": "2026-12-25",
-   "lignes": [
-    "Chemins courts aussi dans les demandes d'accord sous Windows"
-   ]
-  },
-  {
-   "version": "0.7",
-   "date": "2026-12-25",
-   "lignes": [
-    "Améliorations du cerveau de GUSTAVE"
    ]
   }
  ]
