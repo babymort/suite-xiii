@@ -1,11 +1,18 @@
 {
- "version": "0.7",
+ "version": "0.8",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "ba2c0c9d91ecce1abce40b34e5341f6189c695ea"
+  "commit": "0327a885f4fd237437eb6585511d4bad0e6b557f"
  },
  "nouveautes": [
+  {
+   "version": "0.8",
+   "date": "2026-12-25",
+   "lignes": [
+    "Chemins courts aussi dans les demandes d'accord sous Windows"
+   ]
+  },
   {
    "version": "0.7",
    "date": "2026-12-25",
