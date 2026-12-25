@@ -75,10 +75,9 @@ def _commandes():
     vrai = subprocess.Popen
     class Popen(vrai):
         def __init__(self, args, *a, preexec_fn=None, start_new_session=False, **k):
-            console = k.get("creationflags", 0) & 0x10                  # demande sa propre fenêtre : la connexion d'une grande IA
-            if not console: k["creationflags"] = k.get("creationflags", 0) | SANS_FENETRE
+            k["creationflags"] = k.get("creationflags", 0) | SANS_FENETRE
             if (k.get("text") or k.get("universal_newlines")) and not k.get("encoding"): k["encoding"] = "utf-8"; k.setdefault("errors", "replace")
-            if len(a) < 3 and k.get("stdin") is None and not console: k["stdin"] = subprocess.DEVNULL          # hérité, le tuyau du lanceur, déjà lu par un autre fil, bloque le programme lancé
+            if len(a) < 3 and k.get("stdin") is None: k["stdin"] = subprocess.DEVNULL          # hérité, le tuyau du lanceur, déjà lu par un autre fil, bloque le programme lancé
             super().__init__(traduire(args), *a, **k)
             if preexec_fn:                                            # « s'arrête avec nous » : le moteur ne doit pas rester seul
                 ctypes.windll.kernel32.AssignProcessToJobObject(ctypes.c_void_p(_groupe()), ctypes.c_void_p(int(self._handle)))
