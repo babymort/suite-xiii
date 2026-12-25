@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.36';
+const VERSION = '9.37';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -20324,7 +20324,179 @@ function biome936(run) { const i = CHAPTERS.indexOf(run && run.chapter); return 
 // hors du donjon (bestiaire, atelier) : la première apparition qu'on rencontre
 for (const k in BESTIA936.oub) SKINS[k] = SKINS[k].map((s, i) => i ? s : 'b_' + BESTIA936.oub[k][0]);
 // une petite lueur neutre, pour les distinguer dans les salles sombres
-{ const _lg = lumGather, C = hex90('#e8ecff'); lumGather = function (run) { const g = _lg.apply(this, arguments); if (!run || !run.ents || !g || !g.lights) return g; let n = 0; for (const e of run.ents) { if (n >= 8 || g.lights.length > 26) break; if (e.hp <= 0 || e.untouch || e.spawnT > 0 || typeof e.skin !== 'string' || !e.skin.startsWith('b_')) continue; n++; g.lights.push([e.x, e.y - 6, 26, 22, C[0] * 0.3, C[1] * 0.3, C[2] * 0.3, false]); } return g; }; }
+{ const _lg = lumGather, C = hex90('#e8ecff'); lumGather = function (run) { const g = _lg.apply(this, arguments); if (!run || !run.ents || !g || !g.lights) return g; let n = 0; const k = { mar: 0.5, abi: 0.55, tou: 0.4, frg: 0.4 }[biome936(run)] || 0.3; for (const e of run.ents) { if (n >= 8 || g.lights.length > 26) break; if (e.hp <= 0 || e.untouch || e.spawnT > 0 || typeof e.skin !== 'string' || !e.skin.startsWith('b_')) continue; n++; g.lights.push([e.x, e.y - 6, 26, 22, C[0] * k, C[1] * k, C[2] * k, false]); } return g; }; }
+
+// ====================================================================
+// v9.37 : bestiaire par biome, lot 2 (Mine, Forêt, Marais, Garnison, Ossuaire, Tour, Forge, Chapelle, Abîme).
+// Règle retenue après le lot 1 : plus de bêtes dessinées de profil. Uniquement des silhouettes des planches, costumées.
+// ====================================================================
+Object.assign(PIECE936.C, { q: '#6a4a8a', Q: '#3a2a52', u: '#b48ae0', f: '#f0a090', a: '#c8b48c' });
+Object.assign(PIECE936, {
+  casquemine: ['..tttt..', '.tBBYYB.', 'tBBBYYBB', 'bbbbbbbb'],
+  pioche: ['.iIi.', 'I.t.d', '..t..', '..B..', '..B..', '..B..'],
+  lampe: ['.d.', 'ddd', 'oYo', 'oyo', 'ddd'],
+  feuilles: ['..G..g.G.', '.gGggGgg.', 'GggGgggGg', 'e.g..e.g.'],
+  bois: ['t..t...t.t', 'tt.t...ttt', '.ttt..ttt.', '...B..B...'],
+  mousse: ['..gG.g..', 'gGggGggg', 'g.e.g..e'],
+  chapeau: ['....qq..', '...qqu..', '..Qqqu..', '..yyyy..', 'QQqqqquu'],
+  baton: ['.u.', 'uwu', '.u.', '.t.', '.t.', '.B.', '.B.', '.B.'],
+  epingles: ['r...y...', '.i...i..', '..i.i...'],
+  casqueorc: ['w......w', 'wIiiiidw', '.Iiiiid.', 'dddddddd'],
+  hache: ['.II.', 'IIIt', 'IIit', '.i.t', '...B', '...B', '...B'],
+  toque: ['.wwwww.', 'wwwwwww', 'wwcwcww', '.ccccc.'],
+  cornes: ['w......w', 'ww....ww', '.c....c.'],
+  bombe: ['.....Y', '....t.', '..ddd.', '.dIddk', '.ddddk', '..kkk.'],
+  plumes: ['r..y..r', 'r.ry.rr', '.Rrr.R.', '.BBBBB.'],
+  couronneos: ['w.w.w.w', 'w.w.w.w', 'ccccccc'],
+  os: ['ww.ww', '.www.', '..w..', '..w..', '..w..', '.www.', 'ww.ww'],
+  cagoulev: ['..qqqq..', '.Qqqqqq.', 'Qqqqqqqq'],
+  sutures: ['..k.k.k.', '.kkkkkkk', '..k.k.k.'],
+  flammes: ['..r...r..', '.ror.ror.', '.royoror.', 'royyyyoor'],
+  marteau: ['iiii', 'Iiii', 'Iiid', '.tt.', '.tB.', '.tB.', '.tB.'],
+  voile: ['.kkkkkk.', 'kkkkkkkk', 'kwwwwwwk', 'kk....kk', 'kk....kk'],
+  cierge: ['.Y.', '.o.', '.w.', '.w.', '.c.', 'yyy'],
+  mitre: ['...w....', '..wyw...', '.wyyyw..', '.wwyww..', 'wwwywww.'],
+  aureole: ['.yYYYy.', 'y.....y', '.yyyyy.'],
+  oeil: ['.wwwww.', 'wwrrrww', 'wwr##ww', 'wwr##ww', 'wwrrrww', '.wwwww.'],
+  petitoeil: ['.www.', 'wr#ww', 'wr#ww', '.www.'],
+  tentacules: ['R..r..R.r', '.R.r.R.r.', '.RrRrRrR.', '..RrrrR..'],
+  bouche: ['RRRRRRR', 'w#w#w#w', '#######', '#w#w#w#'],
+});
+const pal937 = s => Object.fromEntries(s.split(' ').map(t => { const [a, b] = t.split('>'); return [a, '#' + b]; }));
+// raccourcis de matières : vert orque → autre peau ; capuche violette → autre étoffe
+const PEAU937 = (a, b) => `3d734f>${a} 314152>${b}`, ROBE937 = (a, b, y) => `5f2d56>${a} 9f294e>${b}${y ? ' fdf7ed>' + y : ''}`, CHAIR937 = (a, b, y) => `d3bfa9>${a} aa8d7a>${b}${y ? ' 3d734f>' + y : ''}`;
+const C937 = (base, pal, ...pose) => ({ base, pal: pal ? pal937(pal) : undefined, pose });
+Object.assign(COSTUME936, {
+  // Mine
+  mineur: C937('zombie', CHAIR937('c2a888', '8a6a50', 'fdf7ed') + ' 97da3f>8a503e 4ba747>5d3a2a', ['casquemine', -1, -2], ['pioche', 8, 3]),
+  gobmineur: C937('goblin', PEAU937('8a9a4a', '5a6a34'), ['casquemine', 0, -3], ['lampe', 8, 3]),
+  pepite: C937('n_slime', '72d6ce>facb3e 7a8a5a>ee8e2e 483b3a>8a503e'),
+  houille: C937('sewer_bat', '6a4a8a>7a6a62 3a2a52>4c4040 f0b429>da4e38 2a1d3a>34343f'),
+  contremaitre: C937('necromancer', ROBE937('5d4a3a', '8a6a42', 'facb3e'), ['casquemine', 1, -3], ['lampe', 10, 5]),
+  charbon: C937('n_cyclope', 'da4e38>6d6d7e 8f4029>45454f aa8d7a>8f8f9f fccba3>facb3e'),
+  galerie: C937('n_beast', 'da4e38>a07a4a 8f4029>6a4a2e'),
+  // Forêt pétrifiée
+  arbrisseau: C937('zombie', CHAIR937('9a8a72', '6a5a48', 'facb3e') + ' 97da3f>4ba747 4ba747>3d734f', ['feuilles', -1, -3]),
+  lutin: C937('goblin', PEAU937('7aa84a', '4b7a3a'), ['mousse', 0, -2]),
+  buisson: C937('swampy', '97da3f>4b8a3a 49a790>3d6a34 417089>5d4a3a', ['feuilles', -1, -3]),
+  druide: C937('necromancer', ROBE937('4a5a3a', '7a8a5a', '97da3f'), ['bois', 0, -4]),
+  champipierre: C937('n_mushroom', 'da4e38>7d8a8a fdf7ed>b8c4bc 8f4029>4e5a5c aa8d7a>8f9a94 775c55>5e6a68'),
+  escargotmousse: C937('n_mollusc', '8f4029>4b7a3a da4e38>7aa84a ee8e2e>c2b488 facb3e>e2d9a0'),
+  vipere: C937('n_snake', 'da4e38>8f9a8a ee8e2e>c2c8a8 fccba3>fdf7ed aa8d7a>6a746a facb3e>e2d9a0'),
+  souche: C937('n_spider_r', '775c55>6a7a4a 483b3a>465034 da4e38>facb3e'),
+  basilic: C937('n_reptile', '72d6ce>7aa84a 7a8a5a>4b7a3a ee8e2e>da4e38'),
+  hiboupierre: C937('n_owl', 'aa8d7a>8f9a94 fccba3>c2c8c4 da4e38>5e6a68 facb3e>97da3f'),
+  // Marais noir
+  goule: C937('zombie', CHAIR937('8a9a6a', '5a6a4a', 'da4e38') + ' 97da3f>4b7a3a 4ba747>3d5a34', ['mousse', -1, -1]),
+  sorciere: C937('orc_shaman', PEAU937('8ab04a', '5a7a34') + ' 8f4029>6a4a8a 62232f>3a2a52 d44e52>8ab04a', ['chapeau', 0, -4], ['baton', 9, 1]),
+  apprentie: C937('goblin', PEAU937('8ab04a', '5a7a34'), ['chapeau', 0, -4]),
+  vase: C937('muddy', '775c55>4e5e3e 5f2d56>2c3a2c 483b3a>3a4a32', ['oeil', 0, 0]),
+  vaudou: C937('tiny_zombie', CHAIR937('b08a5a', '7a5a3a', '9f294e'), ['epingles', 0, -3]),
+  feemarais: C937('angel', 'fccba3>a8c46a e2b694>7a9a4a cae6f5>97da3f facb3e>3d734f ee8e2e>2c5238 5698cc>da4e38 72d6ce>4b8a5a'),
+  courge: C937('pumpkin_dude', 'ee8a2e>8a9a4a c56025>5e6e34 8f4029>5d4a3a 62232f>3a2e2a'),
+  feumarais: C937('n_spirit', '72d6ce>4ba747 fdf7ed>d8ffa0 8f4029>3d734f'),
+  ogre: C937('orc_warrior', PEAU937('6e8a5a', '46603e') + ' 8f4029>5d4a3a 62232f>3a2e2a', ['mousse', 0, -2], ['gourdin', 10, 3]),
+  // Garnison orque
+  gardeorque: C937('pc_orc_base', '', ['casqueorc', 0, -2], ['hache', 9, 1]),
+  eclaireur: C937('pc_orc_rogue', '', ['bandeau', 0, 0]),
+  chamanguerre: C937('pc_orc_sham', '6a4a8a>9f294e 3a2a52>62232f', ['plumes', 0, -3], ['os', 9, 2]),
+  cuistot: C937('tr_orc', '5d3a2a>fdf7ed 3a2420>d3bfa9', ['toque', 0, -4], ['gourdin', 10, 3]),
+  berserker: C937('orc_warrior', PEAU937('b0503a', '7a2e2c') + ' 8f4029>5d3a2a 62232f>3a2420', ['cornes', 0, -2], ['hache', 9, 1]),
+  recrue: C937('goblin', '', ['seau', -1, -4]),
+  artificier: C937('goblin', PEAU937('6a9a4a', '4a6a3a'), ['bombe', 1, -5]),
+  trophee: C937('skelet', '', ['plumes', 0, -3]),
+  // Ossuaire
+  couronnemort: C937('skelet', '', ['couronneos', 0, -2], ['os', 8, 2]),
+  servant: C937('pc_sq_base', 'd3bfa9>c2b8a0', ['bandeau', 0, 0]),
+  cranesaut: C937('n_skull', 'da4e38>b0a48c ee8e2e>8a7a64'),
+  tasdos: C937('muddy', '775c55>d3c8b0 5f2d56>7a6a5a 483b3a>a0947e', ['couronneos', 0, -2]),
+  chauveos: C937('sewer_bat', '6a4a8a>e2d9c4 3a2a52>a0947e f0b429>da4e38 2a1d3a>6a5e50'),
+  espritos: C937('n_spirit', '72d6ce>a090c8 8f4029>5d5078'),
+  gardiencranes: C937('necromancer', ROBE937('4a4450', '8a7e70', 'facb3e'), ['couronneos', 1, -2]),
+  verpale: C937('n_larva', '7a8a5a>d8c8a8 ee8e2e>b89c80 da4e38>9f5a5a'),
+  // Tour du nécromancien
+  recousu: C937('zombie', CHAIR937('9ab0a8', '667e80', 'da4e38') + ' 97da3f>34343f 4ba747>26262e', ['sutures', 0, 7]),
+  novice: C937('goblin', PEAU937('a088c0', '6a5488'), ['cagoulev', 0, -2]),
+  servile: C937('skelet', '', ['cagoulev', 0, -2]),
+  homoncule: C937('wogol', 'da4e38>9a7ac0 9f294e>4ba747 5f2d56>3a2a52'),
+  amecaptive: C937('n_spirit', '72d6ce>8a5ab0 fdf7ed>e8d8ff 8f4029>4a2e6a'),
+  golem: C937('orc_warrior', PEAU937('c08a90', '8a5a68') + ' 8f4029>5d5d6e 62232f>34343f', ['sutures', 0, 1]),
+  necromant: C937('necromancer', ROBE937('3a2a52', '6a4a8a', '97da3f'), ['baton', 11, 3]),
+  // Forge des démons
+  forgeron: C937('orc_warrior', PEAU937('c84a34', '8a2a2c') + ' 8f4029>5d4a3a 62232f>3a2e2a', ['cornes', 0, -2], ['marteau', 9, 2]),
+  diablotin: C937('imp', '', ['marteau', 8, 1]),
+  ardent: C937('skelet', 'fdf7ed>7a6a68 d3bfa9>4c4244', ['flammes', -1, -4]),
+  meche: C937('imp', '', ['bombe', 1, -6]),
+  cherubincendre: C937('angel', 'fccba3>8a7a78 e2b694>5e5254 cae6f5>ee8e2e facb3e>da4e38 ee8e2e>9f294e 5698cc>facb3e 72d6ce>5d3a3a fdf7ed>facb3e'),
+  cracheur: C937('wogol', '9f294e>ee8e2e fdf7ed>ffe88a 5f2d56>62232f', ['cornes', 0, -2]),
+  scorie: C937('muddy', '775c55>5a4a4c 5f2d56>c84a1c 483b3a>3c3034', ['flammes', -1, -4]),
+  pretrefeu: C937('necromancer', ROBE937('3a2c30', 'c56025', 'facb3e'), ['flammes', 1, -4]),
+  salamandre: C937('n_reptile', '72d6ce>ee8e2e 7a8a5a>9f294e ee8e2e>facb3e 483b3a>4a2428'),
+  // Chapelle déchue
+  nonne: C937('zombie', CHAIR937('d8d0dc', '9a90a8', '9f294e') + ' 97da3f>34343f 4ba747>34343f', ['voile', -1, -1]),
+  bedeau: C937('goblin', PEAU937('a0a878', '6e7858'), ['cagoule', 0, -2], ['cierge', 8, 1]),
+  croise: C937('tr_soldat', '5d5d6e>c8c0b0 34343f>8a7e78 8f4029>8a6430 da4e38>e0b050'),
+  eveque: C937('necromancer', ROBE937('c8bcb0', 'e0b050', 'da4e38'), ['mitre', 1, -5]),
+  angedechu: C937('angel', 'fccba3>b0a8b8 e2b694>7e7688 cae6f5>5d5d6e facb3e>34343f ee8e2e>26262e 5698cc>da4e38 72d6ce>62232f fdf7ed>8f8f9f'),
+  repentie: C937('n_spirit', '72d6ce>e0b050 8f4029>8a6430'),
+  pretre: C937('necromancer', ROBE937('62232f', 'b0384a', 'facb3e'), ['cierge', 11, 4]),
+  cire: C937('muddy', '775c55>e8dcc0 5f2d56>b0a080 483b3a>c8b898', ['flammes', -1, -4]),
+  saintos: C937('skelet', '', ['aureole', 0, -4]),
+  // Abîme
+  globepattes: C937('zombie', CHAIR937('c87a80', '8a4458') + ' 97da3f>9f294e 4ba747>62232f', ['oeil', -1, 1]),
+  rejeton: C937('imp', 'da4e38>b05a88 5f2d56>5a2448 62232f>3a1a34', ['tentacules', -1, -3]),
+  chairgrouille: C937('swampy', '97da3f>c84a5a 49a790>8a2a44 417089>5a1c34', ['bouche', 0, 3]),
+  gueule: C937('orc_warrior', PEAU937('c87a80', '8a4458') + ' 8f4029>9f294e 62232f>5a1c34 fdf7ed>c87a80', ['bouche', 0, 2]),
+  globesaut: C937('tiny_zombie', CHAIR937('c87a80', '8a4458', '5a1c34'), ['oeil', 0, 0]),
+  ecorche: C937('wogol', 'da4e38>c84a5a 5f2d56>3a1a34'),
+  cri: C937('n_spirit', '72d6ce>9f294e fdf7ed>f0a0a8 8f4029>5a1c34'),
+  prechabime: C937('necromancer', ROBE937('3a1a34', '9f294e', 'facb3e'), ['tentacules', 0, -3]),
+  brutabime: C937('orc_warrior', PEAU937('6a4a7a', '42304e') + ' 8f4029>9f294e 62232f>5a1c34 fdf7ed>f0a090', ['tentacules', 0, -3], ['petitoeil', 2, 0]),
+  cherubinborgne: C937('angel', 'fccba3>c87a80 e2b694>8a4458 cae6f5>9f294e facb3e>5a1c34 ee8e2e>3a1a34 5698cc>c87a80 72d6ce>8a4458 fdf7ed>b0506a', ['petitoeil', 3, 1]),
+  verchair: C937('n_larva', '7a8a5a>8a4458 ee8e2e>c87a80 da4e38>5a1c34'),
+});
+const LOT937 = {
+  min: { gaper: ['mineur', 'Mineur oublié'], spider: ['gobmineur', 'Gobelin mineur'], hopper: ['pepite', 'Pépite gluante'], afly: ['houille', 'Chauve-souris de houille'], horf: ['contremaitre', 'Contremaître fantôme'], cyclope: ['charbon', 'Cyclope de charbon'], bete: ['galerie', 'Bête des galeries'] },
+  for: { gaper: ['arbrisseau', 'Arbrisseau'], spider: ['lutin', 'Lutin des mousses'], clotty: ['buisson', 'Buisson vivant'], horf: ['druide', 'Vieux druide'], champignon: ['champipierre', 'Champignon de pierre'], escargot: ['escargotmousse', 'Escargot moussu'], serpent: ['vipere', 'Vipère grise'], araignee: ['souche', 'Araignée des souches'], lezard: ['basilic', 'Basilic'], hibou: ['hiboupierre', 'Hibou de pierre'] },
+  mar: { gaper: ['goule', 'Goule des vases'], horf: ['sorciere', 'Sorcière des vases'], spider: ['apprentie', 'Apprentie sorcière'], clotty: ['vase', 'Vase qui regarde'], pooter: ['vaudou', 'Poupée vaudou'], afly: ['feemarais', 'Fée des marais'], splitter: ['courge', 'Courge pourrie'], ghost: ['feumarais', 'Feu des marais'], charger: ['ogre', 'Ogre des vases'] },
+  gar: { orc_base: ['gardeorque', 'Garde orque'], orc_rogue: ['eclaireur', 'Éclaireur gobelin'], orc_sham: ['chamanguerre', 'Chaman de guerre'], tr_orc: ['cuistot', 'Cuistot orque'], charger: ['berserker', 'Berserker'], spider: ['recrue', 'Recrue au seau'], bomber: ['artificier', 'Artificier gobelin'], pooter: ['trophee', 'Crâne-trophée'] },
+  oss: { gaper: ['couronnemort', 'Mort couronné'], sq_base: ['servant', 'Fossoyeur'], hopper: ['cranesaut', 'Crâne bondissant'], splitter: ['tasdos', 'Tas d’os'], afly: ['chauveos', 'Chauve-souris d’os'], ghost: ['espritos', 'Esprit des ossements'], horf: ['gardiencranes', 'Gardien des crânes'], larve: ['verpale', 'Ver pâle'] },
+  tou: { gaper: ['recousu', 'Cadavre recousu'], spider: ['novice', 'Novice nécromant'], sq_base: ['servile', 'Squelette servile'], pooter: ['homoncule', 'Homoncule'], ghost: ['amecaptive', 'Âme captive'], charger: ['golem', 'Golem de chair'], horf: ['necromant', 'Nécromant'] },
+  frg: { charger: ['forgeron', 'Forgeron démon'], spider: ['diablotin', 'Diablotin apprenti'], gaper: ['ardent', 'Squelette ardent'], bomber: ['meche', 'Diablotin à la bombe'], afly: ['cherubincendre', 'Chérubin de cendre'], pooter: ['cracheur', 'Cracheur de braise'], splitter: ['scorie', 'Scorie vivante'], horf: ['pretrefeu', 'Prêtre du feu'], lezard: ['salamandre', 'Salamandre'] },
+  cha: { gaper: ['nonne', 'Nonne déchue'], spider: ['bedeau', 'Bedeau gobelin'], charger: ['croise', 'Croisé parjure'], horf: ['eveque', 'Évêque maudit'], afly: ['angedechu', 'Ange déchu'], ghost: ['repentie', 'Âme repentie'], ringer: ['pretre', 'Prêtre défroqué'], clotty: ['cire', 'Cire vivante'], splitter: ['saintos', 'Relique vivante'] },
+  abi: { gaper: ['globepattes', 'Œil sur pattes'], spider: ['rejeton', 'Rejeton'], clotty: ['chairgrouille', 'Chair grouillante'], splitter: ['gueule', 'Double gueule'], hopper: ['globesaut', 'Globe sauteur'], pooter: ['ecorche', 'Écorché'], ghost: ['cri', 'Cri'], horf: ['prechabime', 'Prêche-abîme'], charger: ['brutabime', 'Brute des profondeurs'], afly: ['cherubinborgne', 'Chérubin borgne'], larve: ['verchair', 'Ver de chair'] },
+};
+Object.assign(BESTIA936, LOT937);
+for (const b in LOT937) for (const k in LOT937[b]) NOMS936['b_' + LOT937[b][k][0] + '|' + k] = LOT937[b][k][1];
+// réserves par biome
+const RES937 = (g, f, e, t) => ({ g: g.split(' '), f: f.split(' '), e: (g + ' ' + f + ' ' + e).trim().split(' '), t: t.split(' ') });
+BIOMES.for.pool.g.push('gaper', 'spider'); BIOMES.for.pool.e.push('gaper', 'spider', 'clotty', 'horf'); BIOMES.for.pool.t.push('horf');
+BIOMES.mar.pool = RES937('gaper clotty splitter spider charger kappa serpent', 'pooter ghost afly', 'horf limace champignon', 'horf champignon');
+BIOMES.gar.pool = RES937('orc_base orc_rogue orc_war tr_orc charger spider bomber', 'pooter pooter hibou', 'orc_sham orc_base bete', 'orc_sham');
+BIOMES.oss.pool = RES937('gaper sq_base sq_rogue sq_war splitter larve hopper', 'crane ghost afly', 'sq_mage horf lancier', 'sq_mage horf');
+BIOMES.tou.pool = RES937('gaper spider sq_base sq_rogue charger medecin grimoire bougie', 'oeil ghost crane pooter', 'sq_mage horf oeil_spectral grande_chauve', 'sq_mage horf lanterne');
+BIOMES.frg.pool = RES937('charger feu lezard gaper spider bomber splitter', 'ame afly pooter', 'lanterne horf bougie bete', 'lanterne horf');
+BIOMES.cha.pool = RES937('gaper sq_war spider charger splitter clotty bougie', 'ghost afly crane', 'sq_mage horf ringer archere lancier', 'ringer horf');
+BIOMES.abi.pool = RES937('gaper clotty splitter spider charger hopper larve', 'oeil ghost pooter afly crane_gel', 'horf mother oeil_spectral ringer', 'horf ringer');
+// ---------- les six bêtes de profil du lot 1, refaites de trois quarts sur des silhouettes 0x72 ----------
+Object.assign(PIECE936, {
+  oreilles: ['.cc...cc.', 'cppc.cppc', 'cppc.cppc', '.cc...cc.'],
+  queue: ['p....', 'p....', '.p...', '..ppp'],
+  crete: ['.G.G.G.', 'gGgGgGgg'],
+  gueulecroc: ['GGGGGGGG', 'gggggggG', 'w#w#w#w#', '#w#w#w#.', 'ggggggg.'],
+  antennes: ['o.....o', '.o...o.', '..o.o..'],
+  ailes: ['ww.......ww', 'www.....www', 'wwww...wwww', '.www...www.'],
+  trompe: ['dd..', '.dd.', '..d.', '..d.', '..r.'],
+});
+for (const k of ['rat', 'rategout', 'croco', 'cafard', 'moustique', 'libellule']) delete NEUF936[k];
+Object.assign(COSTUME936, {
+  rat: C937('goblin', PEAU937('8f7262', '5e4a42') + ' fdf7ed>fdf7ed', ['queue', -4, 3], ['oreilles', -1, -3]),
+  rategout: C937('goblin', PEAU937('9a9aaa', '65657a'), ['queue', -4, 3], ['oreilles', -1, -3]),
+  croco: C937('orc_warrior', PEAU937('4b8a3a', '33602e') + ' 8f4029>c2b488 62232f>8a7a50 fdf7ed>4b8a3a', ['crete', 0, -2], ['gueulecroc', 1, 6]),
+  cafard: C937('goblin', PEAU937('c56025', '7a3420') + ' fdf7ed>facb3e', ['antennes', 0, -3]),
+  moustique: C937('imp', 'da4e38>7a6058 5f2d56>9f294e 62232f>483b3a fdf7ed>da4e38', ['ailes', -2, -3], ['trompe', 5, 4]),
+  libellule: C937('imp', 'da4e38>3a9ab0 5f2d56>2a5a80 62232f>2a5a80', ['ailes', -2, -3]),
+});
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
