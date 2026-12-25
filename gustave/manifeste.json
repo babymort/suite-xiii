@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.8",
- "numero": 8,
+ "version": "0.9",
+ "numero": 9,
  "date": "2026-12-25",
  "fichiers": {
   "cle-publique.txt": [
@@ -41,8 +41,8 @@
    764
   ],
   "compat/windows/gustave_windows.py": [
-   "5e17ec26416ab5deec1dc49138eff37d20567678148a39c86afb96ee3e5a800c",
-   23365
+   "373cc795d416366f0140f6baca1be16f891ef4b7b88986f0b72af070be208a4d",
+   23449
   ],
   "partage/competences/accroche.md": [
    "ae799fbef14e9564ba903c77ab7ea445058ec2e744c9d3917e88ecc10d9695e0",
@@ -61,8 +61,8 @@
    939
   ],
   "partage/competences/argent.md": [
-   "bd321fc23183992911585fe118fefe1880eeffe6899a97862be39eaed706d620",
-   1081
+   "1bbdddae455261a5b1aa7041d77133da9d667149509d643a94af3707f5c6b478",
+   1093
   ],
   "partage/competences/client-mecontent.md": [
    "72a901e136e815a00d1a87908746f207a2f87f7ebf28c251a045887698118535",
@@ -109,8 +109,8 @@
    1834006
   ],
   "partage/competences/devis.md": [
-   "0c8ab98bc420c78d5dec08a45645ae8c6810e883acf2ba08dcd91b3c36342527",
-   1001
+   "cd78b1ea5874c087cd8a3ca73a53af019b08a1ab12ebaa1f20c504c1b92a12df",
+   1015
   ],
   "partage/competences/direct.md": [
    "b2b256b5e62aecc1890cb8bd0f966c6de859fbdecea665f6e0c566b8c7ee0723",
@@ -157,8 +157,8 @@
    952
   ],
   "partage/competences/impaye.md": [
-   "15071a3f5b83e52043ee57f1644f5715cbd522e0f5813337aa8c0ba41e4b3115",
-   1362
+   "ca0060e1401743a5a0ba58e53a04c6a56948c4cf1cb706d58e1b2415e5376ca6",
+   1374
   ],
   "partage/competences/impression-3d.md": [
    "b633fc27fb501e9e6d8e1f8d6b8b05264165a66e7d5d320c8f840db72d48f99f",
@@ -237,20 +237,20 @@
    1031
   ],
   "partage/competences/sante.md": [
-   "0f7890c2c7418bae516de2e55065e23139939129fec853396db67872100fdf4f",
-   1331
+   "5219438c7e4831b64ba0e0c730c3c16810a09c9ae042f5328cac4e8e184edb74",
+   1369
   ],
   "partage/competences/sauvegarde.md": [
-   "f3163753a48a3658b4a49b3beb80fc53268dd11ee453641c17f063d9bf9cd4cf",
-   842
+   "b31ea6763da84a6f4c512fed8a274b92f34ecbd8746222facd035c7ed91c37e3",
+   854
   ],
   "partage/competences/scenario.md": [
    "5746a11784fe6362dee4133bce140760c65330666356505c074a289f5490961f",
    1021
   ],
   "partage/competences/securite.md": [
-   "afaedd4ff6d6d1da967a8d45b555d762199b25ea2b7581437e104df5f63e3f0b",
-   1058
+   "0cc595049e38582c9b68eda06f953cefb42bd46e0c304f5c99d2d237857feba0",
+   1070
   ],
   "partage/competences/seo.md": [
    "f7879729fe7e041ab75e06ce772b024d95348ce6b28366578adb596500912744",
@@ -345,8 +345,8 @@
    9429
   ],
   "xiii/competences.py": [
-   "e3fb1af22c16c3f12770843226f7a9734d3933a953d4004698e53fd58928623d",
-   30244
+   "6fd3410b96ed71123b32842774845d3ba2a3d45df85049759aaab7ddcddcc112",
+   30883
   ],
   "xiii/conduite.py": [
    "e6db2aa55a5e8759a06d85a796294f896e1a970b35ef85cbbb8d8e337f137871",
@@ -441,8 +441,8 @@
    4597
   ],
   "xiii/majordome.py": [
-   "e4cc73676f166a4ae7e82528100b3395dd378adfe0c81010ab368ba416023ea2",
-   188095
+   "fd176ad5e3b1ee974c7e05a99a1bc57d24413ddba953bd97a9847e386f983532",
+   188689
   ],
   "xiii/melangeur.py": [
    "36775a2e7628ad8d5d03e79f83c222dc0e228e3162b4c9221303144ec48e871e",

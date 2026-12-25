@@ -223,6 +223,7 @@ def outiller():
         r = courir(["bash", "-c", commande], 300, cwd=O.MAISON); return ("code %d\n" % r.returncode + (r.stdout + r.stderr)[-6000:]).strip()
     N = {"etat_du_pc": (None, etat_du_pc), "reglage_systeme": (None, regler), "executer_commande": ("Lance une commande PowerShell quand aucun autre outil ne convient.", commande), "melangeur_reseau": None}
     O.OUTILS[:] = [o if o[0] not in N else (o[0], N[o[0]][0] or o[1], o[2], o[3], N[o[0]][1]) for o in O.OUTILS if N.get(o[0], 1)]; O.PAR_NOM.clear(); O.PAR_NOM.update({o[0]: o for o in O.OUTILS})
+    O.o_recuperer = recuperer                          # « annule » passe par là
     O.CACHES[:] = [o if o[0] != "recuperer" else (*o[:4], recuperer) for o in O.CACHES]
 
 # ------------------------------------------------------------------ les gestes, chacun dans son programme
