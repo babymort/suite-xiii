@@ -1,11 +1,18 @@
 {
- "version": "0.18",
+ "version": "0.19",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "3138d49d0638f494c6808e5785dfe9bce2c854f2"
+  "commit": "139877b77d343178aa4edd76ed0b0b70cf0c6c40"
  },
  "nouveautes": [
+  {
+   "version": "0.19",
+   "date": "2026-12-25",
+   "lignes": [
+    "Cherche une compétence sur Internet, la contrôle avant de l'installer, et retient les corrections (GA3 à GA5)"
+   ]
+  },
   {
    "version": "0.18",
    "date": "2026-12-25",
