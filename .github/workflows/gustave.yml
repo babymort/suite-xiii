@@ -54,6 +54,10 @@ jobs:
       - run: python -B gustave/outils/essais_trouver.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_moteurs.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_arriere.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_partout.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -m pip install -q pillow
+        if: runner.os != 'Windows'
+      - run: python -B gustave/outils/essais_atelier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -I -B gustave/outils/installateur.py --verifier
   windows:
     # L'installateur, le lanceur, le moteur et le vrai modèle sur un vrai Windows : ce que fera la personne.

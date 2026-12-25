@@ -1,11 +1,18 @@
 {
- "version": "0.22",
+ "version": "0.23",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "be7a8b6f82724b921f42d66be736bde5e4f10496"
+  "commit": "abff57e0ea1b6448514109434734bf072f47ec7e"
  },
  "nouveautes": [
+  {
+   "version": "0.23",
+   "date": "2026-12-25",
+   "lignes": [
+    "Retouche et agrandit les images depuis la conversation (GA7), et reste le même sur tous tes PC (GA11)"
+   ]
+  },
   {
    "version": "0.22",
    "date": "2026-12-25",
@@ -144,13 +151,6 @@
     "GUSTAVE à distance : accord sur le téléphone, code d'ouverture, Tout arrêter ; un envoi sans origine est refusé",
     "GUSTAVE à distance : liaison privée et GUSTAVE Web",
     "GUSTAVE toujours allumé : « Laisser ce PC travailler »"
-   ]
-  },
-  {
-   "version": "0.3",
-   "date": "2026-12-24",
-   "lignes": [
-    "La Suite XIII peut lui poser des questions depuis le navigateur, après un code affiché sur le PC"
    ]
   }
  ]
