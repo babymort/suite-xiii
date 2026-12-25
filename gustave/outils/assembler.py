@@ -7,8 +7,8 @@
 import ast, datetime, hashlib, json, os, re, shutil, subprocess, sys
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); POSTE = os.path.join(ICI, "poste")
 RACINES = ["cerveau", "gustave", "majordome", "codeur", "programmes", "images", "page_locale", "competences"]
-PARTAGE = ["gustave-web", "competences"]              # données lues par le cerveau : la page de la fenêtre, les compétences livrées
-ESSAIS = {"pont.py": "essais_pont.py", "page_locale.py": "essais_page.py", "competences.py": "essais_competences.py", "regard.py": "essais_regard.py", "emprunt.py": "essais_emprunt.py", "trouver.py": "essais_trouver.py"}
+PARTAGE = ["gustave-web", "competences", "modeles"]              # données lues par le cerveau : la page de la fenêtre, les compétences livrées
+ESSAIS = {"pont.py": "essais_pont.py", "page_locale.py": "essais_page.py", "competences.py": "essais_competences.py", "regard.py": "essais_regard.py", "emprunt.py": "essais_emprunt.py", "trouver.py": "essais_trouver.py", "moteurs.py": "essais_moteurs.py"}
 ECARTES = {"maj"}                                     # la mise à jour d'OS XIII ne concerne pas les autres systèmes
 FENETRE = {"Gtk", "Gdk", "Adw", "Pango", "WebKit", "GdkPixbuf", "Gtk4LayerShell", "Vte", "Gst"}
 

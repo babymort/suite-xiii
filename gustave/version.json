@@ -1,11 +1,18 @@
 {
- "version": "0.20",
+ "version": "0.21",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "a2f0980b71637c423398696069704439d6b90d59"
+  "commit": "f6f3d7b8696b5830b99044b08f8f2ce222da7feb"
  },
  "nouveautes": [
+  {
+   "version": "0.21",
+   "date": "2026-12-25",
+   "lignes": [
+    "« Mon GUSTAVE », un modèle par métier, à emporter sur un autre PC (GA6)"
+   ]
+  },
   {
    "version": "0.20",
    "date": "2026-12-25",
@@ -144,20 +151,6 @@
    "date": "2026-12-24",
    "lignes": [
     "Améliorations du cerveau de GUSTAVE"
-   ]
-  },
-  {
-   "version": "0.1",
-   "date": "2026-12-24",
-   "lignes": [
-    "Tâches programmées",
-    "Journal de ses actions, annuler, lecture seule et dossiers interdits",
-    "GUSTAVE a une mémoire",
-    "« dis-moi juste ce qu'il y a… » reste une demande de fichiers",
-    "Quatre fiches de plus, musique, correction qui ne perd plus de mots",
-    "Aucune action sans un indice dans la phrase ; neuf fiches de plus ; erreurs simples d'un programme réparées sans le modèle",
-    "48 phrases ordinaires ne déclenchent plus aucune action ; passation à jour",
-    "Rappels de base pour écrire un programme, il insiste une fois avant de renoncer, tutoiement partout"
    ]
   }
  ]
