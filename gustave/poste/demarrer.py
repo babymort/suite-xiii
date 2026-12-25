@@ -24,7 +24,7 @@ def controle():
     for m in pkgutil.iter_modules(xiii.__path__):
         try: importlib.import_module("xiii." + m.name)
         except ModuleNotFoundError as e:
-            if e.name.split(".")[0] != "cairo": raise                  # le dessin de PDF d'OS XIII, chargé seulement par les factures : sans objet ici
+            if e.name.split(".")[0] not in ("cairo", "PIL"): raise        # cairo : les factures d'OS XIII, sans objet ici ; PIL : posée au premier usage par atelier_image.py
     from xiii import competences, distance, francais
     class Ecran:
         def __getattr__(self, _n): return lambda *_a: None

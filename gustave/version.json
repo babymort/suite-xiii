@@ -1,11 +1,18 @@
 {
- "version": "0.23",
+ "version": "0.24",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "abff57e0ea1b6448514109434734bf072f47ec7e"
+  "commit": "d5eb7892f8a43a37b131e0f136451238b1bd0be8"
  },
  "nouveautes": [
+  {
+   "version": "0.24",
+   "date": "2026-12-25",
+   "lignes": [
+    "Un dessin refait suit mieux ce qu'on demande"
+   ]
+  },
   {
    "version": "0.23",
    "date": "2026-12-25",
@@ -137,20 +144,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Améliorations du cerveau de GUSTAVE"
-   ]
-  },
-  {
-   "version": "0.4",
-   "date": "2026-12-25",
-   "lignes": [
-    "Savoir-être de conversation et compétences innées, déposées ou apprises (GA1 à GA3, premier jet)",
-    "GUSTAVE à distance : inviter une personne sur un projet, voir l'écran et prendre la main",
-    "Claude et Gemini en renfort avec l'abonnement (GC3, GC5), sans crédits payants ; page Grandes IA",
-    "Écoute fine sur le PC (GS3), dictée du téléphone et son de Gustav0 ; feuille de route des grandes IA (GC)",
-    "GUSTAVE à distance : choix de l'ordinateur et réveil, file de travaux, Google Drive et courrier signé ; Gustav0 branché sur le PC (GS1)",
-    "GUSTAVE à distance : accord sur le téléphone, code d'ouverture, Tout arrêter ; un envoi sans origine est refusé",
-    "GUSTAVE à distance : liaison privée et GUSTAVE Web",
-    "GUSTAVE toujours allumé : « Laisser ce PC travailler »"
    ]
   }
  ]
