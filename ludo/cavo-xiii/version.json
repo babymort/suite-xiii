@@ -1,7 +1,14 @@
 {
- "version": "9.37",
+ "version": "9.38",
  "date": "2026-12-25",
  "nouveautes": [
+  {
+   "version": "9.38",
+   "lignes": [
+    "73 nouveaux monstres : les 22 biomes ont maintenant les leurs",
+    "Le Trésor et le Sceau ont leur propre sélection de monstres"
+   ]
+  },
   {
    "version": "9.37",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "Les sept derniers biomes : Catacombes, Village englouti, Cavernes de lave, Bibliothèque, Tombeau, Jardins, Envers du décor",
     "Les 22 biomes ont maintenant leur propre décor, et 15 un grand décor de salle de boss"
-   ]
-  },
-  {
-   "version": "9.33",
-   "lignes": [
-    "Quatre biomes de plus : Chapelle déchue, Abîme, Salle du trésor et Salle du sceau",
-    "Le Cyclope démon a 20 % de vie en moins"
    ]
   }
  ]
