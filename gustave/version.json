@@ -1,11 +1,18 @@
 {
- "version": "0.10",
+ "version": "0.11",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "79df209eb30f021b9b18673c64340e2a469d4c3f"
+  "commit": "09676ca47447423c09ec824bacea8ab6f3a9e354"
  },
  "nouveautes": [
+  {
+   "version": "0.11",
+   "date": "2026-12-25",
+   "lignes": [
+    "Fenêtre rapide (Ctrl + Alt + G) qui répond sur ce qu'on a à l'écran ; Claude et Gemini se connectent depuis la fenêtre de l'application"
+   ]
+  },
   {
    "version": "0.10",
    "date": "2026-12-25",

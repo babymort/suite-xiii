@@ -49,8 +49,10 @@ def service():
     seul = verrou()
     if not seul: M.confirmer(); return                # déjà en marche : celui-ci s'efface
     cerveau(); from xiii import competences, gustave, page_locale
-    if not page_locale.ouvrir(): sys.exit("La page de GUSTAVE ne peut pas s'ouvrir sur ce PC")
+    porte = page_locale.ouvrir()
+    if not porte: sys.exit("La page de GUSTAVE ne peut pas s'ouvrir sur ce PC")
     competences.dossier()
+    if sys.platform == "win32": import ecran_windows; ecran_windows.veiller(porte.server_port)          # Ctrl + Alt + G
     if not os.environ.get("GUSTAVE_SANS_MOTEUR"): threading.Thread(target=gustave.servir, daemon=True).start()          # essais : tout, sauf le modèle de plusieurs Go
     debut = time.time(); sur = False; prochaine = debut + float(os.environ.get("GUSTAVE_ATTENTE", 60))
     while True:

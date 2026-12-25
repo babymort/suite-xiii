@@ -49,6 +49,7 @@ jobs:
       - run: python -I -B gustave/outils/essais.py
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_page.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_regard.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -I -B gustave/outils/installateur.py --verifier
   windows:
     # L'installateur, le lanceur, le moteur et le vrai modèle sur un vrai Windows : ce que fera la personne.
@@ -72,6 +73,10 @@ jobs:
         run: |
           $env:GUSTAVE_DOSSIER = "$env:LOCALAPPDATA\GUSTAVE"; $py = "$env:LOCALAPPDATA\GUSTAVE\python\tools\python.exe"; if (-not (Test-Path $py)) { $py = 'python' }
           & $py -X utf8 -B gustave/outils/essais_windows.py
+      - name: Fenêtre rapide
+        shell: pwsh
+        run: |
+          $env:GUSTAVE_DOSSIER = "$env:LOCALAPPDATA\GUSTAVE"; & "$env:LOCALAPPDATA\GUSTAVE\python\tools\python.exe" -X utf8 -B gustave/outils/essais_ecran.py
       - name: Essai réel
         shell: pwsh
         run: |
