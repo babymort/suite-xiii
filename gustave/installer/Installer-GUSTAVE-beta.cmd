@@ -30,7 +30,7 @@ if (-not (Test-Path $python) -or (Get-Content (Join-Path $base 'python\version.t
 } else { Dire '1/4  Python : déjà là' }
 
 Dire '2/4  Lecture des documents Word, Excel, PowerPoint et PDF'
-& $python -m pip install --quiet --disable-pip-version-check --no-input --only-binary :all: --upgrade --target (Join-Path $base 'bibliotheques') 'python-docx==1.2.0' 'openpyxl==3.1.5' 'python-pptx==1.0.2' 'pypdf==7.4.2' 'pillow==13.0.0' 2>&1 | Out-Null
+& $python -m pip install --quiet --disable-pip-version-check --no-input --only-binary :all: --upgrade --target (Join-Path $base 'bibliotheques') 'python-docx==1.2.0' 'openpyxl==3.1.5' 'python-pptx==1.0.2' 'pypdf==7.4.2' 'pillow==13.0.0' 'imageio-ffmpeg==0.8.2' 2>&1 | Out-Null
 if ($LASTEXITCODE) { Dire '     pas de connexion à la bibliothèque : GUSTAVE marchera, sans lire ces documents. Relancez l''installation plus tard.' }
 
 Dire '3/4  GUSTAVE'

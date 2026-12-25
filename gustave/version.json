@@ -1,11 +1,18 @@
 {
- "version": "0.24",
+ "version": "0.25",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "d5eb7892f8a43a37b131e0f136451238b1bd0be8"
+  "commit": "a1b2725247aa010bc4dba95b28ebd920cb1f9a59"
  },
  "nouveautes": [
+  {
+   "version": "0.25",
+   "date": "2026-12-25",
+   "lignes": [
+    "Fait des vidéos (GA8) et regarde chaque semaine s'il existe mieux (GA12)"
+   ]
+  },
   {
    "version": "0.24",
    "date": "2026-12-25",
@@ -137,13 +144,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Premiers mots d'un deuil, œuvres inconnues, faits mis en doute, « rappelle-moi » ; compétences santé et impayés"
-   ]
-  },
-  {
-   "version": "0.5",
-   "date": "2026-12-25",
-   "lignes": [
-    "Améliorations du cerveau de GUSTAVE"
    ]
   }
  ]
