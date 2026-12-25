@@ -1,11 +1,19 @@
 {
- "version": "0.28",
+ "version": "0.29",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "b27f307ce8575f7ab736e7385453b8a4e680d4fa"
+  "commit": "351ef0aeca9119476792bae48e0e7a03d28505ce"
  },
  "nouveautes": [
+  {
+   "version": "0.29",
+   "date": "2026-12-25",
+   "lignes": [
+    "Le plus petit modèle ne réfléchit plus, il refait ses calculs",
+    "Compte les jours sur le calendrier, rappelle une donnée oubliée, arrondit comme il faut"
+   ]
+  },
   {
    "version": "0.28",
    "date": "2026-12-25",
@@ -138,13 +146,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Ne prétend jamais avoir envoyé un message"
-   ]
-  },
-  {
-   "version": "0.9",
-   "date": "2026-12-25",
-   "lignes": [
-    "Santé, argent, droit et sécurité, la fiche telle quelle avec le plus petit modèle ; explications plus courtes et plus sûres"
    ]
   }
  ]

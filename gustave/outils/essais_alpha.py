@@ -25,10 +25,10 @@ class Ecran:
 if REEL:
     G.notifier = lambda *a: None; k = sys.argv[sys.argv.index("--reel") + 1]; G.regler(palier=k, web="non"); G.installer(k); pr = G.demarrer(G.PAR_CLE[k]); dire(bool(pr), "le moteur démarre avec %s" % k); RF.actives = lambda: []
     Q = [("Une camionnette loue 45 € par jour plus 0,20 € par kilomètre. Pour 3 jours et 260 km, quel est le total en euros ? Donne le nombre à la fin.", r"\b187\b"),
-         ("J'ai 4 cartes de 128 Go. Ma caméra remplit 96 Go par heure. Combien d'heures puis-je filmer, en heures et minutes ?", r"5 ?h(?:eures?)?\s*(?:et )?20|5,33|5\.33"),
+         ("J'ai 4 cartes de 128 Go. Ma caméra remplit 96 Go par heure. Combien d'heures puis-je filmer, en heures et minutes ?", r"5 ?h(?:eures?)?\s*(?:et )?20\b"),
          ("Julie a deux fois l'âge de Tom. Dans 6 ans, ils auront 42 ans à eux deux. Quel âge a Tom aujourd'hui ?", r"\b10 ans\b|\bTom a (?:donc )?10\b"),
          ("Un tournage commence à 21 h 40 et dure 4 h 35. À quelle heure finit-il ?", r"\b0?2 ?h ?15\b|\b2:15\b"),
-         ("Dans une course, tu dépasses le deuxième. À quelle place es-tu ?", r"\b(?:deuxi[eè]me|2e|seconde?)\b"),
+         ("Dans une course, tu dépasses le deuxième. À quelle place es-tu ?", r"\A(?![^.]*\b(?:premi|troisi))[^.]*\b(?:deuxi[eè]me|2e|seconde?)\b"),
          ("Combien y a-t-il de dimanches entre le 1er et le 31 janvier 2027, sachant que le 1er est un vendredi ?", r"\b5\b|\bcinq\b"),
          ("Je facture 380 € la journée. Le client veut 5 jours avec une remise de 10 %, plus 120 € de déplacement sans remise. Combien vais-je lui facturer ?", r"1[ \u202f\u00a0]?830\b"),
          ("Une équipe de 6 personnes déjeune pendant 4 jours. Le traiteur compte 14 € par repas et offre un repas sur 8. Quel est le montant de la facture ?", r"\b294\b"),
@@ -63,9 +63,17 @@ T_ = ["Une camionnette loue 45 € par jour plus 0,20 € par kilomètre. Pour 3
 N_ = ["J'ai 3 jours à 450 euros plus 240 de repas, ça fait combien ?", "mon budget max c'est 3000, avec budget.csv il me reste combien ?", "Ajoute un rendez-vous demain à 15 h avec Paul et un autre à 17 h avec Léa, combien ça en fait ?", "Explique-moi pourquoi le ciel est bleu", "Il reste combien de jours avant le 14 janvier 2027 si on part le 25 décembre 2026 ?", "Combien de rendez-vous j'ai dans mon agenda entre le 3 et le 12 janvier de cette année ?"]
 dire(all(PB.est(t) for t in T_) and not any(PB.est(t) for t in N_), "un énoncé se reconnaît, un calcul simple ou l'agenda ne s'y trompent pas", [t for t in T_ if not PB.est(t)] + [t for t in N_ if PB.est(t)])
 j = lambda E, r: json.dumps({"etapes": [{"quoi": a, "calcul": b} for a, b in E], "reponse": r}, ensure_ascii=False); x = PB.lire(j([("les jours", "45*3"), ("les km", "0,20 * 260"), ("le total", "R1 + R2")], "Cela coûte {R} €."))
-dire(x[1].startswith("Cela coûte 187 €.") and "135 + 52 = 187" in x[1] and PB.lire(j([("fin", "21h40+4h35")], "Il finit à {R}."))[1] == "Il finit à 2 h 15 (le lendemain)." and "5 h 20" in PB.lire(j([("x", "4*128/96")], "Tu filmes {R} heures."))[1], "le programme fait les calculs, les heures comprises", x)
+dire(x[1].startswith("Cela coûte 187 €.") and "135 + 52 = 187" in x[1] and PB.lire(j([("fin", "21h40+4h35")], "Il finit à {R}."))[1] == "Il finit à 2 h 15 (le lendemain)." and "5 h 20" in PB.lire(j([("x", "4*128/96")], "Tu filmes {R} heures."))[1] and PB.lire(j([("x", "5*64")], "Tu filmes {R} minutes."))[1] == "Tu filmes 5 h 20.", "le programme fait les calculs, les heures comprises", x)
 dire(not any(PB.lire(j([("x", c)], "{R}")) for c in ("__import__('os')", "9**9**9", "1/0", "R4+1", "(1" * 90)), "un calcul douteux est refusé")
 S__ = iter([j([("x", "1+1")], "{R}"), "pas du json", j([("x", "45*3+0.2*260")], "Total {R} €."), j([("x", "45*3"), ("y", "R1+52")], "Total {R} €.")]); dire("187" in PB.resoudre(lambda M, t, s, i: next(S__), "?", 5) and PB.resoudre(lambda M, t, s, i: j([("x", str(i))], "{R}"), "?", 4) is None, "il faut deux essais d'accord, sinon il ne répond pas au hasard")
+q = "Une camionnette loue 45 € par jour plus 0,20 € par kilomètre. Pour 3 jours et 260 km, quel est le total ?"; V_m = []
+def pose(M, t, s, i): V_m.append(M[-1]["content"]); return j([("jour", "45"), ("km", "0,2"), ("total", "R1+R2")] if "3 ni 260" not in M[-1]["content"] else [("jours", "45*3"), ("km", "0,2*260"), ("total", "R1+R2")], "Total {R} €.")
+dire(PB.resoudre(lambda M, t, s, i: j([("jour", "45"), ("km", "0,2"), ("total", "R1+R2")], "Total {R} €."), q, 5) is None, "un compte qui ignore deux données n'est jamais retenu, même répété")
+x = PB.resoudre(pose, q, 3); dire("Total 187 €" in x and len(V_m) == 3 and V_m[0] == q, "une donnée oubliée est rappelée au modèle, qui recommence", (x, V_m))
+q = "Un disque de 2 To contient déjà 640 Go. Chaque jour ajoute 180 Go. Combien de jours entiers peut-on tourner ?"; x = PB.lire(j([("libre", "2000-640"), ("jours", "R1/180")], "Tu tournes {R} jours."), q)
+dire(PB.est(q) and x[1].startswith("Tu tournes 7 jours.") and PB.arrondir(7.2, "Combien de cartes faut-il pour 900 Go ?") == 8 and PB.arrondir(7.2, "Combien d'heures faut-il ?") == 7.2 and PB.lire(j([("x", "45")], "{R}"), q) is None, "des jours entiers s'arrondissent en dessous, des cartes à acheter au-dessus", x)
+import datetime as DT; A_ = DT.date(2026, 12, 25); x = [PB.calendrier(t, A_) or "" for t in ("Combien y a-t-il de dimanches entre le 1er et le 31 janvier 2027, sachant que le 1er est un vendredi ?", "combien de jours ouvrés en janvier 2027", "Combien de jours entre le 20 décembre et le 5 janvier ?", "combien de jours pour tourner en janvier ?", "combien de dimanches libres en janvier ?", "Combien de tâches entre le 3 et le 12 janvier ?")]
+dire("5 dimanches** du 1er au 31 janvier 2027 : les 3, 10, 17, 24 et 31" in x[0] and "21 jours ouvrés" in x[1] and "16 jours** du 20 décembre 2026 au 5 janvier 2027" in x[2] and not any(x[3:]), "les jours se comptent sur le calendrier", x)
 
 # ---------------------------------------------------------------- les niveaux
 G.ecrire_etat(actif="standard", ctx=16384); G.materiel = lambda: {"ram": 16, "vram": 0, "avx2": True, "coeurs": 8, "gpu": ""}
@@ -77,7 +85,7 @@ dire(EF.pour(D, "Réfléchis bien : quel plan choisir ?") == ("fort", "dit") and
 class V_: effort = "maximum"; ecran = type("E", (), {"voix": True})
 dire(EF.pour(V_, "Pourquoi le ciel est bleu ?")[0] == "faible" and EF.pour(V_, "Réfléchis bien, pourquoi le ciel est bleu ?")[0] == "fort", "à la voix, il répond tout de suite, sauf si on lui demande de réfléchir")
 s = G.PAR_CLE["standard"]; lent = {"ram": 8, "vram": 0, "avx2": False}; vite = {"ram": 32, "vram": 24, "avx2": True}
-dire(EF.budget("faible", s, 16384, vite) == 0 and EF.budget("moyen", G.PAR_CLE["mini"], 6144, lent) == 0 and EF.budget("fort", s, 16384, vite) > 1000 and EF.budget("fort", G.PAR_CLE["mini"], 6144, lent) < 900 and EF.budget("maximum", s, 16384, vite) <= 8192, "le temps de réflexion suit la vitesse du PC", [EF.budget("moyen", G.PAR_CLE["mini"], 6144, lent), EF.budget("fort", G.PAR_CLE["mini"], 6144, lent)])
+dire(EF.budget("faible", s, 16384, vite) == 0 and EF.budget("moyen", G.PAR_CLE["mini"], 6144, lent) == 0 and EF.budget("fort", s, 16384, vite) > 1000 and EF.budget("maximum", G.PAR_CLE["mini"], 16384, vite) == 0 < EF.budget("fort", G.PAR_CLE["leger"], 6144, lent) < 900 and EF.budget("maximum", s, 16384, vite) <= 8192, "le temps de réflexion suit la vitesse du PC", [EF.budget("moyen", G.PAR_CLE["mini"], 6144, lent), EF.budget("fort", G.PAR_CLE["mini"], 6144, lent)])
 EF.mesurer("standard", {"predicted_per_second": 8.0, "predicted_n": 200}); EF.mesurer("standard", {"predicted_per_second": 80.0, "predicted_n": 3}); dire(EF.vitesse(s) == 8.0, "la vitesse se mesure sur de vraies réponses")
 
 # le corps envoyé au moteur

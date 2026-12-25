@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.28",
- "numero": 28,
+ "version": "0.29",
+ "numero": 29,
  "date": "2026-12-25",
  "fichiers": {
   "cle-publique.txt": [
@@ -313,16 +313,16 @@
    20755
   ],
   "partage/gustave-web/index.html": [
-   "b35e15d8e4f72d5b60c9ae17d4b8a713ddae5b5ccaaeaac1ced006b628011437",
-   26466
+   "43a133b17977b64f5f83aef34b30b44eebffc23b29478fe0a7799ffda53d998e",
+   26499
   ],
   "partage/gustave-web/page.css": [
    "03278aad46497a53dbd4e5779937494e6bc7802bd93082eaa72689e9448e912b",
    19147
   ],
   "partage/gustave-web/page.js": [
-   "8929150f5c812ac58e9b12021acc49504cbd558b6c98d04a4a2d1781604bdcfc",
-   91523
+   "229c6d0b89bc052a1995dbd8bb7a7bcfdab2909cd6c307faaf0525207530e448",
+   91562
   ],
   "partage/gustave-web/veilleur.js": [
    "b1893fc1e5912763c856fed2ba376c73f0396f4c95603e22506826c983576792",
@@ -517,8 +517,8 @@
    11438
   ],
   "xiii/effort.py": [
-   "e25eb3fccc73b4fc875ba162e90c08e999fbe627122bb61c13a0f87241197d3f",
-   7422
+   "0f11f58d4f2c2390e3153a0b8cc975ee9d043351008ddf43692aad7cfe181f0a",
+   8017
   ],
   "xiii/emprunt.py": [
    "81960019e89cf6f78999c4205aab03c76e036370673fbc4c47f8066c4f1d385b",
@@ -577,8 +577,8 @@
    4597
   ],
   "xiii/majordome.py": [
-   "9eb5dbd8e656a7ebafcdae85aca209ee55628ef45c84c77da9effd8c32a45fab",
-   203567
+   "2e7172434b1ebf0be6c0bbb93fd2965f3d5819a7c501f630a8bf744582cc7aaa",
+   203703
   ],
   "xiii/melangeur.py": [
    "36775a2e7628ad8d5d03e79f83c222dc0e228e3162b4c9221303144ec48e871e",
@@ -629,8 +629,8 @@
    7151
   ],
   "xiii/probleme.py": [
-   "e16666f7c080a664d7e475a53828b3d0922ec6d17ae104348b70df425b3347df",
-   9338
+   "3a4350985fe258b8f7d946026286e4378614e61929a2f436a96443a56c76c744",
+   15104
   ],
   "xiii/programmes.py": [
    "f05857ec685a3539c918889f4a833bff145e874fb9247b06ea835b49559826b3",
