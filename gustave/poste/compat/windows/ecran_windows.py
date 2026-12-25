@@ -61,7 +61,9 @@ $q=New-Object Windows.Automation.PropertyCondition($A::IsTextPatternAvailablePro
 for($i=0;$i -lt 5 -and $texte.Length -lt 40;$i++){ if($i){Start-Sleep -Milliseconds 500}
  foreach($x in $e.FindAll('Subtree',$q)){ try{ if($x.Current.IsOffscreen -or $x.Current.IsPassword){continue}; $k=$x.Current.ControlType.ProgrammaticName; if($k -notmatch 'Document|Edit|Text$'){continue}
   $p=$x.GetCurrentPattern($T::Pattern); $t=$p.DocumentRange.GetText(60000); if($t.Length -gt $texte.Length -and ($k -match 'Document' -or $t.Length -gt 200)){$texte=$t}
-  if(-not $choisi){ foreach($s in $p.GetSelection()){ $c=$s.GetText(6000); if($c.Trim().Length -gt 1){$choisi=$c} } } }catch{} } }
+  if(-not $choisi){ foreach($s in $p.GetSelection()){ $c=$s.GetText(6000); if($c.Trim().Length -gt 1){$choisi=$c} } } }catch{} }
+ if($texte.Length -lt 40){ try{ $doc=New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty,[Windows.Automation.ControlType]::Document); $mot=New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty,[Windows.Automation.ControlType]::Text)
+  foreach($x in $e.FindAll('Subtree',$doc)){ if($x.Current.IsOffscreen){continue}; $n=0; $L=foreach($y in $x.FindAll('Descendants',$mot)){ if($n++ -gt 3000){break}; $y.Current.Name }; $t=$L -join "`n"; if($t.Length -gt $texte.Length){$texte=$t} } }catch{$rate="$_"} } }
 """
 _LIRE = r"""
 if($texte.Length -lt 40){ try{

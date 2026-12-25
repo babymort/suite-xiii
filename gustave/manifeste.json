@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.11",
- "numero": 11,
+ "version": "0.12",
+ "numero": 12,
  "date": "2026-12-25",
  "fichiers": {
   "cle-publique.txt": [
@@ -9,8 +9,8 @@
    135
   ],
   "demarrer.py": [
-   "02d2c643e070108d1f52039c2636fa8f234c79f36778e150d0644781bb823be1",
-   4811
+   "5bc7a82d2460a0254d100355384cab7245bcd69fd6e470a169837c2a0fb04274",
+   4825
   ],
   "miseajour.py": [
    "8587f24181be3644b91cd188279519dd26b021ee551eab8d55d33507750a37d7",
@@ -37,8 +37,8 @@
    0
   ],
   "compat/windows/ecran_windows.py": [
-   "e13be27ec228897f9ad54473297bee9fe1da9764d94271737c466eaa10ef7da8",
-   12378
+   "46c1bcdd32c5471f54d7b1d4f15ed0343193b4a5ae3e0e511646c74e9fb81003",
+   12917
   ],
   "compat/windows/fcntl.py": [
    "d088298faba93d1b298b582dc8bf43cc87c7eada6aca0838dc28a106da4efded",
@@ -505,8 +505,8 @@
    11177
   ],
   "xiii/renfort.py": [
-   "238315386fe429e18152e34f0915b75a0e9c547b4cbdd2c1d62ce570743d0356",
-   28798
+   "45c40177ed54c292a80e15a7faabafaa79c9ecd5c2368d70d8df75ee64ea0046",
+   28884
   ],
   "xiii/renommage.py": [
    "a085d526ff32959350ce65595f14cf56b9b9730200bc95812889297eba970829",

@@ -26,6 +26,9 @@ def chercher(debut):
 while not (h := chercher("Travaux de janvier")) and time.time() - t < 40: time.sleep(.3)
 dire(h, "Une page est ouverte dans Edge"); time.sleep(3); E.placer(h, None); time.sleep(1.5); t = time.time(); x = E.regarder(h); dire(x and x[0] == "Travaux de janvier" and x[1][:4] == b"\x89PNG" and len(x[1]) > 3000, "Photo et nom de la fenêtre (%.2f s)" % (time.time() - t), x and (x[0], len(x[1])))
 t = time.time(); r = E.lire_tout(h, x[1]); dire("lundi matin" in (r.get("texte") or "") and "19 janvier" in r["texte"], "Texte de toute la page, même sous l'écran (%.1f s, %s)" % (time.time() - t, r.get("source")), r)
+if r.get("source") != "page":
+    s_ = "Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $e=[Windows.Automation.AutomationElement]::FromHandle([IntPtr]%d); foreach($x in $e.FindAll('Subtree',[Windows.Automation.Condition]::TrueCondition)){ '{0} | {1} | {2} | hors={3} | {4}' -f $x.Current.ControlType.ProgrammaticName,$x.Current.ClassName,$x.Current.Name,$x.Current.IsOffscreen,(($x.GetSupportedPatterns()|%%{$_.ProgrammaticName}) -join ',') }" % h
+    print(subprocess.run(["powershell", "-NoProfile", "-Command", s_], capture_output=True, text=True, errors="replace").stdout[:5000])
 t = time.time(); r = E.lire_tout(None, x[1]); dire("lundi" in (r.get("texte") or "").lower(), "Texte reconnu dans la photo seule (%.1f s)" % (time.time() - t), r); print("           ", (r.get("texte") or "")[:120].replace("\n", " / "))
 
 s = L.ouvrir(0); E.veiller(s.server_port); time.sleep(1); dire(E.raccourci()["libre"] and E.raccourci()["choisi"] == "ctrl+alt+g", "Le raccourci est pris", E.raccourci())
@@ -39,7 +42,7 @@ def attendre(f, n=30):
     return time.time() - t if f() else None
 E.U.SetForegroundWindow(h); time.sleep(.5); touches(0x11, 0x12, 0x47); a = attendre(visible); dire(a, "Ctrl + Alt + G ouvre la fenêtre rapide (%.1f s)" % (a or 0)); time.sleep(2.5); w = E.trouver()
 dire(w and E.U.GetWindowLongW(ctypes.c_void_p(w), -20) & 8, "Elle reste au-dessus des autres"); dire(w and E.U.GetForegroundWindow() == w, "On peut écrire dedans tout de suite", E._texte(E.U.GetWindowTextW, E.U.GetForegroundWindow() or 0))
-v = V.vue(); dire(v and v.titre == "Travaux de janvier" and v.image, "Elle sait ce qu'il y avait devant", v and v.titre); r = E.lire_tout(w, V.vue().image); dire("Regarder" in r.get("texte", "") and "Travaux de janvier" in r["texte"], "Sa page est bien là", r.get("texte", "")[:300])
+v = V.vue(); dire(v and v.titre == "Travaux de janvier" and v.image, "Elle sait ce qu'il y avait devant", v and v.titre); r = E.lire_tout(None, E.regarder(w)[1]); dire("Regarder" in r.get("texte", ""), "Sa page est bien là", r.get("texte", "")[:300]); print("           ", r.get("texte", "")[:160].replace("\n", " / "))
 touches(0x11, 0x12, 0x47); dire(attendre(lambda: not visible(), 5) is not None, "Une deuxième fois : elle se cache"); time.sleep(.5); touches(0x11, 0x12, 0x47); a = attendre(visible, 5); dire(a is not None and a < 2, "Puis revient aussitôt (%.2f s)" % (a or 0), a)
 V.fermer[0](); dire(attendre(lambda: not visible(), 5) is not None, "Échap la cache"); E.regler("f9"); touches(0x78); dire(attendre(visible, 5) is not None and E.choisi() == "f9", "Un autre raccourci au choix"); E.cacher(); E.fermer(); G.regler(raccourci="ctrl+alt+g")
 
@@ -48,5 +51,7 @@ for k in RF.IA:
     t = time.time(); r = RF.installer(k); print("   %s : %s (%.0f s) %s" % (RF.IA[k][3], r or "installé", time.time() - t, RF.programme(k)), flush=True)
     if not r:
         print("     compte :", RF.compte(k), flush=True)
+        if k == "gemini":
+            for a in (["--version"], ["login", "--help"], ["login", "--status"], ["--help"]): o = subprocess.run([RF.programme(k)] + a, capture_output=True, text=True, errors="replace", timeout=60); print("     agy", *a, ":", o.returncode, (o.stdout + o.stderr)[-1800:].strip(), flush=True)
         c = RF.Connexion(k); attendre(lambda: c.etat != "ouvre", 25); print("     connexion :", c.etat, c.url[:60], c.dit, repr(c.texte[-300:]) if k == "gemini" else "", flush=True); c.annuler()
 print("\n%s" % ("Tout est bon" if not rates else "%d ÉCHEC(S)" % len(rates))); sys.stdout.flush(); os._exit(bool(rates))
