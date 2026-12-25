@@ -1,11 +1,18 @@
 {
- "version": "0.29",
+ "version": "0.30",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "351ef0aeca9119476792bae48e0e7a03d28505ce"
+  "commit": "a25d4d2fbe9cca7993e818cee35bfdf939a1fffe"
  },
  "nouveautes": [
+  {
+   "version": "0.30",
+   "date": "2026-12-25",
+   "lignes": [
+    "Refuse un résultat négatif, recopié ou fait sans une étape"
+   ]
+  },
   {
    "version": "0.29",
    "date": "2026-12-25",
@@ -139,13 +146,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Fenêtre rapide (Ctrl + Alt + G) qui répond sur ce qu'on a à l'écran ; Claude et Gemini se connectent depuis la fenêtre de l'application"
-   ]
-  },
-  {
-   "version": "0.10",
-   "date": "2026-12-25",
-   "lignes": [
-    "Ne prétend jamais avoir envoyé un message"
    ]
   }
  ]
