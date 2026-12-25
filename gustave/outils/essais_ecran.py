@@ -53,5 +53,11 @@ for k in RF.IA:
         print("     compte :", RF.compte(k), flush=True)
         if k == "gemini":
             for a in (["--version"], ["login", "--help"], ["login", "--status"], ["--help"]): o = subprocess.run([RF.programme(k)] + a, capture_output=True, text=True, errors="replace", timeout=60); print("     agy", *a, ":", o.returncode, (o.stdout + o.stderr)[-1800:].strip(), flush=True)
+        if k == "gemini":
+            import threading
+            for a in (["login"], ["login", "--no-browser"]):
+                q = subprocess.Popen([RF.programme(k)] + a, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT); B = []; threading.Thread(target=lambda: [B.append(x) for x in iter(lambda: os.read(q.stdout.fileno(), 4096), b"")], daemon=True).start(); time.sleep(12); print("     sans terminal, agy", *a, ":", q.poll(), b"".join(B)[:900], flush=True)
+                if q.poll() is None and "--no-browser" in a: q.stdin.write(b"fauxcode\n"); q.stdin.flush(); time.sleep(6); print("     après un faux code :", q.poll(), b"".join(B)[-300:], flush=True)
+                q.poll() is None and q.kill()
         c = RF.Connexion(k); attendre(lambda: c.etat != "ouvre", 25); print("     connexion :", c.etat, c.url[:60], c.dit, repr(c.texte[-300:]) if k == "gemini" else "", flush=True); c.annuler()
 print("\n%s" % ("Tout est bon" if not rates else "%d ÉCHEC(S)" % len(rates))); sys.stdout.flush(); os._exit(bool(rates))

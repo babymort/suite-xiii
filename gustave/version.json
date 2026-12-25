@@ -1,11 +1,18 @@
 {
- "version": "0.12",
+ "version": "0.13",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "2257e15849017530882b59294372f55627637e40"
+  "commit": "b4fe043f996e63d7d5e4cddf9af342cf1069ab7b"
  },
  "nouveautes": [
+  {
+   "version": "0.13",
+   "date": "2026-12-25",
+   "lignes": [
+    "Installation de Claude Code sous Windows, même lancée depuis PowerShell 7"
+   ]
+  },
   {
    "version": "0.12",
    "date": "2026-12-25",
