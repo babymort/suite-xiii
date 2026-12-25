@@ -37,6 +37,7 @@ class Installeur : Form
         File.WriteAllText(f, "$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[Text.Encoding]::UTF8\r\ntry {\r\n" + script + "\r\n} catch { Write-Host ('ECHEC ' + $_.Exception.Message); exit 1 }\r\n", new UTF8Encoding(true));
         ProcessStartInfo i = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -ExecutionPolicy Bypass -File \"" + f + "\"");
         i.UseShellExecute = false; i.CreateNoWindow = true; i.RedirectStandardOutput = true; i.StandardOutputEncoding = Encoding.UTF8;
+        i.EnvironmentVariables.Remove("PSModulePath");          // lancé depuis PowerShell 7, Windows PowerShell chercherait ses commandes au mauvais endroit
         if (silence) i.EnvironmentVariables["GUSTAVE_SILENCE"] = "1";
         Process p = new Process(); p.StartInfo = i; p.EnableRaisingEvents = true;
         p.OutputDataReceived += delegate(object o, DataReceivedEventArgs e) { if (e.Data != null) ligne(e.Data); };
