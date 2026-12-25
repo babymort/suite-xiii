@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.40';
+const VERSION = '9.41';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -14087,7 +14087,7 @@ onHook('renderAfter', x => {
 // ---------- le livre ----------
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
   { title: 'Bien et mal', lock: 'morale1', text: ['Dès l’étage 2, un mendiant ou un marchand endormi attend parfois en haut de la salle de départ.', 'Donner fait pencher la balance vers le bien (grâce), voler vers le mal (corruption). À +3 : un réceptacle. À −3 : dégâts +0,5 mais prix +20 %.'] },
-  { title: 'Météo, reliques', lock: 'meteo1', text: ['Pluie : les ennemis glissent, le feu ne prend plus. Brouillard : on voit mal, chance +1.', 'Les reliques à double tranchant sont fortes ou faibles selon ta situation : vie, pièces, ennemis, combo.'] },
+  { title: 'Météo, reliques', lock: 'meteo1', text: ['Pluie : les ennemis glissent, le feu ne prend plus et les monstres de feu s’affaiblissent. Brouillard : on voit mal, chance +1.', 'Les reliques à double tranchant sont fortes ou faibles selon ta situation : vie, pièces, ennemis, combo.'] },
   { title: 'Némésis II, héritage II', lock: 'nemesis2', text: ['À bout de forces, ta némésis fuit et te poursuit à l’étage suivant. Vaincue, elle laisse un trophée : +1 % de dégâts pour toujours (10 au plus).', 'Sur l’étage de ta tombe, le fantôme de ton ancien héros tire à tes côtés.'] },
   { title: 'Tour et un seul cœur', lock: 'tour', text: ['Tour infinie : après le boss final, la tour reprend au début, plus dure à chaque boucle.', 'Un seul cœur : un coup et c’est fini. L’XP de compte gagnée est doublée.'] });
 
@@ -14299,7 +14299,7 @@ onHook('floor', () => {
   const run = G.run; if (!run || !unlocked('meteo2') || run.mode === 'tuto' || run.floor < 3) return;
   const rr = subRng(run.seed, 'meteo2', run.floor); if (run.meteo || !rr.chance(0.25)) return;
   run.meteo = rr.pick(['tempete', 'canicule', 'eclipse', 'invasion']); run.eclairT = 3;
-  G.banner = { tempete: { title: 'Tempête', col: '#facb3e', sub: 'La foudre tombe au hasard : un cercle prévient' }, canicule: { title: 'Canicule', col: '#ee8e2e', sub: 'Tes tirs brûlent, mais tu es plus lent' }, eclipse: { title: 'Éclipse', col: '#6a5a80', sub: 'L’obscurité : coups critiques +10 %' }, invasion: { title: 'Invasion', col: '#da4e38', sub: 'Plus d’ennemis par salle, plus de pièces' } }[run.meteo];
+  G.banner = { tempete: { title: 'Tempête', col: '#facb3e', sub: 'La foudre court dans les flaques, le vent pousse les tirs' }, canicule: { title: 'Canicule', col: '#ee8e2e', sub: 'Tes tirs brûlent, mais tu es plus lent' }, eclipse: { title: 'Éclipse', col: '#6a5a80', sub: 'L’obscurité : coups critiques +10 %' }, invasion: { title: 'Invasion', col: '#da4e38', sub: 'Plus d’ennemis par salle, plus de pièces' } }[run.meteo];
   G.banner.t = 2.8; if (run.player) recalcStats(run.player);
 });
 { const _sm = synergyMods; synergyMods = function (p) {
@@ -14360,7 +14360,7 @@ onHook('renderAfter', x0 => {
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
   { title: 'Le Grimoire', lock: 'grimoire1', text: ['Les magiciens (Apprenti sorcier, Vampire, Nécromancienne) trouvent des syllabes au lieu des Arcanes : IGN, GEL, VOL, SAN, UMB, LUX.', kl('pocket') + ' lance un sort avec les deux premières. Deux fois la même : le sort double.'] },
   { title: 'Rivaux II, finale', lock: 'rivaux2', text: ['Si ta balance penche vers le bien, le rival propose une alliance. Vaincu en duel, il peut te suivre.', 'Choix moraux II : avec une balance de ±3, le boss de l’avant-dernier étage laisse une salle finale céleste ou maudite.'] },
-  { title: 'Météo II, évolution', lock: 'meteo2', text: ['Tempête (la foudre tombe), canicule (tirs brûlants, plus lent), éclipse (obscurité, critiques +10 %), invasion (plus d’ennemis et de pièces).', 'Évolution : un objet porté pendant 3 étages gagne 30 % de ses qualités.'] },
+  { title: 'Météo II, évolution', lock: 'meteo2', text: ['Tempête (la foudre court dans les flaques, le vent pousse les tirs), canicule (tirs brûlants, plus lent), éclipse (obscurité, critiques +10 %), invasion (plus d’ennemis et de pièces).', 'Évolution : un objet porté pendant 3 étages gagne 30 % de ses qualités.'] },
   { title: 'Variantes', lock: 'sansBoutique', text: ['Menu Autres modes, Variantes de partie : tour infinie, un seul cœur, sans boutique (des trésors à la place, XP +50 %), chronomètre (8 minutes, +1 min 30 par étage, +1 min par boss, XP +50 %).'] });
 
 // ====================================================================
@@ -14691,13 +14691,13 @@ onHook('play', dt => {
   // auréole : brûle les ennemis proches
   if (eqMod(p, 'aureoleSacree') > 0) { run.aurT = (run.aurT || 0) + dt; if (run.aurT >= 0.4) { run.aurT = 0; for (const e of hostiles()) if (Math.hypot(e.x - p.x, e.y - p.y) < 28) { damageEnemy(e, dmgP(p) * 0.6, null); e.burnT = Math.max(e.burnT || 0, 1); } } }
   // foudre divine
-  if (eqMod(p, 'foudreSacree') > 0) { run.foudreT = (run.foudreT || 0) + dt; const L = hostiles(); if (run.foudreT >= 6 && L.length) { run.foudreT = 0; const e = G.rng.pick(L); run.eclair = { x: e.x, y: e.y, t: 0.25 }; damageEnemy(e, dmgP(p) * 3 * Math.min(2, eqMod(p, 'foudreSacree')), null); particle(e.x, e.y - 8, '#fdf7ed', 12, 70, 0.4); G.shake(0.1); } }
-  if (run.eclair) { run.eclair.t -= dt; if (run.eclair.t <= 0) run.eclair = null; }
+  if (eqMod(p, 'foudreSacree') > 0) { run.foudreT = (run.foudreT || 0) + dt; const L = hostiles(); if (run.foudreT >= 6 && L.length) { run.foudreT = 0; const e = G.rng.pick(L); run.eclair65 = { x: e.x, y: e.y, t: 0.25 }; damageEnemy(e, dmgP(p) * 3 * Math.min(2, eqMod(p, 'foudreSacree')), null); particle(e.x, e.y - 8, '#fdf7ed', 12, 70, 0.4); G.shake(0.1); } }
+  if (run.eclair65) { run.eclair65.t -= dt; if (run.eclair65.t <= 0) run.eclair65 = null; }
 });
 onHook('renderAfter', x => {
   const run = G.run, p = run && run.player; if (!run || !p || G.state !== 'play') return;
   if (eqMod(p, 'aureoleSacree') > 0) inWorld(x, () => { x.globalAlpha = 0.25 + 0.1 * Math.sin(G.t * 6); pxCircle(x, Math.round(p.x), Math.round(p.y - 6), 26, '#facb3e'); x.globalAlpha = 1; });
-  const b = run.eclair; if (b) inWorld(x, () => { x.globalAlpha = b.t / 0.25; x.fillStyle = '#fdf7ed'; let X = Math.round(b.x); for (let y = 0; y < b.y - 4; y += 6) { x.fillRect(X - 1, y, 2, 6); X += (y / 6) % 2 ? 2 : -2; } x.fillStyle = '#facb3e'; x.fillRect(Math.round(b.x) - 4, Math.round(b.y) - 6, 8, 4); x.globalAlpha = 1; });
+  const b = run.eclair65; if (b) inWorld(x, () => { x.globalAlpha = b.t / 0.25; x.fillStyle = '#fdf7ed'; let X = Math.round(b.x); for (let y = 0; y < b.y - 4; y += 6) { x.fillRect(X - 1, y, 2, 6); X += (y / 6) % 2 ? 2 : -2; } x.fillStyle = '#facb3e'; x.fillRect(Math.round(b.x) - 4, Math.round(b.y) - 6, 8, 4); x.globalAlpha = 1; });
 });
 // ---------- coups reçus ----------
 { const _h = hurt; hurt = function () {
@@ -18678,7 +18678,7 @@ function pluie923(x, run, fort) {
     if (ti === T_PIT || dansFlaque923(F, gx, gy)) { const a = 1 + Math.round(q * 5), b = Math.round(q * 2); x.globalAlpha = 0.75 * (1 - q); x.fillStyle = '#cfe6f4'; x.fillRect(gx - a + 1, gy - b, a * 2 - 1, 1); if (b) { x.fillRect(gx - a + 1, gy + b, a * 2 - 1, 1); x.fillRect(gx - a, gy - b + 1, 1, b * 2 - 1); x.fillRect(gx + a, gy - b + 1, 1, b * 2 - 1); } }
     else if (q < 0.6) { const o = 1 + Math.round(q * 4), m = Math.round(Math.sin(q / 0.6 * Math.PI) * 3); x.globalAlpha = 0.8 * (1 - q); x.fillStyle = '#d6e8f4'; x.fillRect(gx - o, gy - m, 1, 1); x.fillRect(gx + o, gy - m, 1, 1); if (q < 0.25) x.fillRect(gx - 1, gy, 3, 1); }
   }
-  if (fort && !calm()) { x.fillStyle = '#c4d8e4'; for (let i = 0; i < 6; i++) { const v = 190 + r916(i, s) * 120, L = 34 + r916(i, s + 4) * 40, X = CAMX + W + 60 - ((t * v + r916(i, s + 6) * 600) % (W + 180)), Y = CAMY + 24 + r916(i, s + 8) * (H - 48); for (let q = 0; q < 3; q++) { x.globalAlpha = 0.13 - q * 0.03; x.fillRect(Math.round(X + q * 7), Math.round(Y + Math.sin(X * 0.03) * 3) + q, Math.round(L - q * 9), 1); } } }
+  if (fort && !calm()) { x.fillStyle = '#c4d8e4'; for (let i = 0; i < 6; i++) { const v = 190 + r916(i, s) * 120, L = 34 + r916(i, s + 4) * 40, X = CAMX + W + 60 - ((t * v + r916(i, s + 6) * 600) % (W + 180)), Y = CAMY + 24 + r916(i, s + 8) * (H - 48); for (let q = 0; q < 3; q++) { x.globalAlpha = Math.max(0.01, 0.03 + 0.22 * vent941(run) - q * 0.03); x.fillRect(Math.round(X + q * 7), Math.round(Y + Math.sin(X * 0.03) * 3) + q, Math.round(L - q * 9), 1); } } }
   x.globalAlpha = 1;
 }
 // ---------- 4. brouillard : deux nappes de bruit qui glissent l'une sur l'autre, trouées autour du héros ----------
@@ -20785,10 +20785,8 @@ onHook('profondeur', (x, list) => { const run = G.run; if (!run) return; for (co
   x.globalAlpha = ga; }, 0)); } });
 
 // ---------- 3. le Kraken éteint les appliques, l'ombre du Corbeau passe sur le sol ----------
-const NOIR940 = { k: 0, cycle: 0 };
+const NOIR940 = { k: 0 }, ETEINT940 = new Map();   // k : obscurité de la salle ; ETEINT940 : chaque applique, de 0 (allumée) à 1 (éteinte). La phase est dans v941
 const bossDe940 = (run, m) => run && run.ents.find(e => e.boss && e.hp > 0 && m.test(e.kind || ''));
-onHook('play', dt => { if (!dt) return; const e = bossDe940(G.run, /^kraken/); if (!e) { NOIR940.cycle = 0; NOIR940.k = Math.max(0, NOIR940.k - dt * 2); return; }
-  NOIR940.cycle += dt; const q = NOIR940.cycle % 12, noir = q > 7; NOIR940.k = clamp(NOIR940.k + (noir ? dt * 2.5 : -dt * 1.5), 0, 1); });
 const PLUME940 = {};
 function ailes940(i) {   // trois battements, dessinés en aplat
   if (PLUME940[i]) return PLUME940[i]; const c = mk(73, 40), x = c.getContext('2d'); x.fillStyle = '#08060c'; const bat = [0, 5, 9][i];
@@ -20808,9 +20806,9 @@ const VENT940 = new Map();
 onHook('play', dt => { const run = G.run; if (!dt || !run || !run.room) return; const p = run.player;
   for (const sx of lumSconces(run.room)) { let v = VENT940.get(sx) || 0, but = 0; if (p && p.y < IY0 + 44 && Math.abs(p.x - sx) < 36) but = clamp(p.vx / 55, -2, 2) * (p.roll ? 1.6 : 1);
     for (const q of LUM.pulses) if (q.r >= 100 && Math.hypot(q.x - sx, q.y - IY0) < 110) but = (sx >= q.x ? 1 : -1) * 3; v += (but - v) * Math.min(1, dt * 9); VENT940.set(sx, Math.abs(v) < 0.05 ? 0 : v); } });
-onHook('floor', () => { VENT940.clear(); NOIR940.k = 0; NOIR940.cycle = 0; });
+onHook('floor', () => { VENT940.clear(); ETEINT940.clear(); NOIR940.k = 0; });
 { const _ds = drawSconce; drawSconce = function (x, sx, col, t) {
-  if (!G.run || G.state === 'title') return _ds.apply(this, arguments); const v = VENT940.get(sx) || 0, noir = NOIR940.k > 0.5;
+  if (!G.run || G.state === 'title') return _ds.apply(this, arguments); const v = VENT940.get(sx) || 0, noir = (ETEINT940.get(sx) || 0) > 0.5;
   if (!v && !noir) _ds.apply(this, arguments);
   else { x.fillStyle = '#1b120c'; x.fillRect(sx - 2, 21, 5, 2); x.fillRect(sx - 1, 19, 3, 6); x.fillStyle = '#4a3a2c'; x.fillRect(sx - 1, 19, 3, 1);
     if (noir) { x.fillStyle = '#8f4029'; x.fillRect(sx, 18, 1, 1); }
@@ -20830,7 +20828,8 @@ const jour940 = () => { const k = clamp(AUBE940.t / 2, 0, 1); return k * k * (3 
 // ---------- lumières de cette version ----------
 { const _lg = lumGather; lumGather = function (run) {
   const g = _lg.apply(this, arguments); if (!run || !g || !g.lights) return g; const L = g.lights, p = run.player, neuf = [], add = (x, y, r, h, c, k) => { const q = hex90(c); neuf.push([x, y, r, h, q[0] * k, q[1] * k, q[2] * k, false]); };
-  if (NOIR940.k > 0) { const m = 1 - NOIR940.k * (calm() ? 0.4 : 0.92), a = 1 - NOIR940.k * (calm() ? 0.1 : 0.3); for (const l of L) if ((l[1] === IY0 + 4 && l[2] === 92) || (l[1] === IY0 + 14 && l[2] === 84)) { l[4] *= m; l[5] *= m; l[6] *= m; } LUM.ambK = (LUM.ambK || [1, 1, 1]).map(v => v * a); }
+  if (ETEINT940.size) for (const l of L) if ((l[1] === IY0 + 4 && l[2] === 92) || (l[1] === IY0 + 14 && l[2] === 84)) { const m = 1 - (ETEINT940.get(l[0]) || 0) * 0.95; l[4] *= m; l[5] *= m; l[6] *= m; }
+  if (NOIR940.k > 0) { const a = 1 - NOIR940.k * (calm() ? 0.15 : 0.55); LUM.ambK = (LUM.ambK || [1, 1, 1]).map(v => v * a); }
   for (const [x, y, c, k] of butins940(run).slice(0, 4)) add(x, y - 10, 46, 16, c, 0.75 * k);
   if (p && p.hp > 0) { if (couronne940(p)) add(p.x, p.y - 20, 30, 8, '#ffd76a', 0.45);
     if (lanterne940(p)) { const c = hex90('#8ac4ff'); if (L[0]) { const m = Math.max(L[0][4], L[0][5], L[0][6]); for (let i = 0; i < 3; i++) L[0][4 + i] += (c[i] * m - L[0][4 + i]) * 0.55; }
@@ -20842,6 +20841,110 @@ const jour940 = () => { const k = clamp(AUBE940.t / 2, 0, 1); return k * k * (3 
 onHook('renderAfter', x => { if (!(AUBE940.t > 0) || !G.run || G.state !== 'play' || !lumActif()) return; const k = jour940(); inWorld(x, () => { const ga = x.globalAlpha;
   for (let i = 0; i < 4; i++) { const X0 = CX - 78 + i * 46, w = 14 + (i % 2) * 6, H0 = Math.round((IY1 - 20) * Math.min(1, k * 1.4 - i * 0.08)); if (H0 < 1) continue; for (const [m, a] of [[0, 0.13], [4, 0.12]]) { x.globalAlpha = ga * a * k; x.fillStyle = m ? '#fff4d6' : '#ffd08a'; for (let y = 0; y < H0; y += 2) x.fillRect(X0 + m + Math.round(y * 0.35), 20 + y, w - 2 * m + Math.round(y * 0.06), 2); } }
   x.globalAlpha = ga; }); });
+
+// ====================================================================
+// v9.41 : le Kraken plonge la salle dans le noir (phase jouable) ; la météo change le combat.
+// ====================================================================
+// ---------- 1. le Kraken : onde d'encre, appliques soufflées une à une, méduses lumineuses à crever pour rallumer ----------
+const KRAK941 = { phase: 'clair', t: 0, r: 0, e: null, med: [] };
+const PHASE941 = { clair: 6, noir: 9, vitesse: 230, ebloui: 2.6 };
+const IMG_MED941 = [];
+function meduse941(i) {
+  if (!IMG_MED941.length) for (const L of [['..aaaaa..', '.awwaaab.', 'awwaaaabb', 'aaaaaaabb', '.vavavab.', '..v.v.v..', '..v.v..v.', '.v...v...', '.....v...'], ['.........', '..aaaaa..', '.awwaaab.', 'awaaaaabb', 'vavavavab', '.v.v.v.v.', '.v..v..v.', '..v.v..v.', '..v...v..']]) {
+    const c = mk(9, 9), x = c.getContext('2d'); L.forEach((r, y) => [...r].forEach((q, k) => { if (q === '.') return; x.fillStyle = { a: '#5cf0dc', w: '#f4fffc', b: '#2aa8c8', v: '#b48cff' }[q]; x.fillRect(k, y, 1, 1); })); IMG_MED941.push(contour98(c)); }
+  return IMG_MED941[i % 2];
+}
+function libre941(run, x, y) { const i = tileIdx(x, y); return x > IX0 + 14 && x < IX1 - 14 && y > IY0 + 22 && y < IY1 - 10 && (i < 0 || run.room.tiles[i] === T_FLOOR); }
+function lacher941(run, e) {   // quatre méduses, loin du boss et sur du sol libre
+  const n = Math.max(4, lumSconces(run.room).length + 1); KRAK941.med = [];
+  for (let k = 0; k < 90 && KRAK941.med.length < n; k++) { const x = clamp(e.x + G.rng.range(-110, 110), IX0 + 16, IX1 - 16), y = G.rng.range(IY0 + 30, IY1 - 14); if (!libre941(run, x, y) || Math.hypot(x - e.x, y - e.y) < 38 || KRAK941.med.some(m => Math.hypot(m.x - x, m.y - y) < 34)) continue; KRAK941.med.push({ x, y, x0: x, y0: y, s: G.rng.range(0, 6.28), t: 0 }); }
+}
+function rallume941(run, m) {
+  const p = run.player, L = lumSconces(run.room).filter(sx => (ETEINT940.get(sx) || 0) > 0.5).sort((a, b) => Math.abs(a - m.x) - Math.abs(b - m.x));
+  eclat939(m.x, m.y - 8, '#7af4e4', 120, 1.1, 0.5); pose939(m.x, m.y - 8, 'glace', 11, 0.36); particle(m.x, m.y - 8, '#5cf0dc', 10, 60, 0.5); SFX.play('secret');
+  if (L.length) { ETEINT940.set(L[0], 0); LUM.pulses.push({ x: L[0], y: IY0 + 6, r: 110, col: lumBiome(run).sc || '#ffb35c', t: 0.3 }); }
+  if (L.length <= 1) { const e = KRAK941.e; if (e && e.hp > 0) { e.t = Math.max(e.t || 0, PHASE941.ebloui); e.vx = e.vy = 0; run.zones = (run.zones || []).filter(z => z.type !== 'encre'); G.toast = { txt: 'Le Kraken est ébloui', t: 1.6 }; } fin941(); }
+}
+function fin941() { KRAK941.phase = 'clair'; KRAK941.t = 0; KRAK941.med = []; ETEINT940.clear(); }
+function touche941(run, m) {   // le corps, un tir, le rayon ou une arme de mêlée : tout crève une méduse
+  const p = run.player, X = m.x, Y = m.y - 8; if (Math.hypot(p.x - X, p.y - 6 - Y) < 13) return true;
+  for (const t of run.tears || []) if (Math.hypot(t.x - X, t.y - (t.z || 0) - Y) < 9 + (t.r || 3)) return true;
+  if (run.beam) for (const a of beamAngles(p, run.beam.dir)) { const c = Math.cos(a), s = Math.sin(a), rx = X - p.x, ry = Y - (p.y - 8), q = rx * c + ry * s; if (q > 0 && q < beamLen(p, run.beam.dir, a) + 6 && Math.abs(rx * s - ry * c) < 10) return true; }
+  if (run.weapon === 'orbes' && run.orb) for (const [ox, oy] of orbPos(p, run)) if (Math.hypot(ox - X, oy - Y) < 11) return true;
+  if (p.shootT > 0 && ['faux', 'chaine', 'bouclier'].includes(run.weapon) && Math.hypot(p.x - X, p.y - 6 - Y) < 38) { const d = DIRS[p.headDir] || [0, 1]; return (X - p.x) * d[0] + (Y - p.y + 6) * d[1] > 0; }
+  return false;
+}
+onHook('play', dt => {
+  const run = G.run; if (!dt || !run) return; const K = KRAK941, e = bossDe940(run, /^kraken/);
+  const but = e && K.phase === 'noir' ? 1 : 0; NOIR940.k += (but - NOIR940.k) * Math.min(1, dt * 3.5); if (NOIR940.k < 0.01 && !but) NOIR940.k = 0;
+  if (!e) { if (K.e) { K.e = null; fin941(); } return; }
+  if (K.e !== e) { K.e = e; fin941(); K.t = 2; }
+  K.t += dt;
+  if (K.phase === 'clair') { if (K.t > PHASE941.clair) { K.phase = 'onde'; K.t = 0; K.r = 0; try { SFX.noise(0.8, 0.16, 160, 0, 1, null, 'lowpass', 0.5); } catch (er) { logErr('kraken941', er); } } return; }
+  if (K.phase === 'onde') { K.r += PHASE941.vitesse * dt; let reste = 0;
+    for (const sx of lumSconces(run.room)) { if (Math.hypot(sx - e.x, IY0 - e.y) < K.r) { if (!(ETEINT940.get(sx) > 0)) { ETEINT940.set(sx, 1); puff(sx, IY0 - 4, 4); } } else reste++; }
+    if (!reste && K.r > 120) { K.phase = 'noir'; K.t = 0; lacher941(run, e); } return; }
+  for (const m of K.med) { m.t += dt; m.x = m.x0 + Math.sin(m.t * 0.7 + m.s) * 9; m.y = m.y0 + Math.cos(m.t * 0.9 + m.s) * 5; }
+  const i = K.med.findIndex(m => m.t > 0.4 && touche941(run, m)); if (i >= 0) { const [m] = K.med.splice(i, 1); rallume941(run, m); }
+  if (K.phase === 'noir' && (K.t > PHASE941.noir || !K.med.length)) fin941();
+});
+onHook('sol', x => { const K = KRAK941; if (K.phase !== 'onde' || !K.e) return; const ga = x.globalAlpha, r = Math.round(K.r);
+  x.globalAlpha = ga * 0.55; for (const [d, c] of [[0, '#5cf0dc'], [-2, '#0c1420'], [-4, '#0c1420'], [-7, '#1c2c44']]) if (r + d > 3) anneau923(x, K.e.x, K.e.y, r + d, c); x.globalAlpha = ga; });
+onHook('profondeur', (x, list) => { for (const m of KRAK941.med) list.push(drRec(m.y, 0, () => { const im = meduse941(Math.floor(m.t * 3 + m.s)), a = Math.min(1, m.t * 2.5), ga = x.globalAlpha;
+  shadowAt(x, m.x, m.y + 2, 7); x.globalAlpha = ga * a; x.drawImage(im, Math.round(m.x - im.width / 2), Math.round(m.y - 13 + Math.sin(m.t * 2.4 + m.s) * 2)); x.globalAlpha = ga; }, 0)); });
+// ventouses : des points qui s'allument l'un après l'autre le long des tentacules
+onHook('renderAfter', x => { const K = KRAK941, e = K.e, k = NOIR940.k; if (!e || !(k > 0.05) || G.state !== 'play' || !lumActif()) return; inWorld(x, () => { const ga = x.globalAlpha;
+  for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, j = i >> 1, X = Math.round(e.x + s * (9 + j * 3.6)), Y = Math.round(e.y + 1 + Math.sin(j * 1.1) * 5 - j), f = Math.sin(G.t * 5 - j * 0.9); if (f < -0.2) continue; x.globalAlpha = ga * k * (0.45 + 0.55 * f); x.fillStyle = '#5cf0dc'; x.fillRect(X, Y, 2, 2); if (f > 0.6) { x.fillStyle = '#f4fffc'; x.fillRect(X, Y, 1, 1); } }
+  for (const b of (G.run.ebul || []).slice(0, 24)) { x.globalAlpha = ga * k * 0.8; x.fillStyle = '#5cf0dc'; for (let q = 1; q < 4; q++) x.fillRect(Math.round(b.x - b.vx * 0.03 * q), Math.round(b.y - (b.z || 0) - b.vy * 0.03 * q), 4 - q, 4 - q); }
+  x.globalAlpha = ga; }); });
+
+// ---------- 2. foudre dans les flaques ----------
+const ELEC941 = [];
+// flaques atteintes depuis un point : la plus proche, puis de proche en proche (six au plus)
+function reseau941(room, x, y) {
+  const F = flaques923(room), d0 = F.findIndex(f => ((x - f[0]) / (f[2] + 8)) ** 2 + ((y - f[1]) / (f[3] + 9)) ** 2 < 1); if (d0 < 0) return [];
+  const vu = [d0]; for (let i = 0; i < vu.length && vu.length < 6; i++) { const a = F[vu[i]]; F.map((f, j) => [j, Math.hypot(f[0] - a[0], f[1] - a[1])]).filter(([j, d]) => d < 58 && !vu.includes(j)).sort((p, q) => p[1] - q[1]).slice(0, 6 - vu.length).forEach(([j]) => vu.push(j)); }
+  return vu.map(i => F[i]);
+}
+const dans941 = (f, o) => ((o.x - f[0]) / (f[2] + 3)) ** 2 + ((o.y - f[1]) / (f[3] + 5)) ** 2 < 1;
+function decharge941(run, L, ami) {
+  if (!L.length) return; ELEC941.push({ L, t: 0.6 }); SFX.play('laser'); const p = run.player;
+  for (const e of [...run.ents]) if (e.hp > 0 && !e.untouch && !e.ally && !(e.spawnT > 0) && L.some(f => dans941(f, e))) damageEnemy(e, 14 + 3 * run.floor, null);
+  if (!ami && !p.roll && !(p.fl && p.fl.hover) && L.some(f => dans941(f, p))) hurt(1, 'La foudre dans une flaque');
+}
+const FEU941 = /^(feu|bougie|lanterne|ame)$/, METEO941 = { avant: null, ray: null };
+const vent941 = run => run && run.meteo === 'tempete' ? Math.max(0, Math.sin(LUM.t * 0.9)) : 0;   // rafales de 3,5 s, puis 3,5 s de calme : une cible immobile reste toujours atteignable
+onHook('play', dt => {
+  const run = G.run; for (let i = ELEC941.length - 1; i >= 0; i--) if ((ELEC941[i].t -= dt || 0) <= 0) ELEC941.splice(i, 1);
+  if (!dt || !run || !run.room || !mouille923(run)) { METEO941.avant = METEO941.ray = null; return; }
+  const z = run.eclair; if (z && !z.res941) z.res941 = reseau941(run.room, z.x, z.y);
+  if (METEO941.avant && !z) { decharge941(run, METEO941.avant.res941 || [], false); METEO941.ray = run.rayFx; }
+  else if (run.rayFx && run.rayFx !== METEO941.ray) { METEO941.ray = run.rayFx; decharge941(run, reseau941(run.room, run.rayFx.x, run.rayFx.y), true); }   // ta propre foudre court aussi dans l'eau, sans te toucher
+  METEO941.avant = z || null;
+  // le vent pousse les tirs vers la gauche, comme la pluie
+  const v = vent941(run); if (v) { for (const t of run.tears) { if (t.boom || t.homing) continue; t.vx -= 64 * v * dt; } for (const b of run.ebul) b.vx -= 28 * v * dt; }
+  // la pluie noie les flammes au sol et affaiblit les monstres de feu
+  if (run.zones) for (const q of run.zones) if (q.type === 'feu' && !(q.warn > 0)) q.t -= dt * 2;
+  for (const e of run.ents) { if (e.boss || !FEU941.test(e.kind || '')) continue; if (!e.noye941) { e.noye941 = true; e.maxHp = Math.max(1, e.maxHp * 0.75); e.hp = Math.min(e.hp, e.maxHp); } if (Math.random() < dt * 3) puff(e.x, e.y - 12, 1); }
+});
+onHook('floor', () => { ELEC941.length = 0; METEO941.avant = METEO941.ray = null; KRAK941.e = null; fin941(); });
+onHook('sol', x => { const run = G.run; if (!run || !mouille923(run)) return; const ga = x.globalAlpha, z = run.eclair;
+  if (z && z.res941 && Math.floor(G.t * 9) % 2) for (const f of z.res941) { x.globalAlpha = ga * 0.65; ovale923(x, f[0], f[1], f[2] - 1, Math.max(1, f[3] - 1), '#c89a2a'); }   // annonce : les flaques reliées clignotent
+  for (const q of ELEC941) { x.globalAlpha = ga * Math.min(1, q.t * 3); q.L.forEach((f, i) => { ovale923(x, f[0], f[1], f[2] - 1, Math.max(1, f[3] - 1), '#5698cc'); x.fillStyle = '#f4fffc';
+    for (let s = 0; s < 3; s++) { let X = f[0] - f[2] + 2, Y = f[1]; const g = Math.floor(G.t * 18) + s * 7 + i; while (X < f[0] + f[2] - 2) { x.fillRect(X, Y, 2, 1); X += 2; Y = f[1] + ((g * 13 + X * 7) % (2 * f[3] + 1)) - f[3]; } } });
+    x.fillStyle = '#cae6f5'; for (let i = 1; i < q.L.length; i++) { const a = q.L[i], b = q.L.slice(0, i).sort((u, w) => Math.hypot(u[0] - a[0], u[1] - a[1]) - Math.hypot(w[0] - a[0], w[1] - a[1]))[0], n = Math.max(2, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 3)); for (let j = 0; j <= n; j++) x.fillRect(Math.round(b[0] + (a[0] - b[0]) * j / n), Math.round(b[1] + (a[1] - b[1]) * j / n + Math.sin(j * 2.3 + Math.floor(G.t * 20)) * 2), 1, 1); } }
+  x.globalAlpha = ga; });
+
+// ---------- lumières ----------
+{ const _lg = lumGather; lumGather = function (run) {
+  const g = _lg.apply(this, arguments); if (!run || !g || !g.lights) return g; const neuf = [], add = (x, y, r, h, c, k) => { const q = hex90(c); neuf.push([x, y, r, h, q[0] * k, q[1] * k, q[2] * k, false]); }, K = KRAK941, k = NOIR940.k;
+  if (K.e && K.e.hp > 0) { for (const m of K.med) add(m.x, m.y - 8, 72, 14, '#5cf0dc', (0.95 + 0.15 * Math.sin(m.t * 3 + m.s)) * Math.min(1, m.t * 2.5));
+    if (k > 0.05) { const e = K.e, s = 0.5 + 0.5 * Math.sin(G.t * 5); add(e.x - 24, e.y + 4, 54, 14, '#3ad0c0', k * (0.35 + 0.5 * s)); add(e.x + 24, e.y + 4, 54, 14, '#3ad0c0', k * (0.85 - 0.5 * s));
+      for (const b of (run.ebul || []).slice(0, 6)) add(b.x, b.y - (b.z || 0), 32, 8, '#5cf0dc', 0.7 * k); for (const z of (run.zones || []).filter(q => q.type === 'encre').slice(0, 3)) add(z.x, z.y, 34, 6, '#8a6cff', 0.55 * k); }
+    if (K.phase === 'onde') for (const s of [-1, 1]) add(K.e.x + s * Math.min(K.r, 120), K.e.y, 50, 10, '#5cf0dc', 0.6); }
+  for (const q of ELEC941) q.L.slice(0, 5).forEach(f => add(f[0], f[1], 46, 10, '#a8d8ff', Math.min(1, q.t * 2.2)));
+  g.lights.splice(1, 0, ...neuf.slice(0, 14)); return g;
+}; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
