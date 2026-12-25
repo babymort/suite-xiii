@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.38';
+const VERSION = '9.39';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -9614,9 +9614,9 @@ function drawRoom(x) {
   if (run.beam) {
     const [ddx, ddy] = DIRS[run.beam.dir], sx = p.x + ddx * 5, sy = p.y - 7 + ddy * 3, fl = Math.floor(G.t * 30) % 2;
     for (const an of beamAngles(p, run.beam.dir)) {
-      const L = beamLen(p, run.beam.dir, an);
+      const haut = Math.sin(an) < -0.7 ? 10 : 0, L = Math.max(4, beamLen(p, run.beam.dir, an) - haut);   // v9.39 : vers le haut, le rayon part au-dessus de la tête
       const dos = Math.cos(an) * ddx + Math.sin(an) * ddy < -0.5;   // v9.17 : le rayon arrière part du dos
-      x.save(); x.translate(Math.round(dos ? p.x - ddx * 5 : sx), Math.round(dos ? p.y - 7 - ddy * 3 : sy)); x.rotate(an);
+      x.save(); x.translate(Math.round(dos ? p.x - ddx * 5 : sx), Math.round(dos ? p.y - 7 - ddy * 3 : sy) - haut); x.rotate(an);
       if (window.drawBeam98) drawBeam98(x, p, an, L, an !== beamAngles(p, run.beam.dir)[0]); else {
       x.fillStyle = p.fl.torch ? 'rgba(218,78,56,0.6)' : 'rgba(238,142,46,0.55)'; x.fillRect(0, -3 - fl, L, 6 + fl * 2); x.fillStyle = p.fl.prism && an !== beamAngles(p, run.beam.dir)[0] ? '#72d6ce' : '#facb3e'; x.fillRect(0, -2, L, 4); x.fillStyle = '#fdf7ed'; x.fillRect(0, -1, L, 2); }
       x.restore();
@@ -9628,12 +9628,7 @@ function drawRoom(x) {
     x.fillStyle = k >= 1 ? (Math.floor(G.t * 12) % 2 ? '#fdf7ed' : '#facb3e') : '#ee8e2e'; x.fillRect(Math.round(p.x - w / 2), Math.round(p.y - 28), Math.round(w * k), 2);
   }
   // rayons
-  for (const L of run.lasers) {
-    x.save(); x.translate(Math.round(L.x), Math.round(L.y)); x.rotate(L.a);
-    if (L.t < L.warn) { x.fillStyle = Math.floor(L.t * 16) % 2 ? 'rgba(255,90,60,0.7)' : 'rgba(255,200,120,0.5)'; x.fillRect(0, 0, 400, 1); }
-    else { x.fillStyle = '#ff8a3d'; x.fillRect(0, -5, 400, 10); x.fillStyle = '#ffd27a'; x.fillRect(0, -3, 400, 6); x.fillStyle = '#fff5d6'; x.fillRect(0, -1, 400, 2); }
-    x.restore();
-  }
+  for (const L of run.lasers) laser939(x, L);   // v9.39 : même dessin que le rayon du joueur
   // particules
   for (const f of run.fx) {
     const a = f.life / f.max;
@@ -15650,7 +15645,7 @@ ENEMIES.tr_soldat = Object.assign({}, ENEMIES.gaper, { hp: 14, r: 5, spd: 22, up
     return;
   }
   e.cd = (e.cd == null ? 1.2 : e.cd) - dt;
-  const k = d < 70 ? -1 : d > 110 ? 1 : 0, side = Math.sin(G.t * 0.9 + e.x) > 0 ? 1 : -1;   // garde ses distances, tourne autour
+  const k = e.traque ? 1 : d < 70 ? -1 : d > 110 ? 1 : 0, side = e.traque ? 0 : Math.sin(G.t * 0.9 + e.x) > 0 ? 1 : -1;   // garde ses distances, tourne autour
   g.steer(e, Math.cos(a) * k - Math.sin(a) * side * 0.6, Math.sin(a) * k + Math.cos(a) * side * 0.6, this.spd, 3, dt);
   if (e.cd <= 0 && d < 170) { e.state = 'vise'; e.t = 0.62; e.at74 = G.t; }
 } });
@@ -20639,6 +20634,117 @@ BIOMES.jar.pool.g.push('gaper', 'spider', 'splitter'); BIOMES.jar.pool.e.push('g
 BIOMES.env.pool.g.push('hopper'); BIOMES.env.pool.e.push('hopper');
 for (const b of ['cat', 'vil', 'lav', 'des', 'env']) { BIOMES[b].pool.g.push('charger'); BIOMES[b].pool.e.push('charger'); }
 BIOMES.env.pool.g.push('splitter'); BIOMES.env.pool.e.push('splitter');
+
+// ====================================================================
+// v9.39 : lumière accordée aux biomes, rayon arrondi au départ, impacts par élément qui éclairent la salle.
+// ====================================================================
+// ---------- 1. accord lumière / biome ----------
+// braise : [couleur, force] = lueur rasante qui monte du sol, pour les biomes où la chaleur vient d'en bas
+const ACCORD939 = {
+  'BOURBIER':          { sc: '#e2e07a', torche: 0.6, amb: [0.35, 0.41, 0.35] },                                         // torches bleues dans une vase verte : jurait
+  'FORGE DES DÉMONS':  { amb: [0.47, 0.35, 0.33], grade: [1.08, 0.97, 0.88], mote: '#ff9a4a', braise: ['#ff6a24', 0.5] },   // pierre froide dans une forge
+  'CAVERNES DE LAVE':  { amb: [0.47, 0.33, 0.30], grade: [1.08, 0.96, 0.87], braise: ['#ff5a1c', 0.6] },
+  'CATACOMBES':        { sc: '#ffc06a', torche: 0.8 },                                                                // les cierges n'éclairaient presque rien
+  'GARNISON ORQUE':    { braise: ['#ff7a30', 0.22] },
+};
+for (const n in ACCORD939) if (BEAU924.biomes[n]) Object.assign(BEAU924.biomes[n], ACCORD939[n]);
+const mix939 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+// couleur d'un effet : la même pour le tir, son impact et sa lumière
+const TEINTE939 = { ambre: '#ffbe5a', feu: '#ff6a2a', poison: '#97da3f', glace: '#72d6ce', sang: '#e0405a', ombre: '#9a6ad8' };
+
+// ---------- 2. éclats de lumière ----------
+const ECLATS939 = [];
+// un éclat proche du précédent le prolonge au lieu d'en rallumer un : une arme rapide éclaire en continu, sans clignoter
+function eclat939(x, y, col, r, k, vie) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  for (const q of ECLATS939) if (q.col === col && Math.hypot(q.x - x, q.y - y) < 26) { q.x = x; q.y = y; q.t = Math.min(q.t, q.vie * 0.35); q.r = Math.max(q.r, r); q.k = Math.max(q.k, k); return; }
+  if (ECLATS939.length >= 6) ECLATS939.shift(); ECLATS939.push({ x, y, col, r, k: calm84() ? k * 0.5 : k, vie, t: 0 });
+}
+{ const _lg = lumGather; lumGather = function (run) {
+  const g = _lg.apply(this, arguments); if (!g || !g.lights || !run) return g;
+  const L = g.lights, bi = lumBiome(run), p = run.player, bleu = hex90('#9ad8ff'), neuf = [];
+  // la lampe du héros prend un peu la couleur des torches du biome
+  if (L[0] && L[0][2] === 104 && bi.sc) { const c = hex90(bi.sc), o = [L[0][4], L[0][5], L[0][6]], m = Math.max(...o), n = mix939(o, c.map(v => v * m), 0.22); L[0][4] = n[0]; L[0][5] = n[1]; L[0][6] = n[2]; }
+  // les tirs éclairent à la couleur de leur effet
+  for (const l of L) if (l[2] === 26 && Math.abs(l[4] - bleu[0] * 0.55) < 0.01 && Math.abs(l[6] - bleu[2] * 0.55) < 0.01) { const t = (run.tears || []).find(o => o.x === l[0]), c = hex90(TEINTE939[(t && effet98(t)) || 'ambre']); l[4] = c[0] * 0.55; l[5] = c[1] * 0.55; l[6] = c[2] * 0.55; }
+  const add = (x, y, r, h, c, k) => neuf.push([x, y, r, h, c[0] * k, c[1] * k, c[2] * k, false]);
+  for (const q of ECLATS939) { const a = 1 - q.t / q.vie; add(q.x, q.y, q.r * (0.75 + 0.25 * a), 12, hex90(q.col), q.k * a); }
+  // le rayon éclaire sur toute sa longueur
+  if (run.beam && p) { const [dx, dy] = DIRS[run.beam.dir], A = beamAngles(p, run.beam.dir), c = hex90(TEINTE939[effetJoueur98(p) || 'ambre']), n = A.length > 2 ? 1 : 3;
+    A.slice(0, 4).forEach(a => { const l = beamLen(p, run.beam.dir, a); for (let i = 1; i <= n; i++) add(p.x + dx * 5 + Math.cos(a) * l * i / n, p.y - 7 + dy * 3 + Math.sin(a) * l * i / n, i === n ? 54 : 46, 12, c, i === n ? 0.75 : 0.5); }); }
+  for (const z of (run.lasers || []).slice(0, 3)) { const c = hex90('#ff7a3a'); if (z.t < z.warn) { add(z.x, z.y, 40, 12, c, 0.7 * z.t / z.warn); continue; } const l = longueur939(z); for (let i = 1; i <= 2; i++) add(z.x + Math.cos(z.a) * l * i / 2.4, z.y + Math.sin(z.a) * l * i / 2.4, 60, 12, c, 0.7); }
+  if (run.rayFx) add(run.rayFx.x, run.rayFx.y - 6, 72, 16, hex90('#ffe9a8'), Math.min(1, run.rayFx.t * 3));
+  // chaleur du sol : trois foyers lents, au bas de la salle visible
+  if (bi.braise) { const c = hex90(bi.braise[0]); for (let i = 0; i < 3; i++) add(CAMX + W * (0.2 + 0.3 * i), Math.min(IY1, CAMY + H - 26) - (i === 1 ? 6 : 14), 92, 10, c, bi.braise[1] * (0.85 + 0.15 * Math.sin(LUM.t * 1.4 + i * 2.1))); }
+  // le moteur prend 32 lumières : les nouvelles passent juste après le héros, les lueurs lointaines cèdent leur place
+  L.splice(1, 0, ...neuf.slice(0, 14)); return g;
+}; }
+
+// ---------- 3. impacts : petites images à contour noir, une forme par élément ----------
+const FORME939 = { ambre: 'etoile', feu: 'flamme', poison: 'bulle', glace: 'cristal', sang: 'goutte', ombre: 'volute' };
+const PAL939 = { ambre: ['#fdf7ed', '#facb3e', '#ee8e2e'], feu: ['#facb3e', '#ee8e2e', '#da4e38'], poison: ['#fdf7ed', '#97da3f', '#4ba747'], glace: ['#fdf7ed', '#72d6ce', '#417089'], sang: ['#fdf7ed', '#da4e38', '#9f294e'], ombre: ['#fdf7ed', '#9a6ad8', '#6a4a8a'] };
+const IMG939 = {};
+function images939(el, R) {   // cinq images : boule claire, étoile, puis des morceaux qui s'écartent et rapetissent
+  const key = el + R; if (IMG939[key]) return IMG939[key];
+  const [w, a, b] = PAL939[el], f = FORME939[el], S = 2 * R + 11, c0 = S >> 1, out = [];
+  for (let i = 0; i < 5; i++) { const c = mk(S, S), x = c.getContext('2d'), px = (X, Y, l, h, q) => { x.fillStyle = q; x.fillRect(Math.round(X), Math.round(Y), l, h); };
+    if (i === 0) { pxCircle(x, c0, c0, Math.max(2, R >> 1), a); pxCircle(x, c0, c0, Math.max(1, (R >> 1) - 1), w); }
+    else if (i === 1) { pxCircle(x, c0, c0, Math.max(2, (R >> 1) + 1), b); pxCircle(x, c0, c0, R >> 1, a); pxCircle(x, c0, c0, Math.max(1, (R >> 1) - 1), w);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let k = R >> 1; k <= R; k++) px(c0 + dx * k - (dy && k < R - 1 ? 1 : 0), c0 + dy * k - (dx && k < R - 1 ? 1 : 0), dy && k < R - 1 ? 3 : 1, dx && k < R - 1 ? 3 : 1, k > R - 2 ? b : a); }
+    else { const n = R > 7 ? 8 : 6, d = R * [0, 0, 0.72, 0.95, 1.08][i], t = [0, 0, 3, 2, 1][i];
+      for (let k = 0; k < n; k++) { const an = k / n * 6.2832 + 0.4 + (f === 'volute' ? i * 0.35 : 0), mont = f === 'flamme' ? -(i - 1) * 1.5 : f === 'goutte' ? (i - 1) * 1.3 : 0, X = c0 + Math.cos(an) * d, Y = c0 + Math.sin(an) * d * 0.8 + mont, q = k % 2 ? a : b;
+        if (f === 'flamme') { px(X - (t >> 1), Y - (t >> 1), t, t, q); if (t > 1) px(X, Y - t, 1, t, a); }
+        else if (f === 'cristal') { px(X, Y - t + 1, 1, 2 * t - 1, q); if (t > 1) px(X - 1, Y - t + 2, 3, 2 * t - 3 || 1, q); if (t > 2) px(X, Y, 1, 1, w); }
+        else if (f === 'bulle') { pxCircle(x, Math.round(X), Math.round(Y), t - 1, q); if (t > 1) px(X - 1, Y - 1, 1, 1, w); }
+        else if (f === 'goutte') { px(X - (t >> 1), Y, t, t, q); if (t > 1) px(X, Y - 1, 1, 1, q); }
+        else px(X - (t >> 1), Y - (t >> 1), t, t, q); } }
+    out.push(i < 4 ? contour98(c) : c); }
+  return (IMG939[key] = out);
+}
+const IMP939 = [];
+function pose939(x, y, el, R, vie) { if (!Number.isFinite(x) || !Number.isFinite(y)) return; if (IMP939.length >= 40) IMP939.shift(); IMP939.push({ x, y, im: images939(el, R), t: 0, vie }); }
+const elem939 = col => ({ '#a31d14': 'sang', '#8fd16a': 'poison' })[col] || 'ambre';
+impactLarme = function (x, y, col) { const el = elem939(col); pose939(x, y - 1, el, 5, 0.22); eclat939(x, y, TEINTE939[el], 34, 0.5, 0.18); if (!calm84()) drops84(x, y, 3, col); };
+impactCoup = function (e, t) {
+  const x = t && Number.isFinite(t.x) ? t.x : e.x, y = t && Number.isFinite(t.y) ? t.y - (t.z || 0) : e.y - 6, crit = !!(t && t.crit), p = G.run && G.run.player;
+  const el = (t && effet98(t)) || (t && (t.fire ? 'feu' : t.ice || t.freeze ? 'glace' : null)) || (t && t.w98 === undefined && effetJoueur98(p)) || 'ambre', dir = t && (t.vx || t.vy) ? Math.atan2(t.vy, t.vx) : null;
+  pose939(x, y, el, crit ? 10 : 6, crit ? 0.3 : 0.2); eclat939(x, y, TEINTE939[el], crit ? 66 : 42, crit ? 0.95 : 0.6, crit ? 0.26 : 0.18);
+  if (!calm84()) sparks84(x, y, crit ? 8 : 4, PAL939[el][1], crit ? 150 : 110, dir);
+};
+{ const _im = impactMort; impactMort = function (e) {
+  const p = G.run && G.run.player, el = effetJoueur98(p) || 'ambre'; pose939(e.x, e.y - 5, el, e.boss ? 16 : 11, 0.36); eclat939(e.x, e.y - 6, TEINTE939[el], e.boss ? 130 : 70, 0.85, 0.32);
+  const n = FX84.length, r = _im.apply(this, arguments); for (let i = FX84.length - 1; i >= Math.min(n, FX84.length); i--) if (FX84[i].k === 'star' || FX84[i].k === 'ring') FX84.splice(i, 1); return r;
+}; }
+onHook('floor', () => { IMP939.length = 0; ECLATS939.length = 0; });
+onHook('play', dt => { if (!dt) return; for (const L of [IMP939, ECLATS939]) for (let i = L.length - 1; i >= 0; i--) { L[i].t += dt; if (L[i].t >= L[i].vie) L.splice(i, 1); } });
+onHook('renderAfter', x => {
+  if (!IMP939.length || !G.run || !(G.state === 'play' || G.state === 'dying')) return;
+  inWorld(x, () => { for (const q of IMP939) { const im = q.im[Math.min(4, Math.floor(q.t / q.vie * 5))]; x.drawImage(im, Math.round(q.x - im.width / 2), Math.round(q.y - im.height / 2)); } });
+});
+
+// ---------- 4. rayon : il naît d'une boule de lumière, puis s'étire ----------
+// demi-hauteurs d'un bout rond de rayon R, colonne par colonne
+const rond939 = R => Array.from({ length: R }, (_, k) => Math.round(Math.sqrt(R * R - (R - k - 0.5) * (R - k - 0.5))));
+{ const _ra = rayon98; rayon98 = function (x, L, col, t, gros = 0) {
+  const [c1, c2] = RAY98[col] || RAY98.ambre, H = 5 + gros, B = H + 1 + (Math.floor(t / 4) % 2), M = 2 * B + 1;   // H : demi-largeur du trait ; la boule respire d'un pixel
+  if (L < M + 6) { x.save(); x.translate(0, 0); disque939(x, H, H, c1, c2); x.restore(); return; }
+  x.save(); x.translate(B, 0); _ra.call(this, x, L - B, col, t, gros); x.restore(); disque939(x, B, B, c1, c2);
+  // le cœur blanc sort de la boule sans marche visible
+  x.fillStyle = c1; x.fillRect(B, -H + 3, B + 2, 2 * H - 5); x.fillStyle = '#fdf7ed'; for (let k = 0; k < 4; k++) { const h = 3 - k > 1 ? 2 : 1; x.fillRect(B + k * 2, -h, 2, 2 * h + 1); }
+}; }
+function disque939(x, cx, R, c1, c2) {
+  for (const [r, c] of [[R, OUT98], [R - 1, c2], [R - 2, c1], [Math.max(1, R - 4), '#fdf7ed']]) { x.fillStyle = c; const P = rond939(r); for (let k = 0; k < r; k++) { x.fillRect(cx - r + k, -P[k], 1, 2 * P[k] + 1); x.fillRect(cx + r - k, -P[k], 1, 2 * P[k] + 1); } x.fillRect(cx, -r, 1, 2 * r + 1); }
+}
+// rayons ennemis : même dessin, arrêtés par les murs ; pendant l'annonce, la boule grossit
+function longueur939(z) { const dx = Math.cos(z.a), dy = Math.sin(z.a), tx = dx > 0.01 ? (IX1 - z.x) / dx : dx < -0.01 ? (z.x - IX0) / -dx : 1e9, ty = dy > 0.01 ? (IY1 - z.y) / dy : dy < -0.01 ? (z.y - IY0) / -dy : 1e9; return Math.max(12, Math.min(400, tx, ty)); }
+function laser939(x, z) {
+  const L = longueur939(z), [c1, c2] = RAY98.feu; x.save(); x.translate(Math.round(z.x), Math.round(z.y)); x.rotate(z.a);
+  if (z.t < z.warn) { x.fillStyle = Math.floor(z.t * 16) % 2 ? '#ee8e2e' : '#facb3e'; for (let s = 8; s < L; s += 6) x.fillRect(s, 0, 3, 1); disque939(x, 2, 2 + Math.round(3 * z.t / z.warn), '#facb3e', c1); }
+  else rayon98(x, L, 'braise', Math.floor(G.t * 30), 0);
+  x.restore();
+}
+RAY98.braise = ['#ee8e2e', '#da4e38'];
+delete VIS98.rayon;
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle

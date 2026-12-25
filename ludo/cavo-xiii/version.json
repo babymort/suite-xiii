@@ -1,7 +1,14 @@
 {
- "version": "9.38",
+ "version": "9.39",
  "date": "2026-12-25",
  "nouveautes": [
+  {
+   "version": "9.39",
+   "lignes": [
+    "Le rayon naît d’une boule de lumière arrondie, et chaque impact éclaire la salle",
+    "Lumières accordées aux biomes : Forge, Lave, Bourbier et Catacombes"
+   ]
+  },
   {
    "version": "9.38",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "668 icônes d'équipement redessinées : le nom de l'objet décide de sa forme",
     "Sept grands décors de plus : les 22 salles de boss ont le leur"
-   ]
-  },
-  {
-   "version": "9.34",
-   "lignes": [
-    "Les sept derniers biomes : Catacombes, Village englouti, Cavernes de lave, Bibliothèque, Tombeau, Jardins, Envers du décor",
-    "Les 22 biomes ont maintenant leur propre décor, et 15 un grand décor de salle de boss"
    ]
   }
  ]
