@@ -1,11 +1,18 @@
 {
- "version": "0.16",
+ "version": "0.17",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "ab63be810650db77b63eb4291587aa36fa1726c4"
+  "commit": "da84d272d8bb49d237a3f038919ca0ffb99574ea"
  },
  "nouveautes": [
+  {
+   "version": "0.17",
+   "date": "2026-12-25",
+   "lignes": [
+    "La liaison avec Gustav0 et les PC reliés se ferme proprement sous Windows"
+   ]
+  },
   {
    "version": "0.16",
    "date": "2026-12-25",
