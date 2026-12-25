@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.47';
+const VERSION = '9.48';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -860,7 +860,11 @@ function hsl2rgb(h, s, l) {
 function hueShift(src, deg, sMul = 1, lMul = 1) {
   return recolor(src, (r, g, b) => { const [h, s, l] = rgb2hsl(r, g, b); if (s < 0.12) return null; return hsl2rgb((h + deg + 360) % 360, Math.min(1, s * sMul), Math.min(1, l * lMul)); });
 }
-const pair = c => ({ r: c, l: flipH(c) });
+// v9.48 : l'image retournée n'est dessinée qu'à la première demande (un démarrage en préparait des milliers, dont la plupart jamais vues)
+class Paire { constructor(c) { this.r = c; this._l = null; } get l() { if (!this._l) { const c = this.r, l = this._l = flipH(c); if (c.bas928 !== undefined) l.bas928 = c.bas928; if (c.lisse928 !== undefined) l.lisse928 = c.lisse928; } return this._l; } set l(v) { this._l = v; } }
+const pair = c => new Paire(c);
+// une entrée calculée à la première lecture, puis gardée
+function paresseux(obj, cle, calcul) { Object.defineProperty(obj, cle, { configurable: true, enumerable: true, get() { const v = calcul(); Object.defineProperty(obj, cle, { configurable: true, enumerable: true, writable: true, value: v }); return v; }, set(v) { Object.defineProperty(obj, cle, { configurable: true, enumerable: true, writable: true, value: v }); } }); }
 
 // Effets dessinés en code, dans la palette de la planche
 function makeFx() {
@@ -1808,8 +1812,8 @@ function sonTick(dt) {
     SON.ambT -= dt;
     if (SON.ambT <= 0) {
       SON.ambT = 2.5 + Math.random() * 4.5;
-      const ch = AMBIANCES[clamp(Math.ceil((G.run.floor || 1) / 2) - 1, 0, AMBIANCES.length - 1)], k = ch[(Math.random() * ch.length) | 0];
-      zzfx(ZZ[k], { vol: 0.16 + Math.random() * 0.1, bus: SFX.musicBus, rate: 0.9 + Math.random() * 0.2 });
+      const ch = (typeof ambiance948 === 'function' && ambiance948(G.run)) || AMBIANCES[clamp(Math.ceil((G.run.floor || 1) / 2) - 1, 0, AMBIANCES.length - 1)], k = ch[(Math.random() * ch.length) | 0];
+      if (ZZ[k]) zzfx(ZZ[k], { vol: (0.16 + Math.random() * 0.1) * (AMB_VOL948[k] || 1), bus: SFX.musicBus, rate: 0.9 + Math.random() * 0.2 });
     }
   }
 }
@@ -1941,8 +1945,9 @@ setInterval(() => { if (document.hidden) return; try { musTick(); } catch (e) { 
 // nom du son du jeu → [échantillon(s), volume, variation de hauteur]
 const SAMP = {
   coin: ['coin', 0.8, 0.06], key: ['pickup', 0.7, 0.05], bombget: ['pickup', 0.7, 0.05], heart: ['heal', 0.6, 0.03],
-  explode: [['explode', 'explode2'], 0.85, 0.08], hurt: ['hurt', 0.9, 0.06], menu: ['button', 0.16, 0.03],   // v3.4 : discret unlock: ['accept', 0.55, 0],
-  fall: ['fall', 0.7, 0], crit: ['slash', 0.55, 0.08],   // v3.1 : coup critique kill: ['kill', 0.8, 0.05], die: ['j_gameover', 0.9, 0],
+  explode: [['explode', 'explode2'], 0.85, 0.08], hurt: ['hurt', 0.9, 0.06], menu: ['button', 0.16, 0.03],   // v3.4 : discret ; « unlock » reste au synthé (il sert aussi aux parades et aux petits déclics)
+  fall: ['fall', 0.7, 0], crit: ['slash', 0.55, 0.08],
+  kill: ['kill', 0.8, 0.05], die: ['j_gameover', 0.9, 0],   // v9.48 : avalés par un commentaire depuis la 3.4, ils n'avaient jamais joué (mort d'un boss, ta mort)
   j_gameover: ['j_gameover', 0.9, 0], j_levelup: ['j_levelup', 0.8, 0], j_secret: ['j_secret', 0.8, 0], j_success: ['j_success', 0.9, 0],
 };
 for (const f of ['fly', 'flesh', 'demon', 'slime', 'beast', 'champ']) SAMP['die_' + f] = ['kill', 0.42, 0.18];
@@ -19253,7 +19258,7 @@ function epx928(src) {
 function affine928(src, n) { let c = src; for (let k = 0; k < n; k++) { const w = c.width, h = c.height, id = lire928(c), d = id.data, a = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127, noir = (x, y) => a(x, y) && d[(y * w + x) * 4] === 34 && d[(y * w + x) * 4 + 2] === 34, L = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (noir(x, y) && (!a(x - 1, y) || !a(x + 1, y) || !a(x, y - 1) || !a(x, y + 1))) L.push((y * w + x) * 4 + 3); for (const i of L) d[i] = 0; const o = mk(w, h); o.getContext('2d').putImageData(id, 0, 0); c = o; } return c; }
 function divise928(src, n) { const c = mk(Math.round(src.width / n), Math.round(src.height / n)), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const s = lire928(src).data, id = g.createImageData(c.width, c.height); for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const i = (Math.min(src.height - 1, y * n) * src.width + Math.min(src.width - 1, x * n)) * 4; id.data.set(s.slice(i, i + 4), (y * c.width + x) * 4); } g.putImageData(id, 0, 0); return c; }
-const paire928 = c => { const l = flipH(c); l.bas928 = c.bas928; l.lisse928 = c.lisse928; return { r: c, l }; };
+const paire928 = c => new Paire(c);   // v9.48 : retournée à la demande, avec ses marques
 function serie928(idle, run, o = {}) {   // o : { n couleurs, x2 }
   const L = [...idle, ...(run || [])].map(f => f.r || f), t = o.brut ? null : table928(L, o.n || 9), f = c => { let k = c.r || c; if (t) k = peint928(k, t); if (o.x2) k = epx928(k); if (o.fin) k = affine928(k, o.fin); return paire928(cerne928(k)); };
   const i = idle.map(f); return { idle: i, run: run ? run.map(f) : i };
@@ -19263,7 +19268,7 @@ function serie928(idle, run, o = {}) {   // o : { n couleurs, x2 }
 const P928_IMG = new Image(), PACK928 = {};
 function decoupe928() {
   let vole928 = false; const cases = P928_CASES.map(([x, y, w, h]) => cutImg(P928_IMG, x, y, w, h)), fait = new Map();
-  const im = ([n, gx, bas]) => { const k = n + '|' + gx + '|' + bas; if (fait.has(k)) return fait.get(k); const s = cases[n], d = Math.max(-gx, gx + s.width), c = mk(d * 2, s.height); c.getContext('2d').drawImage(s, d + gx, 0); c.bas928 = bas; const p = paire928(c); p.r.lisse928 = p.l.lisse928 = !vole928; fait.set(k, p); return p; };
+  const im = ([n, gx, bas]) => { const k = n + '|' + gx + '|' + bas; if (fait.has(k)) return fait.get(k); const s = cases[n], d = Math.max(-gx, gx + s.width), c = mk(d * 2, s.height); c.getContext('2d').drawImage(s, d + gx, 0); c.bas928 = bas; c.lisse928 = !vole928; const p = paire928(c); fait.set(k, p); return p; };
   for (const k in P928_JEU) { vole928 = AILES928.includes(k); fait.clear(); const m = P928_JEU[k], i = m.i.map(im); PACK928[k] = { idle: i, run: m.r.length ? m.r.map(im) : i, atk: m.a.map(im), sort: m.s.map(im), pied: m.p, pack: k }; }
 }
 // boss déjà dans le jeu : leur nouvelle image
@@ -19317,8 +19322,8 @@ function norme928() {
   for (const k in BOSS928) B[k] = PACK928[BOSS928[k]]; for (const k in NEUFS928) B[k] = PACK928[NEUFS928[k][0]];
   const gel = (k, p, fn) => { B[k] = serie928([0, 1, 2, 3].map(i => fn(BIO[p + '_idle' + i])), [0, 1, 2].map(i => fn(BIO[p + '_move' + i])), { n: 9 }); };
   try { gel('roi_eaux', 'ks', vase); gel('reine_gelee', 'ks', c => typeof gelee46 === 'function' ? gelee46(c) : hueShift(c, 160, 1.1, 1.1)); } catch (e) { logErr('v928 gelées', e); }
-  for (const k of ['cyclope_demon', 'cyclope_demon_v', 'grand_esprit', 'gelee_mere', 'brasier', 'kraken', 'kraken_r', 'crapaud', 'crapaud_r', 'corbeau', 'corbeau_b']) if (B[k]) B[k] = serie928(B[k].idle, B[k].run === B[k].idle ? null : B[k].run, {});
-  for (const k of ['cerf_pierre', 'bourgmestre', 'momie', 'ver_magma']) if (B[k]) B[k] = serie928(B[k].idle, B[k].run === B[k].idle ? null : B[k].run, {});
+  for (const k of ['cyclope_demon', 'cyclope_demon_v', 'grand_esprit', 'gelee_mere', 'brasier', 'kraken', 'kraken_r', 'crapaud', 'crapaud_r', 'corbeau', 'corbeau_b']) if (B[k]) { const s = B[k]; paresseux(B, k, () => serie928(s.idle, s.run === s.idle ? null : s.run, {})); }   // v9.48 : à la première rencontre
+  for (const k of ['cerf_pierre', 'bourgmestre', 'momie', 'ver_magma']) if (B[k]) { const s = B[k]; paresseux(B, k, () => serie928(s.idle, s.run === s.idle ? null : s.run, {})); }
   // le Bourreau et le Contremaître s'enfoncent dans le sol avec leur nouvelle image
   for (const [k, p] of [['go_mort', 'automate'], ['ex_mort', 'bourreau']]) if (B72_PAIRS[k]) { const src = PACK928[p].idle[0].r, N = B72_PAIRS[k].length; B72_PAIRS[k].forEach((f, i) => { const c = mk(src.width, src.height), d = Math.round(src.height * i / N); c.getContext('2d').drawImage(src, 0, d); const q = paire928(c); f.r = q.r; f.l = q.l; }); }
   // les autres héros : contour #222222 partout, couleurs de la planche pour les variantes teintées
@@ -20172,7 +20177,8 @@ function icone935(it) {
   const a = lisible935(I[1]), b0 = I[2] || a, b = b0 === I[1] ? shade(a, -0.35) : lisible935(b0), m = { P: rampe927(a), S: rampe927(b), G: rampe927(I[3] || (it.slot === 'anneau' && GEMME935[k]) || (GRILLE935[k].join('').match(/[A-F]/) ? shade(b, 0.25) : b)), B: rampe927('#c98a5c') }, r = GRILLE935[k];
   const d = cerne927(dessine927(r, m)), c = mk(16, 16); c.getContext('2d').drawImage(d, 0, (16 - d.height) >> 1); return c;
 }
-function icones935(seuls) { for (const id in ITEMS) { const it = ITEMS[id]; if (!it.slot || it.slot === 'arme' || (seuls && !it.trinket)) continue; const c = icone935(it); if (c) ICON[id] = c; } if (typeof ATL !== 'undefined' && ATL.img) ATL.img.clear(); }
+function icones935(seuls) { for (const id in ITEMS) { const it = ITEMS[id]; if (!it.slot || it.slot === 'arme' || (seuls && !it.trinket)) continue; const avant = ICON[id]; paresseux(ICON, id, () => icone935(it) || avant); }   // v9.48 : dessinée quand on la voit
+  if (typeof ATL !== 'undefined' && ATL.img) ATL.img.clear(); }
 { const _mc = makeCurseGfx; makeCurseGfx = function () { icones935(); return _mc.apply(this, arguments); }; }
 { const _mt = makeTrinketIcons; makeTrinketIcons = function () { const r = _mt.apply(this, arguments); icones935(true); return r; }; }
 // l'atelier : les objets créés par le joueur prennent les mêmes formes
@@ -20320,7 +20326,7 @@ function costume936(K) {
     return paire928(cerne936(c)); };
   return { idle: B.idle.map(f), run: (B.run && B.run.length ? B.run : B.idle).map(f) };
 }
-function bestiaire936() { for (const k in NEUF936) X72.mob['b_' + k] = neuf936(NEUF936[k]); for (const k in COSTUME936) X72.mob['b_' + k] = costume936(COSTUME936[k]); }
+function bestiaire936() { for (const k in NEUF936) paresseux(X72.mob, 'b_' + k, () => neuf936(NEUF936[k])); for (const k in COSTUME936) paresseux(X72.mob, 'b_' + k, () => costume936(COSTUME936[k])); }   // v9.48 : chaque habit est cousu à la première rencontre
 { const _in = initX72; initX72 = function () { const r = _in.apply(this, arguments); try { bestiaire936(); } catch (e) { logErr('v936 bestiaire', e); } return r; }; }
 
 // ---------- au moment d'apparaître : l'habit du biome ----------
@@ -21792,7 +21798,7 @@ onHook('floor', () => {
 // ---------- premières parties : on apprend avant de souffrir ----------
 // Compte neuf au robot (24 parties) : 53 % de morts à l'étage 2 et 78 % au 3, contre 12 % et 9 % pour un compte complet.
 // Avant le palier 1 de compte et jusqu'à l'étage 4 : plus de cœurs trouvés, boss un peu moins solides, coups mieux espacés.
-const DEBUT947 = { coeurs: 1.5, boss: 0.85, repit: 0.3 };
+const DEBUT947 = { coeurs: 1.2, boss: 0.95, repit: 0.1 };   // v9.48 : la 9.47 (1,5 · 0,85 · 0,3) était trop facile, on revient à mi-chemin
 const debutant947 = () => { const run = G.run; return !!run && run.floor <= 4 && palierAt() < 1 && actif922() && !run.challenge && !run.daily; };
 { const _pr = pr; pr = function (k) { const v = _pr.apply(this, arguments); return k === 'heals' && debutant947() ? v * DEBUT947.coeurs : v; }; }
 { const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) { const e = _se.apply(this, arguments); if (e && isBoss && debutant947()) { e.hp *= DEBUT947.boss; e.maxHp *= DEBUT947.boss; } return e; }; }
@@ -21801,6 +21807,54 @@ const debutant947 = () => { const run = G.run; return !!run && run.floor <= 4 &&
 // au robot : 4,8 coups pris contre 8,6 à l'étage 11 et 9,9 au 10
 const FINAL947 = { pv: 1.12, nerfs: 1.15 };
 { const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) { const e = _se.apply(this, arguments), run = G.run; if (e && isBoss && run && actif922() && run.floor === 12 && run.room && run.room.type === 'boss') { e.hp *= FINAL947.pv; e.maxHp *= FINAL947.pv; e.tempo = (e.tempo || 1) * FINAL947.nerfs; } return e; }; }
+
+// ====================================================================
+// v9.48 : grand audit, volet sons. Chaque bruitage et chaque piste mesurés hors ligne (tests/sons_outil.py), réglages par défaut.
+// Constat : ramasser une pièce était le son le plus fort du jeu (-15 LUFS, comme une bombe), les alertes de danger étaient
+// presque inaudibles (laser -47, charge -48, attaque de boss -52), et les pistes 8-bit variaient de 10 dB d'un biome à l'autre.
+//  - GAIN948 : correction par bruitage, en dB ; les coups et les tirs restent sous les alertes et les récompenses
+//  - PISTE948 : correction par piste 8-bit, en dB, pour les ramener vers -30 LUFS
+//  - l'ambiance suit le biome (avant : le numéro de l'étage)
+// ====================================================================
+const GAIN948 = {
+  // récompenses : on les entend, elles ne giflent plus
+  coin: -12, key: -3, bombget: -3, heart: -4, item: 8, secret: 11, buy: 8, win: 7, unlock: 7, active: 5, charge_full: 7,
+  // dangers : ils passent devant
+  laser: 12, charge_go: 13, es_boss: 13, fuse: 6, boss: 3, fall: -2,
+  // combat
+  hit: 6, shoot: 5, shoot_wave: 5, shoot_boom: 5, shoot_heavy: 4, eshoot: 7, es_spit: 9, es_magic: 6, es_ring: 5, die_ghost: 9, crit: -1,
+  // décor
+  door: 7, place: 6, tonneau: 7, tonneauCasse: 5, deny: 5, splash: 6, spawn: 16,
+};
+const PISTE948 = {};   // rempli plus bas, par nom de piste
+{ const T = { 'Oubliettes': 0.8, 'Bourbier': 0.3, 'Ossuaire': 3.5, 'Forge': -0.8, 'Abîme': 5.5, 'Trône du XIII': 5.5, 'Geôles': 1.2, 'Égouts': 2.4, 'Forêt pétrifiée': -2.8, 'Marais noir': 2.7, 'Tour du nécromancien': 0.5, 'Chapelle déchue': -0.8, 'Salle du trésor': 1.3, 'Salle du sceau': 5.5, 'Catacombes': 3, 'Village englouti': 2.2, 'Cavernes de lave': -1.1, 'Bibliothèque infinie': 2.1, 'Tombeau des sables': 1.2, 'Jardins suspendus': 0.9, 'L’Envers du décor': 5.5, 'Glacier': 1, 'Observatoire': 2.8, 'Horlogerie': 2.6 }; CHIP.tracks.forEach(t => { if (T[t.name]) PISTE948[t.name] = T[t.name]; }); }
+const lin948 = db => Math.pow(10, db / 20), BUS948 = new WeakMap();
+// un nœud de gain par correction et par bus, gardé (aucune création à chaque son)
+function bus948(vers, cle, db) { let m = BUS948.get(vers); if (!m) BUS948.set(vers, m = {}); if (!m[cle]) { const g = SFX.ctx.createGain(); g.gain.value = lin948(db); g.connect(vers); m[cle] = g; } return m[cle]; }
+{ const _pl = SFX.play; SFX.play = function (n) {
+  const db = GAIN948[n]; if (!db || !this.ctx || !this.sfxBus) return _pl.apply(this, arguments);
+  const bus = this.sfxBus; this.sfxBus = bus948(bus, n, db); try { return _pl.apply(this, arguments); } finally { this.sfxBus = bus; }
+}; }
+{ const _cp = CHIP.play; CHIP.play = function (dt, idx) {
+  const t = this.tracks[idx], db = t && PISTE948[t.name]; if (!db || !SFX.ctx || !SFX.musicBus) return _cp.apply(this, arguments);
+  const cle = SFX.musicFx ? 'musicFx' : 'musicBus', bus = SFX[cle]; SFX[cle] = bus948(bus, 'p' + t.name, db); try { return _cp.apply(this, arguments); } finally { SFX[cle] = bus; }
+}; }
+// ---------- ambiances : une par biome ----------
+Object.assign(ZZ, {
+  cloche: [.4, .05, 392, .01, .12, .9, , 1.2, , , , , , , , , .15, .3, .1],      // cloche lointaine
+  page: [.3, .4, 2600, .03, .05, .07, 4, 1.5, , , , , , 3],                          // page tournée
+  craque: [.5, .3, 900, , .01, .05, 4, 3, -12, , , , .05, 5],                        // glace qui travaille
+  oiseau: [.25, .15, 1900, .01, .03, .06, , 1.6, 24, , 260, .04, .07],               // oiseau
+  cristal: [.25, .05, 1568, .01, .08, .7, , 1.4, , , 392, .09],                      // tintement
+  tresor: [.25, .1, 2093, , .02, .16, 1, 1.7, , , 700, .03],                         // pièce qui glisse d'un tas
+});
+const AMB948 = { oub: ['goutte', 'chaine', 'vent'], geo: ['chaine', 'chaine', 'vent'], bou: ['bulle', 'bulle', 'goutte'], ego: ['goutte', 'goutte', 'bulle'], min: ['enclume', 'goutte', 'vent'], for: ['vent', 'oiseau', 'os'], mar: ['bulle', 'goutte', 'vent'], gar: ['enclume', 'chaine', 'vent'], oss: ['os', 'os', 'vent'], tou: ['vent', 'gronde', 'cristal'],
+  cat: ['os', 'goutte', 'vent'], vil: ['goutte', 'bulle', 'cloche'], gla: ['craque', 'vent', 'vent'], frg: ['enclume', 'forge', 'chaine'], cha: ['cloche', 'vent', 'cloche'], lav: ['forge', 'gronde', 'bulle'], bib: ['page', 'page', 'vent'], des: ['vent', 'vent', 'os'], obs: ['cristal', 'cristal', 'vent'], hor: ['enclume', 'cloche'],
+  abi: ['gronde', 'vent', 'chaine'], tre: ['tresor', 'tresor', 'vent'], sce: ['gronde', 'cloche', 'chaine'], jar: ['oiseau', 'oiseau', 'goutte'], env: ['gronde', 'vent', 'cristal'] };
+const AMB_VOL948 = {};
+function ambiance948(run) { const b = run && run.floor < 13 ? biomeNow(run) : null; return b ? AMB948[b.id || Object.keys(BIOMES).find(k => BIOMES[k] === b)] : null; }
+// le second lit sonore avait glissé d'un cran quand les premiers biomes ont été ajoutés (du feu à l'Abîme, des gouttes aux Geôles)
+{ const L = { oub: 'drip', geo: 'creak', bou: 'drip', mar: 'drip', gar: 'dust', oss: 'bones', tou: 'wind', cha: 'chime', abi: 'void', frg: 'fire', bib: 'dust', jar: 'wind' }; for (const k in L) SFX.AMB[BIOMES[k].ch] = L[k]; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
