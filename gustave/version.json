@@ -1,11 +1,18 @@
 {
- "version": "0.35",
+ "version": "0.36",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "5176d476a4bf4699cf1cd8942d91157ea550be79"
+  "commit": "5113916bf244be3251546c45fbad10c914bb93ac"
  },
  "nouveautes": [
+  {
+   "version": "0.36",
+   "date": "2026-12-25",
+   "lignes": [
+    "Une question posée pile pendant un changement de modèle attend le nouveau au lieu d'échouer"
+   ]
+  },
   {
    "version": "0.35",
    "date": "2026-12-25",
@@ -141,13 +148,6 @@
    "date": "2026-12-25",
    "lignes": [
     "La liaison avec Gustav0 et les PC reliés se ferme proprement sous Windows"
-   ]
-  },
-  {
-   "version": "0.16",
-   "date": "2026-12-25",
-   "lignes": [
-    "Emprunte le modèle d'un PC plus puissant de la maison"
    ]
   }
  ]
