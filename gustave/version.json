@@ -1,11 +1,18 @@
 {
- "version": "0.36",
- "date": "2026-12-25",
+ "version": "0.37",
+ "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "5113916bf244be3251546c45fbad10c914bb93ac"
+  "commit": "852beb04ee12bf09cdd4b3720d77b3bc0ce26667"
  },
  "nouveautes": [
+  {
+   "version": "0.37",
+   "date": "2026-12-26",
+   "lignes": [
+    "« Auto » choisit entre lui et Claude, avec la jauge de la limite et une réserve réglable ; bouton « Avec Claude » sous ses réponses"
+   ]
+  },
   {
    "version": "0.36",
    "date": "2026-12-25",
@@ -141,13 +148,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Améliorations du cerveau de GUSTAVE"
-   ]
-  },
-  {
-   "version": "0.17",
-   "date": "2026-12-25",
-   "lignes": [
-    "La liaison avec Gustav0 et les PC reliés se ferme proprement sous Windows"
    ]
   }
  ]
