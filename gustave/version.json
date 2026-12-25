@@ -1,11 +1,18 @@
 {
- "version": "0.30",
+ "version": "0.31",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "a25d4d2fbe9cca7993e818cee35bfdf939a1fffe"
+  "commit": "0cf13665107ead0f33e06f4957078c101f0f1c43"
  },
  "nouveautes": [
+  {
+   "version": "0.31",
+   "date": "2026-12-25",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
   {
    "version": "0.30",
    "date": "2026-12-25",
@@ -139,13 +146,6 @@
    "date": "2026-12-25",
    "lignes": [
     "L'installation d'une grande IA dit pourquoi elle échoue"
-   ]
-  },
-  {
-   "version": "0.11",
-   "date": "2026-12-25",
-   "lignes": [
-    "Fenêtre rapide (Ctrl + Alt + G) qui répond sur ce qu'on a à l'écran ; Claude et Gemini se connectent depuis la fenêtre de l'application"
    ]
   }
  ]
