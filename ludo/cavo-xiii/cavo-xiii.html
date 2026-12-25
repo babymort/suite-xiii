@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.35';
+const VERSION = '9.36';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -20206,6 +20206,125 @@ Object.assign(FRONTONS931, {
 });
 for (const [n, f, b] of [['OUBLIETTES', 'oubliettes', 'oub'], ['GEÔLES', 'geoles', 'geo'], ['BOURBIER', 'bourbier', 'bou'], ['ÉGOUTS', 'egouts', 'sewer'], ['MINE ABANDONNÉE', 'mine', 'mine'], ['FORÊT PÉTRIFIÉE', 'foret', 'forest'], ['MARAIS NOIR', 'marais', 'mar']]) Object.assign(BEAU924.biomes[n], { fronton: f, boss: b });
 for (const [b, L] of Object.entries({ oub: ['coins', 'colonnade', 'duel', 'tonneaux'], geo: ['cage', 'rangees', 'murets', 'coins'], bou: ['jardin', 'fosses', 'ruines', 'douves'], mar: ['croissant', 'ilot', 'ruines', 'fosses'], forest: ['ruines', 'jardin'], mine: ['rangees'] })) for (const id of L) { const T = THEMES921[id]; if (!(T.bio || []).includes(b)) T.bio = (T.bio || []).concat(b); }
+
+// ====================================================================
+// v9.36 : bestiaire par biome, premier lot (Oubliettes, Geôles, Bourbier, Égouts).
+// Avant, ces biomes partageaient les mêmes monstres, reteints. Maintenant chaque lieu a les siens.
+//  - NEUF936 : créatures dessinées pixel par pixel, face à droite. c : couleurs ; a : dessin ; j : jambes [repos, pas 1, pas 2] ;
+//    b : deuxième image complète (ailes) ; v : retouches de lignes de l'image d'attente (clin d'œil, flammes)
+//  - COSTUME936 : une silhouette 0x72 habillée. base ; pal : couleur → couleur ; raye : rayures ; bas : couleurs du bas ; pose : [pièce, dx, dy]
+//  - BESTIA936 : biome → espèce → monstre et nom. Le comportement et les points de vie ne changent pas.
+// '.' vide, '#' noir ; le contour est ajouté à la fin.
+// ====================================================================
+const NEUF936 = {
+  // ----- Oubliettes -----
+  rat: { c: { a: '#483b3a', b: '#775c55', c: '#aa8d7a', p: '#f78697', r: '#da4e38', w: '#fdf7ed' }, a: ['...........cc..', '..........cpc..', '...bbbbb..bbbb.', '..bbbbbbbbbbrbb', '.abbbbbbbbbbbbp', '.abbbbbbbbbbww.', 'p.aabbbbbcccc..', 'pp.aaabbbcc....'], j: [['.pp.pp..pp.....'], ['..ppp...ppp....'], ['...pp.pp.pp....']] },
+  mouche: { c: { b: '#34343f', g: '#5d5d6e', r: '#da4e38', w: '#cae6f5', v: '#b6cbcf' }, a: ['.vw.....wv.', 'vwww...wwwv', '.vwww.wwwv.', '..vwwbwwv..', '...ggbbb...', '..rrgbbrr..', '..rrgbbrr..', '..gbbbbbb..', '...ggbbb...', '....gbb....'], b: ['...........', '...........', '...........', '....bbb....', '...ggbbb...', '..rrgbbrr..', 'vwrrgbbrrwv', 'vwwgbbbbwwv', '.vwggbbbwv.', '....gbb....'] },
+  taon: { c: { b: '#34343f', y: '#facb3e', g: '#4ba747', G: '#97da3f', w: '#cae6f5', v: '#b6cbcf', r: '#fdf7ed' }, a: ['vw.......wv', 'vww.....wwv', '.vww...wwv.', '..vwbbbwv..', '..GgbbbGg..', '..ggbbbgg..', '..bbbbbbb..', '..yyyyyyy..', '..bbbbbbb..', '..yyyyyyy..', '...bbbbb...', '.....r.....'], b: ['...........', '...........', '...........', '....bbb....', '..GgbbbGg..', 'vwggbbbggwv', 'vwwbbbbbwwv', '.vwyyyyywv.', '..bbbbbbb..', '..yyyyyyy..', '...bbbbb...', '.....r.....'] },
+  ventrue: { c: { b: '#483b3a', r: '#da4e38', g: '#4ba747', G: '#97da3f', d: '#3d734f', w: '#cae6f5', v: '#b6cbcf' }, a: ['.vw.......wv.', 'vwww.....wwwv', '.vwww...wwwv.', '....bbbbb....', '...rrbbbrr...', '...rrbbbrr...', '...bb###bb...', '..dgggggggg..', '.dggGGGggggg.', '.dgGGGGGgggg.', '.dggGGGggggg.', '..dgggggggg..', '....ddggg....'], b: ['.............', '.............', '.............', '....bbbbb....', '...rrbbbrr...', '.vwrrbbbrrwv.', 'vwwbb###bbwwv', 'vwdggggggggwv', '.dggGGGggggg.', '.dgGGGGGgggg.', '.dggGGGggggg.', '..dgggggggg..', '....ddggg....'] },
+  emmure: { c: { s: '#5d5d6e', S: '#8f8f9f', m: '#4b8a5a', i: '#aeb8c4', k: '#1b1620', e: '#facb3e', p: '#d3bfa9' }, a: ['.SSSSSSSSSSSS.', 'SSSSSSSSSSSSSs', 'SSSSSSsSSSSSSs', 'SSkkkkkkkkkkSs', 'SSikkikkikkiSs', 'SSieeikkieeiSs', 'SSieeikkieeiSs', 'SSikkikkikkiSs', 'SSppikkkippkSs', 'SSikkikkikkiSs', 'SSSSSSSSSSSSSs', 'SmmmSSSsSSmmSs', 'mmmSSSsssSSmms', 'ssssssssssssss'], v: [{}, {}, {}, { 5: 'SSikkikkikkiSs' }] },
+  // ----- Geôles -----
+  boulet: { c: { I: '#8f8f9f', i: '#5d5d6e', d: '#34343f', w: '#fdf7ed', c: '#b6cbcf' }, a: ['....iiiiii....', '...iIIiiiii...', '..iIIIiiiiii..', '..iIIiiiiiii..', '.iiIiiwwiiwwi.', '.iiiiiw#iiw#i.', '.diiiiiiiiiii.', '.ddii#w#w#w#i.', 'c.dii########.', '.cddii#w#w#w..', 'c..dddddddd...', '.c...dddd.....'] },
+  cle: { c: { y: '#facb3e', Y: '#ee8e2e', r: '#fdf7ed', w: '#fdf7ed', v: '#b6cbcf' }, a: ['.vw......wv.', 'vwww....wwwv', '.vwwYyyywwv.', '...Yyyyyy...', '...Yy##yy...', '...Y#rr#y...', '...Yy##yy...', '....Yyyy....', '.....Yy.....', '.....Yy.....', '.....Yyyy...', '.....Yy.....', '.....Yyyy...'], b: ['............', '............', '....Yyyy....', '...Yyyyyy...', '...Yy##yy...', '.vwY#rr#ywv.', 'vwwYy##yywwv', 'vww.Yyyy.wwv', '.v...Yy...v.', '.....Yy.....', '.....Yyyy...', '.....Yy.....', '.....Yyyy...'] },
+  judas: { c: { i: '#5d5d6e', I: '#8f8f9f', y: '#ee8e2e', w: '#fdf7ed', f: '#cae6f5', v: '#b6cbcf', d: '#34343f' }, a: ['vf..........fv', 'vff.IIIIIi.ffv', '.vfIIIIIIIifv.', '..fI######if..', '..iI#wwww#ii..', '...I#wyyw#i...', '...I#wy#w#i...', '...I######i...', '...iiiiiiid...', '....ddddd.....'], b: ['..............', '....IIIIIi....', '...IIIIIIIi...', '..iI######ii..', '.ffI#wwww#iff.', 'vffI#wyyw#iffv', 'vf.I#wy#w#i.fv', '...I######i...', '...iiiiiiid...', '....ddddd.....'] },
+  condamne: { c: { w: '#cae6f5', v: '#72a8c4', c: '#facb3e', i: '#8f8f9f', d: '#5d5d6e' }, a: ['...wwwwww.....', '..vwwwwwww....', '.vwwwwwwwww...', '.vww##ww##w...', '.vww#cww#cw...', '.vwwwwwwwww...', '.vwwww##www...', '.diiiiiiiii...', '.vwwwwwwwwwi..', '.vvwwwwwwww.i.', '.vvwwwwwwww.i.', '..vvwwwwwww.ii', '..v.vwww.ww.ii', '.....vw...w...'], b: ['...wwwwww.....', '..vwwwwwww....', '.vwwwwwwwww...', '.vww##ww##w...', '.vww#cww#cw...', '.vwwwwwwwww...', '.vwwww##www...', '.diiiiiiiii...', '.vwwwwwwwwwi..', '.vvwwwwwwwwi..', '.vvwwwwwwww.i.', '.vvwwwwwwww.ii', '..vvww.vww..ii', '...vw...w.....'] },
+  vierge: { c: { I: '#8f8f9f', i: '#5d5d6e', d: '#34343f', w: '#fdf7ed', r: '#da4e38' }, a: ['....IIIi.....', '...IIIiii....', '...IdddIi....', '...I#d#di....', '...IIIIii....', '....IIii.....', '..IIIIiiiii..', '.IIi####iiid.', '.IIiw##wiiid.', '.IIi#rr#iiid.', '.IIiw##wiiid.', '.IIi#rr#iiid.', '.IIiw##wiiid.', '.IIi####iiid.', '.IIIIiiiiiid.', '.ddddddddddd.'], j: [['..iii...iii..'], ['.iii.....iii.'], ['...iii.iii...']] },
+  pilori: { c: { h: '#775c55', s: '#fccba3', S: '#e2b694', b: '#3a2420', B: '#6a4430', r: '#9f294e' }, a: ['....hhhhhh....', '...hhhhhhhh...', '...hSssssss...', '...Ss##s##s...', '...Ssssssss...', 'BBBBSss##sBBBB', 'BBBBBSsssBBBBb', 'BssBBBBBBBssBb', 'BSsBBBBBBBSsBb', 'bbbbbbbbbbbbbb', '..Bb......Bb..', '..Bb......Bb..', '..Bb......Bb..', '.BBbb....BBbb.'], v: [{}, {}, {}, { 3: '...Sssssssss..'.slice(0, 11) + '...' }] },
+  brasero: { c: { f: '#da4e38', F: '#facb3e', o: '#ee8e2e', i: '#5d5d6e', I: '#8f8f9f', d: '#34343f' }, a: ['......f......', '...f.ff..f...', '..fofoof.ff..', '..foooFofof..', '.fooFFFFoof..', '.foF##F##of..', '.foFFFFFFof..', 'IIIIIIIiiiiid', '.Ii#i#i#i#id.', '..Iiiiiiiid..', '...ddddddd...', '....i...i....', '...ii...ii...'], v: [{}, { 0: '....f........', 1: '...ff..f.....', 2: '..fof.fof.f..' }, {}, { 0: '........f....', 1: '..f..f..ff...', 2: '..ff.fofoff..' }] },
+  // ----- Bourbier -----
+  grenouille: { c: { g: '#4ba747', G: '#97da3f', d: '#3d734f', y: '#facb3e', w: '#fdf7ed', c: '#e2d9a0' }, a: ['....gg...gg..', '...gwwg.gwwg.', '...gw#gggw#g.', '..dgGGgggggg.', '.dgGgggggggg.', 'ddggg#######.', 'ddgggcccccc..'], j: [['ddd.gg..gg...'], ['.dd...gg.....'], ['ddd..gg...gg.']] },
+  croco: { c: { g: '#4b7a3a', G: '#7aa84a', d: '#3d734f', y: '#d3bfa9', w: '#fdf7ed', o: '#facb3e' }, a: ['............oo......', '..G.G.G.G..g#og.....', '.dgGgGgGgGgggggggG..', 'ddgggggggggggggggggg', 'ddgggggggggg#w#w#w#.', '.ddyyyyyyyyyw#w#w#..', '...dyyyyyyygggggg...'], j: [['...gg.....gg........'], ['..gg.......gg.......'], ['....gg...gg.........']] },
+  libellule: { c: { c: '#3a8aa0', C: '#72d6ce', b: '#417089', r: '#da4e38', w: '#fdf7ed', v: '#cae6f5' }, a: ['...vw..vw......', '....vw.vw......', '.....vwvw.bbb..', '.......v.bbrrb.', 'CcCcCcCbbbbrrb.', '.........bbbbb.', '..........l.l..'.replace(/l/g, 'b')], b: ['...............', '...............', '..........bbb..', '.........bbrrb.', 'CcCcCcCbbbbrrb.', '......vw.bbbbb.', '....vwvw..b.b..'] },
+  moustique: { c: { b: '#483b3a', B: '#775c55', r: '#da4e38', R: '#9f294e', e: '#facb3e', w: '#fdf7ed', v: '#b6cbcf' }, a: ['.vw...........', '.vwww.........', '..vwwww.......', '...vwww.bbb...', '....bBBbbeeb..', '..RrrBBbbeeb..', '.Rrrrr.b.bbbb.', '.Rrrr.b.b...b.', '..RR..b..b...b', '......b...b...'], b: ['..............', '..............', '..............', '........bbb...', '.vwwbBBbbeeb..', 'vwwrrBBbbeeb..', '.Rrrrr.b.bbbb.', '.Rrrr.b.b...b.', '..RR..b..b...b', '......b...b...'] },
+  crapaud: { c: { o: '#8a7a3a', O: '#b8a050', d: '#5d5a2e', P: '#da4e38', y: '#e2d9a0', w: '#fdf7ed', g: '#4ba747' }, a: ['..gg.gg..oo..oo.', '.g#gg#g.ow#oow#o', '.gggggg.OoooooOo', '.dooooooooooooo.', '.dOPooooooooooo.', 'dooooOo#########', 'doPoooooyyyyyyy.', 'dooooPooyyyyyyy.', 'ddooooooyyyyyy..', '.dddoooooooooo..'], j: [['.ooo.oo...ooo...'], ['..ooo.....ooo...'], ['.oooo....oooo...']] },
+  plante: { c: { r: '#8a5ab0', R: '#5a3a80', p: '#facb3e', w: '#fdf7ed', g: '#4ba747', G: '#97da3f', d: '#3d734f' }, a: ['...rrrrrr....', '..Rrprrrrr...', '.RrrrrrprrrR.', '.RrprrrrrrrR.', '.w#w#w#w#w#w.', '..#########..', '.#w#w#w#w#w#.', '.RrrrrrrrrrR.', '..RRrrrrrRR..', '.....gg......', '....gg...gg..', 'gg...gg.gGgg.', 'gGgg.gggGgg..', '.dgGggggg....', '..ddgggGggg..'], v: [{}, {}, { 0: '.............', 1: '...rrrrrr....', 2: '..Rrprrrrr...', 3: '.RrrrrrprrrR.' }, { 0: '.............', 1: '...rrrrrr....', 2: '..Rrprrrrr...', 3: '.RrrrrrprrrR.' }] },
+  // ----- Égouts -----
+  cafard: { c: { b: '#8f4029', B: '#c56025', d: '#62232f', a: '#62232f', e: '#facb3e' }, a: ['............a..', '..........a..a.', '..BBBBBB..a.a..', '.BBBBBBBbdda...', 'bBBBBBBbbdded..', 'bbbbbbbbbdddd..', '.dddddddddd....'], j: [['.d..d..d..d....'], ['d..d..d..d.....'], ['..d..d..d..d...']] },
+  tuyau: { c: { I: '#8c9a90', i: '#5e6c66', d: '#3a4642', g: '#4ba747', G: '#97da3f', y: '#facb3e' }, a: ['...IIIIIIII...', '..IIIIIIiiii..', '.III######iid.', 'III########iid', 'II##yy##yy##id', 'II##y###y###id', 'II##########id', 'II#gggggggg#id', '.IgGGgggggggd.', '..iiGggggiid..', '....Gg.gg.....', '....gg..g.....', '....g.........'], v: [{}, {}, { 11: '....gg..gg....', 12: '....gg...g....' }, { 4: 'II##########id', 5: 'II##yy##yy##id', 11: '....gg..gg....', 12: '....gg...g....' }] },
+};
+NEUF936.rategout = Object.assign({}, NEUF936.rat, { c: { a: '#5d5d6e', b: '#8f8f9f', c: '#b6cbcf', p: '#f78697', r: '#facb3e', w: '#fdf7ed' } });   // le rat d'égout, gris clair pour se voir sur les dalles sombres
+// pièces de costume : couleurs communes, posées par rapport au haut gauche de la tête
+const PIECE936 = {
+  C: { i: '#8f8f9f', I: '#cfd8e0', d: '#5d5d6e', k: '#34343f', y: '#facb3e', Y: '#ffe88a', o: '#ee8e2e', g: '#4ba747', G: '#97da3f', e: '#3d734f', p: '#f78697', w: '#fdf7ed', b: '#5d3a2a', B: '#8a503e', t: '#b58057', r: '#da4e38', R: '#9f294e', c: '#d3bfa9' },
+  seau: ['..Iiiiid..', '..Iiiiid..', '..kkkkkk..', '.IIiiiiid.', '.IIiiiiid.', 'IIiiiiiidd'],
+  collier: ['Iiiiid', '....d.', '.....d'],
+  masquefer: ['Iiiiiiid', 'Iiiiiiid', 'Ii##ii##', 'Ii##ii##', 'Iiiiiiid', 'Ii#i#i#i', 'dddddddd'],
+  bonnetraye: ['.dddddd.', 'wwwwwwww', 'dddddddd'],
+  trousseau: ['.yy.', 'y..y', '.yy.', '..y.', '.yy.', '..y.', '.yy.'],
+  bandeau: ['RRrrrrr', 'R......'],
+  cagoule: ['..BBBB..', '.bBBBBB.'],
+  gourdin: ['.tt.', 'tttB', 'tttB', 'ttBB', '.tB.', '.tB.', '.tB.', '.tB.'],
+  nenuphar: ['....pp...', '.gGGppgg.', 'eggggg.gg'],
+  roseaux: ['B...B...', 'B...B..B', 'g.B.g..B', 'g.B.g..g', 'g.g.g.g.'],
+  champignons: ['.tt......', 'tttt..tt.', '.cc..tttt', '.cc...cc.'],
+  casquejaune: ['..Yyyyo..', '.YYyyIIo.', '.YyyyIIo.', 'YYyyyyyoo'],
+  dechets: ['......II.', '.oo...rrd', 'oooo.orrd', 'o#ooooIId', 'oooo.oiid'],
+};
+const COSTUME936 = {
+  prisonnier: { base: 'zombie', pal: { d3bfa9: '#c2c8c4', aa8d7a: '#8a9494', '3d734f': '#facb3e', '97da3f': '#8a503e', '4ba747': '#5d3a2a' }, bas: [4, { d3bfa9: '#775c55', aa8d7a: '#5d3a2a' }], pose: [['collier', 0, 9]] },
+  tetedeseau: { base: 'tiny_zombie', pal: { d3bfa9: '#c2c8c4', aa8d7a: '#8a9494', '3d734f': '#facb3e' }, pose: [['seau', -1, -4]] },
+  moisi: { base: 'swampy', pal: { '97da3f': '#b8c0a0', '49a790': '#7a8a6e', 417089: '#4e5e56' }, pose: [['champignons', 0, -3]] },
+  masquedefer: { base: 'skelet', pose: [['masquefer', 0, 0]] },
+  portecles: { base: 'goblin', pal: { '3d734f': '#6a9a4a', 314152: '#4a6a3a' }, pose: [['bandeau', 0, 0], ['trousseau', 9, 1]] },
+  forcat: { base: 'orc_warrior', pal: { '3d734f': '#e2b694', 314152: '#b58057' }, raye: { bas: 5, a: '#fdf7ed', b: '#5d5d6e', de: ['62232f', '8f4029', '3d734f', '314152'] }, pose: [['bonnetraye', 0, -2]] },
+  geolier: { base: 'tr_orc', pal: { '7a8a5a': '#8a503e', '4a5a3a': '#5d3a2a', fdf7ed: '#8a503e', '5d3a2a': '#5d5d6e', '3a2420': '#34343f' }, pose: [['cagoule', 0, -2], ['gourdin', 10, 3]] },
+  noye: { base: 'zombie', pal: { d3bfa9: '#8ab89a', aa8d7a: '#5a8a78', '3d734f': '#fdf7ed', '97da3f': '#4ba747', '4ba747': '#3d734f' }, bas: [4, { d3bfa9: '#417089', aa8d7a: '#314152' }], pose: [['nenuphar', -1, -2]] },
+  boueux: { base: 'muddy', pal: { '775c55': '#8a6a42', '5f2d56': '#5d4228', '483b3a': '#6a4e30' }, pose: [['roseaux', 0, -5]] },
+  amanite: { base: 'n_mushroom', pal: { da4e38: '#6a4a8a', '8f4029': '#3a2a52', fdf7ed: '#97da3f', aa8d7a: '#c2c8a0', '775c55': '#7a8a6e' } },
+  couleuvre: { base: 'n_snake', pal: { da4e38: '#4ba747', fccba3: '#fdf7ed', aa8d7a: '#3d734f', facb3e: '#e2d9a0', ee8e2e: '#97da3f' } },
+  egoutier: { base: 'zombie', pal: { d3bfa9: '#a8b890', aa8d7a: '#788a6a', '3d734f': '#da4e38', '97da3f': '#facb3e', '4ba747': '#ee8e2e' }, bas: [4, { d3bfa9: '#ee8e2e', aa8d7a: '#c56025' }], pose: [['casquejaune', -1, -2]] },
+  ordures: { base: 'muddy', pal: { '775c55': '#5e7a48', '5f2d56': '#34343f', '483b3a': '#3d5a3a' }, pose: [['dechets', -1, -5]] },
+  gelacide: { base: 'n_slime', pal: { '72d6ce': '#97da3f', '7a8a5a': '#3d734f' } },
+};
+const BESTIA936 = {
+  oub: { gaper: ['prisonnier', 'Prisonnier oublié'], hopper: ['tetedeseau', 'Tête de seau'], spider: ['rat', 'Rat des oubliettes'], fly: ['mouche', 'Mouche à viande'], afly: ['taon', 'Frelon'], pooter: ['ventrue', 'Mouche ventrue'], clotty: ['moisi', 'Moisissure'], horf: ['emmure', 'L’Emmuré'] },
+  geo: { gaper: ['masquedefer', 'Masque de fer'], hopper: ['boulet', 'Boulet vivant'], spider: ['portecles', 'Gobelin porte-clés'], charger: ['forcat', 'Forçat enragé'], cyclope: ['geolier', 'Geôlier cagoulé'], afly: ['cle', 'Clé volante'], pooter: ['judas', 'Judas'], ghost: ['condamne', 'Condamné'], splitter: ['vierge', 'Vierge de fer'], horf: ['pilori', 'Homme au pilori'], ringer: ['brasero', 'Brasero'], clotty: ['moisi', 'Moisissure'] },
+  bou: { gaper: ['noye', 'Noyé'], hopper: ['grenouille', 'Grenouille'], charger: ['croco', 'Crocodile'], clotty: ['boueux', 'Homme de boue'], afly: ['libellule', 'Libellule'], pooter: ['moustique', 'Moustique géant'], splitter: ['crapaud', 'Crapaud nourrice'], horf: ['plante', 'Plante carnivore'], champignon: ['amanite', 'Amanite du bourbier'], serpent: ['couleuvre', 'Couleuvre'] },
+  ego: { gaper: ['egoutier', 'Égoutier perdu'], hopper: ['rategout', 'Rat d’égout'], spider: ['cafard', 'Cafard'], clotty: ['ordures', 'Tas d’ordures'], horf: ['tuyau', 'Tuyau bouché'], gelee: ['gelacide', 'Gelée acide'] },
+};
+// les réserves : chaque biome tire dans les siens (avant : Geôles, Bourbier et Égouts partageaient la même)
+Object.assign(BIOMES.geo, { pool: { g: ['gaper', 'hopper', 'spider', 'charger', 'cyclope'], f: ['afly', 'pooter', 'ghost', 'chauvesouris'], e: ['gaper', 'afly', 'pooter', 'hopper', 'spider', 'horf', 'charger', 'splitter', 'cyclope', 'ghost'], t: ['horf', 'ringer'] } });
+Object.assign(BIOMES.bou, { pool: { g: ['gaper', 'clotty', 'hopper', 'charger', 'limace', 'kappa', 'serpent', 'escargot'], f: ['afly', 'pooter', 'pooter'], e: ['gaper', 'afly', 'pooter', 'clotty', 'hopper', 'horf', 'charger', 'splitter', 'limace', 'escargot', 'kappa', 'serpent', 'champignon'], t: ['horf', 'champignon'] } });
+BIOMES.ego.pool.g.push('spider', 'hopper'); BIOMES.ego.pool.e.push('spider');
+
+// ---------- fabrication ----------
+const NOIR936 = '#222222';
+function cerne936(c) {   // contour d'un pixel, à l'intérieur de la toile
+  const id = lire928(c), d = id.data, w = c.width, h = c.height, L = [], a = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 127 && !(d[(y * w + x) * 4] === 34 && d[(y * w + x) * 4 + 1] === 34 && d[(y * w + x) * 4 + 2] === 34);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] < 128 && (a(x - 1, y) || a(x + 1, y) || a(x, y - 1) || a(x, y + 1))) L.push([x, y]);
+  const g = c.getContext('2d'); g.fillStyle = NOIR936; for (const [x, y] of L) g.fillRect(x, y, 1, 1); return c;
+}
+function toile936(R, C, dy = 0) {   // lignes de lettres → image, une marge d'un pixel, deux en haut pour le rebond
+  const w = Math.max(...R.map(r => r.length)), c = mk(w + 2, R.length + 3), g = c.getContext('2d'); R.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const k = r[x]; if (k === '.') continue; g.fillStyle = k === '#' ? NOIR936 : C[k]; g.fillRect(x + 1, y + 2 + dy, 1, 1); } }); return cerne936(c);
+}
+function neuf936(N) {
+  const J = N.j || [[], [], []], tasse = R => [''.padEnd(R[0].length, '.'), ...R.slice(0, 2), ...R.slice(3)], im = (R, dy) => paire928(toile936(R, N.c, dy));
+  if (N.b) { const L = [im(N.a), im(N.b), im(N.a), im(N.b)]; return { idle: L, run: L }; }
+  if (N.v) { const L = N.v.map(v => im(N.a.map((r, i) => v[i] || r))); return { idle: L, run: L }; }
+  const A = im(N.a.concat(J[0])), S = im(tasse(N.a).concat(J[0])); return { idle: [A, A, S, S], run: N.j ? [im(N.a.concat(J[1]), -1), A, im(N.a.concat(J[2]), -1), A] : [im(N.a, -1), A, S, A] };
+}
+const PAD936 = 6;
+function costume936(K) {
+  const B = X72.mob[K.base], f = fr => {
+    const src = fr.r, w = src.width, h = src.height, id = lire928(src), d = id.data, c = mk(w + PAD936 * 2, h + PAD936), g = c.getContext('2d'); let y0 = -1, x0 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) { let n = 0, a = -1; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 127) { n++; if (a < 0) a = x; y1 = y; } if (y0 < 0 && n >= 7) { y0 = y; x0 = a; } }
+    const vu = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 128) continue; const k = ((1 << 24) | d[i] << 16 | d[i + 1] << 8 | d[i + 2]).toString(16).slice(1); let q = '#' + k; if (k !== '222222') { if (K.raye && y > y1 - 1 - K.raye.bas && y < y1 && K.raye.de.includes(k)) q = y % 2 ? K.raye.a : K.raye.b; else if (K.bas && y > y1 - K.bas[0] && K.bas[1][k]) q = K.bas[1][k]; else if (K.pal && K.pal[k]) q = K.pal[k]; } g.fillStyle = q; g.fillRect(x + PAD936, y + PAD936, 1, 1); }
+    for (const [n, dx, dy] of K.pose || []) PIECE936[n].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') { g.fillStyle = r[i] === '#' ? NOIR936 : PIECE936.C[r[i]]; g.fillRect(x0 + 1 + dx + i + PAD936, y0 + 1 + dy + j + PAD936, 1, 1); } });
+    return paire928(cerne936(c)); };
+  return { idle: B.idle.map(f), run: (B.run && B.run.length ? B.run : B.idle).map(f) };
+}
+function bestiaire936() { for (const k in NEUF936) X72.mob['b_' + k] = neuf936(NEUF936[k]); for (const k in COSTUME936) X72.mob['b_' + k] = costume936(COSTUME936[k]); }
+{ const _in = initX72; initX72 = function () { const r = _in.apply(this, arguments); try { bestiaire936(); } catch (e) { logErr('v936 bestiaire', e); } return r; }; }
+
+// ---------- au moment d'apparaître : l'habit du biome ----------
+const NOMS936 = {}; for (const b in BESTIA936) for (const k in BESTIA936[b]) { const [s, n] = BESTIA936[b][k]; NOMS936['b_' + s + '|' + k] = n; }
+function biome936(run) { const i = CHAPTERS.indexOf(run && run.chapter); return i < 0 ? null : Object.keys(BIOMES).find(k => BIOMES[k].ch === i); }
+{ const _sp = spawnEnemy; spawnEnemy = function (kind) { const e = _sp.apply(this, arguments); if (!e || e.boss || typeof e.skin !== 'string') return e; const B = BESTIA936[biome936(G.run)], h = B && B[e.kind]; if (h && X72.mob['b_' + h[0]] && !(ENEMIES[e.kind] || {}).perso) e.skin = 'b_' + h[0] + (e.skin.includes('#') ? '#' + e.skin.split('#')[1] : ''); return e; }; }
+{ const _sn = skinName; skinName = function (e) { const n = e && typeof e.skin === 'string' && e.skin.startsWith('b_') && NOMS936[e.skin.split('#')[0] + '|' + e.kind]; if (!n) return _sn.apply(this, arguments); return e.champ && CHAMPS[e.champ] ? n + ' ' + CHAMPS[e.champ].name : n; }; }
+// hors du donjon (bestiaire, atelier) : la première apparition qu'on rencontre
+for (const k in BESTIA936.oub) SKINS[k] = SKINS[k].map((s, i) => i ? s : 'b_' + BESTIA936.oub[k][0]);
+// une petite lueur neutre, pour les distinguer dans les salles sombres
+{ const _lg = lumGather, C = hex90('#e8ecff'); lumGather = function (run) { const g = _lg.apply(this, arguments); if (!run || !run.ents || !g || !g.lights) return g; let n = 0; for (const e of run.ents) { if (n >= 8 || g.lights.length > 26) break; if (e.hp <= 0 || e.untouch || e.spawnT > 0 || typeof e.skin !== 'string' || !e.skin.startsWith('b_')) continue; n++; g.lights.push([e.x, e.y - 6, 26, 22, C[0] * 0.3, C[1] * 0.3, C[2] * 0.3, false]); } return g; }; }
 
 // ====================================================================
 // Démarrage : écran, mise à l'échelle pixel, tactile, boucle
