@@ -40,6 +40,15 @@ def verrou():
     try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
     except OSError: f.close(); return None
 
+def icone():
+    """Windows : les raccourcis montrent base/gustave.ico. Une nouvelle version peut apporter un nouveau dessin."""
+    import ctypes, shutil
+    a, b = os.path.join(ICI, "partage", "gustave-web", "gustave.ico"), os.path.join(M.dossier(), "gustave.ico")
+    try:
+        if not os.path.exists(b) or open(a, "rb").read() == open(b, "rb").read(): return
+        shutil.copyfile(a, b); ctypes.windll.shell32.SHChangeNotify(0x08000000, 0, None, None)          # l'Explorateur relit ses icônes
+    except OSError as e: print("icône :", e, file=sys.stderr)
+
 def service():
     import threading
     def surveiller():
@@ -52,7 +61,7 @@ def service():
     porte = page_locale.ouvrir()
     if not porte: sys.exit("La page de GUSTAVE ne peut pas s'ouvrir sur ce PC")
     competences.dossier()
-    if sys.platform == "win32": import ecran_windows; ecran_windows.veiller(porte.server_port)          # Ctrl + Alt + G
+    if sys.platform == "win32": icone(); import ecran_windows; ecran_windows.veiller(porte.server_port)          # Ctrl + Alt + G
     if not os.environ.get("GUSTAVE_SANS_MOTEUR"): threading.Thread(target=gustave.servir, daemon=True).start()          # essais : tout, sauf le modèle de plusieurs Go
     debut = time.time(); sur = False; prochaine = debut + float(os.environ.get("GUSTAVE_ATTENTE", 60))
     while True:

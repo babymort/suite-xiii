@@ -1,11 +1,18 @@
 {
- "version": "0.34",
+ "version": "0.35",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "8e2b50d1f87043ca4605eeda1fa0e3ce3a7d4f25"
+  "commit": "5176d476a4bf4699cf1cd8942d91157ea550be79"
  },
  "nouveautes": [
+  {
+   "version": "0.35",
+   "date": "2026-12-25",
+   "lignes": [
+    "Commun à tous les PC et au téléphone par Google, mesure la puissance du PC, apprend de Claude, logo de Gustav0"
+   ]
+  },
   {
    "version": "0.34",
    "date": "2026-12-25",
@@ -141,13 +148,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Emprunte le modèle d'un PC plus puissant de la maison"
-   ]
-  },
-  {
-   "version": "0.15",
-   "date": "2026-12-25",
-   "lignes": [
-    "ChatGPT avec le compte de la personne, Perplexity par sa page"
    ]
   }
  ]

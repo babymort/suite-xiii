@@ -18,6 +18,7 @@ jobs:
     outputs:
       signer: ${{ steps.a.outputs.signer }}
       envoi: ${{ steps.a.outputs.envoi }}
+      exe: ${{ steps.a.outputs.exe }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: beta, path: suite, persist-credentials: false }
@@ -30,6 +31,7 @@ jobs:
           python -I suite/gustave/outils/assembler.py --source os
           echo "envoi=$(git -C suite rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           [ -f suite/gustave/manifeste.json.sig ] && echo "signer=non" >> "$GITHUB_OUTPUT" || echo "signer=oui" >> "$GITHUB_OUTPUT"
+          python -I suite/gustave/outils/executable.py --verifier && echo "exe=non" >> "$GITHUB_OUTPUT" || echo "exe=oui" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: gustave, path: suite/gustave, include-hidden-files: true, retention-days: 3 }
   essais:
@@ -50,6 +52,9 @@ jobs:
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_page.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_reglages.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_puissance.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_apprendre.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_commun.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_claude.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_regard.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_emprunt.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
@@ -75,12 +80,27 @@ jobs:
         with: { name: gustave, path: gustave }
       - uses: actions/cache@v4
         with: { path: '~/.local/share/xiii/gustave/modeles', key: gustave-qwen3.5-2b-windows }
-      - name: Installer
-        shell: cmd
-        env: { GUSTAVE_SILENCE: '1', GUSTAVE_CANAL: beta }
+      - name: Construire les .exe
+        run: python -I gustave/outils/executable.py
+      - uses: actions/upload-artifact@v4
+        with: { name: executables, path: 'gustave/installer/*.exe*', retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: executables-liste, path: gustave/installer/executables.json, retention-days: 3 }
+      - name: Fenêtre de l'installateur
+        shell: pwsh
         run: |
-          set GUSTAVE_SOURCE=%CD%\gustave
-          call gustave\installer\Installer-GUSTAVE-beta.cmd
+          $p = Start-Process gustave/installer/Installer-GUSTAVE-beta.exe -PassThru; Start-Sleep 6; if ($p.HasExited) { throw "l'installateur s'est fermé tout seul" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $e = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $e.Width, $e.Height
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$PWD/installateur.png"); Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: installateur, path: installateur.png, if-no-files-found: ignore, retention-days: 7 }
+      - name: Installer avec le .exe
+        shell: pwsh
+        env: { GUSTAVE_CANAL: beta }
+        run: |
+          $env:GUSTAVE_SOURCE = "$PWD\gustave"; $env:GUSTAVE_JOURNAL = "$PWD\journal.txt"
+          $p = Start-Process gustave/installer/Installer-GUSTAVE-beta.exe '/silencieux' -PassThru -Wait; Get-Content journal.txt -Encoding utf8; if ($p.ExitCode) { throw "code $($p.ExitCode)" }
       - name: Outils de Windows
         if: always()
         shell: pwsh
@@ -119,7 +139,7 @@ jobs:
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
   signer:
     needs: [suivre, essais, windows]
-    if: needs.suivre.outputs.signer == 'oui'
+    if: needs.suivre.outputs.signer == 'oui' || needs.suivre.outputs.exe == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: gustave-signature
@@ -130,6 +150,8 @@ jobs:
         with: { ref: '${{ needs.suivre.outputs.envoi }}', fetch-depth: 0 }
       - uses: actions/download-artifact@v4
         with: { name: gustave, path: /tmp/gustave }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'executables*', path: /tmp/gustave/installer, merge-multiple: true }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: Signer et envoyer
@@ -170,6 +192,11 @@ jobs:
         run: |
           curl -sSfL -o Installer-GUSTAVE-beta.cmd https://raw.githubusercontent.com/babymort/suite-xiii/beta/gustave/installer/Installer-GUSTAVE-beta.cmd
           call Installer-GUSTAVE-beta.cmd
+      - name: Le même, avec le .exe
+        shell: pwsh
+        run: |
+          curl.exe -sSfL --retry 5 --retry-all-errors --retry-delay 60 -o Installer-GUSTAVE-beta.exe https://raw.githubusercontent.com/babymort/suite-xiii/beta/gustave/installer/Installer-GUSTAVE-beta.exe
+          $env:GUSTAVE_JOURNAL = "$PWD\journal.txt"; $p = Start-Process ./Installer-GUSTAVE-beta.exe '/silencieux' -PassThru -Wait; Get-Content journal.txt -Encoding utf8; if ($p.ExitCode) { throw "code $($p.ExitCode)" }
       - name: Icônes et version
         shell: pwsh
         run: |

@@ -50,9 +50,7 @@ $lanceur = Join-Path $base 'lanceur.py'; $pythonw = Join-Path $base 'python\tool
 $controle = & $python -X utf8 -I -B (Join-Path $base "versions\$n\demarrer.py") --controle 2>&1 | Out-String; if ($controle -notmatch 'GUSTAVE OK') { throw "GUSTAVE ne se charge pas ici : $($controle.Trim())" }
 
 Dire '4/4  Icônes'
-$icone = Join-Path $base 'gustave.ico'; Add-Type -AssemblyName System.Drawing
-$image = [Drawing.Image]::FromFile((Join-Path $base "versions\$n\partage\gustave-web\icone.png")); $petite = New-Object Drawing.Bitmap $image, 256, 256; $ms = New-Object IO.MemoryStream; $petite.Save($ms, [Drawing.Imaging.ImageFormat]::Png); $octets = $ms.ToArray(); $image.Dispose()
-$flux = [IO.File]::Create($icone); $flux.Write([byte[]](0,0,1,0,1,0,0,0,0,0,1,0,32,0), 0, 14); $flux.Write([BitConverter]::GetBytes([int]$octets.Length), 0, 4); $flux.Write([BitConverter]::GetBytes([int]22), 0, 4); $flux.Write($octets, 0, $octets.Length); $flux.Close()
+$icone = Join-Path $base 'gustave.ico'; Copy-Item -Force (Join-Path $base "versions\$n\partage\gustave-web\gustave.ico") $icone
 $shell = New-Object -ComObject WScript.Shell
 function Raccourci($vers, $plus) { $r = $shell.CreateShortcut($vers); $r.TargetPath = $pythonw; $r.Arguments = "-X utf8 -I -B `"$lanceur`"$plus"; $r.WorkingDirectory = $base; $r.IconLocation = $icone; $r.Description = 'GUSTAVE, ton assistant sur ce PC'; $r.Save() }
 Raccourci (Join-Path ([Environment]::GetFolderPath('Programs')) 'GUSTAVE.lnk') ' --fenetre'
