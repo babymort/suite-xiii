@@ -1,11 +1,18 @@
 {
- "version": "0.31",
+ "version": "0.32",
  "date": "2026-12-25",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "0cf13665107ead0f33e06f4957078c101f0f1c43"
+  "commit": "f2ed0cfde881e1268df21cf2e9daecba923a8eff"
  },
  "nouveautes": [
+  {
+   "version": "0.32",
+   "date": "2026-12-25",
+   "lignes": [
+    "Mesures du 9B, « 3 h 26 » sans « minutes » en trop"
+   ]
+  },
   {
    "version": "0.31",
    "date": "2026-12-25",
@@ -139,13 +146,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Installation de Claude Code sous Windows, même lancée depuis PowerShell 7"
-   ]
-  },
-  {
-   "version": "0.12",
-   "date": "2026-12-25",
-   "lignes": [
-    "L'installation d'une grande IA dit pourquoi elle échoue"
    ]
   }
  ]
