@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '9.49';
+const VERSION = '9.50';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -993,8 +993,8 @@ const SKINS = {
   horf: ['necromancer', 'necromancer', 'necromancer'], spider: ['goblin', 'goblin', 'orc_warrior'],
 };
 const SKIN_NAMES = {
-  imp: 'Diablotin', chort: 'Chort', zombie: 'Zombie', skelet: 'Squelette', ice_zombie: 'Zombie gelé', orc_shaman: 'Chaman orc', masked_orc: 'Orc masqué',
-  wogol: 'Wogol', swampy: 'Marécageux', muddy: 'Boueux', tiny_zombie: 'Mini-zombie', necromancer: 'Nécromancien', goblin: 'Gobelin', orc_warrior: 'Guerrier orc',
+  imp: 'Diablotin', chort: 'Chort', zombie: 'Zombie', skelet: 'Squelette', ice_zombie: 'Zombie gelé', orc_shaman: 'Chaman orque', masked_orc: 'Orque masqué',
+  wogol: 'Wogol', swampy: 'Marécageux', muddy: 'Boueux', tiny_zombie: 'Mini-zombie', necromancer: 'Nécromancien', goblin: 'Gobelin', orc_warrior: 'Guerrier orque',
 };
 // Personnages jouables (façon Isaac : chacun a ses statistiques de départ)
 const CHARS = [
@@ -2681,7 +2681,7 @@ const FAMILIARS = [
   ['fam_mini_zombie', 'Mini-zombie de compagnie', 1, { kind: 'chaser', dmg: 4, speed: 70 }, 'tiny_zombie'],
   ['fam_chort', 'Chort fidèle', 3, { kind: 'chaser', dmg: 8, speed: 110 }, 'chort'],
   ['fam_marecageux', 'Marécageux affectueux', 2, { kind: 'chaser', dmg: 5, speed: 60, poison: true }, 'swampy'],
-  ['fam_orc', 'Orc garde du corps', 3, { kind: 'chaser', dmg: 10, speed: 80 }, 'masked_orc'],
+  ['fam_orc', 'Orque garde du corps', 3, { kind: 'chaser', dmg: 10, speed: 80 }, 'masked_orc'],
   ['fam_ogrelet', 'Ogrelet', 4, { kind: 'chaser', dmg: 15, speed: 55, knock: true }, 'orc_warrior', 340],
   ['fam_boueux', 'Boueux ramasseur', 1, { kind: 'picker', speed: 90 }, 'muddy'],
   ['fam_marchand', 'Gobelin marchand', 2, { kind: 'gen', every: 1, drop: 'coin', chance: 0.6 }, 'goblin', 200],
@@ -2759,8 +2759,8 @@ const MEC_TXT = {
   dtEclair: 'Cadence ×1,25 et tirs plus rapides. Portée −40', dtJoueur: 'À chaque salle, au hasard : dégâts ×1,4 ou ×0,8',
   // v6.7 : objets de synergie I
   cbAme: 'Combo ×10, ×20… : un cœur d’âme', cbPortee: 'Portée +4 par palier de combo (jusqu’à +24)',
-  rlTir: 'Fin de roulade : tes larmes partent dans les 4 directions', rlVitesse: 'Après une roulade : vitesse +0,3 pendant 1,5 s',
-  rlAffut: 'Après une roulade : les 3 tirs suivants font dégâts ×1,5', rlAimant: 'La roulade attire les pièces et les cœurs proches',
+  rlTir: 'Fin de dash : tes tirs partent dans les 4 directions', rlVitesse: 'Après un dash : vitesse +0,3 pendant 1,5 s',
+  rlAffut: 'Après un dash : les 3 tirs suivants font dégâts ×1,5', rlAimant: 'Le dash attire les pièces et les cœurs proches',
   ctPrime: 'Contrat rempli : 5 pièces de plus', ctDouble: 'Contrat rempli : la récompense est doublée', ctSoin: 'Contrat rempli : un cœur',
   ctXp: 'Contrat rempli : +25 XP de compte de plus', ctDeg: 'Dégâts +0,15 par contrat rempli dans la partie (jusqu’à +1,5)',
   ctConsolation: 'Contrat rompu : 3 pièces et un cœur d’âme', ctChance: 'Contrat en cours : chance +1', ctVitesse: 'Contrat en cours : vitesse +0,15',
@@ -2777,7 +2777,7 @@ const MEC_TXT = {
   gelMort: 'Les ennemis tués gèlent leurs voisins 2 s', pillage: 'Tuer un champion fait tomber un coffre',
   tresorier: 'Chaque salle vidée : 20 % de chance d’un coffre', forge: 'Chaque salle vidée : dégâts +0,05 pour la partie (jusqu’à +2)',
   vigueur: 'Toutes les 8 salles vidées : un cœur de plus (jusqu’à +3)', sablier: 'Salle vidée en moins de 12 s : une pièce et un cœur d’âme',
-  gardienCad: 'Salle vidée sans coup reçu : cadence ×1,15 jusqu’au prochain coup', represailles: 'Coup reçu : tes larmes partent dans les 4 directions',
+  gardienCad: 'Salle vidée sans coup reçu : cadence ×1,15 jusqu’au prochain coup', represailles: 'Coup reçu : tes tirs partent dans les 4 directions',
   phenix: 'Une fois par étage, tomber à un demi-cœur te rend 2 cœurs', rancune: 'Coup reçu : dégâts ×1,5 pendant 5 s',
   bouclierAme: 'Coup reçu : 25 % de chance de gagner un cœur d’âme', embuscade: 'En entrant dans une salle : dégâts ×1,5 pendant 4 s',
   eclaireur: 'En entrant dans une salle : l’ennemi le plus fort est marqué et prend dégâts ×2', entreeSainte: 'En entrant dans une salle : invincible 1,5 s',
@@ -2829,9 +2829,9 @@ const MEC_TXT = {
   dtRiche: 'Dégâts +0,05 par pièce (jusqu’à +2). Sans pièce : −0,5', dtPresse: '20 premières secondes d’une salle : vitesse +0,3. Ensuite : −0,15',
   dtSolitaire: '2 ennemis ou moins : dégâts ×1,3. 6 ou plus : ×0,8', dtLune: 'Combo ×10 ou plus : cadence ×1,3. Sinon : ×0,85',
   // v6.4 : roulade
-  rlCd: 'La roulade se recharge 40 % plus vite', rlFumee: 'La roulade laisse un nuage qui ralentit les ennemis', rlChoc: 'Fin de roulade : une onde de choc',
-  rlBelier: 'Pendant la roulade, tu blesses les ennemis traversés', rlLong: 'Roulade 40 % plus longue', rlEsquive: 'Après une roulade : invincible 1 s',
-  rlRebond: 'Après une roulade, le tir suivant fait double dégâts', rlFeu: 'La roulade laisse une traînée de feu',
+  rlCd: 'Le dash se recharge 40 % plus vite', rlFumee: 'Le dash laisse un nuage qui ralentit les ennemis', rlChoc: 'Fin de dash : une onde de choc',
+  rlBelier: 'Pendant le dash, tu blesses les ennemis traversés', rlLong: 'Dash 40 % plus long', rlEsquive: 'Après un dash : invincible 1 s',
+  rlRebond: 'Après un dash, le tir suivant fait double dégâts', rlFeu: 'Le dash laisse une traînée de feu',
 };
 function modLines(m) {
   const f = (v, d = 2) => { let t = Math.abs(v).toFixed(d); if (t.includes('.')) t = t.replace(/\.?0+$/, ''); return (v > 0 ? '+' : '−') + t.replace('.', ','); };
@@ -3225,7 +3225,7 @@ Object.assign(BOSSES, {
       else if (e.casts % 4 === 2 && g.countKind('gaper') < 2) for (let i = 0; i < 2; i++) g.spawn('gaper', e.x + g.rng.range(-20, 20), e.y + 16, true);
     }
   } },
-  chaman: { name: 'Le Chaman orc', hp: 240, r: 12, upd(e, dt, g) {
+  chaman: { name: 'Le Chaman orque', hp: 240, r: 12, upd(e, dt, g) {
     e.ang = (e.ang || 0) + dt * 0.6; const tx = CX + Math.cos(e.ang) * 50, ty = CY + Math.sin(e.ang) * 28; e.vx = (tx - e.x) * 2; e.vy = (ty - e.y) * 2;
     e.t -= dt; e.cd -= dt; const rage = e.hp < e.maxHp / 2;
     if (e.state !== 'spiral' && e.t <= 0) { e.state = 'spiral'; e.t = 2.4; }
@@ -3679,7 +3679,7 @@ const TALENTS = [
   { id: 'cles', name: 'Trousseau', desc: '+1 clé au départ', max: 2 },
   { id: 'ame', name: 'Âme forte', desc: '+1 demi-cœur d’âme au départ', max: 2 },
   { id: 'chance', name: 'Bonne étoile', desc: 'Chance +1', max: 3 },
-  { id: 'boutique', name: 'Client fidèle', desc: 'Prix en boutique -5 %', max: 4 },
+  { id: 'boutique', name: 'Client fidèle', desc: 'Prix en boutique −5 %', max: 4 },
   { id: 'xp', name: 'Apprentissage', desc: 'XP en partie +10 %', max: 5 },
   { id: 'degats', name: 'Entraînement', desc: 'Dégâts +0,15', max: 3 },
   { id: 'vitesse', name: 'Jambes légères', desc: 'Vitesse +0,03', max: 3 },
@@ -4540,7 +4540,7 @@ function balCode() {
     ['c', 'cu', 'kg', 'ku', 'bg', 'lk'].map(k => ' · ' + ({ c: 'pièces gagnées', cu: 'pièces dépensées', kg: 'clés trouvées', ku: 'clés utilisées', bg: 'bombes trouvées', lk: 'portes restées fermées' })[k] + '/étage ' + s.eco[k].slice(1).map((v, i) => s.reached[i + 1] ? (v / s.reached[i + 1]).toFixed(1) : '-').join(',')).join('');
 }
 function balCopy() {
-  const txt = balCode(), done = () => { G.toast = { txt: 'Bilan copié : colle-le dans la conversation', t: 2.5 }; G.balCopied = 3; };
+  const txt = balCode(), done = () => { G.toast = { txt: 'Bilan copié : colle-le dans ton message', t: 2.5 }; G.balCopied = 3; };
   try { navigator.clipboard.writeText(txt).then(done, () => balShow(txt)); } catch (e) { balShow(txt); }
 }
 // copie refusée par le navigateur : on affiche le code à sélectionner soi-même
@@ -4548,7 +4548,7 @@ function balShow(txt) {
   if (!document.getElementById('atelier-css')) document.head.append(h('style', { id: 'atelier-css' }, ATL_CSS));
   const ta = h('textarea', { readonly: true, 'aria-label': 'Code de bilan' }, txt);
   const box = h('div', { id: 'atelier', role: 'dialog', 'aria-label': 'Code de bilan' }, h('div', { class: 'wrap' }, pxLabel('CODE DE BILAN', 3, C.amber),
-    h('p', { class: 'note' }, 'Sélectionne ce texte, copie-le et colle-le dans la conversation pour régler la difficulté.'), ta,
+    h('p', { class: 'note' }, 'Sélectionne ce texte, copie-le et colle-le dans ton message pour régler la difficulté.'), ta,
     h('div', { class: 'tools' }, h('button', { class: 'go', on: { click: () => { box.remove(); document.documentElement.style.touchAction = document.body.style.touchAction = ''; } } }, 'Fermer'))));
   document.documentElement.style.touchAction = document.body.style.touchAction = 'auto';
   document.body.append(box); ta.focus(); ta.select(); G.balCopied = -3;
@@ -4578,7 +4578,7 @@ function drawBilan(x) {
     });
     drawText(x, balVerdict(s).toUpperCase(), CX, 141, C.amber, 1, 'center');
   }
-  const cp = G.balCopied > 0 ? 'BILAN COPIÉ : COLLE-LE DANS LA CONVERSATION' : G.balCopied < 0 ? 'CODE AFFICHÉ : SÉLECTIONNE-LE ET COPIE-LE' : 'C : COPIER LE CODE DE BILAN (POUR RÉGLER LA DIFFICULTÉ)';
+  const cp = G.balCopied > 0 ? 'BILAN COPIÉ : COLLE-LE DANS TON MESSAGE' : G.balCopied < 0 ? 'CODE AFFICHÉ : SÉLECTIONNE-LE ET COPIE-LE' : 'C : COPIER LE CODE DE BILAN (POUR RÉGLER LA DIFFICULTÉ)';
   drawText(x, cp, CX, 154, G.balCopied > 0 ? C.green : '#cae6f5', 1, 'center');
   drawText(x, 'TAB OU ← → : ONGLETS    ÉCHAP : RETOUR', CX, H - 9, C.amber, 1, 'center');
 }
@@ -4707,7 +4707,7 @@ function onWin() {
 function plateauOffer(run) {
   if (run.floor !== LAST_FLOOR || lastFloor() !== LAST_FLOOR || !secret('plateau') || run.perso || run.challenge || run.mode === 'greed') return false;
   run.trapdoor = { y: CY + 30, gold: true }; run.plateauOffer = true; G.winT = 12;
-  G.banner = { title: 'Le Trône du XIII vous attend', col: C.gold, sub: 'Trappe : étage 13 secret, sinon fin du règne dans 12 s', t: 4 };
+  G.banner = { title: 'Le Trône du XIII t’attend', col: C.gold, sub: 'Trappe : étage 13 secret, sinon fin du règne dans 12 s', t: 4 };
   SFX.play('door'); return true;
 }
 // boss cachés
@@ -4837,7 +4837,7 @@ ENEMIES.bobinefolle = Object.assign({}, ENEMIES.hopper, { hp: Math.round(ENEMIES
 ENEMIES.pellicule = Object.assign({}, ENEMIES.ghost, { hp: Math.round(ENEMIES.ghost.hp * 1.1) });
 ENEMIES.machiniste = Object.assign({}, ENEMIES.charger, { hp: Math.round(ENEMIES.charger.hp * 1.15) });
 Object.assign(SKINS, { projo: Array(6).fill('wogol:40'), bobinefolle: Array(6).fill('tiny_zombie:300'), pellicule: Array(6).fill('angel:30'), machiniste: Array(6).fill('orc_warrior:60') });
-Object.assign(KIND_NAMES, { projo: 'Lanterne vivante', bobinefolle: 'Goule enragée', pellicule: 'Spectre d’encre', machiniste: 'Bourreau orc' });
+Object.assign(KIND_NAMES, { projo: 'Lanterne vivante', bobinefolle: 'Goule enragée', pellicule: 'Spectre d’encre', machiniste: 'Bourreau orque' });
 // ---------- objets des salles à thème ----------
 const THEME_ITEMS = [
   ['clap', 'Cor du héraut', 'anneau', 3, { crit: 0.12, fl: { knock: true } }, ['signet', '#222222', '#fdf7ed', '#facb3e']],
@@ -4883,7 +4883,7 @@ function npcTalk(n) {
     qStart('regisseur'); return npcSay(id, '… (Il mime un heaume à cornes. Il veut un Heaume du geôlier, équipé.)');
   }
   if (id === 'cantine') {
-    if (qDone('cantine')) { if (p.hp >= p.hpMax) return npcSay(id, 'Tu as l’air en forme, reviens plus tard.'); if (p.coins < 5) return npcSay(id, 'Une potion de soin : 5 pièces.'); p.coins -= 5; G.heal(2); SFX.play('heart'); return npcSay(id, 'Santéit !'); }
+    if (qDone('cantine')) { if (p.hp >= p.hpMax) return npcSay(id, 'Tu as l’air en forme, reviens plus tard.'); if (p.coins < 5) return npcSay(id, 'Une potion de soin : 5 pièces.'); p.coins -= 5; G.heal(2); SFX.play('heart'); return npcSay(id, 'Santé !'); }
     qStart('cantine'); const q = Q('cantine'), give = Math.min(p.coins, 10, 30 - q.n);
     if (give <= 0) return npcSay(id, 'J’ai faim… Il me faudrait ' + (30 - q.n) + ' pièces en tout.');
     p.coins -= give; q.n += give; saveStats(); SFX.play('coin');
@@ -5409,7 +5409,7 @@ persoRoomLayout = function (rr, type) {
 const _openAtelierA = openAtelier;
 openAtelier = function () { G.testRoom = null; return _openAtelierA(); };
 // ---------- 2. héros ----------
-const HERO_MALUS = [['lent', 'Lent', { speed: -0.15 }], ['fragile', 'Fragile (-1 cœur)', { hp: -2 }], ['faible', 'Tirs faibles', { dmg: -0.6 }], ['myope', 'Myope', { range: -30 }], ['mou', 'Tire lentement', { delayMul: 1.2 }], ['poisse', 'Malchanceux', { luck: -2 }]];
+const HERO_MALUS = [['lent', 'Lent', { speed: -0.15 }], ['fragile', 'Fragile (−1 cœur)', { hp: -2 }], ['faible', 'Tirs faibles', { dmg: -0.6 }], ['myope', 'Myope', { range: -30 }], ['mou', 'Tire lentement', { delayMul: 1.2 }], ['poisse', 'Malchanceux', { luck: -2 }]];
 function newHero() { return { id: 'ph_' + Date.now().toString(36), name: 'Mon héros', hp: 3, speed: 1, dmg: 3.5, delay: 0.38, range: 105, fx: [], malus: ['lent'], px: canvasToPx(X72.hero.knight_f.idle[0].r, FOE_W, FOE_H + 8).slice(0, FOE_W * (FOE_H + 8)), w: FOE_W, hgt: FOE_H + 8 }; }
 function heroKey(d) { return 'ph' + letters(d.id); }
 function registerHero(d) {
@@ -6006,7 +6006,7 @@ function drawCombos(x) {
   drawText(x, '↑ ↓ : PARCOURIR    TAB : ONGLETS    ÉCHAP : RETOUR', CX, H - 9, C.amber, 1, 'center');
 }
 function comboHint(id, info) {
-  if (id.startsWith('t:')) return 'un set de 3 objets' + (info.items && info.items[0] && ITEMS[info.items[0]] ? ', dont ' + ITEMS[info.items[0]].name : '');
+  if (id.startsWith('t:')) return 'un ensemble de 3 objets' + (info.items && info.items[0] && ITEMS[info.items[0]] ? ', dont ' + ITEMS[info.items[0]].name : '');
   const r = (info.recipe || '').split('+')[0].trim(); return r ? r + ' + …' : 'mystère';
 }
 
@@ -6030,9 +6030,9 @@ const SKILL_CATS = [
 // t : texte de chaque palier ; c : coût de chaque palier
 const SKILLS = [
   { id: 'synergies', cat: 'savoir', name: 'Synergies', c: [2], t: ['Tes objets se combinent en synergies'] },
-  { id: 'transfos', cat: 'savoir', req: 'synergies', name: 'Transformations', c: [2], t: ['Les sets de 3 objets s’activent'] },
+  { id: 'transfos', cat: 'savoir', req: 'synergies', name: 'Transformations', c: [2], t: ['Les ensembles de 3 objets s’activent'] },
   { id: 'grimoire', cat: 'savoir', req: 'synergies', name: 'Grimoire des synergies', c: [1, 2], t: ['Onglet COMBOS : tes découvertes', 'Indice de recette pour les synergies inconnues'] },
-  { id: 'bestiaire', cat: 'savoir', root: true, name: 'Bestiaire', c: [1, 1, 2], t: ['Onglet BÊTES : liste et sprites', 'PV et compteurs de chaque monstre', 'Conseils pour battre chaque monstre'] },
+  { id: 'bestiaire', cat: 'savoir', root: true, name: 'Bestiaire', c: [1, 1, 2], t: ['Onglet BÊTES : liste et images', 'PV et compteurs de chaque monstre', 'Conseils pour battre chaque monstre'] },
   { id: 'bombes', cat: 'depart', name: 'Poches pleines', c: [1, 1, 1], t: ['+1 bombe au départ'] },
   { id: 'pieces', cat: 'depart', name: 'Petit pécule', c: [1, 1, 1, 1, 1], t: ['+3 pièces au départ'] },
   { id: 'cles', cat: 'depart', name: 'Trousseau', c: [1, 1], t: ['+1 clé au départ'] },
@@ -6045,14 +6045,14 @@ const SKILLS = [
   { id: 'portee', cat: 'combat', name: 'Œil d’aigle', c: [1, 1], t: ['Portée +15'] },
   { id: 'chance', cat: 'combat', name: 'Bonne étoile', c: [1, 2, 2], t: ['Chance +1'] },
   { id: 'coeur', cat: 'combat', name: 'Cœur robuste', c: [3, 4], t: ['+1 cœur maximum'] },
-  { id: 'boutique', cat: 'eco', name: 'Client fidèle', c: [1, 1, 1, 1], t: ['Prix en boutique -5 %'] },
+  { id: 'boutique', cat: 'eco', name: 'Client fidèle', c: [1, 1, 1, 1], t: ['Prix en boutique −5 %'] },
   { id: 'vitrine', cat: 'eco', name: 'Vitrine garnie', c: [2, 3], t: ['Boutique : un objet de plus en vitrine'] },
-  { id: 'etals', cat: 'eco', name: 'Étals garnis', c: [1, 1, 2, 2], t: ['Boutique : un drop de plus (clé, bombe, fiole, carte, coffre)'] },
+  { id: 'etals', cat: 'eco', name: 'Étals garnis', c: [1, 1, 2, 2], t: ['Boutique : un article de plus (clé, bombe, fiole, carte, coffre)'] },
   { id: 'relance', cat: 'eco', name: 'Relance gratuite', c: [2], t: ['Un dé de relance gratuit dans chaque boutique'] },
   { id: 'tresor', cat: 'eco', name: 'Chasseur de trésors', c: [1, 2], t: ['4 % de chance de coffre doré par salle vidée', '8 % de chance de coffre doré par salle vidée'] },
   { id: 'carto', cat: 'explo', name: 'Cartographe', c: [1, 2, 3], t: ['Salle du boss visible sur la carte', 'Trésor et boutique visibles aussi', 'Les salles secrètes sont signalées'] },
   { id: 'xp', cat: 'prog', name: 'Apprentissage', c: [1, 1, 1, 1, 1], t: ['XP en partie +10 %'] },
-  { id: 'erudit', cat: 'prog', name: 'Érudit', c: [2, 2, 2], t: ['XP globale +10 %'] },
+  { id: 'erudit', cat: 'prog', name: 'Érudit', c: [2, 2, 2], t: ['XP de compte +10 %'] },
   { id: 'sac', cat: 'confort', name: 'Grand sac', c: [2, 2], t: ['+2 places de sac'] },
   { id: 'seconde', cat: 'confort', name: 'Seconde chance', c: [5], t: ['Une résurrection par partie'] },
   { id: 'maitrise', cat: 'heros', name: 'Maîtrise des héros', c: [3, 4], t: ['1er bonus de chaque héros', '2e bonus de chaque héros'] },
@@ -6078,7 +6078,7 @@ buyTalent = function (s) {
 function resetSkills() {
   if (!skillSpent()) { SFX.play('deny'); return; }
   G.stats.axp = Math.floor((G.stats.axp || 0) * 0.9); G.stats.talents = {}; saveStats(); SFX.play('door');
-  G.toast = { txt: 'Arbre réinitialisé : points rendus, 10 % d’XP globale perdus', t: 3 };
+  G.toast = { txt: 'Arbre réinitialisé : points rendus, 10 % d’XP de compte perdus', t: 3 };
 }
 talentMods = function () {
   return { luck: talentRank('chance'), discount: talentRank('boutique') * 0.05, dmg: talentRank('degats') * 0.15, speed: talentRank('vitesse') * 0.03,
@@ -6102,7 +6102,7 @@ function axpMult(run) {
 }
 function axpGain(n) {
   const before = acctLevel(); G.stats.axp = (G.stats.axp || 0) + n; saveStats(); const after = acctLevel();
-  if (after > before) { G.achQueue = G.achQueue || []; G.achQueue.push({ txt: 'Niveau global ' + after + ' : +' + (after - before) + ' point' + (after - before > 1 ? 's' : '') + ' de compétence', t: 3.5 }); }
+  if (after > before) { G.achQueue = G.achQueue || []; G.achQueue.push({ txt: 'Niveau de compte ' + after + ' : +' + (after - before) + ' point' + (after - before > 1 ? 's' : '') + ' de compétence', t: 3.5 }); }
 }
 onHook('floorBefore', prev => {
   const run = G.run; if (!CHESTS.has('reroll')) CHESTS.add('reroll');
@@ -6202,7 +6202,7 @@ function drawSkillTree(x) {
     drawText(x, s.name.toUpperCase(), L0, y, cat.col); y += 9; wrapPx(r < max ? skillTxt(s, r) : skillTxt(s, max - 1), CX - 30).slice(0, 3).forEach(l => { drawText(x, l, L0, y, C.cream); y += 7; });
     drawText(x, 'PALIER ' + r + ' / ' + max, R0, 126, C.muted); drawText(x, pts + ' POINT' + (pts > 1 ? 'S' : ''), R1, 126, pts > 0 ? C.gold : C.muted, 1, 'right');
     if (r >= max) drawText(x, 'MAÎTRISÉ', R0, 135, C.gold); else if (ok) drawText(x, 'COÛT : ' + c + ' POINT' + (c > 1 ? 'S' : ''), R0, 135, pts >= c ? C.green : C.red); else wrapPx('Débloque d’abord : ' + skillReq(s).name, CX - 30).slice(0, 3).forEach((l, i) => drawText(x, l, R0, 135 + i * 7, C.red));
-    if (G.skConfirm > 0) { drawText(x, 'APPUIE ENCORE SUR R', LX86(), H - 12, C.red, 1, 'center'); drawText(x, 'TOUT REPRENDRE : -10 % XP', RX86(), H - 12, C.red, 1, 'center'); }
+    if (G.skConfirm > 0) { drawText(x, 'APPUIE ENCORE SUR R', LX86(), H - 12, C.red, 1, 'center'); drawText(x, 'TOUT REPRENDRE : −10 % XP', RX86(), H - 12, C.red, 1, 'center'); }
     else aideLivre86(x, kl('confirm') + ' : DÉBLOQUER   ⟦keyr⟧ : RÉINIT.', kl('inv') + ' : ONGLETS   ' + kl('back') + ' : RETOUR');
     return;
   }
@@ -6696,7 +6696,7 @@ openChest = function (o) {
       p.soul -= 2; o.used = true; const b = G.rng.pick(['carte', 'remise', 'soin']);
       if (b === 'carte') G.revealMap(); if (b === 'soin') p.hp = p.hpMax;
       if (b === 'remise') { run.blessDisc = run.floor; for (const r of run.rooms.values()) if (r.type === 'shop') { for (const q of r.init.peds) if (q.price) q.price = Math.ceil(q.price * 0.8); for (const q of r.init.picks) if (q.price) q.price = Math.ceil(q.price * 0.8); } }
-      G.banner = { title: 'Bénédiction', col: '#fdf7ed', sub: { carte: 'L’étage se dévoile', remise: 'Boutiques de l’étage -20 %', soin: 'Tes cœurs sont pleins' }[b], t: 2.4 }; SFX.play('item'); return false;
+      G.banner = { title: 'Bénédiction', col: '#fdf7ed', sub: { carte: 'L’étage se dévoile', remise: 'Boutiques de l’étage −20 %', soin: 'Tes cœurs sont pleins' }[b], t: 2.4 }; SFX.play('item'); return false;
     }
     case 'cook': {
       if (!p.pocket) return sayObj(o, 'Le chef veut un ingrédient : une fiole ou une carte en poche, et 3 pièces.'), false; if (p.coins < 3) return sayObj(o, '3 pièces pour cuisiner.'), false;
@@ -8090,11 +8090,11 @@ const NEW_HEROES = [
   { id: 'chevaliere', name: 'La Chevalière', sheet: 'knight_f', desc: 'Bouclier et parade · lente, tire lentement', hp: 6, soul: 0, st: { speed: 0.85, delay: 0.44 }, fl: {}, mods: { block: 0.1 }, start: { equip: { defense: 'bouclier' } }, from: 'heros_chevalier' },
   { id: 'magicienne', name: 'La Magicienne', sheet: 'wizzard_f', desc: 'Tirs ralentissants · 2 cœurs, courte portée', hp: 4, soul: 0, st: { range: 90 }, fl: { slow: true }, from: 'heros_magicien' },
   { id: 'marais', name: 'Le Lézard des marais', sheet: 'lizard_m', desc: 'Flotte sur les trous · tirs faibles', hp: 6, soul: 0, st: { dmg: 3, speed: 0.95 }, fl: { hover: true }, from: 'heros_lezard' },
-  { id: 'gobelin', name: 'Le Gobelin voleur', mob: 'goblin', desc: 'Pièces sur les ennemis, -10 % en boutique · 2 cœurs', hp: 4, soul: 0, st: { dmg: 3.1, speed: 1.1 }, fl: {}, mods: { coinKill: 0.12, discount: 0.1 }, from: 'heros_bricoleuse' },
+  { id: 'gobelin', name: 'Le Gobelin voleur', mob: 'goblin', desc: 'Pièces sur les ennemis, −10 % en boutique · 2 cœurs', hp: 4, soul: 0, st: { dmg: 3.1, speed: 1.1 }, fl: {}, mods: { coinKill: 0.12, discount: 0.1 }, from: 'heros_bricoleuse' },
   { id: 'squelette', name: 'Le Squelette', mob: 'skelet', desc: 'Se relève une fois · 2 cœurs, jamais d’âme', hp: 4, soul: 0, st: {}, fl: {}, noSoul: true, from: 'perdu' },
   { id: 'necro', name: 'Le Nécromancien', mob: 'necromancer', desc: 'Les morts te rejoignent · lent, 2 cœurs', hp: 4, soul: 0, st: { speed: 0.9 }, fl: {}, from: 'heros_vampire' },
   { id: 'diablotin', name: 'Le Diablotin', mob: 'imp', desc: 'Vole au-dessus de tout · 1 cœur et demi', hp: 3, soul: 0, st: { speed: 1.15, dmg: 3.4 }, fl: { hover: true }, from: 'heros_treize' },
-  { id: 'chaman', name: 'L’Orc chaman', mob: 'orc_shaman', desc: 'Soigne à chaque salle, tirs lourds · très lent à tirer', hp: 6, soul: 0, st: { dmg: 4.8, delay: 0.56, speed: 0.9 }, fl: {}, from: 'heros_gardien' },
+  { id: 'chaman', name: 'L’Orque chaman', mob: 'orc_shaman', desc: 'Soigne à chaque salle, tirs lourds · très lent à tirer', hp: 6, soul: 0, st: { dmg: 4.8, delay: 0.56, speed: 0.9 }, fl: {}, from: 'heros_gardien' },
   { id: 'ange', name: 'L’Ange', mob: 'angel', desc: 'Que des cœurs d’âme, chance +1 · aucun cœur rouge', hp: 0, soul: 6, st: { dmg: 3.2 }, fl: {}, mods: { luck: 1 }, from: 'heros_chefop' },
 ];
 for (const h of NEW_HEROES) {
@@ -9285,7 +9285,7 @@ for (const k in BIOMES) BIOMES[k].id = k;
 // ---------- monstres Pixel Crawler ----------
 const MOB46 = {
   sq_base: ['gaper', 8, 'Squelette'], sq_rogue: ['spider', 7, 'Squelette voleur'], sq_war: ['hopper', 14, 'Squelette guerrier'], sq_mage: ['pooter', 8, 'Squelette mage'],
-  orc_base: ['gaper', 12, 'Orc des ruines'], orc_rogue: ['spider', 9, 'Orc voleur'], orc_war: ['hopper', 16, 'Orc guerrier'], orc_sham: ['pooter', 10, 'Orc chaman'],
+  orc_base: ['gaper', 12, 'Orque des ruines'], orc_rogue: ['spider', 9, 'Orque voleur'], orc_war: ['hopper', 16, 'Orque guerrier'], orc_sham: ['pooter', 10, 'Orque chaman'],
 };
 for (const k in MOB46) {
   const [base, hp, nm] = MOB46[k];
@@ -9713,7 +9713,7 @@ function drawHUD(x0) {
   const boss = run.ents.find(e => e.boss) || run.ents.find(e => e.def.mini);
   if (boss && !G.bossIntro) {
     const bw = 110, bx = CX - bw / 2, by = H - 14;
-    drawText(x, boss.vname || boss.def.name || boss.def.mini, CX, by - 7, boss.vk ? VARIANTES[boss.vk].col : C.cream, 1, 'center');   // v5.0 : variante / boss-héro
+    drawText(x, boss.vname || boss.def.name || boss.def.mini, CX, by - 7, boss.vk ? VARIANTES[boss.vk].col : C.cream, 1, 'center');   // v5.0 : variante / boss-héros
     x.fillStyle = C.ink; x.fillRect(bx - 1, by - 1, bw + 2, 6);
     x.fillStyle = '#4a1010'; x.fillRect(bx, by, bw, 4);
     x.fillStyle = C.red; x.fillRect(bx, by, Math.round(bw * clamp(boss.hp / boss.maxHp, 0, 1)), 4);
@@ -9869,7 +9869,7 @@ function renderGame() {
       run.xpReport && run.xpReport.perso ? 'PARTIE LIBRE : NI XP DE COMPTE NI SUCCÈS' : run.xpReport ? 'XP DE COMPTE : +' + run.xpReport.total + (run.xpReport.after > run.xpReport.before ? '   NIVEAU ' + run.xpReport.after + ' !' : '') : '',
       'OBJETS :',
     ];
-    if (G.endPage) drawEndStats(ctx); else drawCard(ctx, win ? 'C\'EST DANS LA BOÎTE !' : 'FIN DE PRISE', lines, run.items);
+    if (G.endPage) drawEndStats(ctx); else drawCard(ctx, win ? 'C’EST DANS LA BOÎTE !' : 'FIN DE PRISE', lines, run.items);
   }
   if (G.state === 'pause') drawPause(ctx);
   if (G.state === 'options') drawOptions(ctx);
@@ -10107,7 +10107,7 @@ function renderMenus() {
     const l = acctLevel(), axp = G.stats.axp || 0, a = acctNeed(l), b = acctNeed(l + 1);
     const lv84 = livre84(); ['ARBRE', 'SUCCÈS', 'HISTO', 'BILAN', 'QUÊTES', 'BÊTES', 'COMBOS', 'PALIERS'].forEach((t, i) => { const tx = lv84 ? (i < 4 ? 14 : CX + 14) + ((i % 4) + 0.5) * (CX - 28) / 4 : W / (2 * PROG_N) + i * W / PROG_N; if (G.progTab === i) { x.fillStyle = 'rgba(240,180,41,0.22)'; x.fillRect(Math.round(tx - textWidth(t) / 2 - 3), 3, textWidth(t) + 6, 10); } drawText(x, t, tx, 6, G.progTab === i ? C.amber : C.muted, 1, 'center'); });
     if (lv84) { drawText(x, 'NIVEAU ' + l + ' · ' + acctTitle(l).toUpperCase(), LX86(), 18, '#cae6f5', 1, 'center'); drawText(x, 'XP ' + axp + (l < SKILL_MAX_LVL ? ' / ' + b : ''), RX86(), 18, '#cae6f5', 1, 'center'); }   // v9.47 : tenait sur la reliure
-    else drawText(x, 'NIVEAU GLOBAL ' + l + ' · ' + acctTitle(l).toUpperCase() + ' · XP ' + axp + (l < SKILL_MAX_LVL ? '/' + b : ''), lv84 ? Math.round(CX / 2) : CX, 17, '#cae6f5', 1, 'center');
+    else drawText(x, 'NIVEAU DE COMPTE ' + l + ' · ' + acctTitle(l).toUpperCase() + ' · XP ' + axp + (l < SKILL_MAX_LVL ? '/' + b : ''), lv84 ? Math.round(CX / 2) : CX, 17, '#cae6f5', 1, 'center');
     { const bx = lv84 ? 16 : 40, bw = lv84 ? CX - 32 : W - 80; x.fillStyle = '#1f1833'; x.fillRect(bx, 26, bw, 3); x.fillStyle = '#5956bd'; x.fillRect(bx, 26, Math.round(bw * clamp((axp - a) / Math.max(1, b - a), 0, 1)), 3); }
     if (typeof progLivre86 === 'function' && livre84() && progLivre86(x)) { /* v8.6 : onglet en deux pages */ }
     else if (G.progTab === 7) drawPaliers(x);   // v5.0 : arbre des déblocages
@@ -10678,7 +10678,7 @@ async function majVerifier(silence) {
     for (const n of (vj.nouveautes || [])) { if (majCmp(n.version, VERSION) <= 0 && nouv.length) break; if ((vj.nouveautes || []).length > 1) nouv.push('VERSION ' + n.version); nouv.push(...(n.lignes || [])); if (c <= 0) break; }
     MAJ.res = { dispo: c > 0, plusAncien: c < 0, v: vj.version, beta, ref: sha, nouv: nouv.slice(0, 60), titres: (vj.nouveautes || []).length > 1 };
     pr.last = Date.now(); majSave(pr);
-    if (c > 0) majDit('VERSION ' + vj.version + (beta ? ' BETA' : '') + ' DISPONIBLE', C.amber);
+    if (c > 0) majDit('VERSION ' + vj.version + (beta ? ' BÊTA' : '') + ' DISPONIBLE', C.amber);
     else if (c < 0) majDit('CE CANAL EST EN ' + vj.version + ' : TU AS PLUS RÉCENT', C.green);
     else majDit('LE JEU EST À JOUR', C.green);
     MAJ.scroll = 0;
@@ -10710,7 +10710,7 @@ function majRelancer() { saveRun(); const p = majPont(); if (p) p.relancer(); }
 // ---------------------------------------------------------------- écran
 function majItems() {
   const i = MAJ.info || {}, pr = majPrefs(), L = [];
-  L.push(['canal', 'CANAL : ' + (pr.canal === 'beta' ? '< BETA >' : '< STABLE >')]);
+  L.push(['canal', 'CANAL : ' + (pr.canal === 'beta' ? '< BÊTA >' : '< STABLE >')]);
   L.push(['cherche', MAJ.busy ? '…' : 'RECHERCHER']);
   if (MAJ.faite && !MAJ.faite.web) L.push(['relancer', 'RELANCER LE JEU']);
   else if (MAJ.res && MAJ.res.dispo) L.push(['installer', (i.bureau ? 'INSTALLER LA ' : 'TÉLÉCHARGER LA ') + MAJ.res.v]);
@@ -10754,7 +10754,7 @@ function drawMaj(x) {
   drawText(x, 'MISE À JOUR', CX, 5, C.copper, 2, 'center');
   const i = MAJ.info || {}, S = TS(), lh = LH(S), g = majGeo();
   let y = 21;
-  drawText(x, 'INSTALLÉE : ' + VERSION + (i.installee && i.installee.beta && i.installee.version === VERSION ? ' BETA' : ''), 8, y, C.cream, S); y += lh;
+  drawText(x, 'INSTALLÉE : ' + VERSION + (i.installee && i.installee.beta && i.installee.version === VERSION ? ' BÊTA' : ''), 8, y, C.cream, S); y += lh;
   if (i.casse) { drawText(x, 'ÉCARTÉE (PLANTAIT) : ' + i.casse, 8, y, C.red, S); y += lh; }
   if (MAJ.msg) { const ls = wrapPx(MAJ.msg, W - 16, S); ls.forEach(l => { drawText(x, l, 8, y, MAJ.col || C.cream, S); y += lh; }); }
   // nouveautés
@@ -11206,7 +11206,7 @@ function errCopy() {
   const L = errNow(), old = ERRLOG.length - L.length;   // v3.14 : seulement la version en cours
   if (!L.length) { G.toast = { txt: 'Aucune erreur en ' + VERSION + (old ? ' (' + old + ' ancienne' + (old > 1 ? 's' : '') + ')' : ''), t: 2 }; return; }
   const t = 'JOURNAL CAVO ' + VERSION + ' · ' + L.map(o => o.m + ' ×' + o.n).join(' · ') + (old ? ' · ' + old + ' ancienne(s) non copiée(s)' : '');
-  try { navigator.clipboard.writeText(t).then(() => { G.toast = { txt: 'Journal copié : colle-le dans la conversation', t: 2.5 }; }, () => balShow(t)); } catch (e) { balShow(t); }
+  try { navigator.clipboard.writeText(t).then(() => { G.toast = { txt: 'Journal copié : colle-le dans ton message', t: 2.5 }; }, () => balShow(t)); } catch (e) { balShow(t); }
 }
 // fenêtre réduite ou onglet caché : le son s'arrête, les minuteries ne tournent plus
 document.addEventListener('visibilitychange', () => { try { if (!SFX.ctx) return; if (document.hidden) SFX.ctx.suspend(); else SFX.ctx.resume(); } catch (e) { logErr('visibilite', e); } });
@@ -12342,13 +12342,13 @@ const PALIER_NOMS = ['Bases', 'Armes', 'Ciel et enfer', 'Mémoire', 'Monde vivan
 const DEBLOCAGES = [
   [0, 'familles', 'Familles de synergie et fusions', 'Chaque équipement porte une ou deux familles ; 3 objets d’une famille donnent un bonus, deux familles mêlées une fusion', true],
   [0, 'lexique', 'Lexique des effets', 'Dans le sac, une touche explique chaque effet de l’objet choisi', true],
-  [0, 'roulade1', 'Roulade I', 'Une roulade courte sur une touche', false],
+  [0, 'roulade1', 'Dash I', 'Un dash court sur une touche', false],
   [0, 'depart1', 'Page de départ I', 'Avant la partie : 1 bonus et 1 malus au choix', false],
   [0, 'variantes1', 'Variantes de boss I', 'Boss rose : plus de vie, un cœur définitif en récompense', false],
   [0, 'tuto', 'Tuto en livre', 'Toutes les mécaniques expliquées, pages qui se tournent', false],
   [1, 'armes1', 'Armes I : faux et rayon', 'Nouvelles armes principales', false],
   [1, 'armesAlea', 'Améliorations d’armes', 'Effets tirés au hasard sur les armes', false],
-  [1, 'roulade2', 'Roulade II', 'Invulnérable pendant la roulade', false],
+  [1, 'roulade2', 'Dash II', 'Invulnérable pendant le dash', false],
   [1, 'combo1', 'Combo I', 'Compteur de combo et butin multiplié', false],
   [1, 'depart2', 'Page de départ II', '2 bonus et 2 malus', false],
   [1, 'fusionSacrifice', 'Fusion par sacrifice', 'Détruire un objet pour greffer son effet sur un autre', false],
@@ -12366,7 +12366,7 @@ const DEBLOCAGES = [
   [3, 'fusionMaudite', 'Fusion maudite', 'Autel noir : fusion sans perte, avec une malédiction', false],
   [3, 'fusionCeleste', 'Fusion céleste', 'Fontaine sacrée : la famille Céleste sur un objet', false],
   [3, 'contrats2', 'Contrats II', 'Défis plus durs et contrats de chasse', false],
-  [3, 'roulade3', 'Roulade III', 'Double roulade', false],
+  [3, 'roulade3', 'Dash III', 'Double dash', false],
   [3, 'armes3', 'Armes III : tourelles et arc', 'Nouvelles armes principales', false],
   [3, 'jauges2', 'Corruption et grâce II', 'Deuxième palier d’effets', false],
   [3, 'depart3', 'Page de départ III', '3 bonus et 3 malus', false],
@@ -12377,7 +12377,7 @@ const DEBLOCAGES = [
   [4, 'nemesis2', 'Némésis II', 'Trophées, poursuite sur 2 étages', false],
   [4, 'heritage2', 'Héritage II', 'Fantôme de ton ancien héros, cimetière', false],
   [4, 'armes4', 'Armes IV : boomerang et lance-bombes', 'Nouvelles armes principales', false],
-  [4, 'elites', 'Ennemis élites', 'Ennemis à affixes', false],
+  [4, 'elites', 'Ennemis d’élite', 'Ennemis à affixes', false],
   [4, 'choix3', 'Choix entre 3 objets', 'Dans les salles au trésor', false],
   [5, 'heros2', 'Héros secondaire I', 'Libérer un prisonnier qui t’accompagne', false],
   [5, 'geolier', 'Le Geôlier', 'Nouveau héros', false],
@@ -12389,7 +12389,7 @@ const DEBLOCAGES = [
   [5, 'meteo2', 'Météo d’étage II', 'Tempête, canicule, éclipse, invasion', false],
   [5, 'armes5', 'Armes V : dagues, bouclier, canon', 'Nouvelles armes principales', false],
   [5, 'evolution', 'Évolution d’objet', 'Un objet gardé 3 étages évolue', false],
-  [6, 'bossHeros', 'Boss-héro', 'Ton dernier héros devient le boss de fin', false],
+  [6, 'bossHeros', 'Boss-héros', 'Ton dernier héros devient le boss de fin', false],
   [6, 'recettes', 'Recettes légendaires', 'Certaines paires donnent un légendaire', false],
   [6, 'etagesVivants', 'Étages vivants', 'Les salles changent si tu y reviens', false],
   [6, 'chaos', 'Chaos hebdomadaire', 'Graine commune et 3 lois', false],
@@ -12398,7 +12398,7 @@ const DEBLOCAGES = [
   [6, 'ames2', 'Familiers à âme II', 'Âmes de boss, fusion d’âmes', false],
   [6, 'armes6', 'Armes VI : essaim, pinceau, cartes, musique', 'Nouvelles armes principales', false],
   [6, 'jauges3', 'Corruption et grâce III', 'Boss maudit et archange', false],
-  [6, 'roulade4', 'Roulade IV', 'Objets de roulade dans le butin', false],
+  [6, 'roulade4', 'Dash IV', 'Objets de dash dans le butin', false],
   [3, 'bossRush', 'Mode Boss rush', 'Tous les boss à la suite', false],
   [3, 'arene', 'Mode Arène', 'Vagues d’ennemis', false],
   [4, 'tour', 'Mode Tour infinie', 'Étages sans fin', false],
@@ -12539,15 +12539,15 @@ function famTags(x, id, px, y) {
 }
 // ---------- lexique des effets (dans le sac) ----------
 const LEX_TXT = {
-  'Tirs perçants': 'Tes larmes traversent les ennemis et continuent leur course.',
-  'Tirs spectraux': 'Tes larmes passent à travers les rochers et les obstacles.',
-  'Tirs à tête chercheuse': 'Tes larmes se courbent vers l’ennemi le plus proche.',
-  'Les tirs rebondissent': 'Tes larmes rebondissent sur les murs.',
+  'Tirs perçants': 'Tes tirs traversent les ennemis et continuent leur course.',
+  'Tirs spectraux': 'Tes tirs passent à travers les rochers et les obstacles.',
+  'Tirs à tête chercheuse': 'Tes tirs se courbent vers l’ennemi le plus proche.',
+  'Les tirs rebondissent': 'Tes tirs rebondissent sur les murs.',
   'Tirs empoisonnés': 'L’ennemi touché perd de la vie pendant quelques secondes.',
   'Tirs ralentissants': 'L’ennemi touché se déplace et attaque plus lentement.',
   'Tirs enflammés': 'L’ennemi touché brûle et perd de la vie peu à peu.',
-  'Gros recul des ennemis': 'Chaque larme repousse fortement l’ennemi.',
-  'Tirs explosifs': 'Tes larmes explosent à l’impact et blessent autour.',
+  'Gros recul des ennemis': 'Chaque tir repousse fortement l’ennemi.',
+  'Tirs explosifs': 'Tes tirs explosent à l’impact et blessent autour.',
   'Survole trous et pointes': 'Tu flottes au-dessus des trous, des pointes et de l’eau.',
 };
 function lexLines(id) {
@@ -12630,7 +12630,7 @@ const BONUS_DEP = [
   ['rare', 'Objet rare dès l’étage 1', 2, -10, (r, p) => { for (let i = 0; i < 30; i++) { const id = drawItem('s'); if (ITEMS[id] && ITEMS[id].slot && ITEMS[id].rarity >= 2) { p.bag.push(id); break; } } }],
   ['chance', 'Chance +1', 1, -5, (r, p) => lvl(p, { luck: 1 })],
   ['crit', '5 % de critiques', 2, -7, (r, p) => lvl(p, { crit: 0.05 })],
-  ['percant', 'Larmes perçantes', 2, -9, (r, p) => lvl(p, { fl: { pierce: true } })],
+  ['percant', 'Tirs perçants', 2, -9, (r, p) => lvl(p, { fl: { pierce: true } })],
   ['ameBoss', 'Un cœur bleu par boss', 2, -7, (r, p) => { r.dep.soulBoss = true; }],
   ['remise', 'Boutique −20 %', 1, -5, (r, p) => lvl(p, { discount: 0.2 })],
   ['seconde', 'Une seconde vie', 3, -15, (r, p) => lvl(p, { revive: 1 })],
@@ -12650,8 +12650,8 @@ const MALUS_DEP = [
   ['cad10', 'Cadence −10 %', 1, 6, (r, p) => lvl(p, { delayMul: 1.11 })],
   ['cad20', 'Cadence −20 %', 2, 12, (r, p) => lvl(p, { delayMul: 1.25 })],
   ['por20', 'Portée −20 %', 1, 6, (r, p) => lvl(p, { range: -21 })],
-  ['lentes', 'Larmes plus lentes', 1, 5, (r, p) => lvl(p, { shot: -0.25 })],
-  ['petites', 'Larmes plus petites', 1, 4, (r, p) => lvl(p, { size: -1 })],
+  ['lentes', 'Tirs plus lents', 1, 5, (r, p) => lvl(p, { shot: -0.25 })],
+  ['petites', 'Tirs plus petits', 1, 4, (r, p) => lvl(p, { size: -1 })],
   ['vit10', 'Vitesse −10 %', 1, 6, (r, p) => lvl(p, { speed: -0.1 })],
   ['vit20', 'Vitesse −20 %', 2, 12, (r, p) => lvl(p, { speed: -0.2 })],
   ['pvEnn10', 'Ennemis +10 % de vie', 1, 6, (r) => pact(r, 'enemyHp', 1.1)],
@@ -12763,8 +12763,8 @@ const VARIANTES = {
   noir: { name: 'noir', col: '#6a5a80', u: 'variantes2', hp: 1.1, rw: 'Un objet rare au minimum' },
   vert: { name: 'vert', col: '#4ba747', u: 'variantes2', hp: 1.1, tempo: 1.35, rw: 'Vitesse +0,1' },
   dore: { name: 'doré', col: '#facb3e', u: 'variantes3', hp: 1.3, rw: 'Pluie de pièces et boutique −10 %' },
-  glace: { name: 'glacé', col: '#72d6ce', u: 'variantes3', hp: 1.3, tempo: 0.9, rw: 'Larmes ralentissantes' },
-  braise: { name: 'braise', col: '#ee5a2e', u: 'variantes3', hp: 1.3, rw: 'Larmes enflammées' },
+  glace: { name: 'glacé', col: '#72d6ce', u: 'variantes3', hp: 1.3, tempo: 0.9, rw: 'Tirs ralentissants' },
+  braise: { name: 'braise', col: '#ee5a2e', u: 'variantes3', hp: 1.3, rw: 'Tirs enflammés' },
   double: { name: 'double', col: '#cae6f5', u: 'variantes3', hp: 0.8, rw: 'Trois objets' },
   spectral: { name: 'spectral', col: '#9a7ad8', u: 'variantes4', hp: 1.3, rw: 'Un cœur noir et un objet maudit' },
   celeste: { name: 'céleste', col: '#fff5d6', u: 'variantes4', hp: 1.3, rw: 'Un objet et un cœur d’âme' },
@@ -12774,8 +12774,8 @@ const VARIANTES = {
   miroir: { name: 'miroir', col: '#b6cbcf', u: 'variantes5', hp: 1.3, rw: 'La copie d’un de tes objets' },
   enrage: { name: 'enragé', col: '#c8242a', u: 'variantes5', hp: 1.3, rw: 'Blessé : dégâts +20 %' },
   vampire: { name: 'vampire', col: '#a8203a', u: 'variantes6', hp: 1.3, rw: '1 % de soin par ennemi tué' },
-  electrique: { name: 'électrique', col: '#5aa8ff', u: 'variantes6', hp: 1.3, rw: 'Larmes qui rebondissent' },
-  toxique: { name: 'toxique', col: '#7ac04a', u: 'variantes6', hp: 1.3, rw: 'Larmes empoisonnées' },
+  electrique: { name: 'électrique', col: '#5aa8ff', u: 'variantes6', hp: 1.3, rw: 'Tirs qui rebondissent' },
+  toxique: { name: 'toxique', col: '#7ac04a', u: 'variantes6', hp: 1.3, rw: 'Tirs empoisonnés' },
   royal: { name: 'royal', col: '#facb3e', u: 'variantes7', hp: 2, tempo: 1.25, rw: 'Trois objets rares et 500 XP de compte' },
 };
 for (const k in VARIANTES) CHAMPS['v_' + k] = { name: VARIANTES[k].name, col: VARIANTES[k].col, hp: 1, drop: 'coin', desc: VARIANTES[k].rw, variant: true };
@@ -12874,7 +12874,7 @@ function bossHeroSnap(run) {
 }
 function bossHeroEnd(run, win) {
   if (!run || run.mode !== 'normal' || run.perso || !G.stats) return;
-  if (run.bhFight && !win) G.stats.bossHero = null;                         // le boss-héro a gagné : retour au boss de fin d'origine
+  if (run.bhFight && !win) G.stats.bossHero = null;                         // le boss-héros a gagné : retour au boss de fin d'origine
   if (win) G.stats.bossHero = bossHeroSnap(run);                             // ta victoire : ce héros t'attend à la prochaine partie
   saveStats();
 }
@@ -12887,7 +12887,7 @@ let BH_SPR = null;
 Object.defineProperty(X72.boss, 'boss_heros', { configurable: true, enumerable: true,
   get() { if (BH_SPR) return BH_SPR; if (X72.hero && X72.hero.knight_m) { bossHeroSprites({ sheet: (G.stats && G.stats.bossHero && G.stats.bossHero.sheet) || 'knight_m' }); return BH_SPR; } const c = mk(16, 16); return { idle: [{ r: c, l: c }], run: [{ r: c, l: c }] }; },
   set(v) { BH_SPR = v; } });
-BOSSES.boss_heros = { name: 'Le Boss-héro', hp: 550, r: 9, upd(e, dt, g) {
+BOSSES.boss_heros = { name: 'Le Boss-héros', hp: 550, r: 9, upd(e, dt, g) {
   const bh = e.bh || G.stats.bossHero || { st: { delay: 0.38, shot: 1, speed: 1 }, fl: {} }, R = e.hp < e.maxHp / 2;
   e.t = (e.t || 0) - dt; e.cd = (e.cd || 0) - dt;
   if (e.dash > 0) { e.dash -= dt; e.untouch = true; if (e.dash <= 0) e.untouch = false; return; }
@@ -12913,7 +12913,7 @@ onHook('floor', () => {
   if (e && kind === 'boss_heros') { const bh = G.stats.bossHero; e.bh = bh; G.run.bhFight = true; if (!X72.boss.boss_heros && bh) bossHeroSprites(bh); e.vname = ((bh && bh.name) || 'Ton héros').toUpperCase() + ' · BOSS-HÉROS'; }
   return e;
 }; }
-ACHIEVEMENTS.push({ id: 'miroir_brise', name: 'Briser le miroir', desc: 'Vaincre le boss-héro', reward: 'couronne_ogre' });
+ACHIEVEMENTS.push({ id: 'miroir_brise', name: 'Briser le miroir', desc: 'Vaincre le boss-héros', reward: 'couronne_ogre' });
 onHook('kill', e => { if (e && e.kind === 'boss_heros') { achieve('miroir_brise'); G.unlockMsg = { txt: 'Succès : Briser le miroir — tu as vaincu ton propre héros !', t: 5 }; } });
 
 // ====================================================================
@@ -13001,7 +13001,7 @@ const TUTO_PAGES = [
   { title: 'Variantes de boss', lock: 'variantes1', text: ['Parfois un boss arrive en couleur : plus fort d’une façon, mais il laisse une récompense.', 'Rose : plus de vie, un cœur en récompense. Noir : dégâts doublés, un objet rare. Et bien d’autres…'] },
   { title: 'Armes principales', lock: 'armes1', text: ['Au début de la partie, ton arme est tirée au hasard.', 'La faux frappe en arc devant toi, traverse tout et coupe les tirs ennemis.', 'Le rayon tire en continu.'] },
   { title: 'Paliers de compte', text: ['Chaque partie rapporte de l’XP de compte : étages, ennemis, boss, victoire.', 'Sept paliers débloquent peu à peu les nouvelles mécaniques.'] },
-  { title: 'Le boss-héro', lock: 'bossHeros', text: ['Le héros de ta dernière victoire t’attend comme boss de fin, avec son arme.', 'Bats-le pour « Briser le miroir ». S’il te bat, le boss de fin d’origine revient.'] },
+  { title: 'Le boss-héros', lock: 'bossHeros', text: ['Le héros de ta dernière victoire t’attend comme boss de fin, avec son arme.', 'Bats-le pour « Briser le miroir ». S’il te bat, le boss de fin d’origine revient.'] },
 ];
 OPT_TABS.push(['TUTO', ['LIVRE DES MÉCANIQUES']]); OPT_SHORT.push('TUTO');
 optPlus({ label: () => 'LIVRE DES MÉCANIQUES', confirmOnly: true, act: () => { if (!unlocked('tuto')) { G.toast = { txt: 'Le livre se débloque au palier 1 (' + PALIERS[0] + ' XP de compte)', t: 2 }; SFX.play('deny'); return; } openBook('tuto', 'options'); } });
@@ -13199,7 +13199,7 @@ onHook('renderAfter', x0 => {
 });
 // ---------- le livre : deux pages de plus ----------
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
-  { title: 'La roulade', lock: 'roulade1', text: [kl('roll') + ' : une roulade rapide dans la direction où tu vas.', 'Elle se recharge en moins d’une seconde (jauge sous tes pieds).', 'Roulade II : invulnérable pendant la roulade. Roulade III : deux d’affilée.'] },
+  { title: 'Le dash', lock: 'roulade1', text: [kl('roll') + ' : un dash rapide dans la direction où tu vas.', 'Elle se recharge en moins d’une seconde (jauge sous tes pieds).', 'Dash II : invulnérable pendant le dash. Dash III : deux d’affilée.'] },
   { title: 'Le combo', lock: 'combo1', text: ['Chaque ennemi tué fait monter le combo, sans limite de temps.', 'Plus il monte, plus les ennemis lâchent de pièces. ×15, ×30, ×45 et ×60 donnent une récompense.', 'Seul un coup reçu le brise : il garde son compte d’un étage à l’autre.'] });
 
 // ====================================================================
@@ -13915,7 +13915,7 @@ const ELITES = {
 onHook('play', dt => { const run = G.run; if (!run) return; for (const e of run.ents) if (e.elite === 'regen' && e.hp > 0) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.03 * dt); });
 onHook('kill', (e, had) => {
   if (!e || !e.elite) return; const run = G.run;
-  if (e.elite === 'explosif') explode(e.x, e.y, false, 'Élite explosif');
+  if (e.elite === 'explosif') explode(e.x, e.y, false, 'Élite explosive');
   if (e.elite === 'invocateur') for (let i = 0; i < 2; i++) spawnEnemy('fly', e.x + (i ? 8 : -8), e.y, true);
   if (G.rng.chance(0.5)) run.picks.push(newPick('coin', e.x, e.y));
   run.elitesTues = (run.elitesTues || 0) + 1;
@@ -14003,7 +14003,7 @@ Object.assign(WEAPONS, {
 }; }
 // ---------- le livre ----------
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
-  { title: 'Élites et trésors', lock: 'elites', text: ['Dès l’étage 3, des ennemis élites portent un affixe : blindé, rapide, explosif, régénérant ou invocateur. Ils lâchent souvent une pièce.', 'Choix entre 3 objets : dans les salles au trésor, un seul des trois peut partir.'] },
+  { title: 'Élites et trésors', lock: 'elites', text: ['Dès l’étage 3, des ennemis d’élite portent un affixe : blindé, rapide, explosif, régénérant ou invocateur. Ils lâchent souvent une pièce.', 'Choix entre 3 objets : dans les salles au trésor, un seul des trois peut partir.'] },
   { title: 'Le rival', lock: 'rivaux1', text: ['Parfois, un aventurier rival attend dans la salle de départ : il veut piller le trésor de l’étage.', 'Affronte-le en duel pour gagner son butin. Sinon, il passe avant toi.'] },
   { title: 'Armes IV', lock: 'armes4', text: ['Le boomerang : tes tirs reviennent vers toi et traversent tout.', 'Le lance-bombes : des projectiles lents qui explosent à l’impact.'] });
 
@@ -14586,7 +14586,7 @@ onHook('floor', () => { const run = G.run; if (!run || !run.daily || !run.lois |
 onHook('floor', () => { const run = G.run; if (run && run.variante === 'chaos') { const k = semaine(); G.stats.chaosBest = G.stats.chaosBest || {}; G.stats.chaosBest[k] = Math.max(G.stats.chaosBest[k] || 0, run.floor); } });
 // ---------- Armes VI ----------
 Object.assign(WEAPONS, {
-  essaim: { name: 'Essaim', desc: 'Trois petites larmes chercheuses à chaque tir' },
+  essaim: { name: 'Essaim', desc: 'Trois petits projectiles chercheurs à chaque tir' },
   pinceau: { name: 'Pinceau', desc: 'Chaque trait a sa couleur : feu, poison ou glace' },
   cartes: { name: 'Cartes', desc: 'Des cartes qui ondulent et traversent tout' },
   musique: { name: 'Musique', desc: 'Des notes qui ondulent ; une note sur quatre fait une onde de choc' },
@@ -14697,7 +14697,7 @@ onHook('renderAfter', x => {
 // ---------- le livre ----------
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
   { title: 'Chaos et défi du jour', lock: 'chaos', text: ['Chaos hebdomadaire (Variantes) : la graine de la semaine et 3 lois tirées au sort (ennemis pressés, canon de verre, pluie d’or…). XP +50 %.', 'Défi du jour : la partie du jour reçoit une loi. Atteins l’étage 6 pour 150 XP de compte.'] },
-  { title: 'Armes VI, Roulade IV', lock: 'armes6', text: ['Essaim, pinceau, cartes et musique rejoignent les armes principales.', 'Huit objets de roulade : recharge, nuage, onde de choc, bélier, roulade longue, esquive, rebond, braise.'] },
+  { title: 'Armes VI, Dash IV', lock: 'armes6', text: ['Essaim, pinceau, cartes et musique rejoignent les armes principales.', 'Huit objets de dash : recharge, nuage, onde de choc, bélier, dash long, esquive, rebond, braise.'] },
   { title: 'Pacifiste et Cartes', lock: 'pacifiste', text: ['Pacifiste : impossible de tirer, les portes restent ouvertes. Tiens 45 s face au boss. XP +50 %.', 'Cartes : à l’entrée de chaque salle, choisis une carte parmi trois (horde, élite, calme, trésor, course, source). XP +50 %.'] });
 
 // ====================================================================
@@ -14954,10 +14954,10 @@ for (const g in SYN67) for (const id of SYN67[g]) if (ITEMS[id]) ITEMS[id].palie
 // effets de synergie : [clé, texte court, déblocage]
 const SYN_EFFETS = [
   ['cbAme', 'Combo ×10 : âme', 'combo2'], ['cbPortee', 'Combo : portée +', 'combo2'],
-  ['rlCd', 'Roulade rapide', 'roulade4'], ['rlLong', 'Roulade longue', 'roulade4'], ['rlChoc', 'Roulade : onde', 'roulade4'],
-  ['rlBelier', 'Roulade bélier', 'roulade4'], ['rlEsquive', 'Roulade : esquive', 'roulade4'], ['rlRebond', 'Roulade : tir ×2', 'roulade4'],
-  ['rlFeu', 'Roulade de braise', 'roulade4'], ['rlFumee', 'Roulade fumée', 'roulade4'], ['rlTir', 'Roulade : croix', 'roulade4'],
-  ['rlVitesse', 'Roulade : élan', 'roulade4'], ['rlAffut', 'Roulade : affût', 'roulade4'], ['rlAimant', 'Roulade aimantée', 'roulade4'],
+  ['rlCd', 'Dash rapide', 'roulade4'], ['rlLong', 'Dash long', 'roulade4'], ['rlChoc', 'Dash : onde', 'roulade4'],
+  ['rlBelier', 'Dash bélier', 'roulade4'], ['rlEsquive', 'Dash : esquive', 'roulade4'], ['rlRebond', 'Dash : tir ×2', 'roulade4'],
+  ['rlFeu', 'Dash de braise', 'roulade4'], ['rlFumee', 'Dash fumigène', 'roulade4'], ['rlTir', 'Dash : croix', 'roulade4'],
+  ['rlVitesse', 'Dash : élan', 'roulade4'], ['rlAffut', 'Dash : affût', 'roulade4'], ['rlAimant', 'Dash aimanté', 'roulade4'],
   ['ctPrime', 'Contrat : prime', 'contrats1'], ['ctDouble', 'Contrat doublé', 'contrats1'], ['ctSoin', 'Contrat : un cœur', 'contrats1'],
   ['ctXp', 'Contrat : XP +25', 'contrats1'], ['ctDeg', 'Contrats : dégâts', 'contrats1'], ['ctConsolation', 'Contrat : consolé', 'contrats1'],
   ['ctChance', 'Contrat : chance', 'contrats1'], ['ctVitesse', 'Contrat : vitesse', 'contrats1'], ['ctRompu', 'Contrat : rupture', 'contrats1'],
@@ -15072,7 +15072,7 @@ onHook('kill', (e, had) => {
   return r;
 }; }
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
-  { title: 'Objets de synergie I', text: ['Environ 20 objets par mécanique accompagnent le combo, la roulade, les contrats, les rivaux et les familiers à âme.', 'Chaque effet peut aussi sortir sur la page de départ et, pour les bonus, en montée de niveau.'] });
+  { title: 'Objets de synergie I', text: ['Environ 20 objets par mécanique accompagnent le combo, le dash, les contrats, les rivaux et les familiers à âme.', 'Chaque effet peut aussi sortir sur la page de départ et, pour les bonus, en montée de niveau.'] });
 // page de départ : le libellé complet de la ligne choisie, quand il ne tient pas
 onHook('renderAfter', x => {
   const d = G.dep; if (G.state !== 'depart' || !d || d.row >= 10) return;
@@ -15354,7 +15354,7 @@ const EXIT_TXT = {
   biblio: 'Scellée : il faut avoir lu les 5 livres du bibliothécaire',
   chrono: 'Scellée : il fallait finir l’étage en moins de 8 minutes',
   quetes: 'Scellée : il faut avoir achevé toutes les quêtes',
-  pacte: 'Scellée : il fallait refuser un pacte du diable dans ce biome',
+  pacte: 'Scellée : il fallait refuser un pacte du démon dans ce biome',
 };
 const EXIT_LETTRE = { herboriste: 'H', biblio: 'B', chrono: '8', quetes: 'Q', pacte: 'P' };
 function condOk70(c, run) {
@@ -15378,7 +15378,7 @@ onHook('clear', room => {
     drawText(x, EXIT_LETTRE[o.cond], X, Y - 3, '#facb3e', 1, 'center', null); }
 }; }
 TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
-  { title: 'Passages du plan', text: ['Certaines trappes de fin de biome demandent un exploit : H (aider l’herboriste), B (les livres du bibliothécaire), 8 (étage en moins de 8 min), Q (toutes les quêtes), P (refuser un pacte du diable).', 'Il reste toujours au moins une trappe ouverte.'] });
+  { title: 'Passages du plan', text: ['Certaines trappes de fin de biome demandent un exploit : H (aider l’herboriste), B (les livres du bibliothécaire), 8 (étage en moins de 8 min), Q (toutes les quêtes), P (refuser un pacte du démon).', 'Il reste toujours au moins une trappe ouverte.'] });
 
 // ====================================================================
 // v7.1 : l'Envers du décor
@@ -15686,7 +15686,7 @@ ENEMIES.tr_soldat = Object.assign({}, ENEMIES.gaper, { hp: 14, r: 5, spd: 22, up
   g.steer(e, Math.cos(a) * k - Math.sin(a) * side * 0.6, Math.sin(a) * k + Math.cos(a) * side * 0.6, this.spd, 3, dt);
   if (e.cd <= 0 && d < 170) { e.state = 'vise'; e.t = 0.62; e.at74 = G.t; }
 } });
-KIND_NAMES.tr_orc = 'Orc brute'; KIND_NAMES.tr_soldat = 'Soldat archer';
+KIND_NAMES.tr_orc = 'Orque brute'; KIND_NAMES.tr_soldat = 'Soldat archer';
 SKINS.tr_orc = Array(6).fill('tr_orc'); SKINS.tr_soldat = Array(6).fill('tr_soldat');
 // pose d'attaque pendant l'élan
 { const _ef = enemyFrame; enemyFrame = function (e) {
@@ -16438,7 +16438,7 @@ Object.assign(OPT_DESC82, {
   'MENUS EN LIVRE': 'Les menus s’ouvrent dans le livre. NON : menus d’avant.',
   'SONS': 'Volume des bruitages.',
   'MUSIQUE ET AMBIANCE': 'Volume de la musique et des ambiances.',
-  'MUSIQUE': 'Style de musique : mélange, 8-bit ou orchestrale.',
+  'MUSIQUE': 'Style de musique : mélange, 8-bit ou enregistrée.',
   'BRUITAGES': 'Sons enregistrés ou sons 8-bit.',
   'VIBRATIONS': 'Vibrations du téléphone quand tu prends un coup.',
   'TOUCHE ': 'Choisis la touche du clavier pour cette action.',
@@ -16636,7 +16636,7 @@ function progLivre86(x) {
       ry += 5; drawText(x, 'BOSS', R0, ry, C.copper); drawText(x, 'COMBATS · DURÉE · COUPS', R1, ry, C.muted, 1, 'right'); ry += 9;
       Object.entries(s.boss).sort((a, b) => b[1].h / b[1].n - a[1].h / a[1].n).slice(0, 6).forEach(([k, o]) => { ligneLR86(x, ry, ((BOSSES[k] || {}).name || k).toUpperCase(), o.n + ' · ' + fmtTime(o.t / o.n) + ' · ' + (o.h / o.n).toFixed(1).replace('.', ','), C.cream, C.muted, R0, R1); ry += 7; });
     }
-    const cp = G.balCopied > 0 ? 'BILAN COPIÉ : COLLE-LE DANS LA CONVERSATION' : G.balCopied < 0 ? 'CODE AFFICHÉ : SÉLECTIONNE-LE ET COPIE-LE' : 'C : COPIER LE CODE DE BILAN';
+    const cp = G.balCopied > 0 ? 'BILAN COPIÉ : COLLE-LE DANS TON MESSAGE' : G.balCopied < 0 ? 'CODE AFFICHÉ : SÉLECTIONNE-LE ET COPIE-LE' : 'C : COPIER LE CODE DE BILAN';
     wrapPx(cp, PW).slice(0, 2).forEach((l, i) => drawText(x, l, RX86(), H - 30 + i * 7, G.balCopied > 0 ? C.green : '#cae6f5', 1, 'center'));
     aideLivre86(x, kl('inv') + ' : ONGLETS', kl('back') + ' : RETOUR');
     return true;
@@ -16868,7 +16868,7 @@ function graineLivre88(x) {
   const { L0, R0, LX, RX, PW } = L88(), i = MAJ.info || {}, g = majGeo();
   titreG88(x, 'MISE À JOUR');
   let y = 30;
-  drawText(x, 'INSTALLÉE : ' + VERSION + (i.installee && i.installee.beta && i.installee.version === VERSION ? ' BETA' : ''), L0, y, C.cream); y += 9;
+  drawText(x, 'INSTALLÉE : ' + VERSION + (i.installee && i.installee.beta && i.installee.version === VERSION ? ' BÊTA' : ''), L0, y, C.cream); y += 9;
   if (i.casse) { drawText(x, fitTxt('ÉCARTÉE : ' + i.casse, PW), L0, y, C.red); y += 9; }
   if (MAJ.msg) wrapPx(MAJ.msg, PW).slice(0, 4).forEach(l => { drawText(x, l, L0, y, MAJ.col || C.cream); y += 8; });
   const r = MAJ.res, bas = H - 22;
@@ -16880,7 +16880,7 @@ function graineLivre88(x) {
     if (lines.length > vis) drawText(x, MAJ.scroll + vis < lines.length ? '↓' : '↑', CX - 18, bas - 6, C.amber);
   } else if (!r && !MAJ.busy && i.depot) drawText(x, fitTxt('DÉPÔT : ' + i.depot.toUpperCase(), PW), L0, y, C.muted);
   // droite : explication de l'élément choisi, puis le menu
-  const sel = (majItems()[G.menu] || [])[0], aide = { canal: 'Stable : versions testées. Beta : les nouveautés en avance.', cherche: 'Cherche une version plus récente sur le dépôt.', relancer: 'Relance le jeu pour finir la mise à jour.', revenir: 'Réinstalle la version précédente si la nouvelle pose problème.', retour: 'Revenir au menu précédent.', installer: 'Télécharge et installe la nouvelle version, puis relance le jeu.', jeton: i.jeton ? 'Entrée : oublier le jeton GitHub enregistré.' : 'Dépôt privé : copie ton jeton GitHub, puis Entrée.', auto: 'Cherche une mise à jour à chaque lancement du jeu.' }[sel];
+  const sel = (majItems()[G.menu] || [])[0], aide = { canal: 'Stable : versions testées. Bêta : les nouveautés en avance.', cherche: 'Cherche une version plus récente sur le dépôt.', relancer: 'Relance le jeu pour finir la mise à jour.', revenir: 'Réinstalle la version précédente si la nouvelle pose problème.', retour: 'Revenir au menu précédent.', installer: 'Télécharge et installe la nouvelle version, puis relance le jeu.', jeton: i.jeton ? 'Entrée : oublier le jeton GitHub enregistré.' : 'Dépôt privé : copie ton jeton GitHub, puis Entrée.', auto: 'Cherche une mise à jour à chaque lancement du jeu.' }[sel];
   drawText(x, 'RÉGLAGES', RX, 14, C.copper, 1, 'center');
   if (aide) wrapPx(aide, PW).forEach((l, k) => drawText(x, l, R0, 30 + k * 8, C.cream));
   x.fillStyle = C.copper; x.fillRect(R0, g.y0 - 4, PW, 1);
@@ -16934,7 +16934,7 @@ const LUM_MODES = [['haute', 'OMBRES'], ['basse', 'SANS OMBRES'], ['non', 'NON']
 function lumMode() { return (G.opts && G.opts.lumiere) || 'haute'; }
 optPlus({ label: () => 'LUMIÈRES : ' + (LUM_MODES.find(m => m[0] === lumMode()) || LUM_MODES[0])[1], act: () => { const i = LUM_MODES.findIndex(m => m[0] === lumMode()); G.opts.lumiere = LUM_MODES[(i + 1) % 3][0]; G.opts.lumiereChoisie = true; } });
 OPT_TABS[1][1].push('LUMIÈRES');
-OPT_DESC82['LUMIÈRES'] = 'Lumière dynamique : ombres portées, appliques, lueurs. Sans ombres ou non si ton ordinateur rame.';
+OPT_DESC82['LUMIÈRES'] = 'Lumière dynamique : ombres portées, appliques, lueurs. Choisis « sans ombres » ou « non » si ton ordinateur rame.';
 
 // ---------- ambiance par biome ----------
 // amb : lumière ambiante (r, g, b) · sc : couleur des appliques · mote : lucioles · rays : rayons · grade : teinte finale
@@ -21311,7 +21311,7 @@ BIOME_PISTES.gla = { name: 'Glacier', bpm: 80, root: 164.8, mode: [0, 2, 3, 5, 7
 BIOME_PISTE_IDX.gla = CHIP.tracks.length; CHIP.tracks.push(BIOME_PISTES.gla);
 SALLES75.gla = [['.............', '..#.......#..', '.....ooo.....', '..g..ooo..g..', '.....ooo.....', '..#..e.e..#..', '.............'],
   ['.............', '.##..f.f..##.', '.#.........#.', '....g.t.g....', '.#.........#.', '.##..e.e..##.', '.............']];
-TUTO_PAGES.push({ title: 'Le Glacier', text: ['Sur la glace claire, tu gardes ton élan, et les monstres aussi. Une roulade t’emmène plus loin.', 'Une explosion secoue la voûte : des stalactites tombent là où une ombre grandit. Elles blessent tout le monde.', 'Le Mammouth laineux ne sait pas freiner. Fais-le charger contre un mur.'] });
+TUTO_PAGES.push({ title: 'Le Glacier', text: ['Sur la glace claire, tu gardes ton élan, et les monstres aussi. Un dash t’emmène plus loin.', 'Une explosion secoue la voûte : des stalactites tombent là où une ombre grandit. Elles blessent tout le monde.', 'Le Mammouth laineux ne sait pas freiner. Fais-le charger contre un mur.'] });
 
 // ====================================================================
 // v9.45 : toutes les attaques passent par pixelfx (pfx/armes.js) : tirs, traînées, départs, impacts, coups, orbes, rayon,
@@ -21552,7 +21552,7 @@ Object.assign(BOSSES, {
     if (e.state === 'effondre') { e.vx = e.vy = 0; e.untouch = true; const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (e.t > 0.3 && !p.roll) { const f = 74 * dt * Math.min(1, 90 / d); const nx = p.x + (e.x - p.x) / d * f, ny = p.y + (e.y - p.y) / d * f, ti = tileIdx(nx, ny); if (ti < 0 || !blocks(run.room.tiles[ti], 'walk')) { p.x = nx; p.y = ny; } } if (e.t < 0.3 && !e.boum945) { e.boum945 = true; g.shake(0.6); G.hitstop = 0.05; SFX.play('explode'); const a = ang(e, p) + 0.5; for (let k = 0; k < 2; k++) for (let i = 0; i < 20; i++) { const w = a + i / 20 * TAU945 + k * 0.16; if (i % 10 < 2) continue; g.eshoot(e.x, e.y - 3, w, 72 + k * 26, 4); } } if (e.t <= 0) { e.untouch = false; e.boum945 = false; suite(); } return; }
   } },
 });
-TEINTE923.soleil = { col: '#ffcf7a', k: 0.9 }; BOSS_THEME.soleil = 'final'; BEAST_TIPS['b:soleil'] = 'Ses planètes courbent tes tirs : tire quand le passage est libre. Après son disque, il reste sonné. Quand il s’effondre, cours ou roule vers l’extérieur.';
+TEINTE923.soleil = { col: '#ffcf7a', k: 0.9 }; BOSS_THEME.soleil = 'final'; BEAST_TIPS['b:soleil'] = 'Ses planètes courbent tes tirs : tire quand le passage est libre. Après son disque, il reste sonné. Quand il s’effondre, cours ou dashe vers l’extérieur.';
 { const _ef = enemyFrame; enemyFrame = function (e) { if (!e || e.kind !== 'soleil' || !X72.boss.soleil) return _ef.apply(this, arguments); const S = X72.boss.soleil, t = G.t, f = e.state === 'disque' ? S.sort[Math.floor(t * (e.arme945 ? 10 : 22)) % S.sort.length] : e.state === 'eruption' || e.state === 'couronne' || e.state === 'libere' ? S.atk[Math.floor(t * 8) % S.atk.length] : S.idle[Math.floor(t * (e.state === 'sonne' ? 4 : 9)) % S.idle.length]; return e.face < 0 ? f.l : f.r; }; }
 // il disparaît dans son trou noir
 { const _de = drawEnemy; drawEnemy = function (x, e) { if (e && e.kind === 'soleil' && e.state === 'effondre') { const k = e.t > 1.45 ? (e.t - 1.45) / 0.25 : e.t < 0.28 ? 1 - e.t / 0.28 : 0; if (k <= 0.02) return; const ga = x.globalAlpha; x.globalAlpha = ga * k; const r = _de.apply(this, arguments); x.globalAlpha = ga; return r; } return _de.apply(this, arguments); }; }
@@ -21913,11 +21913,6 @@ onHook('play', dt => {
   const L = run.picks.filter(o => !o.gone && !o.voulu949 && !o.price && !(FIXES918.has(o.kind))); if (!L.length) return;
   const ok = acces949(room, true); for (const o of L) { const q = proche949(room, ok, o.x, o.y); if (!q || Math.hypot(q[0] - o.x, q[1] - o.y) > 90) continue; puff(o.x, o.y, 3); o.x = q[0]; o.y = q[1]; o.vx = o.vy = 0; puff(o.x, o.y, 3); }
 });
-// ---------- boss rush : moitié moins de niveaux et d'objets qu'une partie normale ----------
-// Au robot, les derniers boss demandaient 5 minutes chacun (2 en partie normale) : leur vie baisse à partir de l'étage 7.
-const RUEE949 = { des: 7, parEtage: 0.075 };
-{ const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) { const e = _se.apply(this, arguments), run = G.run;
-  if (e && isBoss && run && run.mode === 'bossrush' && run.floor >= RUEE949.des) { const k = 1 - RUEE949.parEtage * (run.floor - RUEE949.des + 1); e.hp *= k; e.maxHp *= k; } return e; }; }
 // ---------- le tutoriel n'écrase plus la partie en cours ----------
 { const tuto = () => G.run && G.run.mode === 'tuto';
   const _sv = saveRun; saveRun = function () { if (!tuto()) return _sv.apply(this, arguments); };
