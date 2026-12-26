@@ -1,11 +1,18 @@
 {
- "version": "0.53",
+ "version": "0.54",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "58343d5b651ff49a306870ba3d5a0cee361762c6"
+  "commit": "44546b063a25f2b5f8a241c5c98de0859e120c07"
  },
  "nouveautes": [
+  {
+   "version": "0.54",
+   "date": "2026-12-26",
+   "lignes": [
+    "Le compte Grok est reconnu sous Windows"
+   ]
+  },
   {
    "version": "0.53",
    "date": "2026-12-26",
@@ -152,13 +159,6 @@
     "Claude peut tenir une conversation entière avec ses outils, le relais ne perd plus rien ; reprendre une question, chercher, sans trace, plan coché, choix à toucher",
     "Tous ses réglages sont dans sa fenêtre, la même sous OS XIII et sous Windows ; les Paramètres n'en gardent aucun",
     "Changer de modèle ne le rend plus jamais muet"
-   ]
-  },
-  {
-   "version": "0.32",
-   "date": "2026-12-25",
-   "lignes": [
-    "Mesures du 9B, « 3 h 26 » sans « minutes » en trop"
    ]
   }
  ]
