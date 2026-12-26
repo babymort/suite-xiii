@@ -19,6 +19,7 @@ jobs:
       signer: ${{ steps.a.outputs.signer }}
       envoi: ${{ steps.a.outputs.envoi }}
       exe: ${{ steps.a.outputs.exe }}
+      apk: ${{ steps.a.outputs.apk }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: beta, path: suite, persist-credentials: false }
@@ -32,6 +33,7 @@ jobs:
           echo "envoi=$(git -C suite rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           [ -f suite/gustave/manifeste.json.sig ] && echo "signer=non" >> "$GITHUB_OUTPUT" || echo "signer=oui" >> "$GITHUB_OUTPUT"
           python -I suite/gustave/outils/executable.py --verifier && echo "exe=non" >> "$GITHUB_OUTPUT" || echo "exe=oui" >> "$GITHUB_OUTPUT"
+          python -I suite/gustave/outils/apk.py --change && echo "apk=oui" >> "$GITHUB_OUTPUT" || echo "apk=non" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: gustave, path: suite/gustave, include-hidden-files: true, retention-days: 3 }
   essais:
@@ -215,7 +217,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME      # sinon l'un l'écrit dans .config et l'autre ne le trouve pas
-          S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --licenses > /dev/null || true; $S/sdkmanager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' > /dev/null
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --licenses > /dev/null || true; for i in 1 2 3; do $S/sdkmanager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' > /dev/null && [ -f $ANDROID_HOME/system-images/android-35/google_apis/x86_64/system.img ] && break; rm -rf $ANDROID_HOME/system-images/android-35; sleep 20; done      # le téléchargement arrive parfois abîmé
           echo no | $S/avdmanager create avd -n essai -k 'system-images;android-35;google_apis;x86_64' --force; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup $ANDROID_HOME/emulator/emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulateur.txt 2>&1 &
           timeout 240 $ANDROID_HOME/platform-tools/adb wait-for-device || { tail -40 emulateur.txt; exit 1; }; for i in $(seq 120); do [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15; tail -3 emulateur.txt
@@ -235,7 +237,7 @@ jobs:
           PY
   signer:
     needs: [suivre, essais, windows, telephone]
-    if: ${{ !cancelled() && needs.essais.result == 'success' && needs.windows.result == 'success' && (needs.suivre.outputs.signer == 'oui' || needs.suivre.outputs.exe == 'oui') }}
+    if: ${{ !cancelled() && needs.essais.result == 'success' && needs.windows.result == 'success' && (needs.suivre.outputs.signer == 'oui' || needs.suivre.outputs.exe == 'oui' || needs.suivre.outputs.apk == 'oui' && needs.telephone.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: gustave-signature
