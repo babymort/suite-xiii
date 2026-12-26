@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.0';
+const VERSION = '10.1';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -531,6 +531,7 @@ function initX72(im) {
   X72.boss.proj = big('big_demon');
   // héros jouables : 4 attente, 4 course, 1 coup
   for (const k of ['elf_f', 'knight_m', 'wizzard_m', 'lizard_f', 'elf_m', 'knight_f', 'wizzard_f', 'lizard_m']) { const f = strip(im, k).map(pair); X72.hero[k] = { idle: f.slice(0, 4), run: f.slice(4, 8), hit: f[8] }; }
+  X72.hero.elf_f = grandit100(X72.hero.elf_f);   // v10.1 : même taille que les autres
   makeFx();
   restyle72(im);
   makeFamSprites();
@@ -6863,10 +6864,10 @@ const TOILE928 = { classique: ['#5d5d6e', '#314152', '#1f1833'], nuit: ['#5956bd
 const FORCAT928 = new Map();
 function forcat928(dir = 's', pas = 0, tir = 0, coul = treizeColor().id) {
   const k = dir + pas + tir + coul; let c = FORCAT928.get(k); if (c) return c;
-  if (dir === 'w') { c = flipH(forcat928('e', pas, tir, coul)); FORCAT928.set(k, c); return c; }
+  if (dir === 'w') { const e = forcat928('e', pas, tir, coul); c = flipH(e); PLEIN100.set(c, flipH(PLEIN100.get(e))); FORCAT928.set(k, c); return c; }
   const T = TOILE928[coul] || TOILE928.classique, P = { '#': '#222222', b: '#b58057', c: '#fccba3', j: '#8a503e', e: tir ? '#facb3e' : '#fdf7ed', d: T[0], f: T[1], g: T[2], h: '#d3bfa9', i: coul === 'or' ? '#da4e38' : '#ee8e2e' };
   c = mk(16, 23); const x = c.getContext('2d'), pose = (R, y) => R.forEach((r, j) => { for (let i = 0; i < 16; i++) if (r[i] !== '.') { x.fillStyle = P[r[i]]; x.fillRect(i, y + j, 1, 1); } });
-  pose(CORPS928[dir], 12); pose((dir === 'e' ? JAMBESP928 : JAMBES928)[pas], 20); pose(TETE928[dir], tir ? 1 : 0); FORCAT928.set(k, c); return c;
+  pose(CORPS928[dir], 12); pose((dir === 'e' ? JAMBESP928 : JAMBES928)[pas], 20); pose(TETE928[dir], tir ? 1 : 0); const o = court100(c); PLEIN100.set(o, c); FORCAT928.set(k, o); return o;   // v10.1 : deux lignes de moins
 }
 // ---------- vêtements portés : [colonne, ligne] sur le corps de 16 × 23, puis la pièce en tons (mêmes lettres que les armes, 0 = creux du visage) ----------
 const PIECES928 = {
@@ -6901,11 +6902,11 @@ function piece928(nom, ic, dir) {
 const PORTE928 = { casque: { cap: 'bonnet', helm: 'casque', greathelm: 'heaume', hood: 'capuche', visor: 'visiere', crown: 'couronne', mask: 'masque' }, corps: { tunic: 'tunique', armor: 'plastron', plate: 'plastron', robe: 'robe', cape: 'tunique' }, pantalon: { pants: 'jambes' }, chaussures: { boots: 'bottes', wingboots: 'bottes' } };
 // base (16 × 23) + vêtements, contour refait autour de chaque pièce
 function habille928(base, p, dir, hd) {
-  const PAD = GEAR_PAD, w = base.width + PAD * 2, h = base.height + PAD * 2, o = mk(w + 2, h + 2), g = o.getContext('2d'), gauche = hd === 'w', D = gauche ? 'e' : hd, ic = s => { const id = p.equip[s]; return id && ITEMS[id] ? ITEMS[id].icon : null; };
+  base = PLEIN100.get(base) || base; const PAD = GEAR_PAD, w = base.width + PAD * 2, h = base.height + PAD * 2, fin = mk(w + 2, h + 2), fg = fin.getContext('2d'), o = mk(w + 2, h + 2), g = o.getContext('2d'), gauche = hd === 'w', D = gauche ? 'e' : hd, ic = s => { const id = p.equip[s]; return id && ITEMS[id] ? ITEMS[id].icon : null; };
   const met = (nom, icone, d = D) => { const [X, Y] = PIECES928[nom], c = outline(piece928(nom, icone, d), '#222222'), ox = d === 'e' && /casque|heaume|bonnet|capuche|couronne/.test(nom) ? 0 : 0; const im = gauche ? flipH(c) : c, x = gauche ? 16 - (X + ox) - (c.width - 2) : X + ox; g.drawImage(im, PAD + x, PAD + Y); };
   const corps = ic('corps'), cape = corps && corps[0] === 'cape', arme = ic('arme'), bou = ic('defense'), porteBou = bou && (bou[0] === 'shield' || bou[0] === 'roundshield');
-  const tientArme = () => { if (!arme) return; const bw = bigWeapon(p.equip.arme); if (!bw || !bw.p) return; const s = gauche || (hd !== 'e' && dir < 0) ? -1 : 1, hx = PAD + 1 + (s > 0 ? 14 : 1), hy = PAD + 1 + 17, im = outline(s < 0 ? bw.l : bw.r, '#222222'); g.drawImage(im, Math.round(hx + s - (s < 0 ? bw.w - 1 - bw.p[0] : bw.p[0]) - 1), Math.max(0, hy - bw.p[1])); };
-  const tientBou = () => { if (!porteBou) return; const c = outline(piece928('bouclier', bou, 's'), '#222222'), s = gauche || (hd !== 'e' && dir < 0) ? 1 : -1; g.drawImage(s > 0 ? c : flipH(c), PAD + (s > 0 ? 10 : -2), PAD + 14); };
+  const tientArme = () => { if (!arme) return; const bw = bigWeapon(p.equip.arme); if (!bw || !bw.p) return; const s = gauche || (hd !== 'e' && dir < 0) ? -1 : 1, hx = PAD + 1 + (s > 0 ? 14 : 1), hy = PAD + 1 + 17, im = outline(s < 0 ? bw.l : bw.r, '#222222'); fg.drawImage(im, Math.round(hx + s - (s < 0 ? bw.w - 1 - bw.p[0] : bw.p[0]) - 1), Math.max(0, hy - bw.p[1])); };
+  const tientBou = () => { if (!porteBou) return; const c = outline(piece928('bouclier', bou, 's'), '#222222'), s = gauche || (hd !== 'e' && dir < 0) ? 1 : -1; fg.drawImage(s > 0 ? c : flipH(c), PAD + (s > 0 ? 10 : -2), PAD + 14); };
   if (hd === 'n') { tientArme(); tientBou(); } if (cape && hd !== 'n') met('cape', [corps[0], corps[2] || corps[1], corps[1]]);
   g.drawImage(base, PAD + 1, PAD + 1);
   const pose = sl => { const i = ic(sl), n = i && PORTE928[sl][i[0]]; if (n) met(n, i); };
@@ -6914,7 +6915,7 @@ function habille928(base, p, dir, hd) {
   const gl = ic('gants'); if (gl && D !== 'e') { met('gantsG', gl); met('gantsD', gl); }
   const rg = ic('anneau1') || ic('anneau2'); if (rg && D !== 'n') { g.fillStyle = rg[3] || rg[1]; g.fillRect(PAD + 1 + (dir < 0 ? 1 : 14), PAD + 1 + 18, 1, 1); }
   pose('casque'); const ca = ic('casque'); if (ca && ca[0] === 'halo') { g.fillStyle = ca[1]; g.fillRect(PAD + 5, PAD - 3, 8, 1); g.fillRect(PAD + 4, PAD - 2, 1, 1); g.fillRect(PAD + 13, PAD - 2, 1, 1); g.fillRect(PAD + 5, PAD - 1, 8, 1); }
-  if (hd !== 'n') { tientBou(); tientArme(); } return o;
+  fg.drawImage(court100(o, PAD + 1), 0, 0); if (hd !== 'n') { tientBou(); tientArme(); } return fin;
 }
 { const _cg = composeGear; composeGear = function (base, key, p, dir, treize) {
   if (treize !== 'forcat') return _cg.apply(this, arguments); const hd = p.hold ? 's' : p.headDir || 's', sig = 'F' + key + hd + dir + '|' + SLOTS.map(s => p.equip[s.id] || '').join(','); let o = GEAR_CACHE.get(sig); if (o) return o;
@@ -6948,13 +6949,13 @@ const serre930 = (r, l) => { const n = r[0].length - l; if (n <= 0 || r[0].lengt
 function info930(sheet) {
   let I = INFO930.get(sheet); if (I) return I; const H = X72.hero[sheet]; if (!H) return null;
   const nom = REP930[sheet] ? sheet : REP930[sheet.split(':')[0]] ? sheet.split(':')[0] : null, R = nom ? Object.assign({}, REP930[nom]) : null, ref = nom && X72.hero[nom] ? X72.hero[nom] : H; if (!R) { INFO930.set(sheet, I = { R: null }); return I; }
-  const anneau = sheet.startsWith('mob:'), L = h => [...h.idle, ...h.run, h.hit || h.idle[0]], A = L(H), B = L(ref), w = A[0].r.width, prep = c => { const hh = c.height, o = lisImg930(c); if (anneau) { const v = (x, y) => x < 0 || y < 0 || x >= w || y >= hh || o[y * w + x] === VIDE930, ote = []; for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) if (!v(x, y) && (v(x - 1, y) || v(x + 1, y) || v(x, y - 1) || v(x, y + 1))) ote.push(y * w + x); for (const i of ote) o[i] = VIDE930; } return o; };
-  const h = A[0].r.height, b0 = prep(B[0].r), [ex, ey] = R.oeil, tissu = R.tissu ? new Set(R.tissu.map(([x, y]) => b0[y * w + x])) : null, corne = R.cornes ? b0[R.cornes[1] * w + R.cornes[0]] : null;
+  const anneau = sheet.startsWith('mob:') && !(R && R.teintes), L = h => [...h.idle, ...h.run, h.hit || h.idle[0]], A = L(H), B = L(ref), w = A[0].r.width, prep = c => { const hh = c.height, o = lisImg930(c); if (anneau) { const v = (x, y) => x < 0 || y < 0 || x >= w || y >= hh || o[y * w + x] === VIDE930, ote = []; for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) if (!v(x, y) && (v(x - 1, y) || v(x + 1, y) || v(x, y - 1) || v(x, y + 1))) ote.push(y * w + x); for (const i of ote) o[i] = VIDE930; } return o; };
+  const h = A[0].r.height, b0 = prep(B[0].r), [ex, ey] = R.oeil, tissu = R.teintes ? new Set(R.teintes.map(c => hexa930(hexRgb(c)))) : R.tissu ? new Set(R.tissu.map(([x, y]) => b0[y * w + x])) : null, corne = R.cornes ? b0[R.cornes[1] * w + R.cornes[0]] : null;
   I = { R, w, h, anneau, img: A.map((f, n) => { const px = prep(f.r), bx = prep(B[n].r); let best = -1, dx = 0, dy = 0;
     for (let b = -5; b <= 4; b++) for (let a = -2; a <= 2; a++) { let s = 0; for (let y = ey - 2; y <= ey + 3; y++) for (let x = ex - 3; x <= ex + 5; x++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < w && Y < h && bx[Y * w + X] === b0[y * w + x]) s += 2; } s -= Math.abs(a) + Math.abs(b) * 0.5; if (s > best) { best = s; dx = a; dy = b; } }
     let sol = 0; for (let i = 0; i < px.length; i++) if (px[i] !== VIDE930 && px[i] !== NOIR930) sol = Math.floor(i / w);
     const ok = new Uint8Array(px.length), cou = R.cou + dy; for (let i = 0; i < px.length; i++) { const x = i % w, y = Math.floor(i / w); if (px[i] === VIDE930 || px[i] === NOIR930 || y < cou || (R.gauche && x < R.gauche + dx)) continue; if (!tissu || tissu.has(bx[i])) ok[i] = 1; }
-    if (tissu) { let q = 0; for (let i = 0; i < ok.length; i++) if (ok[i]) q = Math.floor(i / w); if (q) sol = q; }   // une longue barbe peut descendre plus bas que la robe
+    if (tissu && !R.teintes) { let q = 0; for (let i = 0; i < ok.length; i++) if (ok[i]) q = Math.floor(i / w); if (q) sol = q; }   // une longue barbe peut descendre plus bas que la robe
     const im = { px, dx, dy, sol, ok, cornes: corne == null ? [] : [...px.keys()].filter(i => bx[i] === corne && Math.floor(i / w) < ey - 1 + dy), n }; IMG930.set(f.r, [sheet, n]); IMG930.set(f.l, [sheet, n]); return im; }) };
   INFO930.set(sheet, I); return I;
 }
@@ -7054,7 +7055,7 @@ const HALO932 = ['.....######.....', '....#bbbbbb#....', '....########....', '..
 // ---------- fabrique : neuf images par vue, comme les sprites de côté (4 au repos, 4 en marche, 1 touché) (suite) ----------
 function vue932(sheet, d) {
   const nom = sheet + '@' + d, fait = X72.hero[nom]; if (fait) return fait; const base = VUES932[sheet] ? sheet : sheet.split(':')[0], V = VUES932[base], I = V && info930(sheet); if (!V || !I || !I.R) return null;
-  const P = { '#': NOIR930 }, w = I.w, o = (w - 16) >> 1, h = I.h, v = V[d]; for (const k in V.couleurs) { const [x, y] = V.couleurs[k]; P[k] = I.img[0].px[y * w + x]; }
+  const P = { '#': NOIR930 }, w = I.w, o = (w - 16) >> 1, h = I.h, v = V[d]; for (const k in V.couleurs) { const q = V.couleurs[k]; P[k] = typeof q === 'string' ? hexa930(hexRgb(q)) : I.img[0].px[q[1] * w + q[0]]; }
   const R = { vue: d, oeil: [5 + o, V.oeil], X: V.X || 2, l: V.l || 12, cou: V.cou, robe: V.robe, torse: V.torse, cotes: V.cotes, buste: V.buste, ailes: V.ailes }, img = [], F = [];
   for (let n = 0; n < 9; n++) { const { dy, sol } = I.img[n], px = new Int32Array(w * h).fill(VIDE930), ok = new Uint8Array(w * h), J = v.j[POSES932[n]], pose = (L, y) => L.forEach((r, j) => { const Y = y + j; if (Y < 0 || Y >= h) return; for (let i = 0; i < 16; i++) if (r[i] !== '.') { px[Y * w + i + o] = P[r[i]]; ok[Y * w + i + o] = V.tissu.includes(r[i]) ? 1 : 0; } });
     const yj = sol + 2 - J.length, yb = yj - v.b.length, yt = V.y + dy, bt = yt + v.t.length; for (let y = Math.min(bt, yb); y < yb; y++) pose([v.b[0] || v.t[v.t.length - 1]], y); pose(v.b, yb); pose(J, yj); pose(v.t, yt);   // le buste s'allonge quand la tête monte
@@ -12238,7 +12239,7 @@ delete VIS98.rayon;
 // ---------- 1. rayon : de la bouche, derrière la tête de dos, devant le corps de face ----------
 // hauteur de la bouche au-dessus des pieds : deux pixels sous les yeux du sprite
 function bouche940(p) {
-  const H = heroFrames(p); if (!H) return p.headDir === 's' ? 11 : 12;   // Treize
+  const H = heroFrames(p); if (!H) return p.headDir === 's' ? 10 : 11;   // Treize
   const ch = CHARS.find(c => c.id === p.charId), I = ch && info930(ch.sheet), R = I && I.R; if (!R) return Math.round((H.idle[0].r.height - 2) * 0.55);
   const V = VUES932[ch.sheet] || VUES932[ch.sheet.split(':')[0]], oeil = p.headDir === 's' && V ? V.oeil : R.oeil[1];
   return clamp(I.h - 2 - oeil - (p.headDir === 's' ? 4 : 2), 4, 20);   // de face, les yeux restent visibles
@@ -19132,6 +19133,7 @@ const _makeHeroVariantsN = makeHeroVariants;
 makeHeroVariants = function () {
   _makeHeroVariantsN();
   for (const h of NEW_HEROES) if (h.mob && X72.mob[h.mob] && !X72.hero['mob:' + h.mob]) {
+    if (CORPS100[h.mob]) { X72.hero['mob:' + h.mob] = mob100(h.mob, X72.mob[h.mob]); continue; }   // v10.1
     const m = X72.mob[h.mob], f = fr => pair(heroOutline(fr.r));
     X72.hero['mob:' + h.mob] = { idle: m.idle.map(f), run: m.run.map(f), hit: f(m.idle[0]) };
   }
@@ -22070,6 +22072,74 @@ Object.assign(VUES932, {
 // ---------- fabrique : neuf images par vue, comme les sprites de côté (4 au repos, 4 en marche, 1 touché) ----------
 const POSES932 = [0, 0, 0, 0, 1, 1, 2, 2, 0];
 { const _h = heroFrames; heroFrames = function (p) { const H = _h.apply(this, arguments); if (!H) return H; const d = p.hold ? 's' : p.headDir; if (d !== 's' && d !== 'n') return H; const ch = CHARS.find(c => c.id === p.charId); return (ch && vue932(ch.sheet, d)) || H; }; }
+
+// HEROS · tailles
+// ====================================================================
+// v10.1 : tous les héros à la même taille, 19 à 21 pixels des pieds au sommet (avant : de 10 pour le Gobelin à 23 pour Treize).
+// - six héros venus des monstres n'avaient pas de buste : profil, face et dos redessinés avec un corps, mêmes couleurs, même rebond
+// - la Rôdeuse elfe et ses variantes gagnent trois lignes ; Treize en perd deux (front et épaules)
+// t = tête, b = buste, j = jambes [debout, pas gauche, pas droit] ; 16 colonnes, comme les vues de face et de dos
+// ====================================================================
+const HAUT100 = 20;   // hauteur visée, contour compris
+const jambes100 = (c, m = 4, f = c) => { const g = '#' + c + c, d = c + c + '#'; return [[g + '##' + d, g + '##' + d, g + '##' + d, '########'], [g + '##' + d, g + '##' + d, g + '#####', '####....'], [g + '##' + d, g + '##' + d, '#####' + d, '....####']].map(R => R.map(r => ('.'.repeat(m) + r).padEnd(16, '.'))); };
+const robe100 = c => [['..#' + c.repeat(10) + '#..', '..############..'], ['.#' + c.repeat(10) + '#...', '.############...'], ['...#' + c.repeat(10) + '#.', '...############.']];
+const CORPS100 = {
+  goblin: { P: { a: '#314152', b: '#3d734f', W: '#fdf7ed', d: '#8f4029', e: '#62232f' }, tissu: 'abde', oeil: [8, 12], yeux2: 11, X: 3, l: 10, buste: [5, 10],
+    e: { t: ['....########....', '...#abbbbbbb#...', '...#abbbbbbb#...', '...#abbbbbbb#...', '...#abb##bb##...', '...#abb##bb###..', '...#aabbbbbbb#..', '...#aWaabbbaW#..', '...#aWWbbbbWW#..', '...#aabbbbbbb#..', '....##aabbb##...'], b: ['....#abbbbb#....', '....#abbbbb#....', '....#ddddeb#....', '....#dddddd#....', '....#eddddd#....'], j: jambes100('b') },
+    s: { t: ['....########....', '...#abbbbbba#...', '...#abbbbbba#...', '...#bbbbbbbb#...', '...#b##bb##b#...', '..##b##bb##b##..', '..#bbbbbbbbbb#..', '..#bbWabbaWbb#..', '..#abWWaaWWba#..', '...#abbbbbba#...', '....##aaaa##....'], b: ['....#abbbba#....', '....#abbbba#....', '....#ddeedd#....', '....#dddddd#....', '....#eddddd#....'], j: jambes100('b') },
+    n: { t: ['....########....', '...#abbbbbba#...', '...#abbbbbba#...', '...#abbabbba#...', '...#abbabbbb#...', '..##abbabbbb##..', '..#bbbbbbbbbb#..', '..#abbbbbbbba#..', '..#aabbbbbbaa#..', '...#aabbbbaa#...', '....##aaaa##....'], b: ['....#abbbba#....', '....#abaabb#....', '....#dddddd#....', '....#dddddd#....', '....#eddddd#....'], j: jambes100('b') } },
+  imp: { P: { a: '#5f2d56', b: '#da4e38', c: '#62232f', W: '#fdf7ed' }, tissu: 'abc', oeil: [8, 14], yeux2: 12, X: 3, l: 10, buste: [5, 10], cornes: 4, corne: [5, 9],
+    e: { t: ['.....##....##...', '....#a#...#a#...', '....#aa####aa#..', '...#bba#bb#ab#..', '...#bbbbbbbbb#..', '...#bbbbbbbbb#..', '...#bbbWWbbW#...', '...#bbbWWbbW#...', '...#bbbccbbc#...', '...#bbbbbbbb#...', '....##bbbb##....'], b: ['....#cbbbbb#....', '....#cbbbbb#....', '....#aaaaab#....', '....#aaaaaa#....', '....#caaaaa#....'], j: jambes100('b') },
+    s: { t: ['...##......##...', '...#a#....#a#...', '...#a######a#...', '..#baabbbbaab#..', '..#bbbbbbbbbb#..', '..#bbbbbbbbbb#..', '...#bWWbbWWb#...', '...#bWWbbWWb#...', '...#bbbccbbb#...', '...#bbbbbbbb#...', '....##bbbb##....'], b: ['....#bbbbbb#....', '....#cbbbbc#....', '....#aaaaaa#....', '....#aaaaaa#....', '....#caaaaa#....'], j: jambes100('b') },
+    n: { t: ['...##......##...', '...#a#....#a#...', '...#a######a#...', '..#baabbbbaab#..', '..#bbbbbbbbbb#..', '..#bbbbbbbbbb#..', '...#bbbbbbbb#...', '...#bbbbbbbb#...', '...#bbbaabbb#...', '...#cbbbabbc#...', '....##bbbb##....'], b: ['....#bbaabb#....', '....#cbaabc#....', '....#aaaaaa#....', '....#aaaaaa#....', '....#caaaaa#....'], j: jambes100('b') } },
+  skelet: { P: { a: '#d3bfa9', W: '#fdf7ed' }, tissu: 'aW', oeil: [7, 12], yeux2: 11, X: 3, l: 10, buste: [5, 10],
+    e: { t: ['...##########...', '...#aWWWWWWW#...', '...#aWWWWWWW#...', '...#aWWWWWWW#...', '...#aW##WWW##...', '...#aW##WWW##...', '...#aWWWW#WW#...', '...#aaWWWWWW#...', '...#aW#W#W#W#...', '...####aa####...'], b: ['.....##WW##.....', '....#aWWWWW#....', '....##aW#W##....', '....#aWWWWW#....', '....###aW###....', '....#aWWWWW#....'], j: jambes100('W') },
+    s: { t: ['...##########...', '...#aWWWWWWa#...', '...#WWWWWWWW#...', '...#WWWWWWWW#...', '...#W##WW##W#...', '...#W##WW##W#...', '...#aWW##WWa#...', '...#aWWWWWWa#...', '...#a#W##W#a#...', '...####aa####...'], b: ['.....##WW##.....', '....#WWWWWW#....', '....#W#WW#W#....', '....#WWWWWW#....', '....###WW###....', '....#aWWWWa#....'], j: jambes100('W') },
+    n: { t: ['...##########...', '...#aWWWWWWa#...', '...#WWWWWWWW#...', '...#WWWWWWWW#...', '...#WWWWWWWW#...', '...#WWWWWWWW#...', '...#aWWWWWWa#...', '...#aWWWWWWa#...', '...#aaWWWWaa#...', '...####aa####...'], b: ['.....##aa##.....', '....#WWaaWW#....', '....#W#aa#W#....', '....#WWaaWW#....', '....###aa###....', '....#aWaaWa#....'], j: jambes100('W') } },
+  necromancer: { P: { a: '#5f2d56', b: '#9f294e', c: '#34343f', W: '#fdf7ed' }, tissu: 'ab', oeil: [7, 14], yeux2: 11, X: 2, l: 12, robe: 1,
+    e: { t: ['...##########...', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#aaabbbbbbb#..', '..#aaabcccccb#..', '..#aaabcccccb#..', '..#aaabWWccWb#..', '..#aaabWWccWb#..', '..#aaabcccccb#..', '..#aaaabcccba#..', '..#aaaaabcbaa#..'], b: ['...#aaaaabaa#...', '...#aaaaabaa#...', '...#aaaabaaa#...', '...#aaaabaaa#...', '..#aaaaabaaaa#..', '..#aaaaabaaaa#..', '..#aaaaabaaaa#..'], j: robe100('b') },
+    s: { t: ['...##########...', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#abbbbbbbba#..', '..#abccccccba#..', '..#abccccccba#..', '..#abWWccWWba#..', '..#abWWccWWba#..', '..#abccccccba#..', '..#aabccccbaa#..', '..#aaabccbaaa#..'], b: ['...#aaabbaaa#...', '...#aaabbaaa#...', '...#aaabbaaa#...', '...#aaabbaaa#...', '..#aaaabbaaaa#..', '..#aaaabbaaaa#..', '..#aaaabbaaaa#..'], j: robe100('b') },
+    n: { t: ['...##########...', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#aaaaaaaaaa#..', '..#abbaaaabba#..', '..#aaabbbbaaa#..', '..#aaaabbaaaa#..', '..#aaaaaaaaaa#..'], b: ['...#aaaaaaaa#...', '...#aaacaaaa#...', '...#aaacaaaa#...', '...#aaacaaca#...', '..#aaaacaacaa#..', '..#aaaacaacaa#..', '..#aaaacaacaa#..'], j: robe100('b') } },
+  orc_shaman: { P: { a: '#314152', b: '#3d734f', c: '#da4e38', d: '#62232f', e: '#8f4029', W: '#fdf7ed' }, tissu: 'abdeW', oeil: [7, 12], yeux2: 11, X: 3, l: 10, buste: [4, 11],
+    e: { t: ['...##########...', '...#abbbcccb#...', '...#abbbcbcb#...', '...#abaabcba#...', '...#ab##bbb##...', '...#ab##bbb###..', '...#aabbbbbbb#..', '...#aWaabbbaW#..', '...#aWWbbbbWW#..', '...#aabbbbbb#...'], b: ['...#dddWdWdW#...', '...#eeeWeWeW#...', '...#eeeeeWee#...', '...#eeeeeeee#...', '...#deeeeeee#...', '...#dddddddd#...'], j: jambes932(['...#bb####bb#...', '...#bb#..#bb#...', '...#bb#..#bb#...', '...####..####...'], ['...#bb####bb#...', '...#bb#..####...', '...#bb#.........', '...####.........']) },
+    s: { t: ['...##########...', '...#abccccba#...', '...#abbccbba#...', '...#baabbaab#...', '...#b##bb##b#...', '..##b##bb##b##..', '..#bbbbbbbbbb#..', '..#bbWabbaWbb#..', '..#abWWaaWWba#..', '...#abbbbbba#...'], b: ['...#ddWddWdd#...', '...#eeWeeWee#...', '...#eeeWWeee#...', '...#eeeeeeee#...', '...#deeeeeed#...', '...#dddddddd#...'], j: jambes932(['...#bb####bb#...', '...#bb#..#bb#...', '...#bb#..#bb#...', '...####..####...'], ['...#bb####bb#...', '...#bb#..####...', '...#bb#.........', '...####.........']) },
+    n: { t: ['...##########...', '...#abbbbbba#...', '...#abbabbba#...', '...#abbabbba#...', '...#abbabbbb#...', '..##bbbbbbbb##..', '..#bbbbbbbbbb#..', '..#abbbbbbbba#..', '..#aabbbbbbaa#..', '...#aabbbbaa#...'], b: ['...#dddddddd#...', '...#eeeeeeee#...', '...#eeedeeee#...', '...#eeedeeee#...', '...#deeeeeed#...', '...#dddddddd#...'], j: jambes932(['...#bb####bb#...', '...#bb#..#bb#...', '...#bb#..#bb#...', '...####..####...'], ['...#bb####bb#...', '...#bb#..####...', '...#bb#.........', '...####.........']) } },
+  angel: { P: { a: '#facb3e', b: '#cae6f5', c: '#ee8e2e', d: '#fccba3', e: '#5698cc', f: '#e2b694', g: '#72d6ce', W: '#fdf7ed' }, tissu: 'gda', oeil: [8, 13], yeux2: 11, X: 5, l: 9, buste: [6, 11], ailes: 1, gauche: 6,
+    e: { t: ['..........####..', '....#####.#aa#..', '..##WW######a#..', '.#WWWb#ccaaaa#..', '.#WWbb#caaaaa#..', '.#WWbbdddddda#..', '.#WbbbdeeddeD#..', '.#bbbbdeeddeD#..', '.#bbbbdffddfD#..', '.#WbW#dddddd#...', '.#WWb##dddd##...'].map(r => r.replace('D', 'd')), b: ['.#bWb#gggggg#...', '..#bW#gWWWWg#...', '..#Wb#gggggg#...', '...#b#aaaaaa#...', '....##gggggg#...'], j: jambes100('d', 5) },
+    s: { t: ['.....######.....', '....#aaaaaa#....', '....########....', '...#ccaaaaac#...', '.###caaaaaac###.', '#Wb#addddddac#W#'.replace('ac#W#', 'a#bW#'), '#Wb#deeddeed#bW#', '#Wb#deeddeed#bW#', '#bb#dfddddfd#bb#', '#Wb#dddddddd#bW#', '#WWb##dddd##bWW#'], b: ['#bWb#gggggg#bWb#', '.#bW#gWWWWg#Wb#.', '.#Wb#gggggg#bW#.', '..#b#aaaaaa#b#..', '...##gggggg##...'], j: jambes100('d') },
+    n: { t: ['.....######.....', '....#aaaaaa#....', '....########....', '...#ccaaaaac#...', '.###caaaaaac###.', '#Wb#caaaaaac#bW#', '#WW#caaaaaac#WW#', '#WWb#caaaac#bWW#', '#WbWb#caac#bWbW#', '#bWWWb#gg#bWWWb#', '#WbWWb#gg#bWWbW#'], b: ['#bWbW##gg##WbWb#', '.#WbW#gggg#WbW#.', '.#bWb#gggg#bWb#.', '..#b#aaaaaa#b#..', '...##gggggg##...'], j: jambes100('d') } },
+};
+for (const k in CORPS100) for (const v of 'esn') { const V = CORPS100[k][v]; V.j = V.j.map(R => R.map(r => r.padEnd(16, '.').slice(0, 16))); }
+// neuf images de profil : la tête et les pieds suivent le rebond du sprite d'origine
+function mob100(nom, m) {
+  const C = CORPS100[nom], h = 28, bas = h - 1, boite = f => { const b = frameBox(f.r); return [b.top, b.bottom]; }, L = [...m.idle, ...m.run, m.idle[0]], [t0, b0] = boite(L[0]);
+  const F = L.map((f, n) => { const [t, b] = boite(f), dy = t - t0, db = b - b0, J = C.e.j[POSES932[n]], c = mk(16, h), x = c.getContext('2d');
+    const pose = (R, y) => R.forEach((r, j) => { for (let i = 0; i < 16; i++) if (r[i] !== '.') { x.fillStyle = r[i] === '#' ? '#222222' : C.P[r[i]]; x.fillRect(i, y + j, 1, 1); } });
+    const yj = bas + db + 1 - J.length, yb = yj - C.e.b.length, yt = Math.max(0, h - HAUT100 + dy); for (let y = yt + C.e.t.length; y < yb; y++) pose([C.e.b[0]], y); pose(C.e.b, yb); pose(J, yj); pose(C.e.t, yt); return pair(c); });
+  return { idle: F.slice(0, 4), run: F.slice(4, 8), hit: F[8] };
+}
+// repères des vêtements et vues de face et de dos : tête à la ligne 8, pieds à la ligne 27, comme les autres (16 × 28) ; plus de liseré clair
+for (const k in CORPS100) { const C = CORPS100[k], y0 = 28 - HAUT100, cou = y0 + C.e.t.length, id = 'mob:' + k;
+  REP930[id] = { oeil: C.oeil, yeux2: C.yeux2, X: C.X, l: C.l, cou, buste: C.buste, robe: C.robe, gauche: C.gauche, ailes: C.gauche, cornes: C.corne, teintes: [...C.tissu].map(c => C.P[c]) };
+  VUES932[id] = { couleurs: C.P, y: y0, cou, oeil: C.oeil[1], tissu: C.tissu, X: C.l < 12 ? 3 : 2, l: C.l < 12 ? 10 : 12, robe: C.robe, buste: C.buste, cornes: C.cornes, ailes: C.ailes, s: C.s, n: C.n }; }
+// ---------- la Rôdeuse elfe : une ligne de cheveux, deux lignes de robe ----------
+function grandit100(H) {
+  const ref = H.idle[0].r, noir = (s, y) => { const d = s.getContext('2d').getImageData(0, y, s.width, 1).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 100 && d[i] + d[i + 1] + d[i + 2] < 130) n++; return n; };
+  const f = q => { const s = q.r, w = s.width, h = s.height, b = frameBox(s), c = mk(w, h), x = c.getContext('2d'); let a = b.top + 2, z = b.bottom - 1, y = h - 1;
+    for (let j = a; j <= b.top + 4; j++) if (noir(s, j) < noir(s, a)) a = j;                                  // une ligne de cheveux, pas de contour
+    for (let j = z; j >= b.bottom - 4; j--) if (noir(s, j) < noir(s, z) || (noir(s, j) === noir(s, z) && j > b.bottom - 4)) z = j;   // une ligne de robe, jamais celle des manches
+    const ourlet = z === b.bottom - 1;                                                                       // buste tassé : la robe vient de la première image
+    for (let j = h - 1; j >= b.top; j--) { for (let n = j === a ? 2 : j === z && !ourlet ? 3 : 1; n > 0 && y >= 0; n--) x.drawImage(s, 0, j, w, 1, 0, y--, w, 1); if (j === z && ourlet) for (let n = 0; n < 2; n++) x.drawImage(ref, 0, 25, w, 1, 0, y--, w, 1); }
+    return pair(c); };
+  return { idle: H.idle.map(f), run: H.run.map(f), hit: f(H.hit) };
+}
+Object.assign(REP930.elf_f, { oeil: [6, 15], cou: 19, tissu: [[8, 21], [8, 26]] });
+{ const V = VUES932.elf_f; Object.assign(V, { y: 9, cou: 19, oeil: 15, couleurs: { a: [5, 10], b: [6, 11], c: [2, 15], d: [7, 14], e: [6, 15], f: [3, 26], g: [6, 23] } }); for (const v of 'sn') V[v].t.splice(2, 0, V[v].t[2]); }
+// ---------- Treize : deux lignes de moins, vêtements compris ; l'arme et le bouclier gardent leur taille ----------
+const PLEIN100 = new WeakMap(), LIGNES100 = [3, 14];
+function court100(c, y0 = 0) {   // y0 : ligne du haut du corps dans l'image
+  const o = mk(c.width, c.height), x = o.getContext('2d'); let y = c.height - 1; for (let j = c.height - 1; j >= 0; j--) if (!LIGNES100.includes(j - y0)) x.drawImage(c, 0, j, c.width, 1, 0, y--, c.width, 1); return o;
+}
 
 // OBJETS · mecaniques suite
 for (const id of MAUDITS65) if (ITEMS[id]) ITEMS[id].palier = 'maudits';
