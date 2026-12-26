@@ -1,11 +1,22 @@
 {
- "version": "0.57",
+ "version": "0.58",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "51651b990b3a5d0bd98878c740748d75a25b3c2b"
+  "commit": "03b9b7ab2d2b038a7a894b8966b934b39f370b71"
  },
  "nouveautes": [
+  {
+   "version": "0.58",
+   "date": "2026-12-26",
+   "lignes": [
+    "GUSTAVE dans la poche : une application Android, reliée au PC par un code à viser, de partout et chiffrée",
+    "Un partage ou un texte choisi dans une autre application arrive dans la demande",
+    "Les mêmes conversations, projets et pages sur le téléphone",
+    "GUSTAVE montre qui fait quoi dans un projet sous forme d'arbre : touche un nœud pour changer d'IA",
+    "Plus de tirets doublés dans les listes"
+   ]
+  },
   {
    "version": "0.57",
    "date": "2026-12-26",
@@ -151,13 +162,6 @@
    "date": "2026-12-26",
    "lignes": [
     "« Auto » choisit entre lui et Claude, avec la jauge de la limite et une réserve réglable ; bouton « Avec Claude » sous ses réponses"
-   ]
-  },
-  {
-   "version": "0.36",
-   "date": "2026-12-25",
-   "lignes": [
-    "Une question posée pile pendant un changement de modèle attend le nouveau au lieu d'échouer"
    ]
   }
  ]

@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+# GUSTAVE — l'application Android sur un vrai Android (émulateur) : elle vise le code d'un vrai GUSTAVE, à travers le vrai relais, lui parle, et se verrouille. Les écrans partent dans le journal.
+#   python3 gustave/outils/essai_apk.py GUSTAVE.apk gustave/poste gustave/poste/compat
+# Application développée par Matthieu Lamotte.
+import os, subprocess, sys, tempfile, time
+APK = sys.argv[1]; H = os.path.realpath(tempfile.mkdtemp()); VRAI = os.environ["HOME"]; os.environ["HOME"] = H; sys.path[:0] = sys.argv[2:]; sys.dont_write_bytecode = True
+def adb(*a, brut=False): r = subprocess.run(["adb", *a], capture_output=True, env=dict(os.environ, HOME=VRAI)); return r.stdout if brut else (r.stdout + r.stderr).decode("utf-8", "replace").strip()
+rates = []
+def dire(ok, t, d=""): print(("OK        " if ok else "ÉCHEC     ") + "Application : " + t + ("" if ok else " %r" % (d,)), flush=True); ok or rates.append(t)
+def ecran(n): os.makedirs("ecrans", exist_ok=True); open("ecrans/%s.png" % n, "wb").write(adb("exec-out", "screencap", "-p", brut=True))
+def attendre(f, s):
+    fin = time.time() + s
+    while time.time() < fin:
+        x = f()
+        if x: return x
+        time.sleep(1)
+from xiii import cerveau as C, distance as D, gustave as G, majordome as MJ, tunnel as TU, vitesse as V
+G.ecrire_etat(actif="leger", ctx=8192, nom="Équilibré", etape="pret", places=1); G.notifier = lambda *a, **k: print("PC :", *a[:1]); G.pret = G.repond = lambda: True; G.guide = lambda k: True; C.moteur = lambda usage="chat": (G.API, "gustave", ""); V.conseil = lambda: False; G.regler(puissance_vue=1); os.makedirs(H + "/Documents", exist_ok=True)
+REP = "Bonjour depuis le PC.\n\n- **Un** : le tunnel marche\n- **Deux** : rien ne se lit en route"
+def modele(s, c, m, flux=True, **k):
+    if c is MJ.CLASSER: return '{"action": "discuter"}'
+    if flux:
+        for i in range(10): s.d.ecran.flux(REP[:(i + 1) * len(REP) // 10]); time.sleep(.3)
+    return REP
+MJ.Majordome.modele = modele; TU.veiller()
+print(adb("install", "-r", "-g", APK)); print(adb("shell", "dumpsys package fr.xiii.gustave | grep -m3 -E 'versionName|versionCode|targetSdk'")); adb("shell", "am", "start", "-W", "-n", "fr.xiii.gustave/.Fenetre"); time.sleep(12); ecran("1-accueil"); dire("fr.xiii.gustave" in adb("shell", "dumpsys activity activities | grep -m1 -iE 'topResumedActivity|mResumedActivity'"), "elle s'ouvre")
+code = TU.relier().split("#")[1]; time.sleep(4); print("Relais :", TU.etat()); adb("shell", "am start -W -a android.intent.action.VIEW -d 'gustave://relier#%s'" % code)
+T = attendre(TU.telephones, 60); dire(T and T[0].get("appli"), "le code relie le téléphone au PC, par le vrai relais", (T, TU.etat())); time.sleep(10); ecran("2-reliee")
+pid = adb("shell", "pidof", "fr.xiii.gustave"); adb("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid)
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+    b = w.chromium.connect_over_cdp("http://127.0.0.1:9333"); p = b.contexts[0].pages[0]; dire(p.evaluate("[location.origin, isSecureContext, !!window.LOIN, $('tout').hidden]") == ["https://gustave.invalid", True, True, False], "la page est celle de l'application, reliée", p.evaluate("[location.href, $('tout').hidden, document.getElementById('loin')?.innerText]"))
+    p.evaluate("$('texte').value = 'Bonjour GUSTAVE'; $('texte').dispatchEvent(new Event('input')); $('ecrire').requestSubmit()"); r = attendre(lambda: p.evaluate("document.querySelectorAll('.rep li').length") == 2, 60); dire(r, "GUSTAVE répond dans l'application", p.evaluate("$('fil').innerText")); time.sleep(1); ecran("3-reponse")
+    p.evaluate("ouvrirHub('metiers')"); time.sleep(4); ecran("4-arbre"); adb("shell", "input", "keyevent", "BACK"); time.sleep(1.5); dire(not p.evaluate("$('hub').open"), "« Retour » ferme les réglages, pas l'application")
+    p.evaluate("$('texte').value = 'Et maintenant ?'; $('texte').dispatchEvent(new Event('input')); $('ecrire').requestSubmit()"); time.sleep(.8); adb("shell", "input", "keyevent", "HOME"); x = attendre(lambda: "Deux" in adb("shell", "dumpsys notification --noredact | grep -A40 fr.xiii.gustave"), 40); dire(x, "rangée dans la poche, elle prévient quand la réponse est là"); adb("shell", "cmd statusbar expand-notifications"); time.sleep(2); ecran("5-notification"); adb("shell", "cmd statusbar collapse")
+    adb("shell", "am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Un texte partagé' -n fr.xiii.gustave/.Fenetre"); x = attendre(lambda: "Un texte partagé" in p.evaluate("$('texte').value"), 15); dire(x, "un texte partagé depuis une autre application arrive dans la demande", p.evaluate("$('texte').value")); ecran("6-partage")
+    p.evaluate("LOIN.recevoir({fichiers: [{nom: 'note.txt', type: 'text/plain', d: 'Ym9uam91cg'}]})"); x = attendre(lambda: "note.txt" in p.evaluate("document.body.innerText"), 20); dire(x, "un fichier partagé se joint et arrive sur le PC")
+    b.close()
+print("Journal d'Android :", adb("shell", "logcat -d -s AndroidRuntime:E chromium:E | tail -20")); print("%d raté(s)" % len(rates)); sys.stdout.flush(); os._exit(min(len(rates), 9))

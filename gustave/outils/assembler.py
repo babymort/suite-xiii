@@ -8,7 +8,7 @@ import ast, datetime, hashlib, json, os, re, shutil, subprocess, sys
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); POSTE = os.path.join(ICI, "poste")
 RACINES = ["cerveau", "gustave", "majordome", "codeur", "programmes", "images", "page_locale", "competences"]
 PARTAGE = ["gustave-web", "competences", "modeles", "methode"]   # données lues par le cerveau : la page de la fenêtre, les compétences livrées, la méthode
-ESSAIS = {"mise_en_page.py": "essais_mise_en_page.py", "projets_ia.py": "essais_projets.py", "lire_pdf.py": "essais_pdf.py", "version.py": "essais_version.py", "voisinage.py": "essais_voisinage.py", "alpha.py": "essais_alpha.py", "chantier.py": "essais_chantier.py", "pont.py": "essais_pont.py", "page_locale.py": "essais_page.py", "reglages.py": "essais_reglages.py", "avec_claude.py": "essais_claude.py", "faux_claude.py": "faux_claude.py", "faux_anthropic.py": "faux_anthropic.py", "puissance.py": "essais_puissance.py", "apprendre.py": "essais_apprendre.py", "aiguillage.py": "essais_aiguillage.py", "equipe.py": "essais_equipe.py", "confort.py": "essais_confort.py", "oral.py": "essais_oral.py", "monde.py": "essais_monde.py", "causette.py": "essais_causette.py", "emplacements.py": "essais_dossiers.py", "commun.py": "essais_commun.py", "faux_google.js": "faux_google.js", "competences.py": "essais_competences.py", "regard.py": "essais_regard.py", "emprunt.py": "essais_emprunt.py", "trouver_competences.py": "essais_trouver.py", "moteurs.py": "essais_moteurs.py", "arriere.py": "essais_arriere.py", "partout.py": "essais_partout.py", "atelier_image.py": "essais_atelier.py", "videos.py": "essais_videos.py", "veille_ia.py": "essais_veille.py"}
+ESSAIS = {"tunnel.py": "essais_telephone.py", "mise_en_page.py": "essais_mise_en_page.py", "projets_ia.py": "essais_projets.py", "lire_pdf.py": "essais_pdf.py", "version.py": "essais_version.py", "voisinage.py": "essais_voisinage.py", "alpha.py": "essais_alpha.py", "chantier.py": "essais_chantier.py", "pont.py": "essais_pont.py", "page_locale.py": "essais_page.py", "reglages.py": "essais_reglages.py", "avec_claude.py": "essais_claude.py", "faux_claude.py": "faux_claude.py", "faux_anthropic.py": "faux_anthropic.py", "puissance.py": "essais_puissance.py", "apprendre.py": "essais_apprendre.py", "aiguillage.py": "essais_aiguillage.py", "equipe.py": "essais_equipe.py", "confort.py": "essais_confort.py", "oral.py": "essais_oral.py", "monde.py": "essais_monde.py", "causette.py": "essais_causette.py", "emplacements.py": "essais_dossiers.py", "commun.py": "essais_commun.py", "faux_google.js": "faux_google.js", "competences.py": "essais_competences.py", "regard.py": "essais_regard.py", "emprunt.py": "essais_emprunt.py", "trouver_competences.py": "essais_trouver.py", "moteurs.py": "essais_moteurs.py", "arriere.py": "essais_arriere.py", "partout.py": "essais_partout.py", "atelier_image.py": "essais_atelier.py", "videos.py": "essais_videos.py", "veille_ia.py": "essais_veille.py"}
 ECARTES = {"maj"}                                     # la mise à jour d'OS XIII ne concerne pas les autres systèmes
 FENETRE = {"Gtk", "Gdk", "Adw", "Pango", "WebKit", "GdkPixbuf", "Gtk4LayerShell", "Vte", "Gst"}
 
@@ -60,6 +60,12 @@ def nouveautes(depot, avant):
     L = [re.sub(r"\s*\((GU|GD|Z)\d+\)", "", x) for x in L if not re.search(r"module|épreuve|\blot\b|\bessais?\b", x, re.I)]       # le vocabulaire d'atelier n'intéresse pas la personne
     return list(dict.fromkeys(x[:1].upper() + x[1:] for x in L))[:8] or ["Améliorations du cerveau de GUSTAVE"]
 
+def telephone(depot):
+    """La source de l'application Android et sa page (la même que sur le PC, plus le tunnel). apk.py en fait un APK quand quelque chose a changé."""
+    import importlib.util
+    o, d = os.path.join(depot, "telephone"), os.path.join(ICI, "telephone"); s = importlib.util.spec_from_file_location("page_tel", os.path.join(o, "page.py")); P = importlib.util.module_from_spec(s); s.loader.exec_module(P); P.ecrire(os.path.join(d, "page"))
+    shutil.rmtree(os.path.join(d, "app"), ignore_errors=True); shutil.copytree(o, os.path.join(d, "app"), ignore=shutil.ignore_patterns("page.py", "__pycache__"))
+
 def main():
     depot = sys.argv[sys.argv.index("--source") + 1]; source = os.path.join(depot, "config/includes.chroot/usr/lib/xiii/xiii")
     L = modules(source); dest = os.path.join(POSTE, "xiii"); shutil.rmtree(dest, ignore_errors=True); os.makedirs(dest)
@@ -69,6 +75,7 @@ def main():
     for x in PARTAGE:
         d = os.path.join(POSTE, "partage", x); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(depot, "config/includes.chroot/usr/share/xiii", x), d)
     for a, b in ESSAIS.items(): shutil.copyfile(os.path.join(depot, "tests", a), os.path.join(ICI, "outils", b))      # essais d'OS XIII joués aussi sous Windows
+    telephone(depot)
     fm, fv = os.path.join(ICI, "manifeste.json"), os.path.join(ICI, "version.json"); f = fichiers()
     ancien = json.loads(lire(fm)) if os.path.exists(fm) else {"numero": 0, "fichiers": {}}; v = json.loads(lire(fv)) if os.path.exists(fv) else {"nouveautes": []}
     print("%d modules : %s" % (len(L), ", ".join(L)))

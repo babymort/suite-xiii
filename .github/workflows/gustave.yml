@@ -66,6 +66,7 @@ jobs:
       - run: python -B gustave/outils/essais_voisinage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_version.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_mise_en_page.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_telephone.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_projets.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_commun.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_claude.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
@@ -184,9 +185,49 @@ jobs:
       - run: python -I -B gustave/poste/demarrer.py --controle
       - run: python -I -B gustave/outils/essais.py
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+  telephone:
+    # L'application Android, construite puis essayée sur un vrai Android, reliée à un vrai GUSTAVE par le vrai relais. Ses écrans se regardent depuis le journal.
+    needs: suivre
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: gustave, path: gustave }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: python -B gustave/outils/apk.py GUSTAVE.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-essai, path: GUSTAVE.apk, retention-days: 7 }
+      - name: Le tunnel, dans un navigateur
+        run: |
+          python -m pip install -q playwright pillow; python -m playwright install --with-deps chromium > /dev/null
+          python -B gustave/outils/essais_telephone.py gustave/poste gustave/poste/compat --vrai
+      - name: Démarrer Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --licenses > /dev/null || true; $S/sdkmanager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64' > /dev/null
+          echo no | $S/avdmanager create avd -n essai -k 'system-images;android-35;google_apis;x86_64' -d pixel_7 --force; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup $ANDROID_HOME/emulator/emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulateur.txt 2>&1 &
+          $ANDROID_HOME/platform-tools/adb wait-for-device; for i in $(seq 120); do [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15; tail -3 emulateur.txt
+      - name: L'application sur Android
+        run: python -B gustave/outils/essai_apk.py GUSTAVE.apk gustave/poste gustave/poste/compat
+      - name: Ses écrans
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("ecrans/*.png")):
+              try: im = Image.open(f).convert("RGB")
+              except Exception as e: print(f, e); continue
+              im.thumbnail((540, 1200)); b = io.BytesIO(); im.save(b, "JPEG", quality=70); t = base64.b64encode(b.getvalue()).decode()
+              print("IMAGE-DEBUT " + f); [print(t[i:i + 4000]) for i in range(0, len(t), 4000)]; print("IMAGE-FIN")
+          PY
   signer:
-    needs: [suivre, essais, windows]
-    if: needs.suivre.outputs.signer == 'oui' || needs.suivre.outputs.exe == 'oui'
+    needs: [suivre, essais, windows, telephone]
+    if: ${{ !cancelled() && needs.essais.result == 'success' && needs.windows.result == 'success' && (needs.suivre.outputs.signer == 'oui' || needs.suivre.outputs.exe == 'oui') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: gustave-signature
@@ -204,6 +245,7 @@ jobs:
       - name: Signer et envoyer
         env:
           GUSTAVE_CLE: ${{ secrets.GUSTAVE_CLE }}
+          TELEPHONE: ${{ needs.telephone.result }}
         run: |
           rm -rf gustave && cp -r /tmp/gustave gustave
           if [ -n "$GUSTAVE_CLE" ]; then
@@ -217,6 +259,9 @@ jobs:
           sys.exit(None if ok else "La clé du secret GUSTAVE_CLE ne correspond pas à gustave/poste/cle-publique.txt")
           PY
             cp /tmp/sig gustave/manifeste.json.sig
+            if [ "$TELEPHONE" = success ] && python -I -B gustave/outils/apk.py --change; then
+              printf '%s\n' "$GUSTAVE_CLE" > "$k"; python -m pip install -q cryptography; python -I -B gustave/outils/apk.py gustave/telephone/GUSTAVE.apk --cle "$k"; rm -f "$k"
+            fi
           else
             echo "::warning::Secret GUSTAVE_CLE absent : version préparée mais pas signée"
           fi
