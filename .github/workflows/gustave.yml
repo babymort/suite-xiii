@@ -76,11 +76,11 @@ jobs:
       - run: python -B gustave/outils/essais_arriere.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_partout.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -m pip install -q pillow imageio-ffmpeg
+        if: runner.os != 'Windows'
       - if: runner.os == 'Windows'
         run: python -m pip install -q pypdf pypdfium2==5.16.1
       - if: runner.os == 'Windows'
         run: python -B gustave/outils/essais_pdf.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
-        if: runner.os != 'Windows'
       - run: python -B gustave/outils/essais_atelier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_videos.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_veille.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
