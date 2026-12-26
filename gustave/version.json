@@ -1,11 +1,23 @@
 {
- "version": "0.60",
+ "version": "0.61",
  "date": "2026-12-27",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "e280a6ab2906d86b3636fe32e4ac9d14835b982f"
+  "commit": "92b7cd312299e4464ee6d06d5c7f1da9232d1502"
  },
  "nouveautes": [
+  {
+   "version": "0.61",
+   "date": "2026-12-27",
+   "lignes": [
+    "GUSTAVE essaie dans une copie du projet : tu gardes ou tu jettes",
+    "La même demande à plusieurs IA, réponses côte à côte",
+    "Des déroulés : des demandes qui s'enchaînent, à la main ou à heure fixe, avec ton accord au milieu",
+    "Un terminal à côté de la conversation",
+    "Une clé se donne dans une carte à part, aucune IA ne la voit",
+    "Deux IA de plus : OpenCode, gratuit et sans compte, et Kiro"
+   ]
+  },
   {
    "version": "0.60",
    "date": "2026-12-27",
@@ -159,13 +171,6 @@
     "On lui parle à voix haute, il répond de même, et « Gustave » suffit à l'appeler",
     "La tête s'annonce là où le programme la cherche",
     "Ajouter à un modèle présent la tête qui devine les mots suivants (greffe, relevé)"
-   ]
-  },
-  {
-   "version": "0.39",
-   "date": "2026-12-26",
-   "lignes": [
-    "La file de travaux remarche depuis la page, liste lisible quand GUSTAVE est seul, dossiers au choix pour les images et les voix"
    ]
   }
  ]

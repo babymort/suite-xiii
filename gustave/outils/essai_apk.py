@@ -27,13 +27,20 @@ print(adb("install", "-r", "-g", APK)); print(adb("shell", "dumpsys package fr.x
 code = TU.relier().split("#")[1]; time.sleep(4); print("Relais :", TU.etat()); adb("shell", "am start -W -a android.intent.action.VIEW -d 'gustave://relier#%s'" % code)
 T = attendre(TU.telephones, 60); dire(T and T[0].get("appli"), "le code relie le téléphone au PC, par le vrai relais", (T, TU.etat())); time.sleep(10); ecran("2-reliee")
 pid = adb("shell", "pidof", "fr.xiii.gustave"); adb("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid)
-from playwright.sync_api import sync_playwright
-with sync_playwright() as w:
-    b = w.chromium.connect_over_cdp("http://127.0.0.1:9333"); p = b.contexts[0].pages[0]; dire(p.evaluate("[location.origin, isSecureContext, !!window.LOIN, $('tout').hidden]") == ["https://gustave.invalid", True, True, False], "la page est celle de l'application, reliée", p.evaluate("[location.href, $('tout').hidden, document.getElementById('loin')?.innerText]"))
+import json, urllib.request, websocket                               # la WebView d'Android ne parle que la partie « page » du protocole de mise au point
+class Page:
+    def __init__(s): s.w = websocket.create_connection(next(x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9333/json")) if "gustave.invalid" in x["url"])["webSocketDebuggerUrl"], timeout=30, suppress_origin=True); s.n = 0
+    def evaluate(s, js):
+        s.n += 1; s.w.send(json.dumps({"id": s.n, "method": "Runtime.evaluate", "params": {"expression": js, "returnByValue": True, "awaitPromise": True}}))
+        while (m := json.loads(s.w.recv())).get("id") != s.n: pass
+        r = m["result"]
+        if "exceptionDetails" in r: raise RuntimeError(str(r["exceptionDetails"])[:500])
+        return r["result"].get("value")
+p = Page(); dire(p.evaluate("[location.origin, isSecureContext, !!window.LOIN, $('tout').hidden]") == ["https://gustave.invalid", True, True, False], "la page est celle de l'application, reliée", p.evaluate("[location.href, $('tout').hidden, document.getElementById('loin')?.innerText]"))
+if True:
     p.evaluate("$('texte').value = 'Bonjour GUSTAVE'; $('texte').dispatchEvent(new Event('input')); $('ecrire').requestSubmit()"); r = attendre(lambda: p.evaluate("document.querySelectorAll('.rep li').length") == 2, 60); dire(r, "GUSTAVE répond dans l'application", p.evaluate("$('fil').innerText")); time.sleep(1); ecran("3-reponse")
     p.evaluate("ouvrirHub('metiers')"); time.sleep(4); ecran("4-arbre"); adb("shell", "input", "keyevent", "BACK"); time.sleep(1.5); dire(not p.evaluate("$('hub').open"), "« Retour » ferme les réglages, pas l'application")
     p.evaluate("$('texte').value = 'Et maintenant ?'; $('texte').dispatchEvent(new Event('input')); $('ecrire').requestSubmit()"); time.sleep(.8); adb("shell", "input", "keyevent", "HOME"); x = attendre(lambda: "Deux" in adb("shell", "dumpsys notification --noredact | grep -A40 fr.xiii.gustave"), 40); dire(x, "rangée dans la poche, elle prévient quand la réponse est là"); adb("shell", "cmd statusbar expand-notifications"); time.sleep(2); ecran("5-notification"); adb("shell", "cmd statusbar collapse")
     adb("shell", "am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Un texte partagé' -n fr.xiii.gustave/.Fenetre"); x = attendre(lambda: "Un texte partagé" in p.evaluate("$('texte').value"), 15); dire(x, "un texte partagé depuis une autre application arrive dans la demande", p.evaluate("$('texte').value")); ecran("6-partage")
     p.evaluate("LOIN.recevoir({fichiers: [{nom: 'note.txt', type: 'text/plain', d: 'Ym9uam91cg'}]})"); x = attendre(lambda: "note.txt" in p.evaluate("document.body.innerText"), 20); dire(x, "un fichier partagé se joint et arrive sur le PC")
-    b.close()
 print("Journal d'Android :", adb("shell", "logcat -d -s AndroidRuntime:E chromium:E | tail -20")); print("%d raté(s)" % len(rates)); sys.stdout.flush(); os._exit(min(len(rates), 9))

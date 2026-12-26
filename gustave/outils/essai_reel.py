@@ -33,7 +33,7 @@ def parler(t, i=None, **k):
         if not c["occupe"]: break
         for x in dem("GET", "/api/etat")[1]["accords"]: print("           ?", x["texte"].split("\n")[0], ": oui"); dem("POST", "/api/accord", {"n": x["n"], "ok": True})
         time.sleep(.3)
-    print("   MOI      %s\n   GUSTAVE  %s\n            (%.1f s)" % (t, c["messages"][-1]["texte"].replace("\n", "\n            "), time.time() - t1), flush=True); return i, c["messages"][-1]["texte"]
+    print("   MOI      %s\n   GUSTAVE  %s\n            (%.1f s)" % (t, [m for m in c["messages"] if m["t"] == "reponse"][-1]["texte"].replace("\n", "\n            "), time.time() - t1), flush=True); return i, [m for m in c["messages"] if m["t"] == "reponse"][-1]["texte"]
 i, x = parler("liste les fichiers", dossier=W); dire("notes" in x and "vieux" in x, "Il voit le dossier choisi", x)
 _i, x = parler("quand a lieu le tournage, d'après notes.txt ?", i); dire("12" in x, "Il lit un fichier de l'ordinateur", x)
 _i, x = parler("mets vieux.txt à la corbeille", i); dire(not os.path.exists(os.path.join(W, "vieux.txt")), "Il range, après accord", x)

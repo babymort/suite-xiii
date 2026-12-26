@@ -71,6 +71,9 @@ jobs:
       - run: python -B gustave/outils/essais_compteurs.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_apercu.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_reprise.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_copies.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_deroules.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_terminal.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_projets.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_commun.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_claude.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
@@ -206,7 +209,7 @@ jobs:
         with: { name: apk-essai, path: GUSTAVE.apk, retention-days: 7 }
       - name: Le tunnel, dans un navigateur
         run: |
-          python -m pip install -q playwright pillow; python -m playwright install --with-deps chromium > /dev/null
+          python -m pip install -q playwright pillow websocket-client; python -m playwright install --with-deps chromium > /dev/null
           python -B gustave/outils/essais_telephone.py gustave/poste gustave/poste/compat --vrai
       - name: Démarrer Android
         run: |
