@@ -1,11 +1,18 @@
 {
- "version": "0.38",
+ "version": "0.39",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "1f8edb11c483bc23e65cbd158bc498104cacbc4a"
+  "commit": "7497779d434e1edc986850636c5dd32fc35dbe59"
  },
  "nouveautes": [
+  {
+   "version": "0.39",
+   "date": "2026-12-26",
+   "lignes": [
+    "La file de travaux remarche depuis la page, liste lisible quand GUSTAVE est seul, dossiers au choix pour les images et les voix"
+   ]
+  },
   {
    "version": "0.38",
    "date": "2026-12-26",
@@ -143,13 +150,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Tâches, mémos et « c'est quoi… » marchent aussi dans l'application Windows ; propositions de compétences plus franches"
-   ]
-  },
-  {
-   "version": "0.19",
-   "date": "2026-12-25",
-   "lignes": [
-    "Cherche une compétence sur Internet, la contrôle avant de l'installer, et retient les corrections (GA3 à GA5)"
    ]
   }
  ]

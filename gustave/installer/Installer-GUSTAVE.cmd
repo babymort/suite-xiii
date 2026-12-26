@@ -89,7 +89,7 @@ echo Retirer GUSTAVE de ce PC ? Tes documents, tes conversations et tes compéte
 if not defined GUSTAVE_SILENCE pause
 powershell -NoProfile -Command "`$b='$($base.Replace("'", "''"))\'; Get-CimInstance Win32_Process | Where-Object { `$_.ExecutablePath -and `$_.ExecutablePath.StartsWith(`$b) } | ForEach-Object { Stop-Process -Id `$_.ProcessId -Force -ErrorAction SilentlyContinue }; foreach (`$d in 'Programs','Desktop','Startup') { Remove-Item (Join-Path ([Environment]::GetFolderPath(`$d)) 'GUSTAVE.lnk') -ErrorAction SilentlyContinue }; Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GUSTAVE' -Recurse -ErrorAction SilentlyContinue; Start-Sleep 1"
 cd /d "%TEMP%"
-start "" /b cmd /c "timeout /t 2 /nobreak >nul & (for %%d in (python bibliotheques versions .pose) do @rmdir /s /q ""$base\%%d"") & del /f /q /a ""$base\*"" & rmdir ""$base"""
+start "" /b powershell -NoProfile -Command "`$b='$($base.Replace("'", "''"))'; foreach (`$i in 1..6) { Start-Sleep 2; foreach (`$d in 'python','bibliotheques','versions','.pose') { Remove-Item -Recurse -Force -LiteralPath (Join-Path `$b `$d) -ErrorAction SilentlyContinue }; Get-ChildItem -Force -File -LiteralPath `$b -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; if (-not (Get-ChildItem -Force -LiteralPath `$b -ErrorAction SilentlyContinue)) { Remove-Item -Force -LiteralPath `$b -ErrorAction SilentlyContinue; break } }"
 "@, (New-Object Text.UTF8Encoding $false))
 New-Item -Force $k | Out-Null
 foreach ($x in @{ DisplayName = 'GUSTAVE'; DisplayIcon = $icone; Publisher = 'Matthieu Lamotte'; InstallLocation = $base; UninstallString = "`"$retrait`"" }.GetEnumerator()) { Set-ItemProperty $k $x.Key $x.Value }

@@ -96,6 +96,8 @@ jobs:
           $p = Start-Process gustave/installer/Installer-GUSTAVE-beta.exe -PassThru; Start-Sleep 6; if ($p.HasExited) { throw "l'installateur s'est fermé tout seul" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $e = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $e.Width, $e.Height
           [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$PWD/installateur.png"); Stop-Process -Id $p.Id
+          $c = $b.Clone((New-Object Drawing.Rectangle ([math]::Max(0, $e.Width / 2 - 330)), ([math]::Max(0, $e.Height / 2 - 340)), ([math]::Min(660, $e.Width)), ([math]::Min(680, $e.Height))), $b.PixelFormat); $m = New-Object IO.MemoryStream; $c.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+          'IMAGE-DEBUT'; [Convert]::ToBase64String($m.ToArray()) -split '(.{4000})' | Where-Object { $_ }; 'IMAGE-FIN'          # la fenêtre se regarde aussi depuis le journal
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: installateur, path: installateur.png, if-no-files-found: ignore, retention-days: 7 }
@@ -146,8 +148,8 @@ jobs:
         env: { GUSTAVE_SILENCE: '1' }
         run: |
           call "%BASE%\Retirer-GUSTAVE.cmd"
-          ping -n 8 127.0.0.1 >nul
-          if exist "%BASE%" (dir /s /b "%BASE%" & exit /b 1)
+          ping -n 14 127.0.0.1 >nul
+          if exist "%BASE%" (dir /b "%BASE%" & exit /b 1)
           if not exist "%MODELES%\Textes" exit /b 1
           if not exist "%BASE%\..\garde.txt" exit /b 1
   mac:
