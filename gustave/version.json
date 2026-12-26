@@ -1,11 +1,20 @@
 {
- "version": "0.37",
+ "version": "0.38",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "852beb04ee12bf09cdd4b3720d77b3bc0ce26667"
+  "commit": "1f8edb11c483bc23e65cbd158bc498104cacbc4a"
  },
  "nouveautes": [
+  {
+   "version": "0.38",
+   "date": "2026-12-26",
+   "lignes": [
+    "Équipe d'IA à ordonner, réponse hybride, agents, personnalité, 14 voix, Visi, surveillance, dossiers au choix, réglages en colonnes, moteur réglé pour chaque PC",
+    "Page en colonnes, équipe, agents, Visi, 14 voix avec extraits (en cours)",
+    "Équipe d'IA, agents, personnalité, surveillance, repos du modèle, réglage pour ce PC, pages créées (en cours)"
+   ]
+  },
   {
    "version": "0.37",
    "date": "2026-12-26",
@@ -141,13 +150,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Cherche une compétence sur Internet, la contrôle avant de l'installer, et retient les corrections (GA3 à GA5)"
-   ]
-  },
-  {
-   "version": "0.18",
-   "date": "2026-12-25",
-   "lignes": [
-    "Améliorations du cerveau de GUSTAVE"
    ]
   }
  ]

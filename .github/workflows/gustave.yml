@@ -55,6 +55,9 @@ jobs:
       - run: python -B gustave/outils/essais_puissance.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_apprendre.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_aiguillage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_equipe.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_confort.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_dossiers.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_commun.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_claude.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_regard.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
@@ -119,13 +122,34 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fenetre, path: fenetre.png, if-no-files-found: ignore, retention-days: 7 }
+      - name: Voix
+        shell: pwsh
+        run: |
+          $env:GUSTAVE_DOSSIER = "$env:LOCALAPPDATA\GUSTAVE"; & "$env:LOCALAPPDATA\GUSTAVE\python\tools\python.exe" -X utf8 -B gustave/outils/essais_confort.py gustave/poste gustave/poste/compat gustave/poste/compat/windows --voix
+      - name: Changer de disque
+        # GUSTAVE et ses modèles déménagent sur un autre disque, dans des dossiers à espaces et accents ; l'ancien est vidé, rien n'est retéléchargé, et il redémarre de là.
+        shell: pwsh
+        run: |
+          $d = if (Test-Path D:\) { 'D:' } else { 'C:' }; $b = "$d\Mes logiciels d'été\GUSTAVE"; $m = "$d\IA"; New-Item -ItemType Directory -Force "$d\Mes logiciels d'été" | Out-Null; Set-Content "$d\Mes logiciels d'été\garde.txt" 'x'
+          $avant = Get-ChildItem "$HOME\.local\share\xiii\gustave\modeles\*.gguf"; if (-not $avant) { throw 'pas de modèle à déplacer' }
+          $env:GUSTAVE_SOURCE = "$PWD\gustave"; $env:GUSTAVE_JOURNAL = "$PWD\journal2.txt"; $env:GUSTAVE_BASE = "$d\Mes logiciels d'été"; $env:GUSTAVE_MODELES = $m
+          $p = Start-Process gustave/installer/Installer-GUSTAVE-beta.exe '/silencieux' -PassThru -Wait; Get-Content journal2.txt -Encoding utf8; if ($p.ExitCode) { throw "code $($p.ExitCode)" }
+          if (Test-Path "$env:LOCALAPPDATA\GUSTAVE") { Get-ChildItem -Recurse -Depth 1 "$env:LOCALAPPDATA\GUSTAVE"; throw "l'ancien dossier est resté" }
+          foreach ($f in $avant) { if (-not (Test-Path "$m\Textes\$($f.Name)") -or (Test-Path $f)) { throw "$($f.Name) n'a pas suivi" } }
+          Remove-Item Env:GUSTAVE_BASE, Env:GUSTAVE_MODELES; $etat = "$HOME\.local\share\xiii\gustave\etat.json"; Remove-Item $etat -ErrorAction SilentlyContinue
+          $p = Start-Process "$b\python\tools\pythonw.exe" "-X utf8 -I -B `"$b\lanceur.py`"" -PassThru; $ok = $false
+          foreach ($i in 1..120) { Start-Sleep 2; if ((Test-Path $etat) -and (Get-Content -Raw $etat | ConvertFrom-Json).etape -in 'pret', 'repos') { $ok = $true; break } }
+          if (-not $ok) { Get-Content $etat; Get-Content "$HOME\.local\share\xiii\gustave\moteur.log" -Tail 30; throw 'GUSTAVE ne répond pas depuis son nouveau dossier' }
+          Stop-Process -Id $p.Id -Force; Start-Sleep 5; "BASE=$b" >> $env:GITHUB_ENV; "MODELES=$m" >> $env:GITHUB_ENV
       - name: Retirer
         shell: cmd
         env: { GUSTAVE_SILENCE: '1' }
         run: |
-          call "%LOCALAPPDATA%\GUSTAVE\Retirer-GUSTAVE.cmd"
+          call "%BASE%\Retirer-GUSTAVE.cmd"
           ping -n 8 127.0.0.1 >nul
-          if exist "%LOCALAPPDATA%\GUSTAVE" exit /b 1
+          if exist "%BASE%" (dir /s /b "%BASE%" & exit /b 1)
+          if not exist "%MODELES%\Textes" exit /b 1
+          if not exist "%BASE%\..\garde.txt" exit /b 1
   mac:
     needs: suivre
     runs-on: macos-latest

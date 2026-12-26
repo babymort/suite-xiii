@@ -2,6 +2,7 @@
 #   --controle    charge tout le cerveau, essaie une réponse sans modèle, écrit « GUSTAVE OK »
 #   --service     reste ouvert : moteur, conversation, tâches ; cherche les mises à jour, demande à être relancé quand l'une est prête (code de sortie 75)
 #   --fenetre     ouvre la fenêtre de conversation, et démarre le service s'il ne tourne pas
+#   --modeles D   range les modèles dans le dossier D, ceux qui sont déjà là compris (choix fait dans l'installateur)
 # Application développée par Matthieu Lamotte.
 import os, sys, time
 ICI = os.path.dirname(os.path.abspath(__file__)); RELANCER = 75
@@ -32,6 +33,10 @@ def controle():
     assert len(d.outils) > 10 and d.messages[0]["role"] == "system" and francais.plat("Été") == "ete"
     assert len(competences._innees()) > 100 and os.path.exists(os.path.join(distance.PAGES, "index.html"))
     print("GUSTAVE OK")
+
+def ranger(d):
+    from xiii import emplacements
+    emplacements.poser(d); print("MODELES OK")
 
 def verrou():
     """Une seule fois GUSTAVE par compte. Le fichier verrouillé, ou None s'il tourne déjà."""
@@ -88,4 +93,4 @@ def fenetre():
 if __name__ == "__main__":
     for s in (sys.stdout, sys.stderr):
         if s: s.reconfigure(encoding="utf-8")
-    controle() if "--controle" in sys.argv else fenetre() if "--fenetre" in sys.argv else service()
+    controle() if "--controle" in sys.argv else ranger(sys.argv[sys.argv.index("--modeles") + 1]) if "--modeles" in sys.argv else fenetre() if "--fenetre" in sys.argv else service()

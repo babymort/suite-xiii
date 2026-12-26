@@ -1,5 +1,5 @@
 @echo off
-rem GUSTAVE : installation sur Windows 10 et 11. Double-cliquer suffit. Aucun droit d'administrateur, tout va dans le dossier personnel.
+rem GUSTAVE : installation sur Windows 10 et 11. Double-cliquer suffit. Aucun droit d'administrateur. Le dossier de GUSTAVE et celui des modeles se choisissent.
 rem Application developpee par Matthieu Lamotte.
 chcp 65001 >nul
 title Installation de GUSTAVE
@@ -9,17 +9,38 @@ if not defined GUSTAVE_SILENCE pause
 exit /b %CODE%
 #---PS---
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'
-$base = Join-Path $env:LOCALAPPDATA 'GUSTAVE'; $canal = if ($env:GUSTAVE_CANAL) { $env:GUSTAVE_CANAL } else { '@CANAL@' }; $source = $env:GUSTAVE_SOURCE
+$canal = if ($env:GUSTAVE_CANAL) { $env:GUSTAVE_CANAL } else { '@CANAL@' }; $source = $env:GUSTAVE_SOURCE
 $pyVersion = '@PYVERSION@'; $pyEmpreinte = '@PYHASH@'
 function Dire($t) { Write-Host $t }
 function Prendre($url, $vers) { for ($i = 1; ; $i++) { try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $vers; return } catch { if ($i -ge 7) { throw "téléchargement impossible, vérifiez la connexion ($url : $_)" }; Start-Sleep ($i * 4) } } }
-Dire "GUSTAVE s'installe dans $base"; Dire ''
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'GUSTAVE demande un Windows 64 bits.' }
-if ((Get-PSDrive -Name $base.Substring(0, 1)).Free -lt 4GB) { throw 'il faut 4 Go libres sur le disque.' }
-New-Item -ItemType Directory -Force $base | Out-Null
 
-# une installation en marche s'arrête avant d'être remplacée
-Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' or Name='python.exe' or Name='llama-server.exe'" | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($base) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+# où : ce que la personne a choisi, sinon là où GUSTAVE est déjà, sinon son dossier personnel
+$k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GUSTAVE'; $avant = "$((Get-ItemProperty $k -ErrorAction SilentlyContinue).InstallLocation)".TrimEnd('\')
+if (-not $avant -or -not (Test-Path (Join-Path $avant 'lanceur.py'))) { $avant = '' }
+$habituel = if ($avant) { $avant } else { Join-Path $env:LOCALAPPDATA 'GUSTAVE' }; $base = $env:GUSTAVE_BASE; $modeles = $env:GUSTAVE_MODELES; $env:GUSTAVE_MODELES = $null
+if (-not $base -and -not $env:GUSTAVE_SILENCE) {
+  Dire 'Où installer GUSTAVE ? Environ 1 Go.'; $base = Read-Host "  Entrée pour $habituel, ou un autre dossier"
+  Dire 'Où ranger les modèles d''IA ? De 1 à 25 Go chacun.'; $modeles = Read-Host '  Entrée pour les laisser avec tes fichiers GUSTAVE, ou un dossier, par exemple D:\IA'; Dire ''
+}
+function Chemin($p, $quoi) {
+  $p = "$p".Trim().Trim('"').Replace('/', '\').TrimEnd('\'); if (-not $p) { return '' }; if ($p -match '^[A-Za-z]:$') { $p += '\GUSTAVE' }
+  if ($p -notmatch '^[A-Za-z]:\\[^<>:"|?*]+$') { throw "$quoi : ce dossier n'est pas valable ($p)" }
+  if (-not (Test-Path ($p.Substring(0, 3)))) { throw "$quoi : le disque $($p.Substring(0, 2)) n'est pas là" }
+  return $p
+}
+$base = Chemin $base 'Dossier de GUSTAVE'; $modeles = Chemin $modeles 'Dossier des modèles'; if (-not $base) { $base = $habituel }
+# jamais mélangé avec d'autres fichiers : GUSTAVE a son dossier à lui (.gustave le marque, même après une installation interrompue)
+function Occupe($d) { (Test-Path $d) -and -not (Test-Path (Join-Path $d 'lanceur.py')) -and -not (Test-Path (Join-Path $d '.gustave')) -and $d -ne (Join-Path $env:LOCALAPPDATA 'GUSTAVE') -and [bool](Get-ChildItem -Force $d | Select-Object -First 1) }
+if (Occupe $base) { $base = Join-Path $base 'GUSTAVE'; if (Occupe $base) { throw "le dossier $base contient déjà autre chose. Choisis-en un vide." } }
+Dire "GUSTAVE s'installe dans $base"; Dire ''
+try { New-Item -ItemType Directory -Force $base | Out-Null; [IO.File]::WriteAllText((Join-Path $base '.gustave'), 'GUSTAVE') } catch { throw "je ne peux pas écrire dans $base. Choisis un dossier qui t'appartient." }
+foreach ($d in @{ $base = 2 }, @{ $(if ($modeles) { $modeles } else { $env:USERPROFILE }) = 3 }) { foreach ($x in $d.GetEnumerator()) { if ((New-Object IO.DriveInfo $x.Key.Substring(0, 1)).AvailableFreeSpace -lt $x.Value * 1GB) { throw "il faut $($x.Value) Go libres sur le disque $($x.Key.Substring(0, 2))" } } }
+
+# une installation en marche s'arrête avant d'être remplacée ou déplacée
+$ou = @("$base\"); if ($avant) { $ou += "$avant\" }
+Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' or Name='python.exe' or Name='llama-server.exe'" | Where-Object { $e = $_.ExecutablePath; $e -and ($ou | Where-Object { $e.StartsWith($_, 'OrdinalIgnoreCase') }) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+if ($avant -and $avant -ne $base) { $f = Join-Path $avant 'etat.json'; if (Test-Path $f) { $c = (Get-Content -Raw -Encoding UTF8 $f | ConvertFrom-Json).canal; if ($c -and -not $env:GUSTAVE_CANAL) { $canal = $c } } }
 
 $python = Join-Path $base 'python\tools\python.exe'
 if (-not (Test-Path $python) -or (Get-Content (Join-Path $base 'python\version.txt') -ErrorAction SilentlyContinue) -ne $pyVersion) {
@@ -43,11 +64,15 @@ if ($source) {
   foreach ($f in 'lanceur.py', 'poste/miseajour.py', 'poste/signature.py', 'poste/cle-publique.txt') { Prendre "https://raw.githubusercontent.com/babymort/suite-xiii/$branche/gustave/$f" (Join-Path $t (Split-Path $f -Leaf)) }
   Copy-Item -Force (Join-Path $t 'lanceur.py') $base; if (-not (Test-Path $etat)) { [IO.File]::WriteAllText($etat, "{`"canal`": `"$canal`"}") }
   $env:GUSTAVE_DOSSIER = $base; $env:PYTHONUTF8 = '1'
-  $r = & $python -B -c "import sys; sys.path.insert(0, r'$t'); import miseajour as M; q, d = M.une_fois(); print(q, d)" 2>&1 | Out-String
+  $r = & $python -B -c "import sys; sys.path.insert(0, sys.argv[1]); import miseajour as M; q, d = M.une_fois(); print(q, d)" $t 2>&1 | Out-String
   Remove-Item -Recurse -Force $t; if ($r -notmatch '^(installee|a_jour)') { throw "la version de GUSTAVE n'a pas pu être posée : $($r.Trim())" }
 }
 $lanceur = Join-Path $base 'lanceur.py'; $pythonw = Join-Path $base 'python\tools\pythonw.exe'; $n = (Get-Content -Raw -Encoding UTF8 $etat | ConvertFrom-Json).numero
 $controle = & $python -X utf8 -I -B (Join-Path $base "versions\$n\demarrer.py") --controle 2>&1 | Out-String; if ($controle -notmatch 'GUSTAVE OK') { throw "GUSTAVE ne se charge pas ici : $($controle.Trim())" }
+if ($modeles) {
+  Dire "     Modèles d'IA dans $modeles. Ceux que tu as déjà y sont déplacés, quelques minutes."
+  $env:GUSTAVE_DOSSIER = $base; $r = & $python -X utf8 -I -B (Join-Path $base "versions\$n\demarrer.py") --modeles $modeles 2>&1 | Out-String; if ($r -notmatch 'MODELES OK') { Dire "     Ce dossier n'a pas pu servir : $($r.Trim()). Il se change dans GUSTAVE, Réglages, Emplacements." }
+}
 
 Dire '4/4  Icônes'
 $icone = Join-Path $base 'gustave.ico'; Copy-Item -Force (Join-Path $base "versions\$n\partage\gustave-web\gustave.ico") $icone
@@ -62,12 +87,17 @@ $retrait = Join-Path $base 'Retirer-GUSTAVE.cmd'
 chcp 65001 >nul
 echo Retirer GUSTAVE de ce PC ? Tes documents, tes conversations et tes compétences restent. Fermez cette fenêtre pour annuler.
 if not defined GUSTAVE_SILENCE pause
-powershell -NoProfile -Command "`$b='$base'; Get-CimInstance Win32_Process | Where-Object { `$_.ExecutablePath -and `$_.ExecutablePath.StartsWith(`$b) } | ForEach-Object { Stop-Process -Id `$_.ProcessId -Force -ErrorAction SilentlyContinue }; foreach (`$d in 'Programs','Desktop','Startup') { Remove-Item (Join-Path ([Environment]::GetFolderPath(`$d)) 'GUSTAVE.lnk') -ErrorAction SilentlyContinue }; Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GUSTAVE' -Recurse -ErrorAction SilentlyContinue; Start-Sleep 1"
+powershell -NoProfile -Command "`$b='$($base.Replace("'", "''"))\'; Get-CimInstance Win32_Process | Where-Object { `$_.ExecutablePath -and `$_.ExecutablePath.StartsWith(`$b) } | ForEach-Object { Stop-Process -Id `$_.ProcessId -Force -ErrorAction SilentlyContinue }; foreach (`$d in 'Programs','Desktop','Startup') { Remove-Item (Join-Path ([Environment]::GetFolderPath(`$d)) 'GUSTAVE.lnk') -ErrorAction SilentlyContinue }; Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GUSTAVE' -Recurse -ErrorAction SilentlyContinue; Start-Sleep 1"
 cd /d "%TEMP%"
-start "" /b cmd /c "timeout /t 2 /nobreak >nul & rmdir /s /q ""$base"""
+start "" /b cmd /c "timeout /t 2 /nobreak >nul & (for %%d in (python bibliotheques versions .pose) do @rmdir /s /q ""$base\%%d"") & del /f /q /a ""$base\*"" & rmdir ""$base"""
 "@, (New-Object Text.UTF8Encoding $false))
-$k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GUSTAVE'; New-Item -Force $k | Out-Null
+New-Item -Force $k | Out-Null
 foreach ($x in @{ DisplayName = 'GUSTAVE'; DisplayIcon = $icone; Publisher = 'Matthieu Lamotte'; InstallLocation = $base; UninstallString = "`"$retrait`"" }.GetEnumerator()) { Set-ItemProperty $k $x.Key $x.Value }
+# l'ancien emplacement : seulement ce que GUSTAVE y avait mis
+if ($avant -and $avant -ne $base) {
+  Start-Sleep 1; foreach ($f in 'python', 'bibliotheques', 'versions', 'lanceur.py', 'etat.json', 'gustave.ico', 'Retirer-GUSTAVE.cmd', 'service.verrou', '.gustave', '.pose') { Remove-Item -Recurse -Force (Join-Path $avant $f) -ErrorAction SilentlyContinue }
+  if (-not (Get-ChildItem -Force $avant -ErrorAction SilentlyContinue | Select-Object -First 1)) { Remove-Item -Force $avant -ErrorAction SilentlyContinue }; Dire "     L'ancien dossier, $avant, est vidé."
+}
 Dire ''; Dire "C'est installé. GUSTAVE s'ouvre ; la première fois, il télécharge son modèle (1 à 6 Go selon ce PC) et te dit où il en est."
 Dire 'Il démarre avec Windows : pour l''éviter, Paramètres › Applications › Démarrage.'
 if (-not $env:GUSTAVE_SILENCE) { Start-Process $pythonw "-X utf8 -I -B `"$lanceur`" --fenetre" }

@@ -121,6 +121,15 @@ def coeurs():
     return c or 2
 
 @functools.lru_cache(1)
+def coeurs_vifs():
+    """Parmi eux, les cœurs rapides : sur un processeur à deux sortes de cœurs, les petits font attendre les grands."""
+    k = ctypes.windll.kernel32; n = ctypes.c_uint32(0); k.GetLogicalProcessorInformationEx(0, None, ctypes.byref(n)); b = ctypes.create_string_buffer(n.value)
+    if not n.value or not k.GetLogicalProcessorInformationEx(0, b, ctypes.byref(n)): return coeurs()
+    i = 0; E = []
+    while i < n.value: E.append(b.raw[i + 9]); i += int.from_bytes(b.raw[i + 4:i + 8], "little") or n.value          # la classe de chaque cœur : la plus haute est la plus rapide
+    return E.count(max(E)) if E else coeurs()
+
+@functools.lru_cache(1)
 def materiel():
     G = max(cartes(), key=lambda x: x[1], default=("", 0)); m = {"ram": round(memoire()[0] / 1073741824, 1), "avx2": bool(ctypes.windll.kernel32.IsProcessorFeaturePresent(40)), "vram": 0.0, "gpu": G[0], "coeurs": coeurs()}
     if G[1] >= 2: m["vram"] = G[1]                                    # une puce intégrée annonce la mémoire du PC, ou rien
