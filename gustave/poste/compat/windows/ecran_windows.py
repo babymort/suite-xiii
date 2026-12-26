@@ -122,10 +122,12 @@ def fermer():
     h = trouver()
     if h and not U.IsWindowVisible(h): U.PostMessageW(h, 0x10, 0, 0)
 
-def basculer(port):
+def basculer(port, appel=False):
+    """Le raccourci montre ou cache la fenêtre. appel : « Gustave » vient d'être dit, elle se montre et reste."""
     from xiii import page_locale as L, regard as V
     _net(); h = trouver(); devant = U.GetForegroundWindow()
     if h and U.IsWindowVisible(h):
+        if appel: placer(h, devant); return
         cacher()
         if devant == h: return
         time.sleep(.2)
@@ -133,7 +135,13 @@ def basculer(port):
     if not h:
         L.fenetre(port, "&rapide", "600,500"); fin = time.time() + 20
         while not (h := trouver()) and time.time() < fin: time.sleep(.05)
-    if h: placer(h, devant)
+    if h:
+        placer(h, devant)
+        if appel:                                                      # F24, qui n'existe sur aucun clavier : sans une touche, Edge refuserait à cette page de parler. Plusieurs fois, car elle met un moment à se charger
+            for n in (.2, .4, .6, 1, 1.5):
+                time.sleep(n)
+                if U.GetForegroundWindow() != h: break
+                U.keybd_event(0x87, 0, 0, 0); U.keybd_event(0x87, 0, 2, 0)
 
 def choisi():
     from xiii import gustave as G
@@ -147,8 +155,11 @@ def raccourci():
     return {"choisi": choisi(), "choix": {k: v[0] for k, v in CHOIX.items()}, "libre": _etat["pris"]}
 
 def veiller(port):
-    from xiii import page_locale as L, regard as V
-    V.fermer[0] = cacher; V.grand[0] = lambda cid: L.fenetre(port, "#" + cid if cid else ""); V.raccourci[0] = (raccourci, regler)
+    from xiii import oreille, page_locale as L, regard as V
+    _un = threading.Lock()
+    def appele(_n):
+        with _un: basculer(port, True)
+    oreille.montrer[0] = appele; V.fermer[0] = cacher; V.grand[0] = lambda cid: L.fenetre(port, "#" + cid if cid else ""); V.raccourci[0] = (raccourci, regler)
     def boucle():
         _etat["fil"] = K.GetCurrentThreadId(); m = T.MSG()
         def poser(): _n, mod, t = CHOIX[choisi()]; U.UnregisterHotKey(None, 1); _etat["pris"] = not t or bool(U.RegisterHotKey(None, 1, mod | 0x4000, t))

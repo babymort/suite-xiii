@@ -45,6 +45,9 @@ dire(w and E.U.GetWindowLongW(ctypes.c_void_p(w), -20) & 8, "Elle reste au-dessu
 v = V.vue(); dire(v and v.titre == "Travaux de janvier" and v.image, "Elle sait ce qu'il y avait devant", v and v.titre); r = E.lire_tout(None, E.regarder(w)[1]); dire("Regarder" in r.get("texte", ""), "Sa page est bien là", r.get("texte", "")[:300]); print("           ", r.get("texte", "")[:160].replace("\n", " / "))
 touches(0x11, 0x12, 0x47); dire(attendre(lambda: not visible(), 5) is not None, "Une deuxième fois : elle se cache"); time.sleep(.5); touches(0x11, 0x12, 0x47); a = attendre(visible, 5); dire(a is not None and a < 2, "Puis revient aussitôt (%.2f s)" % (a or 0), a)
 V.fermer[0](); dire(attendre(lambda: not visible(), 5) is not None, "Échap la cache"); E.regler("f9"); touches(0x78); dire(attendre(visible, 5) is not None and E.choisi() == "f9", "Un autre raccourci au choix"); E.cacher(); E.fermer(); G.regler(raccourci="ctrl+alt+g")
+from xiii import oreille as O
+attendre(lambda: not E.trouver(), 8); O._noter(n=1, texte=None, etat="entend"); O.montrer[0](1); dire(visible() and E.U.GetForegroundWindow() == E.trouver(), "« Gustave » ouvre la fenêtre rapide, devant"); O.montrer[0](1); dire(visible(), "Dit une seconde fois, elle reste")
+attendre(lambda: O._g["pause"] > time.time(), 15); O._noter(texte="", etat="ecoute"); attendre(lambda: O._g["geste"], 12); print("INFO      le navigateur laisse la page parler sans un clic :", O._g["geste"]); E.cacher(); E.fermer()
 
 print("\nProgrammes officiels des grandes IA")
 for k in RF.IA:

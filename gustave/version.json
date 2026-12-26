@@ -1,11 +1,20 @@
 {
- "version": "0.39",
+ "version": "0.40",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "7497779d434e1edc986850636c5dd32fc35dbe59"
+  "commit": "bedd9cd110c30c307262701ebb38ea685f7be31e"
  },
  "nouveautes": [
+  {
+   "version": "0.40",
+   "date": "2026-12-26",
+   "lignes": [
+    "On lui parle à voix haute, il répond de même, et « Gustave » suffit à l'appeler",
+    "La tête s'annonce là où le programme la cherche",
+    "Ajouter à un modèle présent la tête qui devine les mots suivants (greffe, relevé)"
+   ]
+  },
   {
    "version": "0.39",
    "date": "2026-12-26",
@@ -143,13 +152,6 @@
    "date": "2026-12-25",
    "lignes": [
     "« Mon GUSTAVE », un modèle par métier, à emporter sur un autre PC (GA6)"
-   ]
-  },
-  {
-   "version": "0.20",
-   "date": "2026-12-25",
-   "lignes": [
-    "Tâches, mémos et « c'est quoi… » marchent aussi dans l'application Windows ; propositions de compétences plus franches"
    ]
   }
  ]

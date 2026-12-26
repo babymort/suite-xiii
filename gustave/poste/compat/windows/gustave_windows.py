@@ -218,13 +218,13 @@ def recuperer(chemins):
 SECRETS = re.compile(r"/appdata/(?:roaming|local)/(?:microsoft/(?:credentials|protect|vault|edge)|google/chrome|mozilla|bravesoftware|bitwarden|1password|keepass\w*|gnupg|github cli|claude|thunderbird)(?:/|$)|/ntuser\.dat|/windows/system32/config(?:/|$)|/\$recycle\.bin(?:/|$)", re.I)
 def outiller():
     """Remplace, dans le cerveau déjà chargé, les outils qui ne peuvent venir que du système."""
-    from xiii import cerveau as C, ecoute, outils_gustave as O, registre as J
+    from xiii import cerveau as C, outils_gustave as O, registre as J
     vrai = O.SECRET
     class Secret:                                                    # les coins où Windows range mots de passe et sessions
         @staticmethod
         def search(t): t = str(t).replace("\\", "/"); return SECRETS.search(t) or vrai.search(t)
         pattern = vrai.pattern
-    O.SECRET = C.SECRET = Secret; O.applis = C.applis = applis; ecoute.possible = lambda: False
+    O.SECRET = C.SECRET = Secret; O.applis = C.applis = applis
     def regler(nom, valeur): return reglage(nom, valeur)
     def commande(commande):
         if [d for d in J.interdits() if os.path.isdir(d)]: return "Erreur : des dossiers me sont interdits et je ne peux pas les cacher à une commande sous Windows"
