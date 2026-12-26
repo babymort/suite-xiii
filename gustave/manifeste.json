@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.47",
- "numero": 47,
+ "version": "0.49",
+ "numero": 49,
  "date": "2026-12-26",
  "fichiers": {
   "cle-publique.txt": [
@@ -9,12 +9,12 @@
    135
   ],
   "demarrer.py": [
-   "def579234b3b38ddc0c4f7a64f63c8db825b6f073d8a8e66a5c9f04fd1eaf2ba",
-   5725
+   "0e8468ddf399a0f7115a88f5ecf2d2db5fc8fabe9eda07d0d48480205612b6bf",
+   6075
   ],
   "miseajour.py": [
-   "8587f24181be3644b91cd188279519dd26b021ee551eab8d55d33507750a37d7",
-   8855
+   "6fb0cc1bef17aa9149e6a81f26ef8506c54e8576a509e0dfc25a47be098032b6",
+   11410
   ],
   "signature.py": [
    "f408cf9ecfecfd35cdfe0309f66c8b3e843daabed6c55ea784464010988f7bfa",
@@ -333,16 +333,16 @@
    26153
   ],
   "partage/gustave-web/page.js": [
-   "f45254a3f065f9263ef30009de27a3f74e4620fadb7e10238b0a48ada98f61a9",
-   118651
+   "b07d1ef82b39b049290a3e4b837e7917140c14319dde263474ffe12677a49e03",
+   118741
   ],
   "partage/gustave-web/plus.css": [
-   "042dc4cd3c6ce79c3c433dee6a516bf4ad8f700076b7284066054b24ffc56d0b",
-   31402
+   "c23aaf96ea107fbd0375f4501168c1ce19c3e24c16f167ec8ef3e469ba9895b7",
+   32617
   ],
   "partage/gustave-web/plus.js": [
-   "bd5c7fc6c679f8b827acece79c97a57d088104c5e93fb12c73e33904a4f2caac",
-   64625
+   "e584a077704b306ddbae373d80945d1187e64d63f4b8b128ecf03003b9bdbdc5",
+   71425
   ],
   "partage/gustave-web/veilleur.js": [
    "b1893fc1e5912763c856fed2ba376c73f0396f4c95603e22506826c983576792",
@@ -585,8 +585,8 @@
    2744
   ],
   "xiii/cerveau.py": [
-   "5b3e7dc7d62de53ede4cdae3250a92c308845c8e4bba9d426ab9f3a4f4068c6d",
-   46250
+   "23612ccc5e618f498cf92f59355fe3977a3142d51325e26da76b307c286de759",
+   46319
   ],
   "xiii/chantier.py": [
    "4246d6523b851f4253c551281a84767741facbcf2aa5a0ac786ec58f46c1e9f0",
@@ -625,8 +625,8 @@
    16925
   ],
   "xiii/distance.py": [
-   "519e1e3b8980a962f14898649817172e416164ea36513b58b07b9bf4cfcb7dc4",
-   56290
+   "07f7db883c95f42f1c4400be1f49759a51fd1c7b4262aed2b966f5be78d4c55b",
+   56363
   ],
   "xiii/documents.py": [
    "6cd87f6f3389764d94f67f87a90535af0850a8fe7c67d0a51ad6b2bbf1f63a63",
@@ -693,8 +693,8 @@
    6097
   ],
   "xiii/gustave.py": [
-   "fd6209884d267d5940d0e84106af4e71215f2df2a3bc1a21f09521a8672b86e5",
-   41511
+   "2f0f19b84c5abd4515191d7881197ff4bf4fdd1edaa66f978fcb2eefaddca54d",
+   41539
   ],
   "xiii/hybride.py": [
    "d85f5a28bd7c8f5b279c1e7cbf4625ac3bd86c69b370a9cf2ba737ee8abc5655",
@@ -777,8 +777,8 @@
    24251
   ],
   "xiii/page_locale.py": [
-   "2b851919cfc282fef34c72220d4ba4b0868da10722324c7b7e95cf0099e189ac",
-   11776
+   "f56e023b20705b1bde01f54c54ed90cad87943c89b20c311bf761910e598cc97",
+   11832
   ],
   "xiii/parole.py": [
    "9ea8ac797cd713c533fc954ad74a445f52bf0d7f25fc16598d11161ddf0c3b91",
@@ -841,8 +841,8 @@
    11478
   ],
   "xiii/reglages.py": [
-   "f9ebba2dce7427b96f917565a6edd16f2eceeee414b02c285559e299496f0faa",
-   54687
+   "60dc60d88010378ad0ba3d16f3ed35a3ee9cb15dfdd870fb603b66b22c46651a",
+   54781
   ],
   "xiii/relais_claude.py": [
    "1098d0f12587679f59ef327f2cdb3d6ab974b24f8251c07a0560f853f713c0eb",
@@ -899,6 +899,10 @@
   "xiii/veille_ia.py": [
    "37ce5da68e5b9d2d96cb406cf16976a7fbeca74c7c0e044480c3953cdac95c46",
    11813
+  ],
+  "xiii/version.py": [
+   "0d38e6c056f3605de9148a35075997e0f4a8ab511a723f64fe973cfd92b1fa9c",
+   10140
   ],
   "xiii/videos.py": [
    "917f58540bbfde17dcb5098fd81e2b220783542292ce095283c14f9ca8ca63fc",

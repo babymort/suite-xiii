@@ -6,6 +6,7 @@ L'assistant d'OS XIII, préparé pour tourner aussi hors d'OS XIII et se mettre 
 - `poste/compat/` : ce qui remplace le bureau d'OS XIII sur Windows, macOS et les autres Linux.
 - `poste/miseajour.py`, `poste/signature.py` : recherche, contrôle et installation d'une version.
 - `lanceur.py` : démarre la version installée et revient à la précédente si la nouvelle tombe. Jamais remplacé par une mise à jour.
+- `poste/miseajour.py` et la boucle de `poste/demarrer.py` : cherchent une version toutes les 20 min en bêta, toutes les 6 h sinon. Rien ne s'installe sans l'accord de la personne, sauf si elle choisit « L'installer toute seule » dans Réglages, Ce PC, Version et mise à jour ; dans ce cas, seulement après dix minutes sans rien demander. Les nouveautés affichées viennent des titres d'envoi d'OS XIII, séparées par « ; » : les écrire pour la personne.
 - `version.json` : numéro et nouveautés. `manifeste.json` : liste exacte des fichiers, avec leur empreinte. `manifeste.json.sig` : sa signature.
 - `outils/essais.py` : essais, joués sur Windows et Linux avant chaque signature, et sur macOS à part.
 

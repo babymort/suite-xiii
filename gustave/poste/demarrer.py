@@ -62,7 +62,7 @@ def service():
     threading.Thread(target=surveiller, daemon=True).start()
     seul = verrou()
     if not seul: M.confirmer(); return                # déjà en marche : celui-ci s'efface
-    cerveau(); from xiii import competences, gustave, page_locale
+    cerveau(); from xiii import competences, gustave, page_locale, version
     porte = page_locale.ouvrir()
     if not porte: sys.exit("La page de GUSTAVE ne peut pas s'ouvrir sur ce PC")
     competences.dossier()
@@ -72,11 +72,14 @@ def service():
     while True:
         time.sleep(1)
         if not sur and time.time() - debut > SAIN: M.confirmer(); sur = True
-        if sur and time.time() > prochaine:
-            quoi, detail = M.une_fois(); e = M.etat(); e["derniere_recherche"] = {"quand": int(time.time()), "resultat": quoi, "detail": detail}
-            M.ecrire_json(os.path.join(M.dossier(), "etat.json"), e)
-            if quoi == "installee": sys.exit(RELANCER)
-            prochaine = time.time() + (600 if e.get("canal") == "beta" else 6 * 3600)
+        ordre = M.DEMANDE.pop(0) if M.DEMANDE else ""
+        if ordre == "relancer": time.sleep(1); sys.exit(RELANCER)          # une seconde : la page a le temps de recevoir sa réponse
+        if ordre or sur and time.time() > prochaine:
+            if ordre == "installer": version.attendre()                    # une réponse en cours se finit d'abord
+            quoi, detail = M.passage(ordre == "installer" or not ordre and version.seule() and version.libre())
+            if quoi == "installee": time.sleep(1.5); sys.exit(RELANCER)
+            if not ordre: version.annoncer(quoi, detail)
+            prochaine = time.time() + (120 if quoi == "dispo" and version.seule() else 1200 if M.etat().get("canal") == "beta" else 6 * 3600)
 
 def fenetre():
     import subprocess

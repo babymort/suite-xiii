@@ -4,13 +4,16 @@
 # et elle réussit son contrôle avant de prendre la place de l'ancienne. Au moindre doute, rien ne change et l'ancienne continue.
 # Souvenirs, conversations et réglages sont ailleurs : une mise à jour n'y touche jamais.
 # Application développée par Matthieu Lamotte.
-import base64, hashlib, json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
+import base64, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 import signature
 DEPOT = "babymort/suite-xiii"; BRANCHES = {"public": "main", "beta": "beta"}
 ICI = os.path.dirname(os.path.abspath(__file__))
 MAX_LISTE, MAX_FICHIER, MAX_NOMBRE = 1 << 20, 8 << 20, 800
 NOM = re.compile(r"(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*){0,6}")
 RESERVES = re.compile(r"(^|/)(con|prn|aux|nul|com\d|lpt\d)(\.|/|$)|\.(/|$)", re.I)          # noms que Windows ne sait pas écrire
+
+DEMANDE = []                                          # ce que la page réclame à la boucle du service : « chercher », « installer », « relancer »
+SUIVI = {"etape": "", "dit": "", "part": None}       # où en est ce passage, pour la page
 
 class Refus(Exception):
     """La version proposée n'est pas sûre : on garde la nôtre, et on dit pourquoi."""
@@ -85,14 +88,21 @@ def chercher(base=None, lire=None, cle=None):
     m = liste_signee(lire or GitHub(e.get("canal", "public")), cle or notre_cle())
     return None if m["numero"] <= e.get("numero", 0) or m["numero"] in e.get("refusees", []) else m
 
+def nouveautes(lire):
+    """[{version, date, lignes}] : ce que chaque version apporte, la plus récente d'abord. Du texte à lire, rien d'autre ; absent ou illisible, on s'en passe."""
+    try: L = json.loads(lire("version.json", MAX_LISTE))["nouveautes"]
+    except (OSError, ValueError, KeyError, TypeError, Attente, Refus): return []
+    t = lambda x, n: re.sub(r"\s+", " ", str(x)).strip()[:n]
+    return [{"version": t(x.get("version", ""), 20), "date": t(x.get("date", ""), 10), "lignes": [t(l, 300) for l in (x.get("lignes") or [])[:12]]} for x in L[:20] if isinstance(x, dict)] if isinstance(L, list) else []
+
 def installer(m, base=None, lire=None):
     """Prépare la version à côté de l'ancienne, la contrôle, puis la désigne pour le prochain démarrage."""
     base = base or dossier(); e = etat(base); lire = lire or GitHub(e.get("canal", "public")); n = m["numero"]
     neuf, dest, ancien = os.path.join(base, "versions", ".neuf"), chemin_version(base, n), chemin_version(base, e.get("numero", 0))
     shutil.rmtree(neuf, ignore_errors=True); os.makedirs(neuf)
     try:
-        for nom, (h, t) in m["fichiers"].items():
-            b = None
+        for i, (nom, (h, t)) in enumerate(m["fichiers"].items()):
+            SUIVI.update(etape="installe", dit="Téléchargement de la version %s" % m["version"], part=round(.9 * i / len(m["fichiers"]), 3)); b = None
             try:
                 with open(os.path.join(ancien, *nom.split("/")), "rb") as o: b = o.read()        # inchangé depuis notre version : rien à télécharger
             except OSError: pass
@@ -102,7 +112,7 @@ def installer(m, base=None, lire=None):
                 if len(b) != t or empreinte(b) != h: raise Refus("Fichier abîmé ou modifié : " + nom)
             f = os.path.join(neuf, *nom.split("/")); os.makedirs(os.path.dirname(f), exist_ok=True)
             with open(f, "wb") as o: o.write(b)
-        rate = controler(neuf)
+        SUIVI.update(dit="Je vérifie qu'elle démarre sur ce PC", part=.92); rate = controler(neuf)
         if rate: refuser(base, n, rate); raise Refus("La version %s ne démarre pas ici : %s" % (m["version"], rate))
         shutil.rmtree(dest, ignore_errors=True); os.replace(neuf, dest)
     finally: shutil.rmtree(neuf, ignore_errors=True)
@@ -110,6 +120,12 @@ def installer(m, base=None, lire=None):
 
 def refuser(base, n, raison):
     e = etat(base); e["refusees"] = (e.get("refusees", []) + [n])[-20:]; e["dernier_refus"] = raison[:400]; ecrire_json(os.path.join(base, "etat.json"), e)
+
+def revenir(base=None):
+    """Reprend la version d'avant, encore là en secours. Celle qu'on quitte n'est plus proposée ; la suivante le sera."""
+    base = base or dossier(); e = etat(base); n, p = e.get("numero"), e.get("precedente")
+    if not p or p == n or not os.path.exists(os.path.join(chemin_version(base, p), "demarrer.py")): raise Refus("La version précédente n'est plus là")
+    e.update(numero=p, version=e.get("precedente_version", ""), precedente=0, precedente_version="", a_confirmer=False, proposee=None, refusees=(e.get("refusees", []) + [n])[-20:]); ecrire_json(os.path.join(base, "etat.json"), e); return e["version"]
 
 def confirmer(base=None):
     """La version installée tourne depuis assez longtemps : elle devient celle de secours de la suivante. Les plus vieilles sont effacées."""
@@ -124,11 +140,17 @@ def notre_cle():
         with open(os.path.join(ICI, "cle-publique.txt"), encoding="utf-8") as o: return signature.lire_cle(o.read())
     except OSError: return None
 
-def une_fois(base=None):
-    """Un passage complet. Rend ("installee", version), ("a_jour", ""), ("attente", raison) ou ("refus", raison)."""
+def passage(poser=False, base=None, lire=None, cle=None):
+    """Un passage complet. poser : installe ce qu'il trouve ; sinon il le note, et la personne décide.
+    Rend ("installee", version), ("dispo", version), ("a_jour", ""), ("attente", raison) ou ("refus", raison), et l'écrit dans etat.json."""
+    base = base or dossier(); m = None; SUIVI.update(etape="cherche", dit="Je regarde le dépôt", part=None); L = None
     try:
-        e = etat(base); lire = GitHub(e.get("canal", "public")); m = chercher(base, lire)
-        return ("installee", installer(m, base, lire)) if m else ("a_jour", "")
-    except Attente as x: return "attente", str(x)
-    except Refus as x: return "refus", str(x)
-    except (OSError, ValueError, TypeError, KeyError) as x: return "attente", "%s : %s" % (type(x).__name__, x)
+        lire = lire or GitHub(etat(base).get("canal", "public")); m = chercher(base, lire, cle); L = nouveautes(lire)
+        r = ("installee", installer(m, base, lire)) if m and poser else ("dispo", m["version"]) if m else ("a_jour", "")
+    except Attente as x: r = "attente", str(x)
+    except Refus as x: r = "refus", str(x)
+    except (OSError, ValueError, TypeError, KeyError) as x: r = "attente", "%s : %s" % (type(x).__name__, x)
+    e = etat(base); e["derniere_recherche"] = {"quand": int(time.time()), "resultat": r[0], "detail": r[1]}
+    if r[0] != "attente": e["proposee"] = {"numero": m["numero"], "version": m["version"]} if r[0] == "dispo" else None
+    if L: e["nouveautes"] = L
+    ecrire_json(os.path.join(base, "etat.json"), e); SUIVI.update(etape="relance" if r[0] == "installee" else "", dit="GUSTAVE redémarre" if r[0] == "installee" else "", part=1 if r[0] == "installee" else None); return r

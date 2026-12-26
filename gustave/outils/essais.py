@@ -87,6 +87,16 @@ D.version(7, change={"demarrer.py": DEM.replace(b"        time.sleep(1)\n", b"  
 n = os.path.getsize(TEMOIN); time.sleep(1.5); dire(n > 0 and os.path.getsize(TEMOIN) == n, "Lanceur tué d'un coup : la version s'arrête avec lui, rien ne reste en arrière-plan")
 os.remove(os.path.join(base, "etat.json")); dire(lancer(lambda: E().get("numero") == 7, GUSTAVE_SAIN="1"), "Lanceur : fichier d'état perdu, il repart sur la dernière version saine")
 
+# --- chercher sans poser, puis poser, puis revenir : ce que commande la page « Version et mise à jour »
+n0 = E()["numero"]; D.version(n0 + 1); D.f["version.json"] = json.dumps({"nouveautes": [{"version": "0.%d" % (n0 + 1), "date": "2026-12-26", "lignes": ["Du  neuf\n<b>"]}, "x"]}).encode(); r = M.passage(False, base, D, CLE)
+dire(r == ("dispo", "0.%d" % (n0 + 1)) and E()["numero"] == n0 and E()["proposee"]["numero"] == n0 + 1 and E()["nouveautes"] == [{"version": "0.%d" % (n0 + 1), "date": "2026-12-26", "lignes": ["Du neuf <b>"]}] and M.SUIVI["etape"] == "", "Chercher : la version est annoncée avec ses nouveautés, rien n'est installé %r" % (r,))
+r = M.passage(True, base, D, CLE); dire(r[0] == "installee" and E()["numero"] == n0 + 1 and not E()["proposee"] and E()["derniere_recherche"]["resultat"] == "installee" and M.SUIVI["etape"] == "relance", "Installer : elle prend la place %r" % (r,)); M.confirmer(base)
+v = M.revenir(base); r = M.passage(False, base, D, CLE); dire(E()["numero"] == n0 and r == ("a_jour", "") and v == E()["version"], "Revenir : la précédente reprend la main, l'autre n'est plus proposée %r" % (r,)); D.version(n0 + 2); dire(M.passage(False, base, D, CLE)[0] == "dispo", "La suivante, si")
+try: M.revenir(base); ok = False
+except M.Refus: ok = True
+dire(ok, "Sans version de secours, revenir est refusé")
+D.f.pop("version.json", None); D.version(n0 + 2, cle=G2); r = M.passage(False, base, D, CLE); dire(r[0] == "refus" and not E()["proposee"], "Une version mal signée n'est jamais proposée %r" % (r,))
+
 # --- ce que le dépôt contient vraiment
 mf = json.load(open(os.path.join(ICI, "manifeste.json"), encoding="utf-8")); v = json.load(open(os.path.join(ICI, "version.json"), encoding="utf-8"))
 dire(mf["fichiers"] == A.fichiers() and v["version"] == mf["version"], "Dépôt : la liste des fichiers correspond aux fichiers (sinon, relancer assembler.py)")
