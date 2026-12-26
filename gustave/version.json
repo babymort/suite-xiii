@@ -1,11 +1,18 @@
 {
- "version": "0.42",
+ "version": "0.43",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "e9aae63a7a2c4d2b36bd1887486bebd273d7ecd7"
+  "commit": "645edd324b8c9d9b45d30f87ce192f568df01cdb"
  },
  "nouveautes": [
+  {
+   "version": "0.43",
+   "date": "2026-12-26",
+   "lignes": [
+    "Visi à gauche, plus grand, il parle en bulles et montre ce qu'il fait ; quarante défauts de conversation corrigés après l'audit"
+   ]
+  },
   {
    "version": "0.42",
    "date": "2026-12-26",
@@ -145,13 +152,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Un dessin refait suit mieux ce qu'on demande"
-   ]
-  },
-  {
-   "version": "0.23",
-   "date": "2026-12-25",
-   "lignes": [
-    "Retouche et agrandit les images depuis la conversation (GA7), et reste le même sur tous tes PC (GA11)"
    ]
   }
  ]

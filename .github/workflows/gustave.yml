@@ -59,6 +59,7 @@ jobs:
       - run: python -B gustave/outils/essais_confort.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_oral.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_monde.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_causette.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - name: Le vrai Internet
         run: python -B gustave/outils/essais_monde.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --reel
       - run: python -B gustave/outils/essais_dossiers.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
