@@ -63,6 +63,7 @@ jobs:
       - name: Le vrai Internet
         run: python -B gustave/outils/essais_monde.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --reel
       - run: python -B gustave/outils/essais_dossiers.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_voisinage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_commun.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_claude.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_regard.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
@@ -128,7 +129,7 @@ jobs:
           python -m pip install -q playwright; python -X utf8 -B gustave/outils/essai_reel.py fenetre.png
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: fenetre, path: fenetre.png, if-no-files-found: ignore, retention-days: 7 }
+        with: { name: fenetre, path: '*.png', if-no-files-found: ignore, retention-days: 7 }
       - name: Voix
         shell: pwsh
         run: |

@@ -1,11 +1,18 @@
 {
- "version": "0.43",
+ "version": "0.44",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "645edd324b8c9d9b45d30f87ce192f568df01cdb"
+  "commit": "cefbb39d3ce49372978e8a495187a2a1383db3ea"
  },
  "nouveautes": [
+  {
+   "version": "0.44",
+   "date": "2026-12-26",
+   "lignes": [
+    "Disques à la manière de Steam, appareils de la maison, vrais titres d'actualité, deuxième audit corrigé"
+   ]
+  },
   {
    "version": "0.43",
    "date": "2026-12-26",
@@ -145,13 +152,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Fait des vidéos (GA8) et regarde chaque semaine s'il existe mieux (GA12)"
-   ]
-  },
-  {
-   "version": "0.24",
-   "date": "2026-12-25",
-   "lignes": [
-    "Un dessin refait suit mieux ce qu'on demande"
    ]
   }
  ]

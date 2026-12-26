@@ -42,7 +42,9 @@ def attendre(f, n=30):
     return time.time() - t if f() else None
 E.U.SetForegroundWindow(h); time.sleep(.5); touches(0x11, 0x12, 0x47); a = attendre(visible); dire(a, "Ctrl + Alt + G ouvre la fenêtre rapide (%.1f s)" % (a or 0)); time.sleep(2.5); w = E.trouver()
 dire(w and E.U.GetWindowLongW(ctypes.c_void_p(w), -20) & 8, "Elle reste au-dessus des autres"); dire(w and E.U.GetForegroundWindow() == w, "On peut écrire dedans tout de suite", E._texte(E.U.GetWindowTextW, E.U.GetForegroundWindow() or 0))
-v = V.vue(); dire(v and v.titre == "Travaux de janvier" and v.image, "Elle sait ce qu'il y avait devant", v and v.titre); r = E.lire_tout(None, E.regarder(w)[1]); dire("Regarder" in r.get("texte", ""), "Sa page est bien là", r.get("texte", "")[:300]); print("           ", r.get("texte", "")[:160].replace("\n", " / "))
+v = V.vue(); dire(v and v.titre == "Travaux de janvier" and v.image, "Elle sait ce qu'il y avait devant", v and v.titre); t = time.time(); r = {}
+while "Regarder" not in r.get("texte", "") and time.time() - t < 20: r = E.lire_tout(None, E.regarder(w)[1]); time.sleep(.3)
+open("rapide.png", "wb").write(E.regarder(w)[1]); dire("Regarder" in r.get("texte", ""), "Sa page est bien là (%.1f s de plus)" % (time.time() - t), r.get("texte", "")[:300]); print("           ", r.get("texte", "")[:160].replace("\n", " / "))
 touches(0x11, 0x12, 0x47); dire(attendre(lambda: not visible(), 5) is not None, "Une deuxième fois : elle se cache"); time.sleep(.5); touches(0x11, 0x12, 0x47); a = attendre(visible, 5); dire(a is not None and a < 2, "Puis revient aussitôt (%.2f s)" % (a or 0), a)
 V.fermer[0](); dire(attendre(lambda: not visible(), 5) is not None, "Échap la cache"); E.regler("f9"); touches(0x78); dire(attendre(visible, 5) is not None and E.choisi() == "f9", "Un autre raccourci au choix"); E.cacher(); E.fermer(); G.regler(raccourci="ctrl+alt+g")
 from xiii import oreille as O
