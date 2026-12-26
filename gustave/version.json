@@ -1,11 +1,19 @@
 {
- "version": "0.56",
+ "version": "0.57",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "dfb61b90fc1e017a3f4567ad526f52dde31ecc97"
+  "commit": "51651b990b3a5d0bd98878c740748d75a25b3c2b"
  },
  "nouveautes": [
+  {
+   "version": "0.57",
+   "date": "2026-12-26",
+   "lignes": [
+    "GUSTAVE ne perd plus ses listes sans points finaux",
+    "Sans page à lire, il compare sans inventer de chiffres"
+   ]
+  },
   {
    "version": "0.56",
    "date": "2026-12-26",
@@ -150,13 +158,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Une question posée pile pendant un changement de modèle attend le nouveau au lieu d'échouer"
-   ]
-  },
-  {
-   "version": "0.35",
-   "date": "2026-12-25",
-   "lignes": [
-    "Commun à tous les PC et au téléphone par Google, mesure la puissance du PC, apprend de Claude, logo de Gustav0"
    ]
   }
  ]
