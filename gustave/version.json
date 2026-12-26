@@ -1,11 +1,19 @@
 {
- "version": "0.54",
+ "version": "0.55",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "44546b063a25f2b5f8a241c5c98de0859e120c07"
+  "commit": "31cb4d47a38f97c036a348fe6a2139c2f851e668"
  },
  "nouveautes": [
+  {
+   "version": "0.55",
+   "date": "2026-12-26",
+   "lignes": [
+    "GUSTAVE compare deux appareils avec de vraies pages, sans inventer de chiffres",
+    "Une source qui n'apprend rien n'encombre plus la réponse"
+   ]
+  },
   {
    "version": "0.54",
    "date": "2026-12-26",
@@ -26,7 +34,6 @@
    "lignes": [
     "Nouveaux Projets, avec feuille de route, saisons, audit et une IA par travail",
     "Il lit les PDF scannés et les plans de feux",
-    "Grok sous Windows répond tout de suite",
     "Une très longue conversation s'ouvre tout de suite, et sa réponse s'écrit sans ralentir",
     "Grok, Copilot et ChatGPT se posent mieux sous Windows",
     "Des réponses mieux mises en page, un point par source",
@@ -150,15 +157,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Mêmes noms partout pour Claude, Gemini et ChatGPT"
-   ]
-  },
-  {
-   "version": "0.33",
-   "date": "2026-12-25",
-   "lignes": [
-    "Claude peut tenir une conversation entière avec ses outils, le relais ne perd plus rien ; reprendre une question, chercher, sans trace, plan coché, choix à toucher",
-    "Tous ses réglages sont dans sa fenêtre, la même sous OS XIII et sous Windows ; les Paramètres n'en gardent aucun",
-    "Changer de modèle ne le rend plus jamais muet"
    ]
   }
  ]
