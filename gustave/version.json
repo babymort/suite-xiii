@@ -1,11 +1,18 @@
 {
- "version": "0.61",
+ "version": "0.62",
  "date": "2026-12-27",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "92b7cd312299e4464ee6d06d5c7f1da9232d1502"
+  "commit": "14a2d50431083e04204c7faae8cab994fff7cfa8"
  },
  "nouveautes": [
+  {
+   "version": "0.62",
+   "date": "2026-12-27",
+   "lignes": [
+    "La connexion à Kiro montre son code, et la zone d'écriture tient sur un petit téléphone"
+   ]
+  },
   {
    "version": "0.61",
    "date": "2026-12-27",
@@ -162,15 +169,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Corriger un texte ou un programme va jusqu'à deux fois plus vite, et la puce graphique des portables est essayée"
-   ]
-  },
-  {
-   "version": "0.40",
-   "date": "2026-12-26",
-   "lignes": [
-    "On lui parle à voix haute, il répond de même, et « Gustave » suffit à l'appeler",
-    "La tête s'annonce là où le programme la cherche",
-    "Ajouter à un modèle présent la tête qui devine les mots suivants (greffe, relevé)"
    ]
   }
  ]
