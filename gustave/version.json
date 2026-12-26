@@ -1,11 +1,18 @@
 {
- "version": "0.55",
+ "version": "0.56",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "31cb4d47a38f97c036a348fe6a2139c2f851e668"
+  "commit": "dfb61b90fc1e017a3f4567ad526f52dde31ecc97"
  },
  "nouveautes": [
+  {
+   "version": "0.56",
+   "date": "2026-12-26",
+   "lignes": [
+    "GUSTAVE donne à chaque source le titre de sa page"
+   ]
+  },
   {
    "version": "0.55",
    "date": "2026-12-26",
@@ -150,13 +157,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Commun à tous les PC et au téléphone par Google, mesure la puissance du PC, apprend de Claude, logo de Gustav0"
-   ]
-  },
-  {
-   "version": "0.34",
-   "date": "2026-12-25",
-   "lignes": [
-    "Mêmes noms partout pour Claude, Gemini et ChatGPT"
    ]
   }
  ]
