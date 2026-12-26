@@ -1,11 +1,18 @@
 {
- "version": "0.46",
+ "version": "0.47",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "fb837eb6ef70aff615ab56ee520b117cfd7ab794"
+  "commit": "5dbb315bef5391ae01afca894549ccf3b01751d2"
  },
  "nouveautes": [
+  {
+   "version": "0.47",
+   "date": "2026-12-26",
+   "lignes": [
+    "Rangs du prêt entre PC réparés, il propose de nouveau de retenir une correction"
+   ]
+  },
   {
    "version": "0.46",
    "date": "2026-12-26",
@@ -145,13 +152,6 @@
    "lignes": [
     "Résout les problèmes à énoncé, calculs faits par le programme",
     "ALPHA, niveaux de réflexion, méthode de travail, projets et consigne générale"
-   ]
-  },
-  {
-   "version": "0.27",
-   "date": "2026-12-25",
-   "lignes": [
-    "Améliorations du cerveau de GUSTAVE"
    ]
   }
  ]
