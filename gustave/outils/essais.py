@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # GUSTAVE — essais de la mise à jour, sans réseau : vraie signature, vrais fichiers, vrai lanceur. Même essai sur Windows, macOS et Linux.
 #   python3 gustave/outils/essais.py        (« OK … » ou « ÉCHEC … » par ligne ; code de sortie 1 s'il y a un échec)
-import base64, hashlib, json, os, shutil, subprocess, sys, tempfile, time
+import base64, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); POSTE = os.path.join(ICI, "poste"); sys.path[:0] = [POSTE, os.path.join(ICI, "outils")]; sys.dont_write_bytecode = True
 import signature as S, miseajour as M, assembler as A
 for s in (sys.stdout, sys.stderr): s.reconfigure(encoding="utf-8")
@@ -96,6 +96,10 @@ try: M.revenir(base); ok = False
 except M.Refus: ok = True
 dire(ok, "Sans version de secours, revenir est refusé")
 D.f.pop("version.json", None); D.version(n0 + 2, cle=G2); r = M.passage(False, base, D, CLE); dire(r[0] == "refus" and not E()["proposee"], "Une version mal signée n'est jamais proposée %r" % (r,))
+
+I = "".join(open(os.path.join(ICI, d, f), encoding="utf-8", errors="replace").read() for d in ("installer", "outils") if os.path.isdir(os.path.join(ICI, d)) for f in os.listdir(os.path.join(ICI, d)) if f.endswith((".cmd", ".ps1", ".sh", ".command", ".txt"))); F = {x for l in I.split("\n") if "miseajour as M" in l for x in re.findall(r"\bM\.(\w+)\(", l)}
+dire(F and all(hasattr(M, x) for x in F), "Installateurs : tout ce qu'ils appellent dans miseajour.py existe toujours %r" % sorted(F))
+D.version(n0 + 2); r = M.une_fois(base, D, CLE); dire(r[0] == "installee" and E()["numero"] == n0 + 2, "Installateurs : une_fois() pose la version %r" % (r,)); M.confirmer(base)
 
 # --- ce que le dépôt contient vraiment
 mf = json.load(open(os.path.join(ICI, "manifeste.json"), encoding="utf-8")); v = json.load(open(os.path.join(ICI, "version.json"), encoding="utf-8"))

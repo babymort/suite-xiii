@@ -121,6 +121,10 @@ def installer(m, base=None, lire=None):
 def refuser(base, n, raison):
     e = etat(base); e["refusees"] = (e.get("refusees", []) + [n])[-20:]; e["dernier_refus"] = raison[:400]; ecrire_json(os.path.join(base, "etat.json"), e)
 
+def une_fois(base=None, lire=None, cle=None):
+    """Cherche et pose. Ce nom est écrit dans les installateurs déjà téléchargés : ne pas le changer."""
+    return passage(True, base, lire, cle)
+
 def revenir(base=None):
     """Reprend la version d'avant, encore là en secours. Celle qu'on quitte n'est plus proposée ; la suivante le sera."""
     base = base or dossier(); e = etat(base); n, p = e.get("numero"), e.get("precedente")

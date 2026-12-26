@@ -1,11 +1,18 @@
 {
- "version": "0.50",
+ "version": "0.51",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "60e542bd428b18b9bd52b1e4042fbc74fa8d7094"
+  "commit": "827abf43c18e500a58825c5cb145a4202a6447cb"
  },
  "nouveautes": [
+  {
+   "version": "0.51",
+   "date": "2026-12-26",
+   "lignes": [
+    "L'installateur fonctionne de nouveau"
+   ]
+  },
   {
    "version": "0.50",
    "date": "2026-12-26",
