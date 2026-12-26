@@ -1,11 +1,22 @@
 {
- "version": "0.49",
+ "version": "0.50",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "98c76638b95d15e3d5e1da8643f284b5e1e2166f"
+  "commit": "60e542bd428b18b9bd52b1e4042fbc74fa8d7094"
  },
  "nouveautes": [
+  {
+   "version": "0.50",
+   "date": "2026-12-26",
+   "lignes": [
+    "Une page « Version et mise à jour » dans Réglages, Ce PC",
+    "Visi annonce chaque nouvelle version, et rien ne s'installe sans ton accord",
+    "Retour à la version d'avant en un clic",
+    "« Demander à GUSTAVE » : il demande au lieu d'inventer, une correction ne réécrit pas, les demandes courantes de Paramètres sans attendre",
+    "« Demander à GUSTAVE » dans Notes, la Boîte, Fichiers, Organiser et Paramètres d'OS XIII"
+   ]
+  },
   {
    "version": "0.49",
    "date": "2026-12-26",
