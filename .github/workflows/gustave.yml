@@ -78,10 +78,10 @@ jobs:
       - run: python -m pip install -q pillow imageio-ffmpeg
         if: runner.os != 'Windows'
       - if: runner.os == 'Windows'
-        run: python -m pip install -q --target "${{ runner.temp }}/pdf" pillow pypdf pypdfium2==5.16.1      # à part : les essais d'images qui suivent vérifient que GUSTAVE pose Pillow lui-même
+        run: python -m pip install -q --target "${{ runner.temp }}/pdf/bibliotheques" pillow pypdf pypdfium2==5.16.1      # à part : les essais d'images qui suivent vérifient que GUSTAVE pose Pillow lui-même
       - if: runner.os == 'Windows'
         run: python -B gustave/outils/essais_pdf.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
-        env: { PYTHONPATH: "${{ runner.temp }}/pdf" }
+        env: { PYTHONPATH: "${{ runner.temp }}/pdf/bibliotheques", GUSTAVE_DOSSIER: "${{ runner.temp }}/pdf" }
       - run: python -B gustave/outils/essais_atelier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_videos.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_veille.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
