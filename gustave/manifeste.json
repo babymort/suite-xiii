@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.41",
- "numero": 41,
+ "version": "0.42",
+ "numero": 42,
  "date": "2026-12-26",
  "fichiers": {
   "cle-publique.txt": [
@@ -577,8 +577,8 @@
    2744
   ],
   "xiii/cerveau.py": [
-   "49d16a3f2315a18c5f77cba7f1f21e36668be63a8f52f651e2b128f9fac69351",
-   43083
+   "7ae15220d44b1a2ae958ceef6c7fd6099ef5558b8a7c23a8d102d4ac9bf21a7a",
+   45412
   ],
   "xiii/chantier.py": [
    "4246d6523b851f4253c551281a84767741facbcf2aa5a0ac786ec58f46c1e9f0",
@@ -597,8 +597,8 @@
    33150
   ],
   "xiii/conduite.py": [
-   "e6db2aa55a5e8759a06d85a796294f896e1a970b35ef85cbbb8d8e337f137871",
-   20643
+   "617e81d60d44be911cec972bcad4b316cb80fb22312ff1920da9e536ae361895",
+   24255
   ],
   "xiii/config.py": [
    "2ce91b013edef856625531e883d6e2c1d2a2361d9323ae054003205d4ca0f88c",
@@ -633,8 +633,8 @@
    9806
   ],
   "xiii/ecoute_moteur.py": [
-   "22a66de3f52c5239caa419bd26cbbfd21e8aff6bd20c319ee8248ffdc4cf07ae",
-   12729
+   "111df776aff09c2ec5ed9fe2ba2b21a346594bbc74814910363a0ab4ed91eb83",
+   12947
   ],
   "xiii/ecran.py": [
    "426265252a50090446758929f42425a90222995d0cb4746f0ed8951e528dfe2a",
@@ -721,8 +721,8 @@
    4597
   ],
   "xiii/majordome.py": [
-   "844afb742e25da9f381b16a0ffb0a35bd5f2cd4ed9c7b563f72d0c61d9c3deb2",
-   203981
+   "92fae6af3847330cb6c71d150e19fd472798f33dbeda70cd781b43640c17244b",
+   204804
   ],
   "xiii/melangeur.py": [
    "36775a2e7628ad8d5d03e79f83c222dc0e228e3162b4c9221303144ec48e871e",
@@ -735,6 +735,10 @@
   "xiii/modeles.py": [
    "f5c6ae683039ebf954bba4c179660f2f30d34103c995eb040ccdce3fd99e3230",
    4408
+  ],
+  "xiii/monde.py": [
+   "f639cdfad20b8dfc2afafd14a844f0baa81f0834a2324214ad235f79cbb3cb5b",
+   13055
   ],
   "xiii/moniteur.py": [
    "94f2a3255e9310848818aa784c76f063e991ae1cb827df480b3f3a930ab5aba4",
@@ -813,8 +817,8 @@
    9345
   ],
   "xiii/recherche.py": [
-   "ff0a944641c2c863cfd89456fe774832986a9569298c5635524bc1d98cb813bc",
-   29015
+   "4f7abf4c41dc086c76e69918175bbac93587aa012df61b69e4406ce441325269",
+   34656
   ],
   "xiii/regard.py": [
    "bc71ecb14a8f62cb1d3fe4f14168a1241d8898e9396c0d4dd3fdd63424e7396f",

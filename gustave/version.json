@@ -1,11 +1,18 @@
 {
- "version": "0.41",
+ "version": "0.42",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "dc60772c68baad3a6c6b37e3d19fca7b88ee78c7"
+  "commit": "e9aae63a7a2c4d2b36bd1887486bebd273d7ecd7"
  },
  "nouveautes": [
+  {
+   "version": "0.42",
+   "date": "2026-12-26",
+   "lignes": [
+    "Il a Internet pour de vrai, météo comprise, et ne dit jamais deux fois la même chose ; audit de 50 conversations"
+   ]
+  },
   {
    "version": "0.41",
    "date": "2026-12-26",
@@ -145,13 +152,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Retouche et agrandit les images depuis la conversation (GA7), et reste le même sur tous tes PC (GA11)"
-   ]
-  },
-  {
-   "version": "0.22",
-   "date": "2026-12-25",
-   "lignes": [
-    "Comparer deux modèles, revenir en arrière (GA9, GA10) ; rétablit la recherche par action du menu, écrasée ce matin"
    ]
   }
  ]
