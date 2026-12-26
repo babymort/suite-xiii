@@ -1,11 +1,18 @@
 {
- "version": "0.44",
+ "version": "0.45",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "cefbb39d3ce49372978e8a495187a2a1383db3ea"
+  "commit": "b60e99e418456b1fa343a0aa0548ee8d98643630"
  },
  "nouveautes": [
+  {
+   "version": "0.45",
+   "date": "2026-12-26",
+   "lignes": [
+    "Lit Wikipédia sans être refusé, propose de vrais autres titres, annonce la neige"
+   ]
+  },
   {
    "version": "0.44",
    "date": "2026-12-26",
@@ -145,13 +152,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Ne confond plus un modèle et ses fichiers annexes"
-   ]
-  },
-  {
-   "version": "0.25",
-   "date": "2026-12-25",
-   "lignes": [
-    "Fait des vidéos (GA8) et regarde chaque semaine s'il existe mieux (GA12)"
    ]
   }
  ]
