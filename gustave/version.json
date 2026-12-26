@@ -1,11 +1,18 @@
 {
- "version": "0.52",
+ "version": "0.53",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "8b3716c63a9da060f83a16b434b5d415b78c01d0"
+  "commit": "58343d5b651ff49a306870ba3d5a0cee361762c6"
  },
  "nouveautes": [
+  {
+   "version": "0.53",
+   "date": "2026-12-26",
+   "lignes": [
+    "Pour regarder une page de projet, il essaie chaque navigateur du PC"
+   ]
+  },
   {
    "version": "0.52",
    "date": "2026-12-26",
@@ -152,13 +159,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Mesures du 9B, « 3 h 26 » sans « minutes » en trop"
-   ]
-  },
-  {
-   "version": "0.31",
-   "date": "2026-12-25",
-   "lignes": [
-    "Améliorations du cerveau de GUSTAVE"
    ]
   }
  ]
