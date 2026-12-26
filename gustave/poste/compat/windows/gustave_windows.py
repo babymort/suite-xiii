@@ -270,7 +270,7 @@ def pdf(a):
     f = [x for x in a if not x.startswith("-") or x == "-"][0]
     try: sys.path.insert(0, os.path.join(os.environ.get("GUSTAVE_DOSSIER", ""), "bibliotheques")); from pypdf import PdfReader
     except ImportError: print("pypdf manque", file=sys.stderr); return 1
-    r = PdfReader(io.BytesIO(sys.stdin.buffer.read()) if f == "-" else f); sys.stdout.buffer.write("\n\n".join((p.extract_text() or "") for p in r.pages[:n]).encode()); return 0
+    r = PdfReader(io.BytesIO(sys.stdin.buffer.read()) if f == "-" else f); sys.stdout.buffer.write("".join((p.extract_text() or "") + "\f" for p in r.pages[:n]).encode()); return 0
 def programmes():
     """Nom et mémoire de chaque programme, les plus gros d'abord."""
     import csv

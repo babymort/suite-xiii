@@ -297,6 +297,10 @@ class Dialogue:
             n = effort.demande_reglage(texte)
             if n: effort.regler(n); self.effort = ""; return self.finir("C'est réglé : réflexion %s. %s" % (effort.nom(n).lower(), effort.NIVEAUX[n][1]))
         self.niveau, self.niveau_de = effort.pour(self, texte); self.reflechi = 0.0
+        if any(o[0] == "retenir" for o in self.outils) and not self.force:
+            from . import projet_ia                                   # un projet : sa feuille de route, ses étapes, ses audits
+            r = projet_ia.mener(self, texte)
+            if r is not None: return self.finir(r) if r or not self.arret.is_set() else self.ecran.etat("Arrêté")
         if any(o[0] == "chercher_web" for o in self.outils):
             from . import causette, monde, version, voisinage
             r = causette.exact(self, texte)
@@ -310,7 +314,7 @@ class Dialogue:
         from . import personnalite, renfort
         t = personnalite.ton(self, texte)
         if getattr(self.ecran, "oral", False): from .boitier import VOIX; t = (t + "\n" + VOIX).strip()
-        if t: self.messages[-1]["ton"] = t
+        if t: self.messages[-1]["ton"] = "\n".join(x for x in (self.messages[-1].get("ton"), t) if x)
         if any(o[0] == "retenir" for o in self.outils):              # le GUSTAVE de la personne : son équipe d'IA et ses agents
             from . import agents, equipe, moniteur
             if personnalite.prevenir(texte): self.ecran.outil(personnalite.prevenir(texte))
@@ -415,15 +419,16 @@ class Dialogue:
         from . import causette
         r = causette.mesure(methode.polir(r, texte), self.messages[1:-1], texte)
         if self.arret.is_set() or self.danger or not r: return r
+        from . import mise_en_page; aerer = (lambda x: x) if getattr(self.ecran, "oral", False) else (lambda x: mise_en_page.embellir(x, texte))
         F = methode.fautes(r, texte) if self.niveau in ("fort", "maximum") else ["Le calcul « %s = %s » est faux : le résultat est %s." % x for x in methode.comptes_faux(r)] + ["Tu as répondu en anglais : réponds en français."] * methode.en_anglais(r, texte)
         if F:
             self.ecran.etat("Je relis")
             try: n = nettoyer(self.appeler([{"role": "system", "content": consignes or conduite.PETITE}, {"role": "user", "content": texte[:6000]}, {"role": "assistant", "content": r}, {"role": "user", "content": "En relisant ta réponse, on trouve ceci :\n- %s\nRécris la réponse entière, corrigée. Ne parle pas de la relecture." % "\n- ".join(F[:5])}], None, True, False, max_tokens=max(700, len(r) // 2)).get("content"))
-            except Exception as e: print("relecture :", e, file=sys.stderr); return r                      # la première réponse reste bonne à prendre
+            except Exception as e: print("relecture :", e, file=sys.stderr); return aerer(r)               # la première réponse reste bonne à prendre
             n = methode.polir(n, texte)
             if n and len(n) > .4 * len(r) and len(methode.fautes(n, texte)) < max(1, len(methode.fautes(r, texte))): r = n
         if self.reflechi > 4: self.ecran.outil("A réfléchi %s" % ("%d s" % self.reflechi if self.reflechi < 100 else "%d min" % round(self.reflechi / 60)))
-        return r
+        return aerer(r)
 
     def savoir(self, texte):
         """Joint à la question le savoir-faire qui lui convient ; à la première, le nom des compétences que la personne a ajoutées."""
@@ -435,6 +440,8 @@ class Dialogue:
         x = methode.pour(texte, 9000 if ctx > 20000 else 3400 if ctx > 9000 else 1500) if not self.petit() else ""; b = "\n\n".join(y for y in (b, x and "[Ta méthode pour cette demande]\n" + x) if y)
         if self.danger: b = "[%s]" % conduite.ENSUITE; N = []
         if F.travail() and not any(self.dossier in (m.get("jour") or "") for m in self.messages): self.messages[-1]["jour"] = (self.messages[-1].get("jour", "") + "\nDossier de travail choisi : %s. Un nom de fichier sans chemin s'y trouve ; ce qui est créé va là." % self.dossier).strip()
+        from . import mise_en_page; f = "" if self.danger or getattr(self.ecran, "oral", False) else mise_en_page.consigne(texte)
+        if f: b = (b + "\n\n[" + f + "]").strip()
         if a: self.messages[-1]["jour"] = (self.messages[-1].get("jour", "") + "\n" + a).strip()
         if b: self.messages[-1]["savoir"] = b
         if N: self.comp = N[0]; self.ecran.outil("Compétence : " + F.liste(N))
@@ -460,6 +467,9 @@ class Dialogue:
         f = getattr(self.ecran, "rapides", None); a = next((g.attente for g in self.guides if getattr(g, "attente", None)), None)
         if not f: return
         L = (a or {}).get("choix") or []
+        if not L:
+            from . import projet_ia
+            if projet_ia.de(self): return f([["On enchaîne", "On enchaîne"]])
         if L: f([[str(i), os.path.basename(str(x[0] if isinstance(x, (list, tuple)) else x).rstrip("/"))[:60] or str(i)] for i, x in enumerate(L[:6], 1)])
         elif re.search(r"Réponds « oui »\.\s*$", self.messages[-1].get("content") or ""): f([["oui", "Oui"], ["non", "Non"]])
 

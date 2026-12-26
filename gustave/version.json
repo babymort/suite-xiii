@@ -1,11 +1,25 @@
 {
- "version": "0.51",
+ "version": "0.52",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "827abf43c18e500a58825c5cb145a4202a6447cb"
+  "commit": "8b3716c63a9da060f83a16b434b5d415b78c01d0"
  },
  "nouveautes": [
+  {
+   "version": "0.52",
+   "date": "2026-12-26",
+   "lignes": [
+    "Nouveaux Projets, avec feuille de route, saisons, audit et une IA par travail",
+    "Il lit les PDF scannés et les plans de feux",
+    "Grok sous Windows répond tout de suite",
+    "Une très longue conversation s'ouvre tout de suite, et sa réponse s'écrit sans ralentir",
+    "Grok, Copilot et ChatGPT se posent mieux sous Windows",
+    "Des réponses mieux mises en page, un point par source",
+    "Visi écrit ce qu'il fait au-dessus de sa tête, et ses bulles ne poussent plus le texte",
+    "Renommer et épingler une conversation d'un clic droit"
+   ]
+  },
   {
    "version": "0.51",
    "date": "2026-12-26",
@@ -145,13 +159,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Améliorations du cerveau de GUSTAVE"
-   ]
-  },
-  {
-   "version": "0.30",
-   "date": "2026-12-25",
-   "lignes": [
-    "Refuse un résultat négatif, recopié ou fait sans une étape"
    ]
   }
  ]
