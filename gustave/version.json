@@ -1,11 +1,24 @@
 {
- "version": "0.58",
- "date": "2026-12-26",
+ "version": "0.59",
+ "date": "2026-12-27",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "03b9b7ab2d2b038a7a894b8966b934b39f370b71"
+  "commit": "e15ad60b39613064b6b2a14220eb0ef36d766594"
  },
  "nouveautes": [
+  {
+   "version": "0.59",
+   "date": "2026-12-27",
+   "lignes": [
+    "GUSTAVE montre ce qu'une réponse a changé dans les fichiers, ligne par ligne : tu remets un passage, un fichier, ou tu laisses une remarque",
+    "« Revenir avant » une question, fichiers et conversation compris",
+    "La page du projet s'affiche à côté et tu montres un élément du doigt",
+    "« Mes limites » : ce qui reste chez Claude et ChatGPT",
+    "Ctrl + K retrouve une conversation, un réglage ou une action",
+    "Un travail coupé par un redémarrage se reprend",
+    "Claude reste ouvert entre deux questions et le PC ne s'endort pas pendant un travail"
+   ]
+  },
   {
    "version": "0.58",
    "date": "2026-12-26",
@@ -155,13 +168,6 @@
     "Équipe d'IA à ordonner, réponse hybride, agents, personnalité, 14 voix, Visi, surveillance, dossiers au choix, réglages en colonnes, moteur réglé pour chaque PC",
     "Page en colonnes, équipe, agents, Visi, 14 voix avec extraits (en cours)",
     "Équipe d'IA, agents, personnalité, surveillance, repos du modèle, réglage pour ce PC, pages créées (en cours)"
-   ]
-  },
-  {
-   "version": "0.37",
-   "date": "2026-12-26",
-   "lignes": [
-    "« Auto » choisit entre lui et Claude, avec la jauge de la limite et une réserve réglable ; bouton « Avec Claude » sous ses réponses"
    ]
   }
  ]
