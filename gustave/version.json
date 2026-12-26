@@ -1,11 +1,18 @@
 {
- "version": "0.45",
+ "version": "0.46",
  "date": "2026-12-26",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "b60e99e418456b1fa343a0aa0548ee8d98643630"
+  "commit": "fb837eb6ef70aff615ab56ee520b117cfd7ab794"
  },
  "nouveautes": [
+  {
+   "version": "0.46",
+   "date": "2026-12-26",
+   "lignes": [
+    "Le prêt entre PC retrouve ses rangs, signature exacte, une histoire reste une histoire"
+   ]
+  },
   {
    "version": "0.45",
    "date": "2026-12-26",
@@ -145,13 +152,6 @@
    "date": "2026-12-25",
    "lignes": [
     "Améliorations du cerveau de GUSTAVE"
-   ]
-  },
-  {
-   "version": "0.26",
-   "date": "2026-12-25",
-   "lignes": [
-    "Ne confond plus un modèle et ses fichiers annexes"
    ]
   }
  ]
