@@ -1,7 +1,14 @@
 {
- "version": "9.50",
+ "version": "9.51",
  "date": "2026-12-26",
  "nouveautes": [
+  {
+   "version": "9.51",
+   "lignes": [
+    "Pièges de feu : leurs flammes s’affichent toujours, même quand le jeu se charge vite",
+    "Le code est rangé par sujet : rien ne change en jeu, la suite ira plus vite"
+   ]
+  },
   {
    "version": "9.50",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "La touche M ouvre enfin la carte sur un clavier français, et tous les menus tiennent dans leurs pages",
     "Un vrai grand boss à l’étage 11, et des premières parties plus douces"
-   ]
-  },
-  {
-   "version": "9.46",
-   "lignes": [
-    "Nouveau biome : l’Horlogerie, où des engrenages mobiles portent, éjectent ou broient",
-    "Un nouveau boss, le Coucou détraqué, qui remonte le temps"
    ]
   }
  ]
