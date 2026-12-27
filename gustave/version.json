@@ -1,11 +1,18 @@
 {
- "version": "0.63",
+ "version": "0.64",
  "date": "2026-12-27",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "9c1001c4902974e0324d37add8dc35bf0ff06f76"
+  "commit": "a470bec073238b0834d5a51968e57352bbfa7030"
  },
  "nouveautes": [
+  {
+   "version": "0.64",
+   "date": "2026-12-27",
+   "lignes": [
+    "GUSTAVE donne l'heure juste aussi après minuit"
+   ]
+  },
   {
    "version": "0.63",
    "date": "2026-12-27",
@@ -162,13 +169,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Visi à gauche, plus grand, il parle en bulles et montre ce qu'il fait ; quarante défauts de conversation corrigés après l'audit"
-   ]
-  },
-  {
-   "version": "0.42",
-   "date": "2026-12-26",
-   "lignes": [
-    "Il a Internet pour de vrai, météo comprise, et ne dit jamais deux fois la même chose ; audit de 50 conversations"
    ]
   }
  ]
