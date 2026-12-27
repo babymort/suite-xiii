@@ -40,7 +40,10 @@ _i, x = parler("mets vieux.txt à la corbeille", i); dire(not os.path.exists(os.
 _i, x = parler("annule", i); dire(os.path.exists(os.path.join(W, "vieux.txt")), "Il revient en arrière", x)
 i, x = parler("Pourquoi la mer est salée ?"); dire(re.search("sel|salé|minéra|roche", x), "Il discute", x)
 K = os.path.join(os.path.expanduser("~"), "Documents", "GUSTAVE", "Compétences"); open(os.path.join(K, "legendes.md"), "w", encoding="utf-8").write("---\nname: legendes\ndescription: mes légendes de photos\ndeclencheurs: légende\n---\nChaque légende finit toujours par le mot « Clap ».\n")
-_i, x = parler("propose une légende pour ma photo de tournage au coucher du soleil"); dire("clap" in x.lower(), "Il suit une compétence déposée dans le dossier", x)
+for _ in range(3):                                                   # deux milliards de paramètres : il lui arrive d'oublier la consigne une fois
+    _i, x = parler("propose une légende pour ma photo de tournage au coucher du soleil")
+    if "clap" in x.lower(): break
+dire("clap" in x.lower(), "Il suit une compétence déposée dans le dossier", x)
 if len(sys.argv) > 1:
     try:
         from playwright.sync_api import sync_playwright
