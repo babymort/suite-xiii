@@ -1,11 +1,25 @@
 {
- "version": "0.64",
- "date": "2026-12-27",
+ "version": "0.65",
+ "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "a470bec073238b0834d5a51968e57352bbfa7030"
+  "commit": "7c6e8dc5677fcdc852e5a1f11cacac92e7d469a0"
  },
  "nouveautes": [
+  {
+   "version": "0.65",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE lit toutes les pièces jointes et les transmet aux autres IA",
+    "Les fichiers créés arrivent dans la conversation",
+    "Un message envoyé pendant qu'il réfléchit attend son tour ou passe tout de suite",
+    "Nouveau style Relief",
+    "Parcourir les modèles, avec Dolphin non censuré",
+    "Le meilleur modèle installé est choisi selon la demande",
+    "Page Utilisation",
+    "Chaque conversation trouve son nom"
+   ]
+  },
   {
    "version": "0.64",
    "date": "2026-12-27",
@@ -162,13 +176,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Disques à la manière de Steam, appareils de la maison, vrais titres d'actualité, deuxième audit corrigé"
-   ]
-  },
-  {
-   "version": "0.43",
-   "date": "2026-12-26",
-   "lignes": [
-    "Visi à gauche, plus grand, il parle en bulles et montre ce qu'il fait ; quarante défauts de conversation corrigés après l'audit"
    ]
   }
  ]
