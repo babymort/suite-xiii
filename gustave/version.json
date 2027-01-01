@@ -1,11 +1,21 @@
 {
- "version": "0.96",
+ "version": "0.97",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "27a82ab9f8b0f9a7b1502829ba2df17b7e2a5671"
+  "commit": "f56520cb67ca248a47ad3313351a208c1b98038e"
  },
  "nouveautes": [
+  {
+   "version": "0.97",
+   "date": "2027-01-01",
+   "lignes": [
+    "Un second agent relit ses changements",
+    "Un gros travail se partage entre plusieurs agents",
+    "Même le petit modèle change une fonction, et remet le fichier s'il l'abîme",
+    "Sous Visi, seulement le logo de l'IA qui travaille"
+   ]
+  },
   {
    "version": "0.96",
    "date": "2027-01-01",
@@ -163,13 +173,6 @@
    "lignes": [
     "GUSTAVE lit le choix en cours dans une liste",
     "Feuille de route, comparatif et passation à jour"
-   ]
-  },
-  {
-   "version": "0.77",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE reconnaît les boutons des programmes classiques dès la première lecture"
    ]
   }
  ]

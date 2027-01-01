@@ -176,6 +176,8 @@ jobs:
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_chantier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_agent_code.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -I -B gustave/outils/installateur.py --verifier
   windows:
     # L'installateur, le lanceur, le moteur et le vrai modèle sur un vrai Windows : ce que fera la personne.

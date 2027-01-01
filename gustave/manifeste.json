@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.96",
- "numero": 96,
+ "version": "0.97",
+ "numero": 97,
  "date": "2027-01-01",
  "fichiers": {
   "cle-publique.txt": [
@@ -341,8 +341,8 @@
    13568
   ],
   "partage/gustave-web/echange.js": [
-   "f475e2cff61e9614670a598ada6ba31acef9c48ce06eeaedaf5648ad18ff2d37",
-   25055
+   "c5610d375840d435210e618d99ee1fa7ca9ad8df9d97dde53fb0145d284e0c20",
+   25068
   ],
   "partage/gustave-web/gustave.ico": [
    "c94c582dd14da88a0e0241f53b6c88d0e831aee6c00eca16b3a2d94861c5f93b",
@@ -389,8 +389,8 @@
    10370
   ],
   "partage/gustave-web/plus.css": [
-   "7889a29cc0d3bf47a9e573370d330c5e789a7f40ef851fcdf4704439ae7ebfed",
-   88945
+   "531d52affff0597e07724baadbd96ffbdc1d88badd9d2b9cb2d8c4363e1f734d",
+   88916
   ],
   "partage/gustave-web/plus.js": [
    "90ace1ff3171b0ac27047dc9063820f411189aa513c436ead7d726a23fa02b66",
@@ -705,8 +705,8 @@
    8467
   ],
   "xiii/avec_claude.py": [
-   "36964ed9b84a7c0dcf141040eaa20d55c8025c4fac4381b6cf9c0016c0b552cb",
-   20143
+   "6d2578c39ffcb76f703987c658b661093211d611e3475f6257e38279ed551b9d",
+   20158
   ],
   "xiii/avis.py": [
    "5a9892eefa5bdf0f9a36638132a82aeed0bc2b8b7f29a911fc5442f9952688d4",
@@ -737,16 +737,20 @@
    2744
   ],
   "xiii/cerveau.py": [
-   "56263796b7d5ae1678df2e2321e2cfec00091c35cd999df6d2fd73b0a2bd61a3",
-   51034
+   "4710eb12ca49e88274fbe3e7e9a6fd38b44ad1e37caaa779d7332218ff376bdb",
+   51569
   ],
   "xiii/changements.py": [
-   "58c67252b5182c5c1254eb27c02bdfd91bcf727fcf1582af9e4b925adab34ec6",
-   15592
+   "ba2623e715cc8022c0490ff794926a18afc4ccd289d65897cca28441060ecde5",
+   15608
   ],
   "xiii/chantier.py": [
-   "ef2b55edb06a665477dcb55e5b404130ca0751f94f575c1ba9f418e89ee6d659",
-   44009
+   "bc6e2ba60c22fdc50d6eb64dae521ed0fea9f61c545c3cfbf74860e824be9f22",
+   51365
+  ],
+  "xiii/code_simple.py": [
+   "7048b2ce2a2462470de7f7f6b02f5da286ae3d6f4026c42b8ef90cac101a849b",
+   11175
   ],
   "xiii/codeur.py": [
    "37603a7df544fab145fe3f7267c0caad6084c3db57b974bbd25d283a27c8af76",
@@ -1167,6 +1171,10 @@
   "xiii/souris.py": [
    "c94b93c8f99fcbef26433524e1f19d0a675e99067feac25dba1f0618c407c061",
    6574
+  ],
+  "xiii/sous_agents.py": [
+   "9dcb3e08b56141ed44becae156882bbb56a76319f5662e4ea043d45b496b6cfc",
+   9174
   ],
   "xiii/souvenirs.py": [
    "11a6e33ce6ee6c4554e9320cab2537b189c08d2e927a05eee1458c02a922f0fe",

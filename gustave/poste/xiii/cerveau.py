@@ -212,7 +212,7 @@ class Dialogue:
     equipe = None; claude = None; relais = ""; entame = (); force = modele_force = ""        # la liste d'IA propre à cette conversation (equipe.py) ; le fil de Claude ; où il en était s'il a été coupé ; l'IA voulue pour cette question seulement
     voix = vues = images = (); humeur = humeur_dossier = ""                   # ce que chaque IA a répondu, quand elles étaient plusieurs ; les pages créées (visuels.py) ; la personnalité choisie en Auto
     plan = (); plan_dabord = plan_ok = prive = False; choix = ()     # le plan en cours, et si la personne veut l'accepter avant tout changement ; conversation sans trace ; les choix touchés
-    prete = None; prete_dit = ""                                      # le PC dont on emprunte le modèle pour cette demande
+    essais_ok = frozenset(); prete = None; prete_dit = ""                                      # le PC dont on emprunte le modèle pour cette demande
     def __init__(self, ecran, moteur=moteur, outils=OUTILS, consignes=systeme, resume=None):
         self.ecran, self.moteur, self.outils, self.consignes, self.resume = ecran, moteur, outils, consignes, resume or globals()["resume"]
         self.arret = Arret(); self.toujours = False; self.dossier = ""; self.precedente = None; self.lot = self.origine = ""; self.vider()
@@ -294,7 +294,7 @@ class Dialogue:
         if len(self.messages) == 1 and any(o[0] == "retenir" for o in self.outils):
             jour += ("\n" + souvenirs.tout()).rstrip()                 # avec la première question : les consignes, elles, ne changent jamais
         self.messages.append(dict({"role": "user", "content": texte}, **({} if jour[:19] in vus else {"jour": jour}), **({"contexte": contexte} if contexte else {})))
-        self.lot = self.origine + uuid.uuid4().hex[:8]; self.arret = Arret(); DIRE[0], ARRET[0] = self.ecran.etat, self.arret; faits = {}; self.precedente = None; self.vus = set(); self.renfort = ""; self.prete = None; self.plan = []; self.plan_ok = False; self.choix = []; self.relais = ""; self.voix = []; self.vues = []; self.images = []
+        self.lot = self.origine + uuid.uuid4().hex[:8]; self.arret = Arret(); DIRE[0], ARRET[0] = self.ecran.etat, self.arret; faits = {}; self.essais_ok = frozenset(); self.precedente = None; self.vus = set(); self.renfort = ""; self.prete = None; self.plan = []; self.plan_ok = False; self.choix = []; self.relais = ""; self.voix = []; self.vues = []; self.images = []
         x = conduite.urgence(texte, self.danger)                      # vie en danger : la réponse est écrite d'avance, et passe avant tout
         if x: self.danger = self.danger or x[0] == "suicide"; return self.finir(x[1])
         from . import parcourir
@@ -341,6 +341,9 @@ class Dialogue:
                 if r is None: r = renfort.explicite(self, texte)     # « demande à Claude… »
                 if r is None: r = agents.mener(self, texte)
                 if r is not None: return self.finir(r)
+            if self.dossier:
+                from . import chantier
+                chantier.ombrer(self, texte)                         # un dossier de code sans Git : il devient un vrai chantier
             r = equipe.mener(self, texte)
             if r is not None: return self.finir(r)
             if self.relais: contexte = (contexte + "\n\n" + self.relais).strip(); self.messages[-1]["contexte"] = contexte          # Claude a été coupé : la suite se fait ici, avec ce qu'il avait commencé
@@ -536,6 +539,7 @@ class Dialogue:
         return r if conduite.redite(r, self.messages, texte) < .4 else conduite.sans_redite(r, self.messages) or conduite.a_defaut(texte, self.messages)
 
     def a_confirmer(self, o, args):
+        if o[0] == "projet_essayer" and args.get("essai") in self.essais_ok: return False          # accordé une fois, il se relance pendant cette demande
         if o[0] == "lire_page":                                      # une page piégée pourrait faire appeler une adresse qui emporte des données : libres, celles de la recherche et celles que la personne a écrites
             from . import recherche
             return args["adresse"] not in recherche.VUES and args["adresse"].rstrip("/") not in " ".join(m["content"] for m in self.messages if m["role"] == "user")
@@ -549,7 +553,7 @@ class Dialogue:
             return not re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(h), dit.replace("www.", "")) and not (nu and re.search(r"\b%s\b" % re.escape(h.split(".")[0]), dit))
         if o[0].startswith("projet_"):                               # dans la copie de travail de GUSTAVE, git garde tout : l'accord se donne à l'envoi
             from . import chantier
-            if o[0] in chantier.LIBRES and (c := chantier.de(F.travail())) and c.a_nous or o[0] == "projet_essayer" and not args.get("essai"): return False
+            if o[0] in chantier.LIBRES and (c := chantier.de(F.travail())) and (c.a_nous or c.ombre) or o[0] == "projet_essayer" and not args.get("essai"): return False
         from .accords import couvre                                  # autorisation d'absence : un dossier, des gestes, une durée
         return o[3] == "chaque" or (bool(o[3]) and (not self.toujours or reserve(args)) and not couvre(o, args))
 
@@ -572,6 +576,7 @@ class Dialogue:
         phrase = self.resume(f["name"], args)
         res = J.executer(o, args, phrase, self.ecran.autoriser if self.a_confirmer(o, args) else None, self.ecran.outil, self.lot)[0]
         if res is None: return "L'utilisateur a refusé cette action. N'insiste pas."
+        if f["name"] == "projet_essayer" and args.get("essai"): self.essais_ok = {*self.essais_ok, args["essai"]}
         self.ecran.resultat(f["name"], res)
         if f["name"] == "creer_page":
             from . import visuels
