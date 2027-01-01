@@ -79,15 +79,16 @@ if($texte.Length -lt 40){ try{
  if(-not $o){$o=[Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()}
  if(-not $o){$o=[Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage((New-Object Windows.Globalization.Language 'en-US'))}
  $r=Attendre ($o.RecognizeAsync($b)) ([Windows.Media.Ocr.OcrResult]); $texte=($r.Lines|ForEach-Object{$_.Text}) -join "`n"; $source='image'; $s.Dispose()
+ $lignes=@(foreach($l in $r.Lines){ $x0=1e9;$y0=1e9;$x1=0;$y1=0; foreach($w in $l.Words){ $z=$w.BoundingRect; $x0=[Math]::Min($x0,$z.X);$y0=[Math]::Min($y0,$z.Y);$x1=[Math]::Max($x1,$z.X+$z.Width);$y1=[Math]::Max($y1,$z.Y+$z.Height) }; @{t=$l.Text;r=@([int]$x0,[int]$y0,[int]$x1,[int]$y1)} })
 }catch{$rate="$_"} }
-$j=ConvertTo-Json -Compress @{texte=$texte;choisi=$choisi;source=$source;rate=$rate}; [Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($j)))
+$j=ConvertTo-Json -Compress -Depth 4 @{lignes=@($lignes);texte=$texte;choisi=$choisi;source=$source;rate=$rate}; [Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($j)))
 """
 def lire_tout(h, image):
     """{texte, choisi, source, rate} : la page entière si la fenêtre sait la donner, sinon ce qui se lit dans la photo."""
     d = tempfile.mkdtemp(prefix="gustave-"); f = os.path.join(d, "vue.png")
     try:
         with open(f, "wb") as o: o.write(image)
-        s = "$texte='';$choisi='';$source='page';$rate='';" + ("try{%s}catch{$rate=\"$_\"}" % _ACCES.replace("FENETRE", str(int(h))) if h else "") + _LIRE.replace("PHOTO", f.replace("/", "\\").replace("'", "''"))
+        s = "$lignes=@();$texte='';$choisi='';$source='page';$rate='';" + ("try{%s}catch{$rate=\"$_\"}" % _ACCES.replace("FENETRE", str(int(h))) if h else "") + _LIRE.replace("PHOTO", f.replace("/", "\\").replace("'", "''"))
         r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", base64.b64encode(s.encode("utf-16-le")).decode()], capture_output=True, timeout=60)
         return json.loads(base64.b64decode(r.stdout.strip() or b"e30="))
     except (OSError, ValueError, subprocess.TimeoutExpired) as e: return {"rate": str(e)}
