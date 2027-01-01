@@ -1,11 +1,18 @@
 {
- "version": "0.82",
+ "version": "0.83",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "474f060cbbe0637330e8ec4be3a011f7ec80df76"
+  "commit": "7640c5d9f3212ff306ee754e241bc715a1d67b3e"
  },
  "nouveautes": [
+  {
+   "version": "0.83",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE parle avec la voix apprise : réglages du moteur remis dans la bonne forme"
+   ]
+  },
   {
    "version": "0.82",
    "date": "2027-01-01",
@@ -164,13 +171,6 @@
    "date": "2026-12-27",
    "lignes": [
     "GUSTAVE donne l'heure juste aussi après minuit"
-   ]
-  },
-  {
-   "version": "0.63",
-   "date": "2026-12-27",
-   "lignes": [
-    "Les déroulés et les copies ne se perdent plus de vue sous Windows pendant une écriture"
    ]
   }
  ]
