@@ -1,0 +1,19 @@
+name: Liste des outils
+# Vérifie à la source les outils que GUSTAVE recommande, et les fichiers d'un modèle à ajouter. Rien n'est livré d'ici.
+on:
+  push: { branches: [beta], paths: ['.github/workflows/outils.yml', 'gustave/outils/outils_choisis.py'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          for f in "" ; do curl -s https://huggingface.co/api/models/pewdsiepie/Ajax-9B-GGUF | python3 -c "import json,sys; d=json.load(sys.stdin); print('AJAX', d.get('sha'), d.get('lastModified'), d.get('cardData',{}).get('license'))"; done
+          curl -s "https://huggingface.co/api/models/pewdsiepie/Ajax-9B-GGUF/tree/main?recursive=1" | python3 -c "import json,sys; [print('AJAX', x['path'], x['size'], (x.get('lfs') or {}).get('oid')) for x in json.load(sys.stdin)]"
+          curl -s https://raw.githubusercontent.com/odysseus-dev/odysseus/HEAD/services/hwfit/models.py | grep -n -i ajax | head -20
+      - run: python3 gustave/outils/outils_choisis.py outils.json
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+      - uses: actions/upload-artifact@v4
+        with: { name: outils, path: outils.json }
