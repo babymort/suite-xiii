@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.3';
+const VERSION = '10.4';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -23079,21 +23079,18 @@ onHook('play', 910, dt => {
   else if (!pres && c && c.mur) G.conte103 = null;
 });
 onHook('renderAfter', 890, x => {
-  const c = G.conte103; if (!c || c.t < 0 || G.state !== 'play' || G.bossIntro || G.hint || G.npcAsk || (!c.mur && inCombat())) return;
-  const T = TS(), lh = LH(T), L = wrapPx(c.mur ? '« ' + c.txt + ' »' : c.txt, 232, T).slice(0, 3), w = Math.min(W - 8, Math.max(c.mur ? 70 : 0, ...L.map(l => textWidth(l, T))) + 20), h = 9 + L.length * lh + (c.mur ? lh : 0), X = Math.round(CX - w / 2), Y = H - h - 8, n = Math.floor(c.t * 46);
+  const c = G.conte103; if (!c || c.t < 0 || G.state !== 'play' || G.bossIntro || G.hint || G.npcAsk || (!c.mur && inCombat())) return; const sg = c.signe;
+  const T = TS(), lh = LH(T), L = wrapPx(sg ? '« ' + c.txt + ' »' : c.txt, 232, T).slice(0, 3), w = Math.min(W - 8, Math.max(sg ? textWidth(sg.toUpperCase(), T) + 14 : 0, ...L.map(l => textWidth(l, T))) + 20), h = 9 + L.length * lh + (sg ? lh : 0), X = Math.round(CX - w / 2), Y = H - h - 8, n = Math.floor(c.t * 46);
   x.globalAlpha = clamp(Math.min(c.t * 5, (c.dur - c.t) * 2), 0, 1);
-  x.fillStyle = '#222222'; x.fillRect(X - 1, Y - 1, w + 2, h + 2); x.fillStyle = c.mur ? '#5a5048' : '#8a5a32'; x.fillRect(X, Y, w, h); x.fillStyle = c.mur ? '#2e2722' : '#efe4cf'; x.fillRect(X + 1, Y + 1, w - 2, h - 2);
-  let r = n; L.forEach((l, i) => { const s = l.slice(0, Math.max(0, r)); r -= l.length + 1; if (s) drawText(x, s, Math.round(CX - textWidth(l, T) / 2), Y + 5 + i * lh, c.mur ? '#e8dcc4' : '#3b2a20', T, 'left', null); });
-  if (c.mur && r >= 0) drawText(x, c.signe.toUpperCase(), X + w - 7, Y + 5 + L.length * lh, '#c9955c', T, 'right', null);
+  x.fillStyle = '#222222'; x.fillRect(X - 1, Y - 1, w + 2, h + 2); x.fillStyle = sg ? '#5a5048' : '#8a5a32'; x.fillRect(X, Y, w, h); x.fillStyle = sg ? '#2e2722' : '#efe4cf'; x.fillRect(X + 1, Y + 1, w - 2, h - 2);
+  let r = n; L.forEach((l, i) => { const s = l.slice(0, Math.max(0, r)); r -= l.length + 1; if (s) drawText(x, s, Math.round(CX - textWidth(l, T) / 2), Y + 5 + i * lh, sg ? '#e8dcc4' : '#3b2a20', T, 'left', null); });
+  if (sg && r >= 0) drawText(x, c.signe.toUpperCase(), X + w - 7, Y + 5 + L.length * lh, '#c9955c', T, 'right', null);
   x.globalAlpha = 1;
 });
 // ---------- les pages : 1 sommaire sur deux pages, 25 lieux, 1 page des murs ----------
 const HABITANT103 = { oub: 'limace', geo: 'cyclope', bou: 'serpent', ego: 'chauve_egout', min: 'fouisseur', for: 'champignon', mar: 'kappa', gar: 'orc_base', oss: 'sq_base', cat: 'crane', vil: 'rat_chevalier', gla: 'crane_gel', tou: 'sq_mage', frg: 'orc_war', cha: 'archere', lav: 'feu', bib: 'bougie', des: 'lezard', obs: 'hibou', hor: 'lanterne', abi: 'oeil_spectral', tre: 'mimique', sce: 'sq_war', jar: 'escargot', env: 'grimoire' };
 function gravureLieu103(id) {
-  const k = 'lieu_' + id; if (GRAV.c[k]) return GRAV.c[k]; const B = BIOMES[id], run = G.run, room = run && run.room; let fond = null; setRoomDims({});
-  try { G.run = { chapter: CHAPTERS[B.ch], seed: 'lieu' + id, floor: B.tier * 2 + 1, curse: null, rooms: new Map(), ents: [], mode: 'normal' }; fond = renderRoomBg({ gx: 2, gy: 2, tiles: new Uint8Array(COLS * ROWS), type: 'boss', doors: {}, cw: 1, ch: 1 }, CHAPTERS[B.ch], new RNG(hashTxt(k))); }
-  catch (e) { logErr('gravure ' + id, e); } finally { G.run = run; if (room) setRoomDims(room); }
-  const c = mk(GRAV.w, GRAV.h), x = c.getContext('2d'), s = GRAV.h - 3; x.drawImage(fond || decor102(B.ch, k), CX - 52, 11, GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h);
+  const k = 'lieu_' + id; if (GRAV.c[k]) return GRAV.c[k]; const c = mk(GRAV.w, GRAV.h), x = c.getContext('2d'), s = GRAV.h - 3; x.drawImage(fondLieu104(id, k), CX - 52, 11, GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h);
   const q = HABITANT103[id], im = q && beastSprite(q);
   shadowAt(x, 22, s, 11); x.drawImage(forcat928('n', 0, 0, 'classique'), 14, s - 21); if (im) { shadowAt(x, 84, s, 10); x.drawImage(flipH(im), Math.round(84 - im.width / 2), s + 1 - im.height); }
   for (const [a, b] of [[0, 0], [GRAV.w - 1, 0], [0, GRAV.h - 1], [GRAV.w - 1, GRAV.h - 1]]) x.clearRect(a, b, 1, 1); return (GRAV.c[k] = c);
@@ -23132,6 +23129,282 @@ const CHRO_CHAP = [0, CHRO_LIEUX / 2, (CHRO_LIEUX + 2 + LIEUX.length - 1) / 2];
   if (!conte && N.length) G.book.sp = Math.floor((CHRO_LIEUX + 2 + LIEUX.indexOf(N[0])) / 2); return r;
 }; }
 function chapitre103(d) { const b = G.book, sp = b.sp, to = d > 0 ? CHRO_CHAP.find(c => c > sp) : [...CHRO_CHAP].reverse().find(c => c < sp); if (to == null) { SFX.play('deny'); return; } b.anim = { to, d, t: 0 }; SFX.play('menu'); }
+
+// HISTOIRE · textes des personnages et des boss
+// ====================================================================
+// v10.4 : chaque personnage a trois confidences. Il en dit une par partie au plus, dans l'ordre.
+// [parole dans la bulle, phrase ajoutée à sa page de la Chronique, condition facultative (voir pnjCond104)]
+// ====================================================================
+const PNJ_TXT = {
+  jules: { lieu: 'frg', dit: [
+    ['Treize couronnes, et une clé. On ne me parle que des couronnes.', 'Il a forgé treize couronnes et une seule clé.'],
+    ['La clé ? Donnée. Ne demande pas à qui, tu me ferais mentir.', 'Il a donné la clé. Il ne dit pas à qui.'],
+    ['Je l’ai donnée au premier. Il l’a pendue à un clou, et il a oublié.', 'Le premier roi l’a pendue à un clou, puis oubliée.', 'sorti']] },
+  rival: { lieu: 'gar', dit: [
+    ['Quatorze. Enchanté. J’espère qu’on ne se reverra pas.', 'Il porte le matricule Quatorze.'],
+    ['Si tu réussis, on ne m’appelle jamais. Alors dépêche-toi.', 'Si Treize réussit, personne ne l’appellera.'],
+    ['Quand tu tombes, on m’essaie la couronne. Elle me va trop bien.', 'À chaque chute de Treize, on lui essaie la couronne.', 'dixmorts']] },
+  mendiant: { lieu: 'cha', dit: [
+    ['Cinq pièces. C’est le prix d’un siège.', 'Il demande cinq pièces, jamais six.'],
+    ['J’ai eu une chaise, autrefois. Très haute. Très froide.', 'Ses mains gardent la marque des accoudoirs.'],
+    ['Je me suis levé. On laisse la couronne assise, et on part sans se retourner.', 'C’est le seul roi qui se soit levé. Il signait Neuf.', 'etage9']] },
+  chefop: { lieu: 'for', dit: [
+    ['Ne bouge pas, tu es sur ma carte.', 'Elle dessine le donjon depuis des années.'],
+    ['Hier, ce couloir allait au nord. Je ne dors plus, je surveille.', 'Les couloirs changent la nuit, alors elle ne dort plus.'],
+    ['J’ai compris la forme. Ce n’est pas un plan. C’est un ventre.', 'Sa carte terminée ressemble à un ventre.', 'etage7']] },
+  projo: { lieu: 'bib', dit: [
+    ['Je recopie le même livre depuis toujours. On m’en vole les pages.', 'Il recopie le même livre depuis toujours.'],
+    ['Dans ma copie, tu tombes page douze. Je l’ai corrigée deux fois.', 'Il corrige en cachette la page où Treize tombe.'],
+    ['Ce n’est pas mon écriture. Quelqu’un se sert de ma main.', 'Certaines nuits, sa plume avance sans lui.', 'etage7']] },
+  regisseur: { lieu: 'geo', muet: 1, dit: [
+    ['… (Il montre ta cellule, puis la porte. Il hausse les épaules.)', 'Il n’a plus parlé depuis qu’il a rendu ses clés.'],
+    ['… (Il compte sur ses doigts jusqu’à douze, puis te regarde.)', 'Il a enfermé douze rois, l’un après l’autre.'],
+    ['… (Il touche ton masque du bout du doigt et recule d’un pas.)', 'Il a reconnu Treize. Il n’ose pas le dire.', 'sorti']] },
+  cantine: { lieu: 'jar', dit: [
+    ['J’ai une tisane pour tout. Sauf pour la chaise.', 'Elle a une tisane pour tout, ou presque.'],
+    ['Je soigne aussi ses gardiens. Une toux, c’est une toux.', 'Elle soigne aussi les gardiens.'],
+    ['Mes herbes poussent vers le bas. Elles sentent la chaleur.', 'Ses herbes poussent vers le bas.']] },
+  archiviste: { lieu: 'bib', dit: [
+    ['Chut. Les livres dorment, et ils mordent au réveil.', 'Il parle bas, à cause des livres.'],
+    ['Il me manque treize fins. Tu en as peut-être une sur toi ?', 'Il lui manque treize fins.'],
+    ['Ton livre ? Emprunté. Quelqu’un passe toujours juste avant toi.', 'Le livre de Treize est toujours emprunté.', 'sorti']] },
+  marchand: { lieu: 'vil', dit: [
+    ['Tout se vend. Une fois, j’ai vendu une porte.', 'Il a vendu une porte, une fois.'],
+    ['Le roi m’achète toujours la même chose : de tes nouvelles.', 'Le roi lui achète des nouvelles de Treize.'],
+    ['Elles valent plus cher quand tu tombes. Je suis désolé.', 'Elles valent plus cher les jours de chute.', 'dixmorts']] },
+  enchanteur: { lieu: 'tou', dit: [
+    ['Un objet se souvient de ceux qui l’ont porté. Celui-ci a peur.', 'Il écoute les objets avant de les enchanter.'],
+    ['Ta chaîne m’a raconté ta chute. Elle en tremblait encore.', 'La chaîne de Treize lui a raconté la chute.'],
+    ['J’ai voulu enchanter la chaise. C’est elle qui m’a enchanté.', 'Il a touché la chaise, un jour. Il en rêve.', 'etage9']] },
+  brocante: { lieu: 'oss', dit: [
+    ['Tout ce que je vends était à quelqu’un. Ne demande pas à qui.', 'Tout ce qu’elle vend a déjà servi.'],
+    ['Ce manteau ? Un chevalier. Il n’en avait plus besoin.', 'Elle ramasse ce que les chutes laissent.'],
+    ['J’ai mis de côté tes anciennes affaires. Il y en a beaucoup.', 'Elle garde une malle au nom de Treize.', 'dixmorts']] },
+  cartographe: { lieu: 'min', dit: [
+    ['Ma carte est juste. C’est le donjon qui se trompe.', 'Sa carte est juste, dit-il. Le donjon se trompe.'],
+    ['La pisteuse et moi, on ne se parle plus. Elle a raison, c’est pour ça.', 'Il est fâché avec la pisteuse, qui a raison.'],
+    ['J’ai laissé un blanc au milieu. Les autres y ont dessiné un trône.', 'Au milieu de sa carte, il a laissé un blanc.']] },
+  necro: { lieu: 'cat', dit: [
+    ['J’ai arrêté. Les morts se plaignaient trop.', 'Il ne réveille plus personne.'],
+    ['Celui de la tour était mon élève. Il cherche toujours sa fille.', 'Celui de la tour a été son élève.'],
+    ['Toi, je ne t’ai jamais relevé. Tu te relèves seul, et ça m’inquiète.', 'Il n’a jamais relevé Treize. Personne ne l’a fait.', 'dixmorts']] },
+  prison: { lieu: 'oub', dit: [
+    ['Tu as une clé ? Garde-la, si tu en as besoin. J’ai l’habitude.', 'Il est poli avec ceux qui passent.'],
+    ['J’ai demandé quel était mon crime. Ils cherchent encore.', 'On cherche encore son crime.'],
+    ['Dehors, j’avais un chien. S’il attend toujours, dis-lui que j’arrive.', 'Un chien l’attend peut-être encore dehors.']] },
+  changeur: { lieu: 'mar', dit: [
+    ['Une âme, c’est léger. C’est le reste qui pèse.', 'Il pèse les âmes sur une petite balance.'],
+    ['La tienne a déjà servi. Je compte douze reprises, et le début d’une autre.', 'Celle de Treize a été recousue douze fois.'],
+    ['Je peux t’en donner une neuve. Tu ne te reconnaîtrais plus.', 'Il lui en a proposé une neuve.', 'sorti']] },
+  notaire: { lieu: 'tre', dit: [
+    ['Signe ici. Et ici. Et là, pour dire que tu as signé.', 'Il fait signer trois fois chaque contrat.'],
+    ['Le trône a son contrat, lui aussi. Personne ne lit la dernière page.', 'Il a rédigé le contrat du trône.'],
+    ['Elle dit : « Le roi sortant choisit l’entrant. » C’est écrit tout petit.', 'En bas, tout petit : le roi sortant choisit l’entrant.', 'etage9']] },
+  marchandDort: { lieu: 'bou', muet: 1, dit: [
+    ['Zzz… onze, douze… encore un… zzz…', 'Il compte en dormant.'],
+    ['Zzz… ne t’assieds pas… zzz…', 'Dans ses rêves, il y a une chaise.'],
+    ['Zzz… maman, la porte est ouverte… zzz…', 'Il rêve que la porte est ouverte.']] },
+  armuriere: { lieu: 'gar', dit: [
+    ['Choisis bien. L’arme aussi te regarde.', 'Elle dit que ce sont les armes qui choisissent.'],
+    ['Celle-là revient toujours à son crochet. Avec toi, ou sans toi.', 'Ses armes reviennent toujours à leur crochet.'],
+    ['Ma première vente, c’était toi. Tu ne t’en souviens pas.', 'Sa toute première vente, c’était à Treize.', 'sorti']] },
+};
+// même personne sous un autre nom de code
+const PNJ_MEME = { forgeron: 'jules', rivalVaincu: 'rival' };
+// Treize et le Corbeau n'ont pas de bulle : leur page se remplit avec le temps
+const PNJ_SEULS = {
+  treize: ['Treize', 'sce', [['Un garçon sans nom, derrière un masque qui sourit.'], ['En tombant, il dit toujours le même nom. Ce n’est pas le sien.', 'treizemorts'], ['Les masques accrochés aux murs ont son visage.', 'sorti']]],
+  corbeau: ['Le Corbeau', 'abi', [['Il compte les chutes et garde le total pour lui.', 'mort'], ['Il appartient au trône, dit-il. Son œil rougit quand il le dit.', 'dixmorts'], ['Il a connu le premier roi. Il lui apportait des cerises.', 'trentemorts']]],
+};
+// ---------- ce qu'ils remarquent : [condition, phrase] ; d'abord les remarques propres au personnage ----------
+const PNJ_REMARQUES = {
+  jules: [['mort', 'Tes os ont tenu. C’est du bon travail, et ce n’est pas le mien.'], ['sorti', 'Tu l’as vue, ma couronne ? Elle t’irait mal. Tant mieux.']],
+  rival: [['mort', 'J’ai cru que c’était mon tour. Ne me refais plus ça.'], ['sorti', 'Tu es sorti, et je suis encore là. Explique-moi.']],
+  mendiant: [['mort', 'Tomber, ce n’est rien. C’est s’asseoir qui fait mal.'], ['sorti', 'Tu t’es assis ? Non. Je l’aurais vu à tes mains.']],
+  chefop: [['mort', 'Tu es tombé hors de ma carte. J’ai dû ajouter une feuille.'], ['sorti', 'Par où es-tu sorti ? Dessine-moi ça.']],
+  tous: [
+    ['sang', 'Tu saignes. Assieds-toi. Par terre, pas sur une chaise.'], ['bon', 'On parle de toi, en bas. En bien, pour une fois.'], ['mauvais', 'Reste où tu es. On m’a parlé de toi.'],
+    ['visage', 'Tu as changé de visage. Le regard est le même.'], ['mort', 'Déjà debout ? D’habitude, ils dorment plus longtemps.'], ['dixmorts', 'Le corbeau m’avait dit que tu repasserais.'],
+    ['treizemorts', 'Treize chutes, et tu demandes encore ton chemin.'], ['trentemorts', 'Tu es plus souvent ici que moi.'], ['sorti', 'On te disait sorti. Tu as oublié quelque chose ?'],
+    ['troisfois', 'Encore toi ? La porte est pourtant dans l’autre sens.'], ['vraiefin', 'J’ai rêvé qu’on nous refermait, comme un livre.'], ['tueur', 'Celui qui te fait toujours tomber, je l’ai croisé. Il était gêné.'],
+    ['pacte', 'Tu as signé quelque chose. Ça se sent.'], ['maudit', 'L’étage est de mauvaise humeur. Marche doucement.'], ['riche', 'Tu tintes en marchant. Tout le monde t’entend.'],
+    ['profond', 'Si bas, on parle peu. On a peur qu’il écoute.'],
+  ],
+};
+// ---------- les boss : [lieu de la gravure, histoire] ; les variantes de couleur partagent la page ----------
+const BOSS_TXT = {
+  sac: ['oub', 'Il compte ses prisonniers en les soulevant. Il s’arrête quand il est fatigué.'],
+  reine: ['tou', 'Elle chante pour endormir les nouveaux. Elle, personne ne l’endort.'],
+  oeil: ['gla', 'On l’a exilé au froid à cause d’une colère. Il l’a gardée au frais.'],
+  belier: ['oss', 'Des os venus de partout. Un soir, ils se sont mis d’accord sur une forme.'],
+  proj: ['frg', 'Il soufflait sur les braises de Bran. Un soir, il a soufflé trop fort.'],
+  larve: ['bou', 'Elle a élevé tous ceux qui se sont noyés. Elle les appelle ses petits.'],
+  gobelin_roi: ['gar', 'Il a volé une couronne en fer-blanc. C’est le seul roi heureux du donjon.'],
+  necro: ['tou', 'Il a réveillé tout un cimetière pour retrouver une petite fille.'],
+  chaman: ['gar', 'Les esprits lui ont promis la sortie. Il n’a pas demandé de quoi.'],
+  chort_geant: ['frg', 'On l’a appelé pour une petite affaire. Personne n’a su le renvoyer.'],
+  masque: ['gar', 'Sous son masque, il y en a un autre. Il ne sait plus combien.'],
+  seigneur_ogre: ['tre', 'Il a invité douze rois à dîner. Ils sont venus l’un après l’autre.'],
+  coeur: ['abi', 'Il battait avant la première pierre. Le reste a poussé autour.'],
+  archange: ['cha', 'Il est tombé en se penchant pour voir jusqu’où ça descendait.'],
+  demon_ancien: ['abi', 'Il était là quand le trou était petit. Il l’a nourri à la main.'],
+  regisseur: ['sce', 'Il tourne le dos à la salle. Ce n’est pas toi qu’il surveille, c’est la porte.'],
+  realisateur: ['sce', 'Il ne veut pas te tuer. Il veut se lever, et il faut bien que quelqu’un s’assoie.'],
+  ombre: ['mar', 'Un roi a eu des remords. Son ombre est partie avec.'],
+  cyclope_demon: ['min', 'Il a donné un œil pour voir l’avenir. Il l’a vu. Depuis, il regarde ailleurs.'],
+  grand_esprit: ['vil', 'C’est l’âme d’une maison entière, de la cave au grenier.'],
+  gelee_mere: ['ego', 'Elle ne mange pas, elle garde. Il y a des gens là-dedans, très calmes.'],
+  brasier: ['lav', 'Un feu de camp oublié par le sixième roi. Il attend qu’on revienne s’asseoir autour.'],
+  kraken: ['mar', 'Il vivait dans l’étang du village. L’étang a grandi, lui aussi.'],
+  crapaud: ['bou', 'Une princesse l’a embrassé. C’est elle qui a changé.'],
+  corbeau: ['oss', 'Il voulait porter lui-même les nouvelles du roi. Il a la voix trop forte.'],
+  bete_canaux: ['ego', 'Les lettres du roi la rendent malade. Elle les mange quand même.'],
+  roi_eaux: ['ego', 'Il règne sur tout ce que les autres jettent. Il ne manque de rien.'],
+  contremaitre: ['min', 'Il a promis de trouver la sortie avant la paie. Personne n’a été payé.'],
+  cerf_pierre: ['for', 'La forêt l’a dressé pour arrêter le donjon. Il était un peu petit.'],
+  bourreau: ['geo', 'Il demande pardon avant, jamais après. On ne lui répond plus.'],
+  bourgmestre: ['vil', 'Il sonnait la cloche pendant que le village descendait. Il la sonne encore.'],
+  ver_magma: ['lav', 'C’est lui qui a montré le chemin au donjon. On dit qu’il le regrette.'],
+  archiviste: ['bib', 'Il connaît la fin de tout le monde. Il a arraché la sienne.'],
+  momie: ['des', 'Il garde un roi qui n’est plus là. Personne n’ose le lui dire.'],
+  reine_gelee: ['gla', 'On lui a promis l’été. Elle laisse la porte ouverte, au cas où.'],
+  boss_heros: ['env', 'Un ancien toi, qui est allé plus loin. Il n’est jamais remonté le raconter.'],
+  auteur: ['env', 'Il s’excuse à chaque ligne. Il n’a jamais su écrire une fin heureuse.'],
+  reptile: ['mar', 'Il était soldat. Le marais lui a rendu sa peau d’avant.'],
+  sanglier: ['for', 'Il dormait depuis si longtemps qu’un arbre a poussé sur lui.'],
+  champi: ['for', 'Il aime beaucoup les visites. C’est l’émotion qui le fait éclater.'],
+  paladin: ['cat', 'Il est venu délivrer le premier roi. Il cherche encore la bonne cellule.'],
+  carillonneur: ['cha', 'Il sonne les morts d’avance, pour gagner du temps.'],
+  astronome: ['obs', 'Il a regardé le soleil captif pour en dessiner la carte. Il la connaît par cœur, maintenant.'],
+  givre: ['gla', 'Ses enfants sont des stalactites. Elle leur raconte des histoires, la nuit.'],
+  mammouth: ['gla', 'Le dernier de sa famille. Il charge ce qui bouge, pour voir si c’est l’un d’eux.'],
+  soleil: ['obs', 'On l’a décroché du ciel avec le reste. Il voudrait seulement se coucher.'],
+  coucou: ['hor', 'Il devait sonner une fois par heure. Il a pris du retard, et il essaie de le rattraper.'],
+};
+const BOSS_MEME = { cyclope_demon_v: 'cyclope_demon', kraken_r: 'kraken', crapaud_r: 'crapaud', corbeau_b: 'corbeau' };
+
+// HISTOIRE · les personnages et les boss
+// ====================================================================
+// v10.4 : quand on s'approche d'un personnage, il parle le premier : une confidence nouvelle s'il en a une,
+// sinon une remarque sur ce que tu as vécu (chutes, victoires, héros choisi, réputation). Il se souvient d'une partie à l'autre.
+// G.stats.lore.pnj = { id: { n: parties où on l'a vu, b: confidences dites, r: dernière partie, v: confidences déjà lues } }
+// G.stats.lore.remarques = { clé: 1 }, boss104 = { kind: 1 } (page lue)
+// ====================================================================
+function lore104() { const L = lore103(); if (!L.pnj) { L.pnj = {}; L.remarques = {}; L.boss104 = {}; L.pnjVus = { treize: 1 }; } return L; }
+function pnjCond104(c) {
+  if (!c) return true; const S = G.stats, L = lore104(), run = G.run, p = run && run.player;
+  switch (c) {
+    case 'mort': return L.morts >= 1; case 'dixmorts': return L.morts >= 10; case 'treizemorts': return L.morts >= 13; case 'trentemorts': return L.morts >= 30;
+    case 'sorti': return (S.wins || 0) >= 1; case 'troisfois': return (S.wins || 0) >= 3; case 'vraiefin': return (S.vraiesFins || 0) >= 1;
+    case 'etage7': return (S.best || 0) >= 7; case 'etage9': return (S.best || 0) >= 9;
+    case 'sang': return !!p && p.hp <= 2; case 'bon': return !!run && (run.morale || 0) >= 3; case 'mauvais': return !!run && (run.morale || 0) <= -3;
+    case 'visage': return !!run && !!L.visage && L.visage !== run.charId; case 'tueur': return Object.values(L.tueurs || {}).some(n => n >= 3);
+    case 'pacte': return !!run && (run.pacts || []).length > 0; case 'maudit': return !!run && !!run.curse; case 'riche': return !!p && p.coins >= 50; case 'profond': return !!run && run.floor >= 9;
+  }
+  return false;
+}
+const PASSAGER104 = new Set(['sang', 'bon', 'mauvais', 'visage', 'pacte', 'maudit', 'riche', 'profond']);   // vrai maintenant seulement : passe avant le reste, peut revenir
+function parole104(id) {
+  const P = PNJ_TXT[id]; if (!P) return null; const L = lore104(), run = G.run, e = L.pnj[id] = L.pnj[id] || { n: 0, b: 0, r: '', v: 0 }, cle = run.seed + '|' + (G.stats.runs || 0), neuf = e.r !== cle;
+  if (neuf) { e.r = cle; e.n++; }
+  const d = P.dit[e.b]; if (neuf && d && e.n > e.b && pnjCond104(d[2])) { e.b++; return d[0]; }
+  if (P.muet) return P.dit[Math.max(0, e.b - 1)][0];
+  const r = subRng(run.seed, 'dit', id, run.floor), R = [...(PNJ_REMARQUES[id] || []), ...PNJ_REMARQUES.tous].filter(q => pnjCond104(q[0]));
+  const jamais = R.filter(q => !L.remarques[id + hashTxt(q[1])]), vif = jamais.filter(q => PASSAGER104.has(q[0])), A = vif.length && r.chance(0.6) ? vif : jamais.length ? jamais : R.filter(q => PASSAGER104.has(q[0]));
+  if (!A.length) return r.chance(0.5) && e.b ? P.dit[r.int(0, e.b - 1)][0] : null;
+  const q = (PNJ_REMARQUES[id] || []).includes(A[0]) ? A[0] : r.pick(A); L.remarques[id + hashTxt(q[1])] = 1; return q[1];
+}
+onHook('play', 920, () => {
+  const run = G.run, n = run && run.room && run.room.npc; if (!n || n.salut104 || n.say || G.npcAsk || !histoire103(run) || inCombat()) return;
+  const p = run.player; if (Math.hypot(p.x - n.x, p.y - n.y) > 46) return; n.salut104 = 1;
+  const t = parole104(PNJ_MEME[n.id] || n.id); saveStats(); if (!t) return; const S = TS(), h = 6 + (wrapPx(t, Math.min(150, W - 16) - 8, S).slice(0, 6).length + 1) * LH(S), dur = 3 + t.length * 0.045;
+  if (n.y - 34 - h >= IY0 - 6) n.say = { txt: t, t: dur, salut: 1 }; else G.conte103 = { txt: t, signe: NPCS[n.id][0], t: 0, dur };   // pas la place au-dessus : en bas de l'écran, pour ne cacher ni lui ni toi
+  logPush(NPCS[n.id][0] + ' : ' + t);
+});
+onHook('floor', 920, () => { const run = G.run; if (histoire103(run) && run.floor > 1) lore104().visage = run.charId; });
+// pendant ces mots-là, l'invite de la touche Action reste affichée dessous
+{ const _db = drawNpcBubble; drawNpcBubble = function (x) {
+  _db.apply(this, arguments); const n = G.run && G.run.room && G.run.room.npc; if (!n || !n.say || !n.say.salut || G.npcAsk) return;
+  const s = n.say; n.say = null; try { _db.apply(this, arguments); } finally { n.say = s; }
+}; }
+// ---------- premier boss vaincu de chaque sorte : sa page s'ajoute ----------
+const BOSS_PAGES = Object.keys(BOSS_TXT).sort((a, b) => BIOMES[BOSS_TXT[a][0]].tier - BIOMES[BOSS_TXT[b][0]].tier);
+const bossEtat104 = k => { const B = G.stats.beast || {}, K = ['b:' + k, ...Object.keys(BOSS_MEME).filter(v => BOSS_MEME[v] === k).map(v => 'b:' + v)].map(c => B[c]).filter(Boolean); return K.some(o => o.k > 0) ? 2 : K.some(o => o.s > 0) ? 1 : 0; };
+{ const _bk = beastKill; beastKill = function (e) {
+  const k = e && e.boss && (BOSS_MEME[e.kind] || e.kind), avant = k && BOSS_TXT[k] ? bossEtat104(k) : 2, r = _bk.apply(this, arguments);
+  if (avant < 2 && histoire103(G.run) && bossEtat104(k) === 2) (G.achQueue = G.achQueue || []).push({ txt: 'Nouvelle page dans la Chronique : ' + BOSSES[k].name, t: 3, jeu: 1 }); return r;
+}; }
+// ---------- gravures ----------
+function fondLieu104(id, cle) {
+  const B = BIOMES[id], run = G.run, room = run && run.room; let fond = null; setRoomDims({});
+  try { G.run = { chapter: CHAPTERS[B.ch], seed: cle, floor: B.tier * 2 + 1, curse: null, rooms: new Map(), ents: [], mode: 'normal' }; fond = renderRoomBg({ gx: 2, gy: 2, tiles: new Uint8Array(COLS * ROWS), type: 'boss', doors: {}, cw: 1, ch: 1 }, CHAPTERS[B.ch], new RNG(hashTxt(cle))); }
+  catch (e) { logErr('gravure ' + cle, e); } finally { G.run = run; if (room) setRoomDims(room); }
+  return fond || decor102(B.ch, cle);
+}
+function gravure104(cle, lieu, dessin, sombre = 0) {
+  if (GRAV.c[cle]) return GRAV.c[cle]; const c = mk(GRAV.w, GRAV.h), x = c.getContext('2d'); x.drawImage(fondLieu104(lieu, cle), CX - 52, 11, GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h);
+  if (sombre) { x.fillStyle = 'rgba(14,10,18,' + sombre + ')'; x.fillRect(0, 0, GRAV.w, GRAV.h); } dessin(x, GRAV.h - 3);
+  for (const [a, b] of [[0, 0], [GRAV.w - 1, 0], [0, GRAV.h - 1], [GRAV.w - 1, GRAV.h - 1]]) x.clearRect(a, b, 1, 1); return (GRAV.c[cle] = c);
+}
+function gravurePerso104(id) {
+  const S = PNJ_SEULS[id], lieu = S ? S[1] : PNJ_TXT[id].lieu;
+  return gravure104('p_' + id, lieu, (x, s) => {
+    if (id === 'corbeau') { shadowAt(x, 52, s, 12); x.drawImage(corbeau102('pose'), 42, s - 16); return; }
+    if (id === 'treize') { shadowAt(x, 52, s, 11); x.drawImage(forcat928('s', 0, 0, 'classique'), 44, s - 21); return; }
+    shadowAt(x, 32, s, 11); x.drawImage(forcat928('e', 0, 0, 'classique'), 24, s - 21); shadowAt(x, 68, s, 11); const f = npcFrames(id).idle[0].l; x.drawImage(f, 60, s + 1 - f.height);
+  });
+}
+// le boss est cadré sur sa tête : milieu des pixels pleins de ses vingt premières lignes
+function gravureBoss104(k, ombre) {
+  return gravure104('b_' + k + (ombre ? 'o' : ''), BOSS_TXT[k][0], (x, s) => {
+    const im = X72.boss[k].idle[0].r, d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data; let y0 = 0, n = 0, sx = 0, bas = 0;
+    const plein = (i, y) => d[(y * im.width + i) * 4 + 3] > 120; haut: for (; y0 < im.height; y0++) for (let i = 0; i < im.width; i++) if (plein(i, y0)) break haut;
+    for (let y = 0; y < im.height; y++) for (let i = 0; i < im.width; i++) if (plein(i, y)) { bas = y; if (y < y0 + 20) { n++; sx += i; } }
+    const mx = n ? sx / n : im.width / 2, hh = bas - y0 + 1, Y = hh > GRAV.h - 5 ? 2 - y0 : s - bas; if (hh <= GRAV.h - 5) shadowAt(x, 52, s, Math.min(60, im.width * 0.6));
+    let g = im; if (ombre) { g = mk(im.width, im.height); const q = g.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#15101a'; q.fillRect(0, 0, im.width, im.height); }
+    x.drawImage(g, Math.round(52 - mx), Math.round(Y));
+  }, 0.28);
+}
+// ---------- pages ----------
+const PERSOS104 = ['treize', 'corbeau', ...Object.keys(PNJ_TXT)];
+const nomPerso104 = id => PNJ_SEULS[id] ? PNJ_SEULS[id][0] : NPCS[id][0];
+function phrasesPerso104(id) { const S = PNJ_SEULS[id]; if (S) { const A = []; for (const [t, c] of S[2]) { if (!pnjCond104(c)) break; A.push(t); } return A; } const e = lore104().pnj[id]; return e ? PNJ_TXT[id].dit.slice(0, e.b).map(d => d[1]) : []; }
+function cadre104(x, px, py, titre, ok) { drawText(x, titre, px + PW / 2, py + 9, ok ? '#6a3a1a' : INK2, 1, 'center', null); x.fillStyle = INK2; x.fillRect(px + 14, py + 16, PW - 28, 1); }
+function image104(x, px, py, g) { const m = Math.round(px + PW / 2 - GRAV.w / 2); x.fillStyle = '#6b4a32'; x.fillRect(m - 1, py + 20, GRAV.w + 2, GRAV.h + 2); x.drawImage(g, m, py + 21); }
+function pagePerso104(id) { return (x, px, py) => {
+  const A = phrasesPerso104(id), ok = A.length > 0; cadre104(x, px, py, (ok ? nomPerso104(id) : 'Page blanche').toUpperCase(), ok);
+  if (!ok) { wrapPx(id === 'corbeau' ? 'Il viendra à toi, après une chute.' : 'Quelqu’un que tu n’as pas encore croisé.', PW - 30, 1).forEach((l, k) => drawText(x, l, px + PW / 2, py + 52 + k * 8, INK2, 1, 'center', null)); return; }
+  image104(x, px, py, gravurePerso104(id)); let y = py + 68; for (const t of A) for (const l of wrapPx(t, PW - 27, 1)) { drawText(x, l, px + 14, y, INK, 1, 'left', null); y += 7; }
+  if (A.length < 3) drawText(x, '. . .', px + 14, y, '#b39a74', 1, 'left', null);
+}; }
+function pageBoss104(k) { return (x, px, py) => {
+  const e = bossEtat104(k); cadre104(x, px, py, e ? fitTxt(BOSSES[k].name.toUpperCase(), PW - 20) : 'PAGE BLANCHE', e === 2);
+  if (!e) { wrapPx('Un boss que tu n’as pas encore rencontré.', PW - 30, 1).forEach((l, i) => drawText(x, l, px + PW / 2, py + 52 + i * 8, INK2, 1, 'center', null)); return; }
+  image104(x, px, py, gravureBoss104(k, e < 2)); wrapPx(e === 2 ? BOSS_TXT[k][1] : 'Bats-le pour lire son histoire.', PW - 27, 1).forEach((l, i) => drawText(x, l, px + 14, py + 68 + i * 7, e === 2 ? INK : INK2, 1, 'left', null));
+}; }
+function sommaire104(titre, L, nom, etat, neufs) { return (x, px, py) => { cadre104(x, px, py, titre, true); const N = (G.book && G.book[neufs]) || [];
+  L.forEach((k, i) => { const y = py + 21 + i * 7, e = etat(k); drawText(x, e ? fitTxt(nom(k).toUpperCase(), N.includes(k) ? 76 : PW - 30) : '. . .', px + 14, y, e === 2 ? INK : e ? INK2 : '#b39a74', 1, 'left', null); if (N.includes(k)) drawText(x, 'NOUVEAU', px + PW - 14, y, '#9f294e', 1, 'right', null); }); }; }
+const CHRO_PERSOS = CHRO_PAGES.length, etatPerso104 = id => phrasesPerso104(id).length ? 2 : 0;
+CHRO_PAGES.push(sommaire104('LES PERSONNAGES', PERSOS104.slice(0, 10), nomPerso104, etatPerso104, 'neufsP104'), sommaire104('LES PERSONNAGES (SUITE)', PERSOS104.slice(10), nomPerso104, etatPerso104, 'neufsP104'), ...PERSOS104.map(pagePerso104)); if (CHRO_PAGES.length % 2) CHRO_PAGES.push(null);
+const CHRO_BOSS = CHRO_PAGES.length, BOSS_SOM = Math.ceil(BOSS_PAGES.length / 26) * 2;
+for (let i = 0; i < BOSS_SOM; i++) CHRO_PAGES.push(sommaire104(i ? 'LES BOSS (' + (i + 1) + ')' : 'LES BOSS', BOSS_PAGES.slice(i * 13, i * 13 + 13), k => BOSSES[k].name, bossEtat104, 'neufsB104'));
+CHRO_PAGES.push(...BOSS_PAGES.map(pageBoss104));
+CHRO_CHAP.push(CHRO_PERSOS / 2, CHRO_BOSS / 2);
+// ---------- pages non lues ----------
+const persosNeufs104 = () => PERSOS104.filter(id => phrasesPerso104(id).length > ((lore104().pnjVus || {})[id] || 0)), bossNeufs104 = () => BOSS_PAGES.filter(k => bossEtat104(k) === 2 && !lore104().boss104[k]);
+{ const _cn = chroNeuves102; chroNeuves102 = function () { return _cn() + persosNeufs104().length + bossNeufs104().length; }; }
+{ const _ob = openBook; openBook = function (kind) {
+  const deja = kind === 'chronique' ? chroNeuves102() - persosNeufs104().length - bossNeufs104().length : 0, r = _ob.apply(this, arguments); if (kind !== 'chronique' || !G.book) return r;
+  const L = lore104(), P = G.book.neufsP104 = persosNeufs104(), B = G.book.neufsB104 = bossNeufs104(); P.forEach(id => { L.pnjVus[id] = phrasesPerso104(id).length; }); B.forEach(k => { L.boss104[k] = 1; }); if (P.length || B.length) saveStats();
+  if (!deja && P.length) G.book.sp = Math.floor((CHRO_PERSOS + 2 + PERSOS104.indexOf(P[0])) / 2); else if (!deja && B.length) G.book.sp = Math.floor((CHRO_BOSS + BOSS_SOM + BOSS_PAGES.indexOf(B[0])) / 2); return r;
+}; }
+// ---------- une centaine de pages : garder ← ou → enfoncé les fait défiler ----------
+{ const _ub = updateBook; updateBook = function () {
+  const b = G.book; if (!b || b.kind !== 'chronique') return _ub.apply(this, arguments);
+  const d = Input.down('right') ? 1 : Input.down('left') ? -1 : 0; b.tenu = d && d === b.sens ? (b.tenu || 0) + 1 / 60 : 0; b.sens = d;
+  if (b.tenu > 0.55) { if (b.anim) { b.sp = b.anim.to; b.anim = null; } b.defile = (b.defile || 0) + 1 / 60; if (b.defile >= 0.09) { b.defile = 0; const to = b.sp + d, n = Math.ceil(CHRO_PAGES.length / 2); if (to >= 0 && to < n) { b.sp = to; SFX.play('menu'); } } return; }
+  return _ub.apply(this, arguments);
+}; }
 
 // HISTOIRE · l'ouverture
 // ====================================================================

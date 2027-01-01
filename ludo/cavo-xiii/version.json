@@ -1,7 +1,14 @@
 {
- "version": "10.3",
+ "version": "10.4",
  "date": "2027-01-01",
  "nouveautes": [
+  {
+   "version": "10.4",
+   "lignes": [
+    "Les personnages te parlent quand tu approches, et se souviennent de toi d’une partie à l’autre",
+    "La Chronique raconte 20 personnages et 47 boss"
+   ]
+  },
   {
    "version": "10.3",
    "lignes": [
@@ -28,13 +35,6 @@
    "lignes": [
     "L’audit est fini : héros, modes, biomes, sauvegardes, clavier, manette et tactile contrôlés de bout en bout",
     "Depuis la 9.18 : difficulté remise à l’endroit, 208 synergies d’arme, écrans et textes relus, sons au bon niveau, démarrage plus court"
-   ]
-  },
-  {
-   "version": "9.51",
-   "lignes": [
-    "Pièges de feu : leurs flammes s’affichent toujours, même quand le jeu se charge vite",
-    "Le code est rangé par sujet : rien ne change en jeu, la suite ira plus vite"
    ]
   }
  ]
