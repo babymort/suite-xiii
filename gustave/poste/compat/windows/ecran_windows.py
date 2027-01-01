@@ -97,6 +97,62 @@ def lire_tout(h, image):
         except OSError: pass
 def lire_fenetre(h, image): r = lire_tout(h, image); return r.get("texte") or "", r.get("choisi") or ""
 
+# ------------------------------------------------------------------ écrire dans un autre programme (ecrire_partout.py), à la demande de la personne seulement
+def programme(h):
+    """Le nom du programme de cette fenêtre, sans « .exe ». « consolehost » pour une fenêtre de commande."""
+    if re.match(r"ConsoleWindowClass|CASCADIA_HOSTING|mintty|VirtualConsole|PuTTY", _texte(U.GetClassNameW, h)): return "conhost"
+    i = T.DWORD(); U.GetWindowThreadProcessId(P(h), ctypes.byref(i)); K.OpenProcess.restype = P; q = K.OpenProcess(0x1000, 0, i.value)
+    if not q: return "consent"                                        # un programme d'administrateur : GUSTAVE n'y écrit pas
+    try: b = ctypes.create_unicode_buffer(1024); n = T.DWORD(1024); return os.path.splitext(os.path.basename(b.value))[0] if K.QueryFullProcessImageNameW(P(q), 0, b, ctypes.byref(n)) else "consent"
+    finally: K.CloseHandle(P(q))
+def _presse(f):
+    """Ouvre le presse-papiers, qu'un autre programme peut tenir un instant."""
+    for _ in range(20):
+        if U.OpenClipboard(None):
+            try: return f()
+            finally: U.CloseClipboard()
+        time.sleep(.05)
+    raise OSError("Le presse-papiers est occupé. Réessaie.")
+def _lu():
+    def f():
+        U.GetClipboardData.restype = P; K.GlobalLock.restype = P; h = U.GetClipboardData(13)
+        if not h: return None
+        q = K.GlobalLock(P(h))
+        try: return ctypes.wstring_at(q) if q else None
+        finally: K.GlobalUnlock(P(h))
+    return _presse(f)
+def _copie(t):
+    def f():
+        U.EmptyClipboard(); K.GlobalAlloc.restype = P; K.GlobalLock.restype = P; U.SetClipboardData.argtypes = [T.UINT, P]; U.SetClipboardData.restype = P
+        if t is None: return
+        b = (t.replace("\r\n", "\n").replace("\n", "\r\n") + "\0").encode("utf-16-le"); m = K.GlobalAlloc(2, ctypes.c_size_t(len(b))); q = K.GlobalLock(P(m)); ctypes.memmove(P(q), b, len(b)); K.GlobalUnlock(P(m)); U.SetClipboardData(13, m)
+        s = U.RegisterClipboardFormatW("ExcludeClipboardContentFromMonitorProcessing"); z = K.GlobalAlloc(0x42, ctypes.c_size_t(4)); U.SetClipboardData(s, z)          # ni l'historique de Windows, ni son nuage
+    _presse(f)
+def _ctrl(c):
+    """Ctrl + une lettre, une fois les touches du raccourci relâchées."""
+    from xiii import souris as S
+    fin = time.time() + 3
+    while time.time() < fin and any(U.GetAsyncKeyState(k) & 0x8000 for k in (0x10, 0x11, 0x12, 0x5b, 0x5c)): time.sleep(.03)
+    t = lambda v, f=0: S._Entree(1, S._Un(k=S._Touche(v, 0, f, 0, 0))); S._envoyer([t(0x11), t(ord(c)), t(ord(c), 2), t(0x11, 2)])
+def copier(h):
+    """Ce qui est surligné dans cette fenêtre, pour les programmes qui ne le disent pas autrement."""
+    from xiii import souris as S
+    S._devant(h); avant = _lu(); _copie(None); n = U.GetClipboardSequenceNumber(); _ctrl("C"); fin = time.time() + 1.5
+    while U.GetClipboardSequenceNumber() == n and time.time() < fin: time.sleep(.03)
+    time.sleep(.05); t = _lu() or ""; _copie(avant); return t
+def coller(h, t):
+    from xiii import souris as S
+    if not U.IsWindow(P(h)): raise ValueError("Cette fenêtre est fermée. Le texte est toujours là : copie-le.")
+    S._devant(h); r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; [Windows.Automation.AutomationElement]::FocusedElement.Current.IsPassword"], capture_output=True, text=True, timeout=15, creationflags=0x08000000)
+    if "True" in r.stdout: raise ValueError("C'est un champ de mot de passe : je n'y écris pas.")
+    if U.GetForegroundWindow() != int(h): raise ValueError("Une autre fenêtre est passée devant : je n'ai rien écrit.")
+    avant = _lu(); _copie(t); _ctrl("V"); time.sleep(.7)
+    if _lu() in (t, t.replace("\n", "\r\n")): _copie(avant)           # rendu, sauf si la personne a copié autre chose entre-temps
+def revenir():
+    """La fenêtre rapide, de nouveau devant, après avoir copié ce qui était surligné."""
+    h = trouver()
+    if h: _etat["ferme"] and _etat["ferme"].cancel(); placer(h, U.GetForegroundWindow())
+
 # ------------------------------------------------------------------ la fenêtre
 CHOIX = {"ctrl+alt+g": ("Ctrl + Alt + G", 3, 0x47), "alt+g": ("Alt + G", 1, 0x47), "ctrl+maj+espace": ("Ctrl + Maj + Espace", 6, 0x20), "win+maj+g": ("Windows + Maj + G", 12, 0x47), "f9": ("F9", 0, 0x78), "aucun": ("Aucun raccourci", 0, 0)}
 _etat = {"fil": 0, "pris": True, "ferme": None}
