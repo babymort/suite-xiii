@@ -1,11 +1,22 @@
 {
- "version": "0.67",
+ "version": "0.68",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "caee82d0aca2403b68cd464f38d622d9c1c62c31"
+  "commit": "ce6f797f512a133f3d700dc8aa32edd69c099be6"
  },
  "nouveautes": [
+  {
+   "version": "0.68",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE utilise la caméra : « c'est quoi ce que je tiens ? » prend une photo et la regarde",
+    "Dans un projet, il photographie son travail à chaque étape, sur ordinateur et téléphone, et se corrige",
+    "Il tourne sur Mac et sur Linux ARM",
+    "Son navigateur se débloque seul quand une ancienne fenêtre tient encore",
+    "Sur téléphone, la barre du haut tient en entier"
+   ]
+  },
   {
    "version": "0.67",
    "date": "2027-01-01",
@@ -177,13 +188,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Rangs du prêt entre PC réparés, il propose de nouveau de retenir une correction"
-   ]
-  },
-  {
-   "version": "0.46",
-   "date": "2026-12-26",
-   "lignes": [
-    "Le prêt entre PC retrouve ses rangs, signature exacte, une histoire reste une histoire"
    ]
   }
  ]

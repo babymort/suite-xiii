@@ -62,6 +62,18 @@ D.version(3, cle=G2); refus("Version signée par quelqu'un d'autre")
 D.version(3); D.f["manifeste.json"] = D.f["manifeste.json"].replace(b'"0.3"', b'"0.4"'); refus("Liste de fichiers retouchée après signature")
 D.version(3, change={"xiii/francais.py": b"x = 1\n"}); D.f["poste/xiii/francais.py"] = b"x = 2\n"; refus("Fichier remplacé en route")
 D.version(3); del D.f["manifeste.json.sig"]; refus("Version pas encore signée", "attente")
+# une nouvelle version en plein essais n'empêche pas d'installer la dernière signée
+class Passe(Depot):
+    sha = "neuf"
+    def signes(self): return ["casse", "bon"]
+    def __call__(self, nom, maxi=1 << 30):
+        if nom == "manifeste.json.sig" and self.sha != "bon": raise FileNotFoundError(nom)
+        return Depot.__call__(self, nom, maxi)
+P = Passe(); P.version(2); vide = tempfile.mkdtemp(prefix="gustave vide "); m = M.chercher(vide, P, CLE); dire(m and m["numero"] == 2 and P.sha == "bon", "Installation pendant les essais d'une nouvelle version : la dernière version signée est prise")
+P.sha = "neuf"
+try: M.chercher(base, P, CLE); ok = False
+except M.Attente: ok = P.sha == "neuf"
+dire(ok, "Déjà à cette version : on attend la suivante, sans rien réinstaller")
 D.version(3, change={"xiii/neuf.py": b"#"}); del D.f["poste/xiii/neuf.py"]; refus("Fichier manquant sur GitHub", "attente")
 for n in ("../dehors.py", "/etc/x", "C:/x.py", "a\\b.py", "xiii/../../x", "xiii/con.py", ".cache/x", "xiii/x.", "Demarrer.py"): D.version(3, change={n: b"x"}); refus("Nom de fichier piégé « %s »" % n)
 try: M.liste_signee(D, None); ok = False

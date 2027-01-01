@@ -57,6 +57,12 @@ class GitHub:
             self.sha = m.group(1).decode()
         return self._lire("https://raw.githubusercontent.com/%s/%s/gustave/%s" % (DEPOT, self.sha, nom), maxi)
 
+    def signes(self):
+        """Une version tout juste envoyée attend sa signature le temps de ses essais. Les envois d'avant, où la signature était là : de quoi installer la dernière version sûre tout de suite."""
+        try: b = self._lire("https://github.com/%s/commits/%s/gustave/manifeste.json.sig.atom" % (DEPOT, self.branche), MAX_LISTE).decode("utf-8", "replace")
+        except (OSError, Attente, Refus): return []
+        return [x for x in dict.fromkeys(re.findall(r"Commit/([0-9a-f]{40})", b)) if x != self.sha][:8]
+
 # --- contrôle de ce qui arrive
 def liste_signee(lire, cle):
     """La liste des fichiers de la version proposée, une fois sa signature vérifiée."""
@@ -85,7 +91,16 @@ def controler(d, delai=90):
 def chercher(base=None, lire=None, cle=None):
     """La version à installer (sa liste signée), ou None si la nôtre est à jour."""
     base = base or dossier(); e = etat(base)
-    m = liste_signee(lire or GitHub(e.get("canal", "public")), cle or notre_cle())
+    lire = lire or GitHub(e.get("canal", "public")); cle = cle or notre_cle()
+    try: m = liste_signee(lire, cle)
+    except Attente:
+        m = None; tete = getattr(lire, "sha", None)
+        for lire.sha in lire.signes() if tete and cle else ():
+            try: m = liste_signee(lire, cle); break
+            except Attente: continue
+        if not m or m["numero"] <= e.get("numero", 0) or m["numero"] in e.get("refusees", []):
+            if tete: lire.sha = tete
+            raise
     return None if m["numero"] <= e.get("numero", 0) or m["numero"] in e.get("refusees", []) else m
 
 def nouveautes(lire):

@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.67",
- "numero": 67,
+ "version": "0.68",
+ "numero": 68,
  "date": "2027-01-01",
  "fichiers": {
   "cle-publique.txt": [
@@ -13,8 +13,8 @@
    6075
   ],
   "miseajour.py": [
-   "48c7b107d64623a3a04a9c1700cd66deec5e82b8a9f15e230816841d1bddf5c7",
-   11610
+   "86961928e4ce02f2c9eeb98f02412c0ee605cd1b576566420f76d095aae4b863",
+   12553
   ],
   "signature.py": [
    "f408cf9ecfecfd35cdfe0309f66c8b3e843daabed6c55ea784464010988f7bfa",
@@ -333,8 +333,8 @@
    13568
   ],
   "partage/gustave-web/echange.js": [
-   "2654f654029ecaa281c0e5e3e274f9b5fccad981c4c2b958777e6e79404760cb",
-   21662
+   "645ac44a9fc1b5b7439868a8314dfc09bc39a52886d0e0e4adabb0c13db95986",
+   24969
   ],
   "partage/gustave-web/gustave.ico": [
    "c94c582dd14da88a0e0241f53b6c88d0e831aee6c00eca16b3a2d94861c5f93b",
@@ -349,8 +349,8 @@
    21381
   ],
   "partage/gustave-web/index.html": [
-   "63c4651b35a10db4ccb5a1fa9b9fc921ed5d92db952d51d580734e5235de467d",
-   35216
+   "3a5d2a5cb85d47a99f306c58cf001330be7288bd6f3d416b0ff0cf55e64ae7a3",
+   35476
   ],
   "partage/gustave-web/jsqr.js": [
    "e060437e6e626162a2f0f236b7964f19b6f46132ae62b3a2fb7bf7653245badb",
@@ -373,16 +373,16 @@
    26153
   ],
   "partage/gustave-web/page.js": [
-   "8bc36959b24aec4e4b212c15e80fcc2981b1b4ba00347efbb54ca64372fe9617",
-   129688
+   "32a4ff3ad9effe3761b62f268b849d638e156fc7cf3abbf05b758c798d209faa",
+   129758
   ],
   "partage/gustave-web/palette.js": [
    "b409696f16f796a120b816e725f40655b154be729574447174b259ce1a803ad5",
    8152
   ],
   "partage/gustave-web/plus.css": [
-   "989895a8255f2bfde5fb62193fbb5460dc6bb703d01cf49bfe7e62dc8c63381b",
-   76978
+   "d2671a90e26636c42f64ce070eb8e5fd3d5a65468c82d9cc12b2c7e824c5f7d5",
+   77468
   ],
   "partage/gustave-web/plus.js": [
    "fc745d02e874a8f94b1d19b8b330d08afc707fafa05df7f70425403ae6dd3d79",
@@ -393,8 +393,8 @@
    3916
   ],
   "partage/gustave-web/projet.js": [
-   "d46ec487888269f1a3b0a99ff961322e2c1f973c607641cf8390f913053ef7c0",
-   12617
+   "7893cae02fcf90e974d42d47575906d867913cb7dccc26c70a6d8c0a73bdf7d3",
+   12844
   ],
   "partage/gustave-web/relief.css": [
    "2dd986f90a58cde763577cb996ae7a9256cb82aa1facf637490a75704ab39240",
@@ -769,8 +769,8 @@
    9944
   ],
   "xiii/distance.py": [
-   "1b4ec8405b70c6a141091a160806b59b61cabbb577ef566e439ce74f135ade5e",
-   62769
+   "3670d418cde3f9cef23eb4cc880360c9c3b6c196f63dee0de1c2fe0ff2663702",
+   62793
   ],
   "xiii/documents.py": [
    "6cd87f6f3389764d94f67f87a90535af0850a8fe7c67d0a51ad6b2bbf1f63a63",
@@ -849,8 +849,8 @@
    6097
   ],
   "xiii/gustave.py": [
-   "dd7ddb405da03a16e7988839e0228f69eeaa86b952e7eaba3b1ecd269d0eb454",
-   41768
+   "df834d358fb570d012d948750e4e7b3f0058e0b54ce4728ce9c398e8a20be2c1",
+   42786
   ],
   "xiii/hybride.py": [
    "d4fae10b217ed6a0e8368794a594f8bebf22f81e3f8312e3b1044286a52deb26",
@@ -937,8 +937,8 @@
    52699
   ],
   "xiii/navigateur.py": [
-   "b4efa0e8820b2c4fac3ef9ff28eb98e0b1439960373ab5f8ef0fe614c7e881fe",
-   20900
+   "5ee516e4f1434b8cb1f53ee15a2fe64c8aee1f1112780ba5fe0a174c195921cb",
+   22223
   ],
   "xiii/netscan.py": [
    "9c2407bc40e026de4c31e23067f93215678c63d602abf9beca4dbe77541c58f4",
@@ -1017,8 +1017,8 @@
    19965
   ],
   "xiii/projet_ia.py": [
-   "3c38a59732afee848df897a8962b69da543d960e703fe30d34aa134f7167bc44",
-   57726
+   "1262d002c9137ec63f9b4cb7cb278f05689444b27cd6b3ea8352dcc79b30b3af",
+   61400
   ],
   "xiii/projets.py": [
    "8a8e8220d7ffa631288497e7410f65bcd8828e5e5c3c6de65e45235c1beaccac",

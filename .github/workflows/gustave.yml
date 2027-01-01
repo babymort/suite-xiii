@@ -60,7 +60,12 @@ jobs:
       - run: python -B gustave/outils/essais_equipe.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_echange.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_lecons.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
-      - run: python -B gustave/outils/essais_connexions.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}python -B gustave/outils/essais_connexions.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_systemes.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --vrai
+      - name: Installateur pour Linux, puis retrait
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash gustave/outils/essai_installateur.sh
       - run: python -B gustave/outils/essais_pilotage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_parcourir.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_confort.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
@@ -199,6 +204,9 @@ jobs:
       - run: python -I -B gustave/poste/demarrer.py --controle
       - run: python -I -B gustave/outils/essais.py
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_systemes.py gustave/poste gustave/poste/compat --vrai
+      - name: Installateur pour Mac, puis retrait
+        run: bash gustave/outils/essai_installateur.sh
   telephone:
     # L'application Android, construite puis essayée sur un vrai Android, reliée à un vrai GUSTAVE par le vrai relais. Ses écrans se regardent depuis le journal.
     needs: suivre
