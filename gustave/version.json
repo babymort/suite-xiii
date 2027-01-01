@@ -1,11 +1,27 @@
 {
- "version": "0.83",
+ "version": "0.85",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "7640c5d9f3212ff306ee754e241bc715a1d67b3e"
+  "commit": "63817bdb3d3b292714e04b63d2a04e1b365c0684"
  },
  "nouveautes": [
+  {
+   "version": "0.85",
+   "date": "2027-01-01",
+   "lignes": [
+    "« Avec Claude » sur une question déjà posée marche de nouveau",
+    "Moins de phrases creuses à l'oral"
+   ]
+  },
+  {
+   "version": "0.84",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE à voix haute : il parle comme on parle, attend la fin de ta phrase, reprend après un simple « oui », et sait où tu l'as coupé",
+    "XIII pour Windows : un installateur à cases à cocher (Backup, Mélangeur, Tally, Prompteur, Renommer, Calculatrice, applications mobiles, GUSTAVE), essayé sur un vrai Windows"
+   ]
+  },
   {
    "version": "0.83",
    "date": "2027-01-01",
@@ -150,27 +166,6 @@
     "Il entend la question suivante sans redire son nom",
     "Les nombres, les heures et les phrases étrangères se lisent bien",
     "Les sources ne sont plus lues"
-   ]
-  },
-  {
-   "version": "0.65",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE lit toutes les pièces jointes et les transmet aux autres IA",
-    "Les fichiers créés arrivent dans la conversation",
-    "Un message envoyé pendant qu'il réfléchit attend son tour ou passe tout de suite",
-    "Nouveau style Relief",
-    "Parcourir les modèles, avec Dolphin non censuré",
-    "Le meilleur modèle installé est choisi selon la demande",
-    "Page Utilisation",
-    "Chaque conversation trouve son nom"
-   ]
-  },
-  {
-   "version": "0.64",
-   "date": "2026-12-27",
-   "lignes": [
-    "GUSTAVE donne l'heure juste aussi après minuit"
    ]
   }
  ]
