@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.7';
+const VERSION = '10.8';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -23173,7 +23173,7 @@ const chroA102 = k => (lore102().pages || ['chaise']).includes(k);
 function pageConte102(p, i) {
   return (x, px, py) => {
     const ok = chroA102(p[0]), m = px + PW / 2;
-    if (p[0] === 'arrachee') {   // la treizième : une page déchirée en travers
+    if (p[0] === 'arrachee' && !ok) {   // la treizième : une page déchirée en travers
       // sous la déchirure, on voit la page suivante, vide
       const bord = u => 58 + Math.round(Math.sin(u * 0.31) * 2 + Math.sin(u * 0.083) * 6) + [0, 1, 0, -1, 1][u % 5];
       for (let u = 2; u < PW - 6; u++) { const b = bord(u); x.fillStyle = '#d9c8a2'; x.fillRect(px + u, py + b, 1, PH - 4 - b); x.fillStyle = '#a58d64'; x.fillRect(px + u, py + b, 1, 2); x.fillStyle = '#c3b088'; x.fillRect(px + u, py + b + 2, 1, 2); x.fillStyle = '#fbf3df'; x.fillRect(px + u, py + b - 2, 1, 2); }
@@ -23650,7 +23650,7 @@ const persosNeufs104 = () => PERSOS104.filter(id => phrasesPerso104(id).length >
 const OUV102 = { c: null, x: null, fonds: {}, dernier: '' };
 function ouvrir102(ensuite) { G.ouv = { sc: 0, t: 0, ensuite, livre: G.book, faits: {} }; G.book = null; G.state = 'ouverture'; G.click = null; SFX.play('menu'); }
 function fermerOuv102() {
-  const o = G.ouv; G.ouv = null; if (!o.fin) { lore102().ouv = 1; saveStats(); } Input.virt && Input.virt.clear && Input.virt.clear();
+  const o = G.ouv; G.ouv = null; if (!o.fin) { lore102().ouv = 1; saveStats(); } if (o.apresFin) { G.book = null; o.apresFin(); return; } Input.virt && Input.virt.clear && Input.virt.clear();
   if (o.ensuite === 'livre' && o.livre) { G.book = o.livre; G.state = 'livre'; } else G.state = o.ensuite || 'title';
   SFX.play(o.ensuite === 'win' ? 'win' : 'menu'); if (o.ensuite === 'win' && G.run && G.run.corbeau) G.run.corbeau.t = G.t;
 }
@@ -23832,6 +23832,31 @@ const FINS105 = {
 };
 const ORDRE_FINS = ['porte', 'couronne', 'refus', 'tyran', 'page', 'plume', 'dette', 'evasion', 'temoin', 'ombre', 'silence', 'coeur'];
 
+// HISTOIRE · textes des salles souvenir et de la treizième fin
+// ====================================================================
+// v10.8 : sept scènes du passé, dans l'ordre. [titre, décor, durée, [début, phrase], …]
+// Elles disent, sans l'expliquer, qui était Treize avant d'être Treize.
+// ====================================================================
+const SOUV108 = {
+  cle: ['La clé', 7, 9.5, [0.6, 'Bran avait forgé treize couronnes. On lui demanda une clé.'], [5.2, 'Il la donna au premier, sans poser de question.']],
+  clou: ['Le clou', 0, 9.5, [0.6, 'Le premier roi pendit la clé à un clou, près de la porte.'], [5.2, '« On pourra toujours sortir. »']],
+  contrat: ['Le contrat', 10, 9.5, [0.6, 'Le notaire lut tout le contrat, sauf la dernière page.'], [5.2, 'Un signa, puis s’assit.']],
+  file: ['La file', 11, 10.5, [0.6, 'Un laissa la place à Deux, et Deux à Trois.'], [5.6, 'Personne ne demandait où allaient les précédents.']],
+  neuf: ['Neuf', 11, 10.5, [0.6, 'Neuf se leva. Personne ne l’avait fait avant lui.'], [5.4, 'Il laissa la couronne assise, et partit sans se retourner.']],
+  oubli: ['L’oubli', 1, 9.5, [0.6, 'En bas, Un oublia la clé, puis le clou.'], [4.8, 'Son nom partit en dernier.']],
+  trait: ['Le premier trait', 0, 11, [0.6, 'Il n’y avait qu’un trait sur son mur. C’était le sien.'], [5.4, 'Le Corbeau en ajouta douze, pour lui tenir compagnie.']],
+};
+const ORDRE_SOUV = Object.keys(SOUV108);
+ORDRE_FINS.push('treizieme');
+FINS105.treizieme = ['La porte ouverte', 'La porte n’était pas fermée : elle ne l’avait jamais été. Treize sortit, et douze rois derrière lui. Le Corbeau effaça les traits.', 'Vois les douze autres fins. Puis, au tout début d’une partie, regarde le mur.', [
+  [9.6, [0.6, 'Au mur, près de la porte, une clé pendait à un clou.'], [4.0, 'Il la prit, et alla jusqu’à la porte.'], [6.6, 'Elle n’était pas fermée. Elle ne l’avait jamais été.']],
+  [8.0, [0.5, 'Il regarda les traits une dernière fois.'], [3.8, 'Le premier était de sa main.']],
+  [10.6, [0.5, 'Il avait été le premier roi. Il avait pendu la clé pour les suivants.'], [4.6, 'Puis il avait oublié la clé, le clou et son nom.'], [8.0, 'Un et Treize, c’était lui.']],
+  [10.4, [0.5, 'Il laissa sa chaîne sur la paillasse, et monta.'], [4.6, 'Derrière lui, on se leva. Douze rois, et beaucoup d’autres.']],
+  [11.0, [0.6, 'Le Corbeau effaça les traits, un par un.'], [6.0, 'Il y avait une fois une porte ouverte.']],
+]];
+{ const p = CONTE.find(q => q[0] === 'arrachee'); p[2] = 'Il avait été Un avant d’être Treize. La clé pendait au clou, à sa place. La porte n’était pas fermée. Il avait suffi de la pousser.'; p[3] = ['fin13', 1]; }   // la page arrachée, une fois retrouvée
+
 // HISTOIRE · les fins
 // ====================================================================
 // v10.5 puis v10.6 (fins-suite.js) : douze fins, chacune avec sa scène animée et sa page de Chronique (chapitre « Les fins »).
@@ -23991,8 +24016,8 @@ function sceneEcrit105(x, t) {
 }
 // ---------- dernière image : le nom de la fin et les treize traits du mur ----------
 function carteFin105(id) { return (x, t) => {
-  x.drawImage(fondOuv102('mur105', 0, c => { for (let y = 0; y < 96; y += 16) for (let u = 0; u < W; u += 16) c.drawImage(X72.wallMid[(u / 16 * 5 + y / 16 * 3) % 3], u, y); c.globalCompositeOperation = 'multiply'; c.fillStyle = CHAPTERS[0].tint; c.fillRect(0, 0, W, 96); c.globalCompositeOperation = 'source-over'; }), 0, 0);
-  const F = fins105(); for (let i = 0; i < 13; i++) { const k = ORDRE_FINS[i], vu = k && F[k], ici = k === id, u = CX - 42 + i * 7, h = 15 + (i * 5 % 4), y = 38 + (i * 7 % 3), g = ici ? clamp((t - 0.5) * 3, 0, 1) : 1; x.fillStyle = '#120b08'; x.fillRect(u, y, 3, h); if (!vu && !ici) continue; x.fillStyle = ici ? '#ffcc68' : '#b8a892'; x.fillRect(u, y, 2, Math.round(h * g)); if (ici && g < 1) { x.fillStyle = '#fdf7ed'; for (let q = 0; q < 4; q++) x.fillRect(u - 2 + (q * 5 % 7), y + Math.round(h * g) + (q * 3 % 4), 1, 1); } }
+  murNu108(x);
+  const F = fins105(); for (let i = 0; i < 13; i++) { const k = ORDRE_FINS[i], vu = k && F[k], tout = id === 'treizieme', ici = k === id || tout, u = CX - 42 + i * 7, h = 15 + (i * 5 % 4), y = 38 + (i * 7 % 3), g = ici ? clamp((t - 0.5 - (tout ? i * 0.12 : 0)) * 3, 0, 1) : 1; x.fillStyle = '#120b08'; x.fillRect(u, y, 3, h); if (!vu && !ici) continue; x.fillStyle = ici ? '#ffcc68' : '#b8a892'; x.fillRect(u, y, 2, Math.round(h * g)); if (ici && g < 1) { x.fillStyle = '#fdf7ed'; for (let q = 0; q < 4; q++) x.fillRect(u - 2 + (q * 5 % 7), y + Math.round(h * g) + (q * 3 % 4), 1, 1); } }
   const o = vacille105(); return { lights: [[CX, 30, 90, 24, orange105[0] * 1.4 * o, orange105[1] * 1.4 * o, orange105[2] * 1.4 * o, false]], amb: [0.3, 0.27, 0.3], grade: [1.05, 0.98, 0.94], cam: [CX - 68, 6], titre: y => {
     const n = ORDRE_FINS.filter(k => F[k]).length; drawText(y, 'FIN', CX, 20, '#b58057', 1, 'center'); drawText(y, FINS105[id][0].toUpperCase(), CX, 31, C.amber, 2, 'center'); drawText(y, n + (n > 1 ? ' FINS VUES' : ' FIN VUE'), CX, 126, '#cdbda6', 1, 'center'); } };
 }; }
@@ -24067,7 +24092,7 @@ function pageFin105(id, i) { return (x, px, py) => {
 }; }
 if (CHRO_PAGES.length % 2) CHRO_PAGES.push(null);
 const CHRO_FINS = CHRO_PAGES.length;
-CHRO_PAGES.push(sommaire104('LES FINS', ORDRE_FINS, k => FINS105[k][0], k => (finVue105(k) ? 2 : 0), 'neufsF105'), (x, px, py) => { cadre104(x, px, py, 'LE RAYON VIDE', true); wrapPx('Le bibliothécaire garde une étagère pour les fins. Treize places, treize étiquettes. La dernière est vide. Il dit qu’elle se lit en dernier, et il époussette.', PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 24 + k * 8, INK, 1, 'left', null)); }, ...ORDRE_FINS.map(pageFin105));
+CHRO_PAGES.push(sommaire104('LES FINS', ORDRE_FINS, k => FINS105[k][0], k => (finVue105(k) ? 2 : 0), 'neufsF105'), (x, px, py) => { cadre104(x, px, py, finVue105('treizieme') ? 'LE RAYON PLEIN' : 'LE RAYON VIDE', true); wrapPx(finVue105('treizieme') ? 'L’étagère est pleine. Le bibliothécaire l’époussette quand même. Il a laissé une quatorzième place, pour ne pas décourager.' : 'Le bibliothécaire garde une étagère pour les fins. Treize places, treize étiquettes. La dernière est vide. Il dit qu’elle se lit en dernier, et il époussette.', PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 24 + k * 8, INK, 1, 'left', null)); }, ...ORDRE_FINS.map(pageFin105));
 CHRO_CHAP.push(CHRO_FINS / 2);
 const finsNeuves105 = () => { const V = lore102().finsVues || {}; return ORDRE_FINS.filter(k => finVue105(k) && !V[k]); };
 { const _cn = chroNeuves102; chroNeuves102 = function () { return _cn() + finsNeuves105().length; }; }
@@ -24332,6 +24357,137 @@ const herosNeufs107 = () => { const V = lore102().epiVus || {}; return ORDRE_HER
   const b = G.book; if (b && b.kind === 'chronique' && !b.anim) {
     const [g, d] = [0, 1].map(i => { const id = ORDRE_HEROS[b.sp * 2 + i - CHRO_HEROS - 2]; return id && vuHeros107(id) ? id : null; }), cl = G.click;
     if (g || d) { const id = cl && cl.y > H - 46 && cl.y < H - 14 ? (cl.x < CX ? g : d) : Input.pressed('confirm') ? g || d : Input.pressed('interact') ? d || g : null; if (id) { G.click = null; SFX.play('menu'); filmHeros107(id); return; } }
+  }
+  return _ub.apply(this, arguments);
+}; }
+
+// HISTOIRE · salles souvenir et treizième fin
+// ====================================================================
+// v10.8 :
+// 1. Une salle rare, sans combat : des personnages du passé y rejouent une scène ; elle entre dans la Chronique
+// 2. Quand les douze fins sont vues, une clé pend à un clou dans la première salle : c'est la treizième fin
+// G.stats.lore.souv = { souvenir: 1 }, lore.souvVus = pages lues ; la scène en cours est dans room.t108
+// ====================================================================
+const souv108 = () => { const L = lore102(); return (L.souv = L.souv || {}); };
+// ---------- acteurs ----------
+function roi108(x, k, X, Y, t, marche, sens = 1, cour = 1) { const H5 = X72.hero[OUV_ROIS()[k]], f = (marche ? H5.run[Math.floor(t * 9) % 4] : H5.idle[Math.floor(t * 5) % 4])[sens < 0 ? 'l' : 'r']; shadowAt(x, Math.round(X), Math.round(Y) + 1, 10); x.drawImage(f, Math.round(X - 8), Math.round(Y + 2 - f.height)); const h = Math.round(Y + 2 - f.height + sommet102(OUV_ROIS()[k], f)); if (cour) x.drawImage(couronne102(), Math.round(X) - 3, h - 4); return h; }
+// Un, le premier roi : la même démarche que Treize, une cape et une couronne
+function un108(x, X, Y, dir, t, marche, cour = 1, cape = 1) { const f = forcat928(dir, marche ? 1 + Math.floor(t * 8) % 2 : 0, 0, 'classique'); X = Math.round(X); Y = Math.round(Y); shadowAt(x, X, Y + 1, 12); if (cape && dir !== 'n') { x.fillStyle = '#222222'; x.fillRect(X - 7, Y - 11, 14, 11); x.fillStyle = '#9f294e'; x.fillRect(X - 6, Y - 11, 12, 10); } x.drawImage(f, X - 8, Y - 20); if (cape && dir === 'n') { x.fillStyle = '#9f294e'; x.fillRect(X - 5, Y - 10, 10, 9); x.fillStyle = '#62232f'; x.fillRect(X - 5, Y - 2, 10, 1); } if (cour) x.drawImage(couronne102(), X - 3, Y - 24); }
+const cle108 = () => toile105('cle108', 8, 16, (P, el) => { P(2, 1, 4, 1, O105[3]); P(1, 2, 2, 3, O105[3]); P(5, 2, 2, 3, O105[2]); P(2, 5, 4, 1, O105[2]); P(3, 6, 2, 9, O105[3]); P(4, 6, 1, 9, O105[2]); P(5, 11, 2, 1, O105[2]); P(5, 13, 2, 1, O105[2]); });
+const clou108 = (x, X, Y, cle) => { x.fillStyle = '#222222'; x.fillRect(X - 2, Y - 1, 4, 4); x.fillStyle = '#9aa4c0'; x.fillRect(X - 1, Y, 2, 2); x.fillStyle = '#dfe4f0'; x.fillRect(X - 1, Y, 1, 1); if (cle) x.drawImage(cle108(), X - 4, Y + 1); };
+const enclume108 = () => toile105('enclume', 24, 16, P => { P(1, 1, 20, 5, F105[2]); P(1, 1, 20, 1, F105[4]); P(5, 6, 12, 4, F105[1]); P(3, 10, 16, 4, F105[0]); P(3, 10, 16, 1, F105[2]); });
+const grille108 = (x, X, Y, k) => { x.fillStyle = '#222222'; x.fillRect(X - 13, Y - 34, 26, 36); x.fillStyle = '#aa8d7a'; x.fillRect(X - 12, Y - 33, 24, 3); x.fillRect(X - 12, Y - 33, 3, 34); x.fillStyle = '#775c55'; x.fillRect(X + 9, Y - 33, 3, 34); x.fillStyle = '#14101a'; x.fillRect(X - 9, Y - 30, 18, 31); const h = Math.round(30 * (1 - k)); for (let b = 0; b < 4; b++) { x.fillStyle = '#9aa4c0'; x.fillRect(X - 7 + b * 4, Y - 30, 2, h); } };
+const paillasse108 = (x, X, Y) => { x.fillStyle = '#222222'; x.fillRect(X + 2, Y, 44, 13); x.fillRect(X, Y + 2, 48, 9); x.fillStyle = '#8a5f34'; x.fillRect(X + 2, Y + 1, 44, 11); x.fillRect(X + 1, Y + 2, 46, 9); x.fillStyle = '#c9955c'; for (let k = 0; k < 18; k++) x.fillRect(X + 3 + (k * 17) % 40, Y + 2 + (k * 5) % 9, 3, 1); };
+// ---------- les sept scènes, pieds des acteurs vers y = 100 ----------
+const SCENES108 = {
+  cle(x, t) { const Y = 100; x.drawImage(enclume108(), CX + 8, Y - 14); perso105(x, 'jules', CX + 38, Y, t, false, -1); const c = t % 0.9; if (t < 4.6) { const h = c > 0.35; x.fillStyle = '#222222'; x.fillRect(CX + 23, Y - (h ? 21 : 18), 8, 6); x.fillStyle = '#b87048'; x.fillRect(CX + 29, Y - (h ? 18 : 16), 6, 2); x.fillStyle = '#dfe4f0'; x.fillRect(CX + 24, Y - (h ? 20 : 17), 6, 4); if (c < 0.2) { x.fillStyle = '#ffcc68'; for (let i = 0; i < 6; i++) x.fillRect(CX + 16 + (i * 7 % 14), Y - 18 - (i * 5 % 9), 1, 1); } } for (let i = 0; i < 12; i++) x.drawImage(couronne102(), CX + 50 + (i % 4) * 7, Y - 3 - Math.floor(i / 4) * 5); const a = clamp(t / 2.4, 0, 1); un108(x, lerp(CX - 70, CX - 14, a), Y, a < 1 ? 'e' : t > 7.6 ? 's' : 'e', t, a < 1, 1); if (t > 4.6) { const k = clamp((t - 4.9) / 0.9, 0, 1); x.drawImage(cle108(), Math.round(lerp(CX + 16, CX - 6, k)), Math.round(Y - 26 - Math.sin(k * Math.PI) * 9 + k * 8)); } },
+  clou(x, t) { const Y = 98; grille108(x, CX + 22, Y - 4, 1); const a = clamp(t / 2.2, 0, 1), b = clamp((t - 7.2) / 1.8, 0, 1); clou108(x, CX + 1, Y - 30, t > 3.2); if (t < 3.2) x.drawImage(cle108(), Math.round(lerp(CX - 62, CX - 8, a)) + 5, Y - 20); un108(x, lerp(lerp(CX - 66, CX - 12, a), CX - 60, b), Y + 3, a < 1 ? 'e' : t < 4.6 ? 'n' : b > 0 ? 'w' : 's', t, a < 1 || (b > 0 && b < 1), 1); },
+  contrat(x, t) { const Y = 102; x.drawImage(chaise102(), CX + 16, Y - 38); perso105(x, 'notaire', CX - 42, Y, t, false, 1); const k = clamp(t / 1.6, 0, 1); x.fillStyle = '#222222'; x.fillRect(CX - 36, Y - 16, 9, Math.round(4 + k * 22)); x.fillStyle = '#efe0cc'; x.fillRect(CX - 35, Y - 15, 7, Math.round(2 + k * 22)); x.fillStyle = '#aa8d7a'; for (let i = 0; i < k * 9; i++) x.fillRect(CX - 34, Y - 13 + i * 2, 5 - i % 2, 1); const v = clamp((t - 6) / 1.3, 0, 1), assis = t > 7.4; if (t > 4.8) { x.fillStyle = '#da4e38'; x.fillRect(CX - 34, Y + 6, 5, 1); } un108(x, assis ? CX + 33 : lerp(CX - 14, CX + 33, v), assis ? Y - 8 : Y + 2, v > 0 && v < 1 ? 'e' : assis ? 's' : 'w', t, v > 0 && v < 1, 1); if (t > 8.2) oeilChaise102(x, CX + 33, Y - 30, clamp((t - 8.2) * 2, 0, 1)); },
+  file(x, t) { const Y = 92; x.drawImage(chaise102(), CX - 17, Y - 36); const pas = (t - 0.5) / 0.85; for (let i = 0; i < 12; i++) { const d = i - pas; if (d < -1) { const a = clamp((-d - 1) / 0.8, 0, 1); x.drawImage(couronne102(), Math.round(lerp(CX - 3, CX + (i % 2 ? 22 + (i * 5 % 14) : -29 - (i * 5 % 14)), a)), Math.round(lerp(Y - 24, Y - 2 - Math.floor(i / 4) * 3, a) - Math.sin(a * Math.PI) * 8)); continue; } const assis = d < 0, X = assis ? CX : CX + 6 + d * 19, y = assis ? Y - 5 : Y + 10; if (X > CX + 92) continue; x.globalAlpha = assis ? clamp(1 + d, 0, 1) : 1; if (i === 0) un108(x, X, y, assis ? 's' : 'w', t, false, 1); else roi108(x, i, X, y, t, !assis, -1, 1); x.globalAlpha = 1; } },
+  neuf(x, t) { const Y = 92; x.drawImage(chaise102(), CX - 17, Y - 36); const lev = clamp((t - 1.2) / 1, 0, 1), part = clamp((t - 5.6) / 4, 0, 1), F = npcFrames('mendiant'); const f = (part > 0 ? F.run[Math.floor(t * 9) % 4] : F.idle[0])[part > 0 ? 'l' : 'r'], X = CX - part * 76, y = lerp(Y - 5, Y + 14, lev); if (lev > 0) shadowAt(x, Math.round(X), Math.round(y) + 1, 10); x.drawImage(f, Math.round(X - 8), Math.round(y + 2 - f.height)); const k = clamp((t - 3.4) / 1, 0, 1), h = y + 2 - f.height + 11; x.drawImage(couronne102(), CX - 3, Math.round(t < 3.4 ? h - 3 : lerp(h - 3, Y - 15, k) - Math.sin(k * Math.PI) * 10)); if (part > 0) { x.fillStyle = '#222222'; x.fillRect(Math.round(X - 13), Math.round(y - 8), 7, 4); x.fillStyle = '#b87048'; x.fillRect(Math.round(X - 12), Math.round(y - 8), 5, 3); } if (t > 4.6) oeilChaise102(x, CX, Y - 23, clamp((t - 4.6) * 2, 0, 1)); },
+  oubli(x, t) { const Y = 100, a = clamp(t / 7.4, 0, 1), X = lerp(CX - 74, CX + 46, a); un108(x, X, Y, a < 1 ? 'e' : 's', t, a < 1, 0, t < 3 ? 1 : 0); const P = [[1.6, 'cle'], [3.2, 'clou'], [5.2, 'nom']]; for (const [d, q] of P) { const k = (t - d) / 2.4; if (k < 0 || k > 1) continue; const u = Math.round(lerp(CX - 74, CX + 46, d / 7.4)), v = Math.round(Y - 24 - k * 24); x.globalAlpha = 1 - k; if (q === 'cle') x.drawImage(cle108(), u, v - 8); else if (q === 'clou') clou108(x, u, v, false); else { drawText(x, 'U', u - 5 - Math.round(k * 8), v, '#fdf7ed', 2, 'left', null); drawText(x, 'N', u + 5 + Math.round(k * 8), v - 3, '#fdf7ed', 2, 'left', null); } x.globalAlpha = 1; } },
+  trait(x, t) { const Y = 100; x.fillStyle = '#222222'; x.fillRect(CX - 8, Y - 52, 64, 22); x.fillStyle = '#5a5048'; x.fillRect(CX - 7, Y - 51, 62, 20); x.fillStyle = '#6f6459'; x.fillRect(CX - 7, Y - 51, 62, 1); paillasse108(x, CX - 50, Y - 9); const im = forcat928('s', 0, 0, 'classique'); x.save(); x.translate(CX - 27, Y - 6); x.rotate(-Math.PI / 2); x.drawImage(im, -8, -11); x.restore(); const n = 1 + Math.floor(clamp((t - 4.4) / 4.8, 0, 1) * 12), mx = CX - 2, my = Y - 47; traits102(x, mx, my, n, t > 4.4 && n < 13); let bx, by, p; if (t < 2.6) return; if (t < 4.2) { const k = (t - 2.6) / 1.6; bx = lerp(CX + 84, mx + 4 * n + 2, k); by = lerp(Y - 70, my + 22, k); p = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else if (n < 13) { bx = mx + 4 * n + 2 - (Math.floor(t * 10) % 2 ? 2 : 0); by = my + 22; p = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else { const k = clamp((t - 9.2) / 0.7, 0, 1); bx = lerp(mx + 54, CX + 8, k); by = lerp(my + 22, Y + 4, k); p = k < 1 ? 'vol1' : 'pose'; } const c = corbeau102(p, false, -1); x.drawImage(c, Math.round(bx), Math.round(by - c.height + 1)); },
+};
+// la scène passe dans une image à part, bleuie comme un souvenir, puis se pose sur le décor
+const COUCHE108 = {};
+function couche108(id, t) {
+  const c = COUCHE108.c || (COUCHE108.c = mk(W, H)), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H); SCENES108[id](x, t);
+  x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(112,150,214,0.42)'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(253,247,237,0.12)'; for (let y = Math.floor(t * 14) % 4; y < H; y += 4) x.fillRect(0, y, W, 1); x.globalCompositeOperation = 'source-over'; return c;
+}
+function poserSouvenir108(x, id, t) {
+  const d = SOUV108[id][2], a = clamp(Math.min(t * 1.4, (d - t) * 1.6), 0, 1), ga = x.globalAlpha; if (a <= 0) return; x.globalAlpha = a * (0.86 + 0.06 * Math.sin(Math.floor(t * 11) * 2.3)); x.drawImage(couche108(id, t), 0, 0);
+  for (let i = 0; i < 16; i++) { const k = (t * 0.18 + i / 16) % 1; x.globalAlpha = a * (1 - k) * 0.7; x.fillStyle = i % 3 ? '#9ab8e8' : '#fdf7ed'; x.fillRect(Math.round(CX - 76 + (i * 41) % 152 + Math.sin(t + i) * 4), Math.round(116 - k * 62), 1, 1); } x.globalAlpha = ga;
+}
+// ---------- la salle ----------
+ROOM_ICONS.souvenir = '#9ab8e8'; ROOM_BANNERS.souvenir = { title: 'Un souvenir', col: '#9ab8e8', sub: 'Regarde. Personne ne te voit' };
+onHook('floor', 39, () => {
+  const run = G.run; if (!FIN_OK105(run) || run.variante || run.floor < 2 || run.floor > 12 || (G.stats.runs || 0) < 3) return;
+  const V = souv108(), id = ORDRE_SOUV.find(k => !V[k]), r0 = subRng(run.seed, 'souvenir108', run.floor); if (!r0.chance(id ? 0.16 : 0.04) || (id && run.souvPose108 === id)) return;
+  const L = [...run.rooms.values()].filter(r => r.type === 'normal' && !bigRoom(r) && !r.hole && !r.init.peds.length), seul = L.filter(r => Object.keys(r.doors).length === 1); if (!L.length) return;
+  const r = r0.pick(seul.length ? seul : L); r.type = 'souvenir'; r.souv108 = id || r0.pick(ORDRE_SOUV); r.t108 = -0.9; r.spawns = []; r.cleared = true; r.tiles.fill(T_FLOOR); r.init.picks = [];
+});
+const salleSouv108 = () => { const r = G.run && G.run.room; return r && r.type === 'souvenir' && r.souv108 ? r : null; };
+onHook('play', 930, dt => {
+  const r = salleSouv108(); if (!r || !dt) return; const S = SOUV108[r.souv108]; if (r.fini108 || G.npcAsk) return; const av = r.t108; if (av < 0 && r.t108 + dt >= 0) SFX.play('secret'); r.t108 += dt;
+  for (const l of S.slice(3)) if (av < l[0] && r.t108 >= l[0]) G.conte103 = { txt: l[1], t: 0, dur: Math.max(3.6, l[1].length / 46 + 2.6), souv: 1 };
+  if (r.t108 < S[2]) return; r.fini108 = 1; const V = souv108(), neuf = !V[r.souv108]; V[r.souv108] = 1; saveStats();
+  if (neuf) (G.achQueue = G.achQueue || []).push({ txt: 'Souvenir gardé dans la Chronique : ' + S[0], t: 3, jeu: 1 });
+  G.run.picks.push(newPick('soul', CX, CY + 6)); puff(CX, CY + 4, 12);
+});
+{ const _dr = drawRoom; drawRoom = function (x) { const R = _dr.apply(this, arguments), r = salleSouv108(); if (r && !r.fini108 && r.t108 > 0 && ['play', 'pause'].includes(G.state)) { x.save(); x.translate(-CAMX, -CAMY); try { poserSouvenir108(x, r.souv108, r.t108); } catch (e) { logErr('souvenir', e); r.fini108 = 1; } finally { x.restore(); } } return R; }; }
+{ const _lg = lumGather; lumGather = function (run) { const g = _lg.apply(this, arguments), r = salleSouv108(); if (r) { const k = r.fini108 ? 0.5 : clamp(r.t108 + 0.9, 0, 1), c = hex90('#8fb4ff'); g.lights.push([CX, CY, 120, 24, c[0] * k, c[1] * k, c[2] * k, false]); } return g; }; }
+// ---------- le clou, dans la première salle ----------
+const pret108 = () => ORDRE_FINS.every(k => k === 'treizieme' || fins105()[k]);
+CHESTS.add('cle108');
+onHook('play', 931, () => {
+  const run = G.run, p = G.p; if (!run || !p) return; for (const o of run.picks) if (o.lache108 && Math.hypot(o.x - p.x, o.y - p.y) > 36) o.lache108 = false;   // on a répondu « plus tard » : il faut s'éloigner pour que la question revienne
+  if (run.floor !== 1 || !FIN_OK105(run) || !run.room || run.room.type !== 'start' || !pret108() || run.picks.some(o => o.kind === 'cle108')) return; const o = newPick('cle108', CX + 27, IY0 + 9); o.vx = o.vy = 0; o.used = !!fins105().treizieme; run.picks.push(o);
+});
+{ const _dp = drawPick; drawPick = function (x, o) { if (o.kind !== 'cle108') return _dp.apply(this, arguments); const X = Math.round(o.x), Y = IY0 - 22; clou108(x, X, Y, !o.used); if (!o.used) { const k = (G.t * 0.5) % 1; if (k < 0.3) { x.fillStyle = '#fdf7ed'; x.fillRect(X - 3 + Math.round(k * 20), Y + 3, 1, 6); } } }; }
+LUEURS105.cle108 = [[0, -24, 40, '#ffcc68', 1.1]];
+{ const _oc = openChest; openChest = function (o) {
+  if ((o.kind === 'couronne105' || o.kind === 'cle108') && o.lache108 && !Input.pressed('interact') && !Input.pressed('roll')) return false;
+  if (o.kind !== 'cle108') { const r = _oc.apply(this, arguments); if (o.kind === 'couronne105') o.lache108 = true; return r; }
+  if (o.used) { if (!o.lache108) sayObj(o, 'Le clou est vide. La porte est ouverte.'); o.lache108 = true; return false; }
+  o.lache108 = true; askConfirm('Le clou', 'Une clé pend à un clou, près de la porte. Elle a toujours été là.', () => treizieme108(), null); Object.assign(G.npcAsk, { oui: 'PRENDRE', non: 'LAISSER', laisse: true }); return false;
+}; }
+function treizieme108() {
+  const run = G.run, F = fins105(), d = F.treizieme; F.treizieme = { n: (d ? d.n : 0) + 1, h: d ? d.h : run.charId }; lore102().roi = null; run.fin105 = 'treizieme'; chroMaj102(); saveStats(); run.ended = true; clearSave();
+  film105('treizieme', 'generique'); G.ouv.apresFin = () => { G.run = null; setRoomDims(null); openCredits('title'); };
+}
+{ const _e = chroEtat102; chroEtat102 = function (q) { return q === 'fin13' ? (fins105().treizieme ? 1 : 0) : _e.apply(this, arguments); }; }
+// ---------- les cinq scènes de la treizième fin ----------
+const murNu108 = x => x.drawImage(fondOuv102('mur105', 0, c => { for (let y = 0; y < 96; y += 16) for (let u = 0; u < W; u += 16) c.drawImage(X72.wallMid[(u / 16 * 5 + y / 16 * 3) % 3], u, y); c.globalCompositeOperation = 'multiply'; c.fillStyle = CHAPTERS[0].tint; c.fillRect(0, 0, W, 96); c.globalCompositeOperation = 'source-over'; }), 0, 0);
+function sceneClef108(x, t) {
+  const d = scene3Decor105(x), g = clamp(t / 1.2, 0.15, 1), P = CX + 20, a = clamp((t - 0.6) / 1.9, 0, 1), b = clamp((t - 4.2) / 1.3, 0, 1), o = clamp((t - 6.8) / 1.6, 0, 1); traits102(x, d.mx + 6, d.my, 13);
+  if (o > 0) { x.fillStyle = '#222222'; x.fillRect(CX - 14, 2, 28, 31); x.fillStyle = mele105('#14101a', '#fff5c8', o); x.fillRect(CX - 12, 4, 24, 29); x.globalAlpha = 0.18 * o; x.fillStyle = '#fff5c8'; for (let y = 33; y < 80; y++) x.fillRect(Math.round(CX - 12 - (y - 33) * 0.5), y, Math.round(24 + (y - 33)), 1); x.globalAlpha = 1; }
+  clou108(x, P, 14, t < 3.1); const X = lerp(lerp(CX + 44, P, a), CX, b), Y = lerp(lerp(70, 40, a), 39, b), h = heros105(x, X, Y, t, (a > 0 && a < 1) || (b > 0 && b < 1), a < 1 ? 'w' : b > 0 && b < 1 ? 'w' : 'n'); if (t >= 3.1 && t < 6.6) x.drawImage(cle108(), Math.round(X + 6), Math.round(h + 4));
+  const c = corbeau102(t % 2.6 < 0.12 ? 'cligne' : 'pose', false, -1); shadowAt(x, CX - 38, 70, 11); x.drawImage(c, CX - 48, 70 - c.height + 1); const L = cellule105(d, g); if (o > 0) L.lights.push([CX, 34, 110, 30, 1.3 * o, 1.2 * o, 0.9 * o, false]); L.cam = [CX - 56, 4]; return L;
+}
+function sceneTraits108(x, t) {
+  murNu108(x); for (let i = 0; i < 13; i++) { const u = CX - 58 + i * 9, h = 24 + (i * 5 % 5), y = 34 + (i * 7 % 4), un = i === 0; x.fillStyle = '#120b08'; x.fillRect(u + 1, y, 4, h + 1); x.fillStyle = un && t > 3.6 ? '#ffcc68' : '#a5967f'; x.fillRect(u, y, 3, h); if (un) { x.fillRect(u - 1, y + 3, 1, 9); x.fillRect(u + 3, y + 14, 1, 7); x.fillRect(u - 2, y + 9, 1, 3); } }   // le premier n'est pas de la même main
+  const k = clamp((t - 4.6) / 1, 0, 1); if (k > 0) { x.globalAlpha = k; x.drawImage(accessoire105('couronne'), CX - 65, Math.round(20 - (1 - k) * 8)); x.globalAlpha = 1; } const v = vacille105(), q = clamp((t - 3.4) / 1, 0, 1); return { lights: [[lerp(CX, CX - 50, lisse102(q)), 44, lerp(100, 60, q), 24, orange105[0] * 1.5 * v, orange105[1] * 1.5 * v, orange105[2] * 1.5 * v, false]], amb: [0.3 - q * 0.08, 0.27 - q * 0.07, 0.3 - q * 0.06], grade: [1.05, 0.98, 0.94], cam: [CX - 68, 8], grav: 12 };
+}
+function sceneUn108(x, t) {
+  const d = scene3Decor105(x), P = CX + 20; clou108(x, P, 14, false); traits102(x, d.mx + 6, d.my, 13); heros105(x, CX + 46, 62, t, false, 'w'); const S = cellule105(d, 1), f = clamp((t - 8.2) / 1.6, 0, 1); S.cam = [CX - 46, 4];
+  S.apres = y => { const c = COUCHE108.c || (COUCHE108.c = mk(W, H)), q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); const a = clamp((t - 0.4) / 1.6, 0, 1), b = clamp((t - 4.8) / 1.6, 0, 1); if (t > 2.4) clou108(q, P, 14, t < 6.4); un108(q, f > 0 ? lerp(P - 12, CX + 46, f) : lerp(lerp(CX - 26, P, a), P - 12, b), f > 0 ? 62 : lerp(42, 62, b), a < 1 ? 'e' : t < 4.6 ? 'n' : f > 0 ? 'e' : 's', t, (a > 0 && a < 1) || (b > 0 && b < 1) || (f > 0 && f < 1), t < 6.9 ? 1 : 0, t < 7.4 ? 1 : 0); if (t < 2.4) q.drawImage(cle108(), Math.round(lerp(CX - 20, P + 6, a)), 24); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(112,150,214,0.5)'; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over'; y.globalAlpha = (0.84 + 0.08 * Math.sin(Math.floor(t * 11) * 2.3)) * clamp(t, 0, 1) * (1 - f * f); y.drawImage(c, 0, 0); y.globalAlpha = 1; if (f > 0.7 && f < 1) { y.fillStyle = '#9ab8e8'; for (let i = 0; i < 10; i++) y.fillRect(Math.round(CX + 46 + Math.cos(i * 0.63) * (f - 0.7) * 70), Math.round(52 + Math.sin(i * 0.63) * (f - 0.7) * 50), 1, 1); } }; return S;
+}
+function sceneMontee108(x, t) {
+  const P = paysage105(x, 12, clamp(0.8 - t * 0.1, 0, 1), 0, Math.round(92 - t * 4), null), y = P.sol + 13; for (let i = 12; i >= 0; i--) { const X = CX - 44 + i * 8, h = 4 + i * 4, L5 = CX + 84 - X; x.fillStyle = '#222222'; x.fillRect(X - 1, y - h, L5 + 2, h + 2); x.fillStyle = i % 2 ? '#aa8d7a' : '#b89c88'; x.fillRect(X, y - h + 1, L5, 3); x.fillStyle = '#775c55'; x.fillRect(X, y - h + 4, L5, Math.max(0, h - 3)); x.fillStyle = '#d3bfa9'; x.fillRect(X, y - h + 1, 8, 1); }
+  const marche = n => { const i = clamp(Math.floor(n), -1, 12); return [CX - 44 + n * 8 + 2, n < 0 ? y : y - 3 - i * 4, n < 12.5]; }, G5 = ['mendiant', 'prison', 'chefop', 'jules', 'archiviste', 'cartographe'], F = [];
+  for (let i = 0; i < 18; i++) { const n = (t - 2.6) * 1.9 - 1.5 - i * 1.55, [X, Y, m] = marche(Math.min(n, 15)); if (X < CX - 84 || n > 14.6) continue; F.push(() => { if (i < 12) { x.globalAlpha = 0.9; roi108(x, i % OUV_ROIS().length, X, Y, t + i * 0.2, true, 1, 0); x.globalAlpha = 1; } else perso105(x, G5[i - 12], X, Y, t + i * 0.2, true, 1); }); }
+  F.reverse().forEach(f => f()); const n = Math.min(12.6, t * 1.9 - 1), [X, Y, m] = marche(n); if (n < 12.5 || t < 9) heros105(x, X, Y, t, m, m ? 'e' : 's', { assis: true }); voile105(x, P, 0); return { brut: true, cam: [CX - 68, 50], grav: 20 };
+}
+function sceneVide108(x, t) {
+  const d = scene3Decor105(x), g = clamp(t / 1.2, 0.15, 1); x.fillStyle = '#222222'; x.fillRect(CX - 14, 2, 28, 31); x.fillStyle = '#fff5c8'; x.fillRect(CX - 12, 4, 24, 29); x.fillStyle = '#7cb4dc'; x.fillRect(CX - 12, 4, 24, 14); x.fillStyle = '#4ba747'; x.fillRect(CX - 12, 24, 24, 9); clou108(x, CX + 20, 14, false);
+  for (let i = 0; i < 12; i++) { const u = CX + 22 + i * 3, v = 66 + Math.round(Math.sin(i * 0.8) * 2); x.fillStyle = '#222222'; x.fillRect(u - 1, v - 1, 5, 4); x.fillStyle = i % 2 ? '#6c7094' : '#9aa4c0'; x.fillRect(u, v, 3, 2); }   // la chaîne, restée là
+  const e = clamp((t - 1.2) / 4.2, 0, 1), n = 13 - Math.floor(e * 13), mx = d.mx + 6; traits102(x, mx, d.my, n); const vol = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2', part = clamp((t - 7.4) / 2.2, 0, 1); let bx, by, p, s = 1; if (e < 1) { bx = mx + n * 4 - 20; by = d.my + 14; p = vol; x.fillStyle = '#b8a892'; for (let i = 0; i < 4; i++) x.fillRect(mx + n * 4 + (i * 5 % 7) - 2, d.my + 8 + Math.floor((t * 30 + i * 7) % 16), 1, 1); } else if (part <= 0) { const k = clamp((t - 5.4) / 0.7, 0, 1); bx = lerp(mx - 20, CX + 34, k); by = lerp(d.my + 14, 62, k); p = k < 1 ? vol : t > 6 && t < 7 && Math.floor(t * 8) % 2 ? 'parle' : 'pose'; s = -1; } else { bx = lerp(CX + 34, CX - 10, part); by = lerp(62, 20, part); p = vol; s = -1; }
+  if (part < 1) { const c = corbeau102(p, false, s), q = 1 - part * 0.6; x.drawImage(c, Math.round(bx), Math.round(by - c.height + 1), Math.round(c.width * q), Math.round(c.height * q)); } const S = cellule105(d, g), l = clamp((t - 5) / 3, 0, 1); S.lights.push([CX, 30, 120 + l * 40, 30, 1 + l * 0.5, 0.95 + l * 0.45, 0.75 + l * 0.35, false]); S.amb = S.amb.map(v => v + l * 0.25); S.cam = [CX - 46, 4]; return S;
+}
+SCENES_FIN.treizieme = [sceneClef108, sceneTraits108, sceneUn108, sceneMontee108, sceneVide108]; FIN_INST.treizieme = [3, 7.4];
+SONS_FIN.push(['treizieme', 0, 3.1, 'key'], ['treizieme', 0, 6.8, 'door'], ['treizieme', 1, 3.7, 'secret'], ['treizieme', 2, 0.4, 'es_magic'], ['treizieme', 2, 2.4, 'key'], ['treizieme', 2, 6.9, 'coin'], ['treizieme', 2, 9.4, 'secret'], ['treizieme', 3, 0.1, 'door'], ['treizieme', 4, 1.2, 'hit'], ['treizieme', 4, 5.5, 'corbeau'], ['treizieme', 4, 7.4, 'win']);
+// la page arrachée, recousue
+GRAV_SUJETS.arrachee = [0, (x, m, s) => { traits102(x, m + 14, 4, 1); clou108(x, m + 1, 8, false); shadowAt(x, m - 14, s, 12); x.drawImage(forcat928('e', 0, 0, 'classique'), m - 22, s - 21); x.drawImage(cle108(), m - 6, s - 18); }];
+// ---------- le chapitre des souvenirs ----------
+const vuSouv108 = id => !!souv108()[id], filmSouv108 = id => (x, t) => { x.drawImage(fondOuv102('souv' + SOUV108[id][1], SOUV108[id][1]), 0, 0); const b = hex90('#8fb4ff'); return { lights: [[CX, 84, 110, 24, b[0] * 0.8, b[1] * 0.8, b[2] * 0.8, false]], amb: [0.34, 0.34, 0.44], grade: [0.98, 0.98, 1.04], cam: [CX - 68, 46], grav: 14, apres: y => poserSouvenir108(y, id, t) }; };
+const GRAV_SOUV = {}, INST_SOUV = { cle: 3.3, clou: 4, contrat: 3, file: 4, neuf: 6.4, oubli: 6, trait: 7 };
+function gravureSouv108(id) { if (GRAV_SOUV[id]) return GRAV_SOUV[id]; const c = mk(GRAV.w, GRAV.h); try { const d = projeter102(filmSouv108(id), INST_SOUV[id]); c.getContext('2d').drawImage(OUV102.c, d.cam[0] + 16, d.cam[1] + d.grav + (id === 'trait' ? -8 : 0), GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h); } catch (e) { logErr('gravure souvenir ' + id, e); } return (GRAV_SOUV[id] = c); }
+function pageSouv108(id, i) { return (x, px, py) => {
+  const ok = vuSouv108(id), S = SOUV108[id]; cadre104(x, px, py, (ok ? S[0] : 'Page blanche').toUpperCase(), ok); if (!ok) { wrapPx('Un souvenir t’attend dans une salle sans combat, quelque part sous l’étage 1.', PW - 30, 1).forEach((l, k) => drawText(x, l, px + PW / 2, py + 52 + k * 8, INK2, 1, 'center', null)); return; }
+  image104(x, px, py, gravureSouv108(id)); let y = py + 69; for (const l5 of S.slice(3)) { for (const l of wrapPx(l5[1], PW - 27, 1)) { drawText(x, l, px + 14, y, INK, 1, 'left', null); y += 7; } y += 2; } drawText(x, kl(i % 2 ? 'interact' : 'confirm') + ' : REVOIR', px + PW / 2, py + PH - 24, '#6a3a1a', 1, 'center', null);
+}; }
+if (CHRO_PAGES.length % 2) CHRO_PAGES.push(null);
+const CHRO_SOUV = CHRO_PAGES.length; CHRO_PAGES.push(sommaire104('LES SOUVENIRS', ORDRE_SOUV, k => SOUV108[k][0], k => (vuSouv108(k) ? 2 : 0), 'neufsS108'), ...ORDRE_SOUV.map((k, i) => pageSouv108(k, i + 1))); CHRO_CHAP.push(CHRO_SOUV / 2);
+const souvNeufs108 = () => { const V = lore102().souvVus || {}; return ORDRE_SOUV.filter(k => vuSouv108(k) && !V[k]); };
+{ const _cn = chroNeuves102; chroNeuves102 = function () { return _cn() + souvNeufs108().length; }; }
+{ const _ob = openBook; openBook = function (kind) {
+  const N = kind === 'chronique' ? souvNeufs108() : [], autres = kind === 'chronique' ? chroNeuves102() - N.length : 0, r = _ob.apply(this, arguments); if (kind !== 'chronique' || !G.book) return r;
+  const L = lore102(); L.souvVus = L.souvVus || {}; G.book.neufsS108 = N; N.forEach(k => { L.souvVus[k] = 1; }); if (N.length) { saveStats(); if (!autres) G.book.sp = Math.floor((CHRO_SOUV + 1 + ORDRE_SOUV.indexOf(N[0])) / 2); } return r;
+}; }
+{ const _ub = updateBook; updateBook = function () {
+  const b = G.book; if (b && b.kind === 'chronique' && !b.anim) {
+    const [g, d] = [0, 1].map(i => { const id = ORDRE_SOUV[b.sp * 2 + i - CHRO_SOUV - 1]; return id && vuSouv108(id) ? id : null; }), cl = G.click;
+    if (g || d) { const id = cl && cl.y > H - 46 && cl.y < H - 14 ? (cl.x < CX ? g : d) : Input.pressed('confirm') ? g || d : Input.pressed('interact') ? d || g : null; if (id) { G.click = null; SFX.play('menu'); const S = SOUV108[id]; G.ouv = { sc: 0, t: 0, ensuite: 'livre', livre: b, faits: {}, textes: [[S[2], ...S.slice(3)]], scenes: [filmSouv108(id)], fin: 'h:' + id, sons: [] }; G.book = null; G.state = 'ouverture'; return; } }
   }
   return _ub.apply(this, arguments);
 }; }
