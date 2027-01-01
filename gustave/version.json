@@ -1,11 +1,18 @@
 {
- "version": "0.99",
+ "version": "0.100",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
   "commit": "6742af03c07982614a3680f90976e1de42418baa"
  },
  "nouveautes": [
+  {
+   "version": "0.100",
+   "date": "2027-01-01",
+   "lignes": [
+    "Dans un autre programme, il reconnaît mieux un champ de mot de passe, et n'y écrit pas"
+   ]
+  },
   {
    "version": "0.99",
    "date": "2027-01-01",
@@ -170,13 +177,6 @@
    "date": "2027-01-01",
    "lignes": [
     "GUSTAVE parle avec ta propre voix, apprise en lisant une phrase au micro, et gagne deux voix, Estelle et Fabien"
-   ]
-  },
-  {
-   "version": "0.80",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE installe Strata d'un bouton, annonce la taille du modèle avant de le télécharger, et le relance quand le PC redémarre"
    ]
   }
  ]

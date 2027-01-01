@@ -19,7 +19,7 @@ $m=New-Object Windows.Forms.Timer; $m.Interval=100; $s=$args[0]; $m.Add_Tick({ [
 """.replace(" $t.Add_TextChanged({ [IO.File]::WriteAllText($args0,$t.Text) }.GetNewClosure())", ""))
 P = []
 def ouvrir(nom):
-    P.append(subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", f, sortie, nom])); fin = time.time() + 30
+    P.append(subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", f, sortie + nom, nom])); fin = time.time() + 30
     while time.time() < fin:
         R = []
         @E.ctypes.WINFUNCTYPE(E.ctypes.c_int, E.ctypes.c_void_p, E.ctypes.c_void_p)
@@ -30,7 +30,7 @@ def ouvrir(nom):
         if R: time.sleep(1); return R[0]
         time.sleep(.2)
     raise SystemExit("ÉCHEC     la fenêtre d'essai ne s'est pas ouverte")
-lu = lambda: open(sortie, encoding="utf-8").read()
+lu = lambda nom="Lea": open(sortie + nom, encoding="utf-8").read()
 E.cacher = lambda: None; V.fermer[0] = lambda: None; E.revenir = lambda: None
 try:
     h = ouvrir("Lea"); n = E.programme(h); dire(n.lower() == "powershell" and EP.refuse(n, "Courriel"), "le programme de la fenêtre est reconnu, un terminal est refusé", n)
@@ -39,6 +39,6 @@ try:
     h = ouvrir("passe"); V._vue[0] = V.Vue("Courriel de passe", b"x", h); r = ""
     try: EP.poser("secret")
     except ValueError as x: r = str(x)
-    time.sleep(.4); dire("mot de passe" in r and "secret" not in lu(), "jamais dans un champ de mot de passe", (r, lu()))
+    time.sleep(.4); dire("mot de passe" in r and "secret" not in lu("passe"), "jamais dans un champ de mot de passe", (r, lu("passe")))
 finally: [p.kill() for p in P]
 print("\n%s" % ("Tout est bon." if not rates else "%d échec(s)" % len(rates))); sys.stdout.flush(); os._exit(bool(rates))

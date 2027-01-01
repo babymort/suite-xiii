@@ -140,11 +140,22 @@ def copier(h):
     S._devant(h); avant = _lu(); _copie(None); n = U.GetClipboardSequenceNumber(); _ctrl("C"); fin = time.time() + 1.5
     while U.GetClipboardSequenceNumber() == n and time.time() < fin: time.sleep(.03)
     time.sleep(.05); t = _lu() or ""; _copie(avant); return t
+class _Fil(ctypes.Structure): _fields_ = [("n", T.DWORD), ("f", T.DWORD)] + [(x, P) for x in ("actif", "choisi", "prise", "menu", "taille", "trait")] + [("r", T.RECT)]
+def _champ_secret(h):
+    """Vrai si le champ où l'on écrit est un mot de passe, None si Windows ne sait pas le dire."""
+    g = _Fil(); g.n = ctypes.sizeof(g); U.SendMessageTimeoutW.argtypes = [P, T.UINT, T.WPARAM, T.LPARAM, T.UINT, T.UINT, P]
+    if U.GetGUIThreadInfo(U.GetWindowThreadProcessId(P(h), None), ctypes.byref(g)) and g.choisi and re.search(r"edit", _texte(U.GetClassNameW, g.choisi), re.I):          # un champ classique le dit lui-même
+        v = ctypes.c_size_t(); U.SendMessageTimeoutW(P(g.choisi), 0xD2, 0, 0, 2, 1500, ctypes.byref(v))
+        if v.value or U.GetWindowLongW(P(g.choisi), -16) & 0x20 and not re.search(r"rich", _texte(U.GetClassNameW, g.choisi), re.I): return True
+    try: r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $A=[Windows.Automation.AutomationElement]; $null=$A::RootElement.Current.Name; $A::FocusedElement.Current.IsPassword"], capture_output=True, text=True, errors="replace", timeout=15, creationflags=0x08000000).stdout
+    except (OSError, subprocess.TimeoutExpired): return None
+    return "True" in r if "True" in r or "False" in r else None
 def coller(h, t):
     from xiii import souris as S
     if not U.IsWindow(P(h)): raise ValueError("Cette fenêtre est fermée. Le texte est toujours là : copie-le.")
-    S._devant(h); r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; [Windows.Automation.AutomationElement]::FocusedElement.Current.IsPassword"], capture_output=True, text=True, timeout=15, creationflags=0x08000000)
-    if "True" in r.stdout: raise ValueError("C'est un champ de mot de passe : je n'y écris pas.")
+    S._devant(h); m = _champ_secret(h)
+    if m: raise ValueError("C'est un champ de mot de passe : je n'y écris pas.")
+    if m is None: raise ValueError("Windows ne me dit pas quel champ est choisi. Copie le texte et colle-le toi-même.")
     if U.GetForegroundWindow() != int(h): raise ValueError("Une autre fenêtre est passée devant : je n'ai rien écrit.")
     avant = _lu(); _copie(t); _ctrl("V"); time.sleep(.7)
     if _lu() in (t, t.replace("\n", "\r\n")): _copie(avant)           # rendu, sauf si la personne a copié autre chose entre-temps
