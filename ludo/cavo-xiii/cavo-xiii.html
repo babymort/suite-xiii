@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.4';
+const VERSION = '10.5';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -1139,7 +1139,7 @@ function startLoop() {
     acc += Math.min(0.1, (now - last) / 1000); last = now;
     try {
       let n = 0; while (acc >= STEP && n < 2) { update(STEP); acc -= STEP; n++; } if (n === 2) acc = Math.min(acc, STEP);   // v2.9 : PC lent → ralenti léger plutôt qu'emballement
-      render(); TouchUI.draw();
+      render(); crtPasse105(); TouchUI.draw();
     } catch (err) { console.error(err); acc = 0; logErr('boucle', err); try { for (let i = 0; i < 64; i++) G.ctx.restore(); } catch (e2) {} }
     requestAnimationFrame(frame);
   }
@@ -6637,7 +6637,7 @@ onHook('kill', 70, (e, had) => { if (had && e.boss && !e.fromBoss) heroTrialChec
 // LT servait à la fiche d'objet, qui ne s'ouvre que dans le sac : les deux cohabitent
 KEY_DEFAULT.roll = ['ShiftLeft', 'KeyQ'];
  PAD_DEFAULT.roll = [6];
-if (!CTRL_ROWS.some(c => c[0] === 'roll')) CTRL_ROWS.splice(CTRL_ROWS.findIndex(c => c[0] === 'bomb'), 0, ['roll', 'Roulade']);
+if (!CTRL_ROWS.some(c => c[0] === 'roll')) CTRL_ROWS.splice(CTRL_ROWS.findIndex(c => c[0] === 'bomb'), 0, ['roll', 'Dash (et action)']);
 // dessin en coordonnées du monde (grandes salles : la caméra se déplace)
 function inWorld(x, fn) { x.save(); x.translate(-CAMX + (G.shkX || 0), -CAMY + (G.shkY || 0)); try { fn(); } finally { x.restore(); } }
 // ---------- roulade ----------
@@ -6664,7 +6664,7 @@ onHook('play', 50, dt => {
   const p = G.run && G.p; if (!p || !rollOn()) return;
   if (p.rollN == null) p.rollN = rollMax();
   if (p.rollN < rollMax()) { p.rollCd -= dt; if (p.rollCd <= 0) { p.rollN++; p.rollCd = p.rollN < rollMax() ? rollCdOf(p) : 0; } }
-  if (!p.roll && Input.pressed('roll')) rollStart(p);
+  if (!p.roll && ((Input.pressed('roll') && !dashAgit105()) || actionDashe105())) rollStart(p);
   if (p.roll) {
     p.roll.t -= dt;
     if (p.roll.t <= 0) { p.roll = null; p.vx *= 0.4; p.vy *= 0.4; rollFin(p); return; }
@@ -10611,7 +10611,7 @@ const SALLES75 = {
 
 // ---------- 1. trappes : il faut appuyer sur le bouton d'action ----------
 // G.autoDescente sert aux tests et au robot du Bilan
-function descendre() { return !!G.autoDescente || Input.pressed('interact'); }
+function descendre() { return !!G.autoDescente || Input.pressed('interact') || dashAgit105(); }
 function actionTouche() { const k = (KEYMAP.interact || [])[0], pd = (typeof PADMAP !== 'undefined' && PADMAP.interact) ? PADMAP.interact[0] : null; let pad = false; try { pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(Boolean); } catch (e) { logErr('v79 manette', e); } return pad ? keyLabel(k) + ' / ' + padLabel(pd) : keyLabel(k); }
 function surTrappe79() {
   const run = G.run, p = run && run.player; if (!p || G.state !== 'play' || G.fade) return null;
@@ -10681,32 +10681,12 @@ onHook('floor', 380, () => {
 // v9.17 : retours du 20 décembre
 // 1. Tous les effets de tir marchent avec tous les styles d'arme (faux, chaîne, bouclier, orbes et rayon n'ont pas
 //    de projectile : ils en ignoraient la plupart). Table des équivalences dans docs/EFFETS_ARMES.md.
-// 2. Fontaine redessinée (charte 0x72)
+// 2. Fontaine redessinée (charte 0x72), dessin repris en 10.5 dans 14-pnj/objets-dessins.js
 // 3. Les dessins du monde ne passent plus par-dessus les menus
 // 4. Sapeur et armurerie : une seule salle
 // 5. « Nouvelle partie » et « Recommencer » demandent confirmation en pause
 // 6. Cartes de montée de niveau et bandeau des succès à la DA du jeu
 // ====================================================================
-// ---------- 2. fontaine : bassin de pierre et vasque, eau animée en 8 images (rampes 0x72, contour #222222) ----------
-const FONT917 = [];
-function fontaine917(k, vide) {
-  const i = vide ? 8 : k % 8; if (FONT917[i]) return FONT917[i];
-  const c = mk(36, 38), x = c.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
-  const el = (cx, cy, rx, ry, col) => { x.fillStyle = col; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y * y) / ((ry + 0.5) * (ry + 0.5)))); x.fillRect(cx - w, cy + y, w * 2, 1); } };
-  const S1 = '#483b3a', S2 = '#775c55', S3 = '#aa8d7a', S4 = '#d3bfa9', E1 = '#314152', E2 = '#417089', E3 = '#72d6ce', B = '#fdf7ed';
-  el(18, 30, 15, 6, S1); el(18, 27, 15, 6, S2); P(3, 27, 30, 3, S2); el(18, 26, 15, 6, S3); el(18, 25, 14, 5, S4); el(18, 26, 12, 4, E1); el(18, 27, 11, 3, E2);
-  for (const a of [6, 12, 23, 29]) P(a, 31, 1, 3, S1);                       // joints du bassin
-  P(15, 14, 6, 13, S2); P(16, 14, 2, 13, S3); P(16, 14, 1, 13, S4);          // colonne
-  el(18, 14, 8, 3, S2); el(18, 13, 8, 2, S3); el(18, 12, 7, 2, S4); el(18, 12, 5, 1, vide ? E1 : E2);
-  if (!vide) {
-    const t = i / 8, h = [0, 1, 1, 0][i % 4];
-    P(17, 5 - h, 2, 7 + h, E3); P(17, 4 - h, 2, 2, B);                       // jet
-    for (const s of [-1, 1]) { for (let q = 0; q < 4; q++) { const y = 13 + ((q * 3 + i) % 12); P(18 + s * 8 - (s > 0 ? 1 : 0), y, 1, 2, q % 2 ? E3 : B); } P(18 + s * (3 + (i % 3)) - 1, 6 + (i % 4), 1, 1, E3); }   // filets et gouttes
-    for (let q = 0; q < 3; q++) { const a = (t + q / 3) % 1; P(Math.round(9 + a * 16), 26 + (q % 2) * 2, 2, 1, a < 0.5 ? E3 : B); }   // reflets
-    P(8, 26, 3, 1, E3); P(25, 26, 3, 1, E3);
-  }
-  contour98(c); return (FONT917[i] = c);
-}
 // ====================================================================
 // v9.18 : défauts trouvés par le robot de parties complètes (tests/robot.py)
 // Corrigés à la source : héros bloqué en dash après une question (07zk-v315), âmes perdues pendant la boucle (07zy-v61),
@@ -11115,6 +11095,165 @@ function importNiveau(json, nom) {
   return _bl.apply(this, arguments);
 }; }
 
+// PNJ ET SALLES · dessins des objets de salle
+// ====================================================================
+// v10.5 : totems, salle des trophées, autels et fontaines redessinés d'après 0x72 :
+// volumes de pierre et de bois éclairés par le haut, cinq tons par matière, contour #222222.
+// Chaque dessin est fabriqué une fois puis gardé. Le point de pose est au milieu, en bas.
+// ====================================================================
+const S105 = ['#483b3a', '#775c55', '#aa8d7a', '#d3bfa9', '#efe0cc'], B105 = ['#4a2a24', '#6b3c2e', '#8a503e', '#b87048', '#dc9a5e'], O105 = ['#8a503e', '#c56025', '#ee8e2e', '#facb3e', '#fdf7ed'], F105 = ['#34324a', '#4a4a68', '#6c7094', '#9aa4c0', '#dfe4f0'];
+const R105 = ['#3a1420', '#62232f', '#9f294e', '#da4e38', '#f78697'], E105 = ['#314152', '#417089', '#5698cc', '#72d6ce', '#fdf7ed'];
+const OBJ105 = {};
+function toile105(k, w, h, fn) {   // dessine puis pose le contour
+  if (OBJ105[k]) return OBJ105[k]; const c = mk(w, h), x = c.getContext('2d'), P = (a, b, u, v, col) => { x.fillStyle = col; x.fillRect(a, b, u, v); };
+  const el = (cx, cy, rx, ry, col) => { x.fillStyle = col; for (let y = -ry; y <= ry; y++) { const u = Math.round(rx * Math.sqrt(1 - (y * y) / ((ry + 0.5) * (ry + 0.5)))); x.fillRect(cx - u, cy + y, u * 2, 1); } };
+  fn(P, el, x); contour98(c); return (OBJ105[k] = c);
+}
+function pose105(x, c, o) { x.drawImage(c, Math.round(o.x - c.width / 2), Math.round(o.y) + 3 - c.height); }
+// une flamme de bougie, quatre images
+const flamme105 = (P, u, v, i) => { const h = [2, 3, 3, 2][i % 4]; P(u, v - h, 1, h, O105[2]); P(u, v - 1, 1, 1, O105[3]); if (i % 4 === 1) P(u, v - h - 1, 1, 1, O105[3]); };
+const bougie105 = (P, u, v, h) => { P(u - 1, v - h, 3, h, '#efe0cc'); P(u + 1, v - h, 1, h, '#c9b89c'); P(u - 1, v - h + 1, 1, 2, '#fdf7ed'); };
+// ---------- statuette : le boss réduit, une couleur dominante par pixel ----------
+function statuette105(b, max = 20) {
+  const id = 'mini:' + b + max; if (OBJ105[id]) return OBJ105[id];
+  const S = X72.boss[b] || X72.boss.sac, f = S.idle[0].r, w = f.width, h = f.height, d = f.getContext('2d').getImageData(0, 0, w, h).data;
+  let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y++) for (let u = 0; u < w; u++) if (d[(y * w + u) * 4 + 3] > 100) { x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const k = Math.max(1, (x1 - x0 + 1) / (max + 4), (y1 - y0 + 1) / max), W1 = Math.max(4, Math.round((x1 - x0 + 1) / k)), H1 = Math.max(4, Math.round((y1 - y0 + 1) / k)), c = mk(W1 + 2, H1 + 2), x = c.getContext('2d');
+  for (let y = 0; y < H1; y++) for (let u = 0; u < W1; u++) {
+    const n = {}; let vide = 0, tot = 0; for (let b2 = Math.floor(y0 + y * k); b2 < y0 + (y + 1) * k; b2++) for (let a = Math.floor(x0 + u * k); a < x0 + (u + 1) * k; a++) { tot++; const p = (b2 * w + a) * 4; if (d[p + 3] < 100) { vide++; continue; } const q = (d[p] << 16) | (d[p + 1] << 8) | d[p + 2], noir = d[p] + d[p + 1] + d[p + 2] < 130; n[q] = (n[q] || 0) + (noir ? 0.62 : 1); }
+    if (vide > tot * 0.55) continue; let m = null; for (const q in n) if (m === null || n[q] > n[m]) m = q; if (m === null) continue; x.fillStyle = '#' + (+m).toString(16).padStart(6, '0'); x.fillRect(u + 1, y + 1, 1, 1);
+  }
+  contour98(c); return (OBJ105[id] = c);
+}
+// ---------- totem : un mât sculpté, peint à la couleur du bonus, et la statuette du boss dessus ----------
+function totem105(b) {
+  const id = 'totem:' + b; if (OBJ105[id]) return OBJ105[id]; const t = totemOf(b), m = statuette105(b, 20), w = Math.max(24, m.width + 2), h = m.height + 20, c = mk(w, h), x = c.getContext('2d'), a = Math.floor(w / 2);
+  const mat = toile105('mat:' + t.col, 24, 22, P => {
+    P(4, 17, 16, 4, S105[1]); P(4, 17, 16, 1, S105[3]); P(5, 18, 14, 1, S105[2]); P(3, 19, 18, 2, S105[1]); P(3, 19, 18, 1, S105[2]);   // socle de pierre
+    P(7, 3, 10, 14, B105[2]); P(7, 3, 2, 14, B105[3]); P(15, 3, 2, 14, B105[1]);   // mât
+    P(5, 1, 14, 3, B105[3]); P(5, 1, 14, 1, B105[4]); P(5, 3, 14, 1, B105[1]);   // plateau
+    P(3, 7, 4, 3, t.col); P(17, 7, 4, 3, t.col); P(3, 9, 4, 1, B105[1]); P(17, 9, 4, 1, B105[1]); P(2, 6, 2, 2, t.col); P(20, 6, 2, 2, t.col);   // ailes peintes
+    P(8, 6, 3, 3, '#fdf7ed'); P(13, 6, 3, 3, '#fdf7ed'); P(9, 7, 2, 2, '#222222'); P(13, 7, 2, 2, '#222222'); P(11, 9, 2, 2, t.col); P(8, 12, 8, 3, '#222222'); for (let i = 0; i < 4; i++) P(8 + i * 2, 12 + (i % 2), 1, 1, '#fdf7ed'); P(7, 16, 10, 1, B105[1]);   // masque
+  });
+  x.drawImage(mat, a - 12, h - 22); x.drawImage(m, a - Math.floor(m.width / 2), h - 22 - m.height + 4); return (OBJ105[id] = c);
+}
+// ---------- autel du sacrifice (offrande) : dalle creusée, rigole de sang, pointes, crânes et bougies ----------
+function autel105(n, i) {
+  return toile105('autel' + n + ':' + i, 42, 36, (P, el) => {
+    P(3, 30, 36, 5, S105[0]); P(3, 30, 36, 1, S105[2]); P(1, 32, 40, 3, S105[0]); P(1, 32, 40, 1, S105[1]);   // marche
+    P(6, 19, 30, 11, S105[1]); P(6, 19, 30, 2, S105[0]); for (const u of [15, 26]) P(u, 21, 1, 9, S105[0]); P(6, 21, 1, 9, S105[2]);
+    P(17, 22, 8, 7, S105[0]); P(18, 23, 2, 2, S105[3]); P(22, 23, 2, 2, S105[3]); P(18, 25, 6, 1, S105[2]); P(19, 26, 1, 2, S105[3]); P(21, 26, 1, 2, S105[3]); P(23, 26, 1, 2, S105[3]);   // visage gravé
+    P(3, 12, 36, 7, S105[2]); P(3, 12, 36, 2, S105[3]); P(4, 12, 9, 1, S105[4]); P(3, 18, 36, 1, S105[1]);   // table
+    P(11, 13, 20, 4, R105[1]); P(12, 14, 18, 2, R105[2]); P(14 + i % 3 * 4, 14, 3, 1, R105[3]); P(20, 17, 2, 4 + [0, 1, 2, 1][i % 4], R105[2]); P(20, 17, 1, 3, R105[3]);   // cuvette et coulure
+    for (const u of [13, 18, 23, 28]) { P(u, 9, 2, 5, F105[3]); P(u + 1, 9, 1, 5, F105[2]); P(u, 7, 1, 2, F105[4]); }   // pointes
+    bougie105(P, 6, 12, 6); bougie105(P, 36, 12, 4); flamme105(P, 6, 6, i); flamme105(P, 36, 8, i + 2);
+    for (let q = 0; q < Math.min(6, n); q++) { const u = 5 + q * 6; P(u, 31, 3, 2, '#efe0cc'); P(u, 32, 1, 1, '#222222'); P(u + 2, 32, 1, 1, '#222222'); }   // un petit crâne par offrande
+  });
+}
+// ---------- chapelle : la statue de l'ange et la coupe aux offrandes ----------
+function chapelle105(vide, i) {
+  return toile105('chap' + vide + i, 38, 44, (P, el) => {
+    P(4, 38, 30, 5, S105[0]); P(4, 38, 30, 1, S105[2]); P(2, 40, 34, 3, S105[0]); P(2, 40, 34, 1, S105[1]);
+    P(11, 29, 16, 9, S105[1]); P(11, 29, 16, 2, S105[3]); P(11, 31, 2, 7, S105[2]); P(25, 31, 2, 7, S105[0]); P(17, 32, 4, 1, O105[3]); P(18, 31, 2, 5, O105[3]);
+    for (const s of [-1, 1]) { const U = (a, w) => (s < 0 ? 19 - a - w : 19 + a); P(U(4, 4), 11, 4, 12, S105[2]); P(U(8, 4), 8, 4, 13, S105[2]); P(U(12, 3), 6, 3, 10, S105[2]); P(U(8, 4), 8, 4, 2, S105[3]); P(U(12, 3), 6, 3, 2, S105[4]); P(U(4, 4), 11, 4, 1, S105[3]); for (const v of [14, 18]) P(U(5, 9), v, 9 - (v > 15 ? 3 : 0), 1, S105[1]); }   // ailes
+    P(13, 15, 12, 14, S105[3]); P(13, 15, 3, 14, S105[4]); P(22, 15, 3, 14, S105[2]); for (const u of [17, 20]) P(u, 20, 1, 9, S105[2]);   // robe
+    P(15, 7, 8, 8, S105[3]); P(15, 7, 3, 7, S105[4]); P(14, 6, 10, 3, S105[2]); P(16, 10, 2, 1, S105[0]); P(20, 10, 2, 1, S105[0]); P(18, 12, 3, 1, S105[1]); P(14, 8, 1, 6, S105[2]); P(23, 8, 1, 6, S105[1]); P(15, 15, 8, 1, S105[1]);   // tête penchée
+    P(14, 2, 10, 1, vide ? S105[1] : O105[3]); P(13, 3, 1, 1, vide ? S105[1] : O105[2]); P(24, 3, 1, 1, vide ? S105[1] : O105[2]);   // auréole
+    P(13, 23, 12, 4, S105[1]); P(13, 23, 12, 1, S105[4]); P(15, 27, 8, 1, S105[0]); P(14, 22, 10, 1, vide ? S105[0] : R105[3]); if (!vide) { P(16, 21 - i % 2, 2, 1, R105[4]); P(20, 20 + i % 2, 1, 1, R105[4]); }   // coupe tenue à deux mains
+    bougie105(P, 7, 38, 6); bougie105(P, 31, 38, 8); if (!vide) { flamme105(P, 7, 32, i); flamme105(P, 31, 30, i + 1); }
+  });
+}
+// ---------- fontaine : la gargouille 0x72 au milieu d'un grand bassin rond ----------
+function bassin105(P, el, cx, cy, rx, ry, vide, i, eau = E105) {
+  el(cx, cy + 5, rx, ry, S105[0]); P(cx - rx, cy, rx * 2, 5, S105[0]); el(cx, cy + 3, rx, ry, S105[1]); P(cx - rx, cy, rx * 2, 3, S105[1]); el(cx, cy, rx, ry, S105[2]); el(cx, cy - 1, rx - 1, ry - 1, S105[3]); el(cx, cy, rx - 3, ry - 2, S105[0]);
+  for (const a of [-0.72, -0.36, 0, 0.36, 0.72]) P(cx + Math.round(a * rx), cy + Math.round(ry * Math.sqrt(1 - a * a)) + 1, 1, 4, S105[0]);
+  if (vide) { el(cx, cy + 1, rx - 4, ry - 3, '#3a2e2e'); return; }
+  el(cx, cy + 1, rx - 4, ry - 3, eau[1]); el(cx, cy + 2, rx - 6, ry - 4, eau[2]);
+  for (let q = 0; q < 5; q++) { const a = ((q * 0.37 + i / 8) % 1) * 2 - 1, v = [-2, 1, 3, -1, 2][q]; if (Math.abs(a) < 0.78) P(cx + Math.round(a * (rx - 7)), cy + v, 3, 1, q % 2 ? eau[3] : eau[4]); }
+}
+function fontaine105(i, vide) {
+  return toile105('font' + (vide ? 'v' : i % 8), 48, 50, (P, el) => {
+    bassin105(P, el, 24, 36, 22, 9, vide, i);
+    P(16, 32, 16, 5, S105[0]); P(16, 32, 16, 1, S105[2]);   // pied du pilier
+P(17, 8, 14, 26, S105[1]); P(17, 8, 2, 26, S105[2]); P(29, 8, 2, 26, S105[0]); P(15, 5, 18, 4, S105[2]); P(15, 5, 18, 1, S105[4]); P(15, 8, 18, 1, S105[1]); P(17, 2, 14, 3, S105[2]); P(17, 2, 14, 1, S105[4]); P(21, 0, 6, 2, S105[3]);   // pilier et chapiteau
+    P(19, 12, 10, 11, S105[2]); P(18, 11, 3, 4, S105[3]); P(27, 11, 3, 4, S105[2]); P(20, 11, 8, 2, S105[3]); P(19, 12, 1, 9, S105[3]); P(20, 15, 3, 2, '#222222'); P(25, 15, 3, 2, '#222222'); if (!vide) { P(21, 15, 1, 1, E105[3]); P(26, 15, 1, 1, E105[3]); } P(23, 16, 2, 3, S105[3]); P(21, 19, 6, 4, '#222222'); P(20, 13, 3, 1, S105[1]); P(25, 13, 3, 1, S105[1]); P(20, 23, 8, 2, S105[1]); P(16, 9, 3, 2, S105[3]); P(15, 7, 2, 3, S105[4]); P(29, 9, 3, 2, S105[2]); P(31, 7, 2, 3, S105[3]);   // gueule de la gargouille
+    if (!vide) { P(22, 20, 4, 18, E105[2]); P(23, 20, 2, 18, E105[3]); for (let q = 0; q < 4; q++) P(23 + q % 2, 20 + (q * 5 + i * 2) % 17, 1, 2, E105[4]); const e = i % 4; P(20 - e, 39 + (e > 2), 2, 1, E105[4]); P(26 + e, 39 + (e > 2), 2, 1, E105[4]); P(21, 40, 6, 1, E105[3]); }
+  });
+}
+// bénitier de la salle de l'ange : la même pierre, blanche, une eau claire
+function benitier105(i, vide = 0) {
+  return toile105('ben' + (vide ? 'v' : i % 8), 34, 34, (P, el) => {
+    P(9, 28, 16, 5, S105[1]); P(9, 28, 16, 1, S105[3]); P(13, 19, 8, 10, S105[2]); P(13, 19, 2, 10, S105[4]); P(19, 19, 2, 10, S105[1]); P(11, 27, 12, 2, S105[2]);
+    el(17, 17, 14, 5, S105[1]); el(17, 15, 14, 5, S105[3]); el(17, 14, 13, 4, S105[4]); el(17, 15, 11, 3, vide ? S105[0] : E105[2]); if (vide) return; el(17, 15, 9, 2, E105[3]);
+    for (let q = 0; q < 3; q++) { const a = ((q * 0.33 + i / 8) % 1) * 2 - 1; P(17 + Math.round(a * 8), 14 + q, 2, 1, E105[4]); } const s = i % 8; P(12 + s % 3 * 5, 9 - s % 4 * 2, 1, 1, O105[4]); P(21 - s % 2 * 6, 6 - s % 3, 1, 1, O105[3]);
+  });
+}
+// ---------- salle des trophées : l'estrade, et une place pour chaque boss vaincu ----------
+function estrade105(fait, i) {
+  return toile105('estr' + fait + i, 54, 42, (P, el) => {
+    P(1, 36, 52, 5, S105[0]); P(1, 36, 52, 1, S105[2]); P(5, 30, 44, 6, S105[1]); P(5, 30, 44, 2, S105[3]); for (const u of [16, 27, 38]) P(u, 32, 1, 4, S105[0]);
+    P(8, 30, 38, 1, S105[4]); P(20, 30, 14, 11, R105[2]); P(20, 30, 1, 11, O105[2]); P(33, 30, 1, 11, O105[2]); P(21, 35, 12, 1, R105[1]); P(21, 40, 12, 1, R105[1]);   // tapis sur les marches
+    for (const u of [9, 41]) { P(u, 8, 5, 22, S105[2]); P(u, 8, 1, 22, S105[4]); P(u + 4, 8, 1, 22, S105[1]); P(u - 1, 6, 7, 3, S105[3]); P(u - 1, 28, 7, 2, S105[3]); P(u, 3, 5, 3, O105[1]); P(u + 1, 3, 3, 1, O105[3]); flamme105(P, u + 2, 3, i + u); flamme105(P, u + 1, 3, i + u + 1); flamme105(P, u + 3, 3, i + u + 2); }
+    P(17, 9, 20, 15, R105[1]); P(18, 9, 18, 13, R105[2]); P(17, 8, 20, 2, O105[2]); P(17, 8, 20, 1, O105[3]); P(18, 22, 5, 3, R105[2]); P(31, 22, 5, 3, R105[2]); P(24, 22, 6, 1, R105[2]);   // tenture
+    const Y = fait ? O105[3] : S105[1], y = fait ? O105[2] : S105[0]; P(22, 12, 2, 6, Y); P(26, 11, 2, 7, Y); P(30, 12, 2, 6, Y); P(22, 15, 10, 4, Y); P(22, 18, 10, 1, y); P(26, 16, 2, 2, R105[3]);   // la couronne des vainqueurs
+  });
+}
+function socle105() { return toile105('socle', 24, 13, P => { P(3, 2, 18, 9, S105[1]); P(3, 2, 18, 2, S105[3]); P(3, 2, 2, 9, S105[2]); P(1, 9, 22, 3, S105[0]); P(1, 9, 22, 1, S105[2]); P(9, 5, 6, 3, O105[1]); P(9, 5, 6, 1, O105[3]); }); }
+// ---------- miroir, arène, coffre-fort, cuisine, puits : même pierre, même bois ----------
+function miroir105(vide, i) { return toile105('mir' + vide + i, 28, 42, (P, el) => {
+  P(5, 37, 18, 4, B105[1]); P(5, 37, 18, 1, B105[3]); P(3, 39, 22, 2, B105[1]); P(11, 34, 6, 4, B105[2]);
+  el(14, 18, 12, 16, O105[1]); el(14, 17, 12, 15, O105[2]); el(14, 18, 10, 14, O105[0]); el(14, 18, 9, 13, vide ? F105[0] : F105[2]); if (!vide) { el(13, 17, 7, 11, F105[3]); for (let q = 0; q < 9; q++) { const u = 8 + q + (i % 4) * 2, v = 24 - q * 2; if (u < 21) P(u, v, 2, 2, F105[4]); } } else { P(10, 12, 1, 6, F105[2]); P(11, 17, 5, 1, F105[2]); P(16, 18, 1, 7, F105[2]); }
+  P(11, 1, 6, 3, O105[3]); P(13, 0, 2, 2, O105[4]); P(3, 16, 2, 3, O105[3]); P(23, 16, 2, 3, O105[3]); P(12, 32, 4, 2, O105[3]); }); }
+function arene105(vide) { return toile105('are' + vide, 34, 40, P => {
+  P(5, 33, 24, 6, S105[1]); P(5, 33, 24, 2, S105[3]); P(3, 36, 28, 3, S105[0]); P(3, 36, 28, 1, S105[1]);
+  for (const s of [0, 1]) { const u = a => (s ? 33 - a : a); for (let q = 0; q < 24; q++) { P(u(6 + Math.round(q * 0.8)), 5 + q, 2, 1, F105[q % 5 ? 3 : 4]); P(u(7 + Math.round(q * 0.8)), 5 + q, 1, 1, F105[2]); } }   // épées croisées
+  P(8, 11, 18, 14, B105[1]); P(9, 25, 16, 3, B105[1]); P(12, 28, 10, 3, B105[1]); P(15, 31, 4, 2, B105[1]); P(9, 12, 16, 12, vide ? S105[1] : R105[3]); P(10, 24, 14, 3, vide ? S105[1] : R105[3]); P(13, 27, 8, 3, vide ? S105[1] : R105[3]); P(17, 12, 8, 12, vide ? S105[0] : R105[2]); P(17, 24, 7, 3, vide ? S105[0] : R105[2]); P(17, 27, 4, 3, vide ? S105[0] : R105[2]); P(15, 15, 4, 8, O105[3]); P(13, 17, 8, 4, O105[3]); P(16, 16, 2, 2, O105[4]); }); }
+function coffrefort105(ouvert) { return toile105('cof' + ouvert, 40, 34, (P, el) => {
+  P(4, 3, 32, 28, F105[1]); P(4, 3, 32, 2, F105[3]); P(4, 5, 2, 26, F105[2]); P(34, 5, 2, 26, F105[0]); P(2, 29, 36, 4, F105[0]); P(2, 29, 36, 1, F105[2]); for (const u of [7, 32]) for (const v of [7, 26]) P(u, v, 1, 1, F105[4]);
+  if (ouvert) { P(10, 7, 20, 20, '#222222'); P(11, 21, 18, 5, O105[1]); P(13, 20, 5, 2, O105[3]); P(21, 19, 6, 3, O105[3]); return; }
+  el(20, 17, 11, 11, F105[0]); el(20, 16, 10, 10, F105[2]); el(20, 17, 8, 8, F105[1]); el(20, 16, 4, 4, O105[1]); el(20, 15, 3, 3, O105[3]); P(19, 8, 2, 17, O105[2]); P(12, 15, 16, 2, O105[2]); el(20, 16, 2, 2, O105[4]); for (const [u, v] of [[9, 16], [30, 16], [20, 27]]) { P(u - 1, v, 2, 2, '#222222'); } }); }
+function cuisine105(i) { return toile105('cui' + i, 38, 38, (P, el) => {
+  P(5, 32, 28, 4, S105[0]); for (const u of [6, 13, 20, 27]) { P(u, 31, 6, 4, S105[1]); P(u, 31, 6, 1, S105[3]); }
+  for (let q = 0; q < 6; q++) { const h = 4 + ((q * 3 + i) % 4); P(9 + q * 4, 32 - h, 3, h, O105[1]); P(10 + q * 4, 33 - h, 1, h - 1, O105[3]); }
+  el(19, 19, 14, 9, '#2e2b3a'); P(5, 14, 28, 6, '#2e2b3a'); el(16, 19, 9, 7, F105[0]); P(8, 15, 2, 7, F105[2]); el(19, 13, 14, 4, F105[1]); el(19, 12, 14, 3, F105[2]); el(19, 13, 11, 2, O105[1]); el(18, 13, 8, 1, O105[2]); P(12 + i % 4 * 3, 12, 2, 1, O105[3]); P(22 - i % 3 * 3, 13, 2, 1, O105[3]); P(3, 15, 2, 5, F105[2]); P(33, 15, 2, 5, F105[1]);
+  P(25, 2, 2, 11, B105[3]); P(26, 2, 1, 11, B105[1]); for (const [u, k] of [[12, 0], [18, 2]]) { const e = (i + k) % 4; P(u + (e % 2), 8 - e * 2, 2, 2, e > 2 ? '#775c55' : '#aa8d7a'); } }); }
+function puits105(vide, i) { return toile105('pui' + vide + i, 40, 50, (P, el) => {
+  for (const u of [5, 32]) { P(u, 10, 3, 24, B105[2]); P(u, 10, 1, 24, B105[3]); P(u + 2, 10, 1, 24, B105[1]); }
+  for (let q = 0; q < 9; q++) { P(18 - q * 2, 2 + q, 4 + q * 4, 1, q % 3 === 2 ? B105[1] : B105[q < 2 ? 4 : 3]); } P(1, 11, 38, 2, B105[1]);   // toit
+  P(7, 15, 26, 2, B105[3]); P(7, 16, 26, 1, B105[1]); P(19, 17, 1, 9, '#c9b89c'); P(16, 25, 7, 5, B105[2]); P(16, 25, 7, 1, F105[3]); P(16, 28, 7, 1, F105[2]);   // treuil et seau
+  bassin105(P, el, 20, 36, 17, 7, false, i, vide ? ['#222222', '#222222', '#2e2b3a', '#34324a', '#4a4a68'] : ['#222222', E105[0], E105[1], E105[2], E105[3]]); if (!vide) { P(13, 38, 2, 1, O105[3]); P(25, 36, 2, 1, O105[3]); } }); }
+// les places autour de l'estrade : un socle par boss vaincu pendant la partie, sa statuette dessus
+const PLACES105 = [[-44, -28], [44, -28], [-74, -20], [74, -20], [-44, 32], [44, 32], [-74, 26], [74, 26]];
+function trophees105(x, o) {
+  const L = (G.run.totems || []).slice(-PLACES105.length), s = socle105();
+  PLACES105.forEach(([a, b], i) => { const X = CX + a, Y = CY + b; shadowAt(x, X, Y + 3, 22); pose105(x, s, { x: X, y: Y }); if (!L[i]) return; const m = statuette105(L[i], 20); x.drawImage(m, Math.round(X - m.width / 2), Y + 3 - s.height + 3 - m.height + (o.used ? Math.round(Math.sin(G.t * 3 + i) * 0.6) : 0)); });
+  pose105(x, estrade105(o.used ? 1 : 0, Math.floor(G.t * 6) % 4), o);
+}
+// lueurs : [décalage x, y, rayon, couleur, force]
+const LUEURS105 = { altar: [[-15, -28, 42, '#ffb35c', 0.5], [15, -26, 42, '#ffb35c', 0.5], [0, -18, 30, '#ff4a3a', 0.3]], chapel: [[-13, -10, 34, '#ffc37a', 0.45], [13, -12, 34, '#ffc37a', 0.45]], trophy: [[-16, -38, 64, '#ffb35c', 0.55], [16, -38, 64, '#ffb35c', 0.55]], cook: [[0, 0, 56, '#ff9a3c', 0.7]], holy: [[0, -18, 50, '#bfe8ff', 0.35]], totem: [[0, -14, 40, '#ffd9a0', 0.6]] };
+// ---------- l'ombre jumelle : la silhouette du héros, telle qu'il était une seconde plus tôt ----------
+const OMBRES105 = new WeakMap(); let OMBRE_IMG = null;
+function ombreImg105(p) { const g = drawPlayer(null, p); if (g) OMBRE_IMG = g; return OMBRE_IMG; }   // entre deux clignotements, la dernière image sert encore
+function ombreSpr105(g) {
+  let c = OMBRES105.get(g); if (c) return c; const lis = glowOf(g, '#8a5ad0'), w = lis.width, h = lis.height; c = mk(w, h); const x = c.getContext('2d'); x.drawImage(lis, 0, 0); x.drawImage(glowOf(g, '#160c20'), 1, 1, w - 2, h - 2, 1, 1, w - 2, h - 2);
+  const d = x.getImageData(0, 0, w, h), a = d.data, plein = (u, v) => u >= 0 && v >= 0 && u < w && v < h && a[(v * w + u) * 4 + 3] > 100; let t = h, b = 0, m = 0, n = 0;
+  for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) if (plein(u, v)) { t = Math.min(t, v); b = Math.max(b, v); m += u; n++; } if (!n) { OMBRES105.set(g, c); return c; } m = Math.round(m / n);
+  const P = (u, v, r, g2, b2) => { const i = (v * w + u) * 4; a[i] = r; a[i + 1] = g2; a[i + 2] = b2; }; const bord = []; for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) if (plein(u, v)) { const e = !plein(u - 1, v) || !plein(u + 1, v) || !plein(u, v - 1) || !plein(u, v + 1); bord.push([u, v, e]); }
+  for (const [u, v, e] of bord) { const k = (v - t) / (b - t || 1); if (e) P(u, v, 138 - 60 * k, 90 - 50 * k, 208 - 90 * k); else P(u, v, 22 + 26 * (1 - k), 12 + 14 * (1 - k), 32 + 34 * (1 - k)); }
+  for (const [u, v] of bord) if (v > b - 6 && (u + v) % 2 && v % 2 === (b > v + 3 ? 0 : v % 2)) a[(v * w + u) * 4 + 3] = 0;   // les pieds partent en fumée
+  const y = t + Math.round((b - t) * 0.42); for (const s of [-3, 2]) for (const q of [0, 1]) { if (plein(m + s, y + q)) P(m + s, y + q, q ? 218 : 255, q ? 40 : 150, q ? 70 : 150); if (plein(m + s + 1, y + q)) P(m + s + 1, y + q, 218, 40, 70); }
+  x.putImageData(d, 0, 0); OMBRES105.set(g, c); return c;
+}
+function dessinOmbre105(x, run) {
+  const T = run.trail || [], F = (u, v, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(u), Math.round(v), w, h); }, ga = x.globalAlpha;
+  for (let i = 10; i < T.length - 6; i += 9) { x.globalAlpha = 0.7 * (1 - i / 80); F(T[i][0] - 1, T[i][1] + 1, 3, 2, '#8a5ad0'); }   // le chemin qu'elle va prendre
+  if (!run.shadow) { const q = T[0]; if (q && T.length > 20) { const k = (T.length - 20) / 55; for (let i = 0; i < 9; i++) { const a = i * 0.7 + G.t * 5, r = 13 * (1 - k) + 2; x.globalAlpha = 0.3 + 0.5 * k; F(q[0] + Math.cos(a) * r, q[1] - 7 + Math.sin(a) * r * 0.7, 2, 2, i % 3 ? '#160c20' : '#8a5ad0'); } } x.globalAlpha = ga; return; }   // elle se forme à l'entrée
+  const [sx, sy, g] = run.shadow; x.globalAlpha = 0.5; F(sx - 7, sy + 1, 14, 3, '#160c20'); F(sx - 5, sy, 10, 5, '#160c20');
+  if (g) { const c = ombreSpr105(g), f = Math.sin(G.t * 4); x.globalAlpha = 0.88; x.drawImage(c, Math.round(sx - c.width / 2), Math.round(sy - c.height + GEAR_PAD + 4 + f * 0.6)); }
+  for (let i = 0; i < 6; i++) { const k = (G.t * 0.9 + i / 6) % 1; x.globalAlpha = 0.6 * (1 - k); F(sx + Math.sin(i * 2.4 + G.t * 2) * 7, sy - k * 18, k < 0.5 ? 2 : 1, k < 0.5 ? 2 : 1, i % 2 ? '#8a5ad0' : '#2a1838'); }   // fumée
+  x.globalAlpha = ga;
+}
+
 // PNJ · salles a pnj
 // ====================================================================
 // v1.8 : salles de service (enchanteur, forge, brocante, fontaine),
@@ -11329,7 +11468,7 @@ onHook('floor', 30, () => {
 const _enterRoomS = enterRoom;
 enterRoom = function (room, moveDir) {
   const run = G.run; const r = _enterRoomS(room, moveDir);
-  run.roomHit = false; run.stoodStill = false; run.stillT = 0; run.trail = [];
+  run.roomHit = false; run.stoodStill = false; run.stillT = 0; run.trail = []; run.shadow = null;
   if (room.type === 'library') readScrolls('bibliothèque');
   if (run.betStone != null && !room.cleared) { run.betActive = run.betStone; run.betStone = null; G.toast = { txt: 'Pari engagé : vide cette salle sans être touché !', t: 2.2 }; }
   return r;
@@ -11346,12 +11485,9 @@ function v18Update(dt) {
   if (run.curse === 'poids') { const s = (run.cnt || {}).sold || 0; run.cb.sold = s - (run.cb.sold0 == null ? (run.cb.sold0 = s) : run.cb.sold0); curseCheck(); }
   if (run.curse === 'jumelle' && run.room && !run.room.cleared) {
     const mv = Math.hypot(Input.move.x, Input.move.y) > 0.1; run.stillT = mv ? 0 : (run.stillT || 0) + dt; if (run.stillT > 0.8) run.stoodStill = true;
-    run.trail.push([p.x, p.y]); if (run.trail.length > 75) { const [sx, sy] = run.trail.shift(); run.shadow = [sx, sy]; if (Math.hypot(sx - p.x, sy - p.y) < 9 && p.invuln <= 0) hurt(1, 'ombre'); }
+    run.trail.push([p.x, p.y, ombreImg105(p)]); if (run.trail.length > 75) { const [sx, sy, im] = run.trail.shift(); run.shadow = [sx, sy, im]; if (Math.hypot(sx - p.x, sy - p.y) < 9 && p.invuln <= 0) hurt(1, 'ombre'); }
   } else run.shadow = null;
 }
-onHook('renderAfter', 10, () => { const run = G.run;
-  if (run && run.shadow && G.state === 'play') { const x = G.ctx, [sx, sy] = run.shadow; x.save(); x.globalAlpha = 0.55; x.fillStyle = '#1a1020'; x.fillRect(Math.round(sx - 4), Math.round(sy - 13), 8, 13); x.fillRect(Math.round(sx - 5), Math.round(sy - 16), 10, 5); x.globalAlpha = 1; x.fillStyle = '#e05070'; x.fillRect(Math.round(sx - 3), Math.round(sy - 14), 1, 1); x.fillRect(Math.round(sx + 2), Math.round(sy - 14), 1, 1); x.restore(); }
-});
 // ====================================================================
 // v1.9 : 12 nouvelles salles et les totems de boss
 // ====================================================================
@@ -11461,15 +11597,15 @@ const _drawPickZ = drawPick;
 drawPick = function (x, o) {
   const P = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(o.x + a), Math.round(o.y + b), w, h); };
   switch (o.kind) {
-    case 'mirror': P(-8, -24, 16, 24, '#6b5a48'); P(-6, -22, 12, 20, o.used ? '#5a6a70' : '#b6cbcf'); P(-4, -20, 2, 12, '#fdf7ed'); return;
-    case 'arena': P(-6, -16, 12, 16, '#62232f'); P(-4, -14, 8, 6, '#da4e38'); P(-1, -20, 2, 6, '#b6cbcf'); P(-3, -21, 6, 2, '#b6cbcf'); return;
-    case 'vault': P(-12, -16, 24, 18, '#483b3a'); P(-10, -14, 20, 14, o.used ? '#6b5a48' : '#c56025'); O3(x, o.x, o.y - 7, '#facb3e'); return;
-    case 'chapel': P(-8, -6, 16, 6, '#b6cbcf'); P(-1, -22, 2, 16, '#fdf7ed'); P(-5, -18, 10, 2, '#fdf7ed'); if (!o.used) P(-1, -24, 2, 2, '#facb3e'); return;
-    case 'cook': P(-10, -8, 20, 8, '#483b3a'); P(-8, -14, 16, 6, '#222222'); P(-6, -12, 12, 3, '#ee8e2e'); for (let i = 0; i < 2; i++) P(-3 + i * 5, -18 - Math.sin(G.t * 3 + i) * 2, 1, 3, '#b6cbcf'); return;
-    case 'trophy': P(-10, -4, 20, 4, '#6b4a2e'); P(-7, -16, 5, 12, '#c56025'); P(2, -14, 5, 10, '#8a503e'); P(-6, -18, 3, 3, '#fdf7ed'); P(3, -16, 3, 2, '#fdf7ed'); return;
-    case 'well': P(-11, -10, 22, 10, '#6b5a48'); P(-9, -9, 18, 5, '#1d1611'); P(-11, -22, 2, 12, '#6b4a2e'); P(9, -22, 2, 12, '#6b4a2e'); P(-11, -23, 22, 2, '#8a503e'); P(-1, -20, 2, 8, '#b6cbcf'); return;
+    case 'mirror': pose105(x, miroir105(o.used ? 1 : 0, Math.floor(G.t * 5) % 12 < 4 ? Math.floor(G.t * 5) % 4 : 0), o); return;
+    case 'arena': pose105(x, arene105(o.used ? 1 : 0), o); return;
+    case 'vault': pose105(x, coffrefort105(o.used ? 1 : 0), o); return;
+    case 'chapel': pose105(x, chapelle105(o.used ? 1 : 0, Math.floor(G.t * 6) % 4), o); return;
+    case 'cook': pose105(x, cuisine105(Math.floor(G.t * 6) % 4), o); return;
+    case 'trophy': trophees105(x, o); return;
+    case 'well': pose105(x, puits105((o.n || 0) >= 3 ? 1 : 0, Math.floor(G.t * 5) % 8), o); return;
     case 'sapper': { const c = (SAPPER[o.bt] || SAPPER[0])[2]; O3(x, o.x, o.y - 5, '#222222', 5); P(-2, -6, 3, 3, c); P(2, -12, 1, 3, '#8a7f70'); drawText(x, '8$', o.x, o.y + 3, C.gold, 1, 'center'); return; }
-    case 'totem': { const t = totemOf(o.b), b = Math.sin(G.t * 3) * 1; P(-3, -18 + b, 6, 16, '#6b4a2e'); P(-4, -18 + b, 8, 4, t.col); P(-4, -10 + b, 8, 3, t.col); P(-2, -16 + b, 1, 1, '#222222'); P(1, -16 + b, 1, 1, '#222222'); P(-5, -2, 10, 2, '#483b3a'); return; }
+    case 'totem': { const c = totem105(o.b), t = totemOf(o.b); x.globalAlpha = 0.5 + 0.2 * Math.sin(G.t * 4); x.drawImage(glowOf(c, t.col), Math.round(o.x - c.width / 2) - 1, Math.round(o.y) + 3 - c.height - 1); x.globalAlpha = 1; pose105(x, c, o); return; }
   }
   return _drawPickZ(x, o);
 };
@@ -11634,7 +11770,7 @@ function askUpdate() {
   let pick = null;
   if (Input.pressed('left') || Input.pressed('right')) { a.sel = 1 - a.sel; SFX.play('menu'); }
   if (Input.pressed('confirm') || Input.pressed('interact')) pick = a.sel === 0;
-  if (Input.pressed('back') || Input.pressed('pause')) pick = false;
+  if (Input.pressed('back') || Input.pressed('pause')) { if (a.laisse) { G.npcAsk = null; SFX.play('menu'); return; } pick = false; }   // v10.5 : Échap peut laisser la question sans réponse
   if (G.click) { const c = G.click, inR = r => c.x >= r[0] && c.x <= r[0] + r[2] && c.y >= r[1] && c.y <= r[1] + r[3]; if (inR(yes)) pick = true; else if (inR(no)) pick = false; G.click = null; }
   if (pick === null) return;
   G.npcAsk = null;
@@ -11650,7 +11786,7 @@ onHook('renderAfter', 50, x => {
   if (!skinPanel(x, b.x, b.y, b.w, b.h)) { x.fillStyle = 'rgba(15,10,6,0.95)'; x.fillRect(b.x, b.y, b.w, b.h); x.fillStyle = C.amber; x.fillRect(b.x, b.y, b.w, 1); x.fillRect(b.x, b.y + b.h - 1, b.w, 1); x.fillRect(b.x, b.y, 1, b.h); x.fillRect(b.x + b.w - 1, b.y, 1, b.h); }
   drawText(x, a.title.toUpperCase(), CX, b.y + 7, C.amber, b.S, 'center');
   b.lines.forEach((l, i) => drawText(x, l, CX, b.y + 7 + (i + 1) * b.lh + 2, C.cream, b.S, 'center'));
-  [['OUI', CX - 54, 0], ['NON', CX + 6, 1]].forEach(([t, bx, i]) => { const on = a.sel === i; x.fillStyle = on ? 'rgba(240,180,41,0.3)' : '#2a1f17'; x.fillRect(bx, b.by, b.bw, 13); x.fillStyle = on ? C.amber : '#4a3a2c'; x.fillRect(bx, b.by, b.bw, 1); x.fillRect(bx, b.by + 12, b.bw, 1); x.fillRect(bx, b.by, 1, 13); x.fillRect(bx + b.bw - 1, b.by, 1, 13); drawText(x, t, bx + b.bw / 2, b.by + 4, on ? C.amber : C.cream, 1, 'center'); });
+  [[a.oui || 'OUI', CX - 54, 0], [a.non || 'NON', CX + 6, 1]].forEach(([t, bx, i]) => { const on = a.sel === i; x.fillStyle = on ? 'rgba(240,180,41,0.3)' : '#2a1f17'; x.fillRect(bx, b.by, b.bw, 13); x.fillStyle = on ? C.amber : '#4a3a2c'; x.fillRect(bx, b.by, b.bw, 1); x.fillRect(bx, b.by + 12, b.bw, 1); x.fillRect(bx, b.by, 1, 13); x.fillRect(bx + b.bw - 1, b.by, 1, 13); drawText(x, t, bx + b.bw / 2, b.by + 4, on ? C.amber : C.cream, 1, 'center'); });
   } finally { BOOK.raw = raw; }
 });
 // ---------- journal : quêtes en cours avec leur avancement ----------
@@ -12988,21 +13124,8 @@ function drawPick(x, o) {
     P(-8, -22, 16, 24, '#9f294e'); P(-8, -22, 16, 2, '#f78697'); P(-5, -18, 10, 9, '#fdf7ed'); P(-1, -17, 2, 7, '#da4e38'); P(-4, -14, 8, 2, '#da4e38'); P(-6, -6, 12, 4, '#62232f');
     drawText(x, 'SANG', o.x, o.y + 4, '#f78697', 1, 'center'); return;
   }
-  if (o.kind === 'altar') {
-    const P = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(o.x + a), Math.round(o.y + b), w, h); };
-    P(-12, -10, 24, 12, '#5a5048'); P(-12, -10, 24, 2, '#8a7f70'); P(-10, -6, 20, 1, '#3a2e26'); P(-12, 2, 24, 2, '#2a1f17');
-    P(-6, -10, 12, 2, '#9f294e'); P(-3, -12, 6, 2, '#62232f');
-    for (let i = -9; i <= 7; i += 4) { P(i, -15, 2, 5, '#b6cbcf'); P(i, -17, 2, 2, '#fdf7ed'); }
-    if (G.run.sacrifices) for (let i = 0; i < Math.min(6, G.run.sacrifices); i++) P(-11 + i * 4, 4, 2, 2, '#da4e38');
-    return;
-  }
-  if (o.kind === 'holy') {
-    const P = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(o.x + a), Math.round(o.y + b), w, h); };
-    P(-11, -6, 22, 8, '#8a7f70'); P(-11, -6, 22, 1, '#cfc6b8'); P(-9, 2, 18, 2, '#3a2e26'); P(-2, -16, 4, 10, '#8a7f70'); P(-4, -17, 8, 2, '#cfc6b8');
-    if (!o.open) { P(-9, -4, 18, 4, '#5698cc'); P(-8 + Math.floor(G.t * 6) % 14, -4, 3, 1, '#cae6f5'); x.globalAlpha = 0.3 + 0.2 * Math.sin(G.t * 3); pxCircle(x, Math.round(o.x), Math.round(o.y - 8), 13, '#cae6f5'); x.globalAlpha = 1; if (Math.floor(G.t * 4) % 3 === 0) P(-1, -19 - Math.floor(G.t * 8) % 4, 2, 2, '#cae6f5'); }
-    else P(-9, -2, 18, 2, '#3a2e26');
-    return;
-  }
+  if (o.kind === 'altar') { pose105(x, autel105(Math.min(6, G.run.sacrifices || 0), Math.floor(G.t * 6) % 4), o); return; }
+  if (o.kind === 'holy') { pose105(x, benitier105(Math.floor(G.t * 6) % 8, o.open ? 1 : 0), o); return; }
   if (CHESTS.has(o.kind)) {
     const fr = { chest: X72.chestWood, gold: lockedChest(), mimic: mimicChest() }[o.kind];   // v3.5b : coffre verrouillé bleu acier à cadenas
     const f = o.open ? fr[Math.min(2, 1 + Math.floor((G.t - o.openT) * 10))] : fr[0];
@@ -13793,7 +13916,7 @@ render = function () {
   G.edgeOn = false;
 };
 // coordonnées d'un clic sur l'écran → coordonnées du jeu
-function viewPt(e) { const r = G.canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VIEW.w - VIEW.ox, y: (e.clientY - r.top) / r.height * H }; }
+function viewPt(e) { const r = G.canvas.getBoundingClientRect(), [u, v] = crtPoint105((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); return { x: u * VIEW.w - VIEW.ox, y: v * H }; }
 // option dans le menu
 optPlus({ label: () => 'FORMAT D’ÉCRAN : ' + (FORMATS.find(q => q[0] === (G.opts.format || 'auto')) || FORMATS[0])[1],
   act: d => { const i = FORMATS.findIndex(q => q[0] === (G.opts.format || 'auto')); G.opts.format = FORMATS[(i + d + FORMATS.length) % FORMATS.length][0]; layout(); } });   // v3.13 : registre des réglages
@@ -13852,6 +13975,54 @@ onHook('renderAfter', 340, x => {
   if (!PERF78.on) return; const t = perfTexte78(); if (!t) return;
   const w = textWidth(t) + 6; x.fillStyle = 'rgba(15,10,6,0.8)'; x.fillRect(CX - w / 2, H - 22, w, 9); drawText(x, t, CX, H - 20, C.amber, 1, 'center');
 });
+
+// AFFICHAGE · effet d'écran cathodique (en option)
+// ====================================================================
+// v10.5 : ÉCRAN CATHODIQUE, non par défaut. L'image du jeu passe dans un second canevas WebGL,
+// posé juste au-dessus du premier : verre bombé, une ligne de balayage par ligne du jeu, grille
+// de phosphores, halo des couleurs vives, coins sombres. Le jeu, les GIF et les captures ne changent pas.
+// ====================================================================
+const CRT105 = { cv: null, gl: null, u: null, tex: null, mort: false };
+const CRT_MODES = [[null, 'NON'], ['doux', 'DOUX'], ['fort', 'FORT']];
+const crtMode105 = () => CRT_MODES.find(m => m[0] === ((G.opts && G.opts.crt) || null)) || CRT_MODES[0];
+const CRT_K = { doux: [0.02, 0.3, 0.12, 0.28], fort: [0.05, 0.52, 0.24, 0.45] };   // bombé, lignes, grille, halo
+const CRT_VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const CRT_FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 r,g;uniform vec4 k;
+vec3 s(vec2 c){vec3 q=texture2D(t,c).rgb;return q*q;}
+void main(){vec2 c=v*2.-1.;c*=1.+k.x*c.yx*c.yx;vec2 b=abs(c);c=c*.5+.5;
+if(b.x>1.||b.y>1.){gl_FragColor=vec4(.02,.014,.012,1.);return;}
+vec2 px=1./g;float e=px.x*.16*k.x*20.;
+vec3 a=vec3(s(c+vec2(e,0.)).r,s(c).g,s(c-vec2(e,0.)).b);
+vec3 h=vec3(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float w=exp(-float(i*i+j*j)*.32);h+=s(c+vec2(float(i),float(j))*px*1.5)*w;}h/=8.6;
+float y=fract(c.y*g.y)-.5,lum=dot(a,vec3(.3,.59,.11)),f=exp(-y*y*mix(9.,4.,clamp(lum*1.6,0.,1.)));
+a*=mix(1.,f*1.28,k.y*1.25);
+float m=mod(gl_FragCoord.x,3.);vec3 gr=m<1.?vec3(1.,.6,.6):m<2.?vec3(.6,1.,.6):vec3(.6,.6,1.);a*=mix(vec3(1.),gr*1.36,k.z*1.6);
+a*=1.+k.y*.3;a=a+h*k.w*(1.-clamp(a,0.,1.)*.8);
+vec2 d=1.-b;float n=smoothstep(0.,.025+k.x*.6,d.x)*smoothstep(0.,.025+k.x*.6,d.y);float z=1.-dot(c-.5,c-.5)*(.35+k.y*.7);
+gl_FragColor=vec4(sqrt(a*z)*mix(.55,1.,n),1.);}`;
+function crtInit105() {
+  const cv = document.createElement('canvas'); cv.id = 'crt'; cv.style.cssText = 'position:absolute;pointer-events:none;display:none'; G.canvas.parentNode.insertBefore(cv, G.canvas.nextSibling);
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false }); if (!gl) { CRT105.mort = true; cv.remove(); return; }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('crt : ' + gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, CRT_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, CRT_FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [q, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, w);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); cv.remove(); Object.assign(CRT105, { cv: null, gl: null }); });   // il se refait à l'image suivante
+  Object.assign(CRT105, { cv, gl, u: { r: gl.getUniformLocation(pr, 'r'), g: gl.getUniformLocation(pr, 'g'), k: gl.getUniformLocation(pr, 'k') } });
+}
+// après chaque image du jeu
+function crtPasse105() {
+  const m = crtMode105()[0], C5 = CRT105; if (!m || C5.mort) { if (C5.cv && C5.cv.style.display !== 'none') C5.cv.style.display = 'none'; return; }
+  try {
+    if (!C5.cv) crtInit105(); if (!C5.cv) return; const { cv, gl, u } = C5, st = G.canvas.style, d = Math.min(2, devicePixelRatio || 1), w = Math.round((parseFloat(st.width) || G.canvas.width) * d), h = Math.round((parseFloat(st.height) || G.canvas.height) * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } for (const q of ['left', 'top', 'width', 'height']) if (cv.style[q] !== st[q]) cv.style[q] = st[q]; if (cv.style.display !== 'block') cv.style.display = 'block';
+    gl.viewport(0, 0, w, h); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, G.canvas); gl.uniform2f(u.r, w, h); gl.uniform2f(u.g, VIEW.w, H); gl.uniform4fv(u.k, CRT_K[m]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  } catch (e) { C5.mort = true; if (C5.cv) C5.cv.style.display = 'none'; logErr('écran cathodique', e); }
+}
+// le verre bombé déplace un peu l'image : la souris suit la même courbe
+function crtPoint105(u, v) { const m = crtMode105()[0]; if (!m || CRT105.mort) return [u, v]; const a = u * 2 - 1, b = v * 2 - 1, k = CRT_K[m][0]; return [(a * (1 + k * b * b)) * 0.5 + 0.5, (b * (1 + k * a * a)) * 0.5 + 0.5]; }
+optPlus({ label: () => 'ÉCRAN CATHODIQUE : ' + crtMode105()[1], act: d => { const i = CRT_MODES.indexOf(crtMode105()); G.opts.crt = CRT_MODES[(i + (d < 0 ? 2 : 1)) % 3][0]; } });
 
 // MENUS · interface
 // ====================================================================
@@ -15487,7 +15658,7 @@ function v21Update() {
   const run = G.run; if (!run) return;
   if (G.state === 'play') {
     autoEquipCheck();
-    if (Input.pressed('interact')) interactNear();
+    if (Input.pressed('interact') || dashAgit105()) interactNear();
     if (Input.pressed('map')) { G.state = 'bigmap'; SFX.play('menu'); }
   } else if (G.state === 'bigmap') { if (Input.pressed('map') || Input.pressed('back') || Input.pressed('pause') || G.click) { G.click = null; G.state = 'play'; } }
   else if (G.state === 'log') { if (Input.pressed('back') || Input.pressed('pause') || Input.pressed('confirm') || G.click) { G.click = null; G.state = 'pause'; G.menu = 5; } }
@@ -19094,6 +19265,7 @@ Object.assign(ROOM_ICONS, { armurerie: '#b6cbcf' });
   const g = _lg.apply(this, arguments), t = run.room.type, add = (x, y, r, col, k) => { const c = hex90(col); g.lights.push([x, y, r, 18, c[0] * k, c[1] * k, c[2] * k, false]); }, v = 0.95 + 0.05 * Math.sin(Math.floor(LUM.t * 10) * 1.9);
   if (t === 'armurerie') { for (const dx of [50, 82]) add(CX + dx, CY - 26, 64, '#ffc37a', 0.9 * v); for (const dx of [-44, 0, 44]) add(CX + dx, CY + 20, 62, '#ffc37a', 0.9 * v); }
   for (const o of run.picks || []) if (o.kind === 'fountain' && !o.gone) add(o.x, o.y - 14, 56, '#7ad8e8', 0.7 * v);
+  for (const o of run.picks || []) { const L = !o.gone && LUEURS105[o.kind]; if (L && !(o.used && o.kind !== 'trophy')) for (const [a, b, r, col, k] of L) add(o.x + a, o.y + b, r, col, k * v); }   // v10.5 : bougies, braseros, feu de la marmite
   return g; }; }
 // ---------- 3. import LDtk / Tiled (suite) ----------
 {
@@ -19133,8 +19305,7 @@ TUTO_PAGES.splice(TUTO_PAGES.length - 2, 0,
 // ---------- 2. fontaine : bassin de pierre et vasque, eau animée en 8 images (rampes 0x72, contour #222222) (suite) ----------
 { const _dp = drawPick; drawPick = function (x, o) {
   if (o.kind !== 'fountain') return _dp.apply(this, arguments);
-  x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(Math.round(o.x) - 15, Math.round(o.y) + 5, 30, 2);
-  x.drawImage(fontaine917(Math.floor(G.t * 8), !!o.used), Math.round(o.x) - 18, Math.round(o.y) - 30);
+  shadowAt(x, Math.round(o.x), Math.round(o.y) + 7, 44); const c = fontaine105(Math.floor(G.t * 8) % 24, !!o.used); x.drawImage(c, Math.round(o.x) - 24, Math.round(o.y) + 7 - c.height);   // v10.5
 }; }
 
 // Raccords : petites couches qui dépendent de plusieurs sujets, dans leur ordre de chargement
@@ -22562,6 +22733,67 @@ if (typeof window !== 'undefined' && window.CavoAndroid && !navigator.vibrate) {
 { const _se = spawnEnemy; spawnEnemy = function (kind, x, y, fromBoss, isBoss) { const e = _se.apply(this, arguments), run = G.run; if (e && isBoss && run && actif922() && run.floor === 12 && run.room && run.room.type === 'boss') { e.hp *= FINAL947.pv; e.maxHp *= FINAL947.pv; e.tempo = (e.tempo || 1) * FINAL947.nerfs; } return e; }; }
 boot();
 
+// RACCORDS · réglages de l'écran cathodique, touche commune, objets devant les portes
+// ====================================================================
+// v10.5 : retours de Matthieu.
+// 1. L'effet cathodique dans AFFICHAGE (le dessin est dans 17-affichage/effet-crt.js)
+// 2. Une seule touche pour le dash et l'action : elle agit quand quelque chose est à portée, sinon elle dashe
+// 3. Plus aucun objet posé devant une porte, dans toutes les tailles de salle
+// ====================================================================
+OPT_TABS[1][1].push('ÉCRAN CATHODIQUE'); OPT_TABS[3][1].push('DASH ET ACTION');
+Object.assign(OPT_DESC82, { 'ÉCRAN CATHODIQUE': 'L’image d’un vieux téléviseur : verre bombé, lignes, halo. Doux ou fort.', 'DASH ET ACTION': 'Une touche pour les deux : elle agit si quelque chose est à portée, sinon elle fait un dash.' });
+// ---------- 2. dash et action ----------
+optPlus({ label: () => 'DASH ET ACTION : ' + (G.opts.dashAction === false ? 'DEUX TOUCHES' : 'MÊME TOUCHE'), act: () => { G.opts.dashAction = G.opts.dashAction === false; } });
+const PRES105 = { t: -1, v: false };   // gardé une image : un coffre qui vient de s'ouvrir ne doit pas relancer un dash
+function aPortee105() { if (PRES105.v && Math.abs(G.t - PRES105.t) < 0.03) return true; PRES105.t = G.t; return (PRES105.v = cherche105()); }
+function cherche105() {   // ce que la touche peut prendre, ouvrir, ou à qui elle peut parler
+  const run = G.run, p = G.p; if (!run || !p || G.state !== 'play' || !run.room || !run.room.cleared || inCombat()) return false;
+  if (surTrappe79()) return true; const pres = (o, r) => Math.hypot(o.x - p.x, o.y - p.y) < r;
+  return !!(run.room.npc && pres(run.room.npc, 24)) || run.picks.some(o => !o.gone && !o.open && !o.used && CHESTS.has(o.kind) && pres(o, 22)) || run.peds.some(o => o.item && pres(o, 20));
+}
+function memeTouche105() { return G.opts.dashAction !== false; }
+// la touche du dash vaut une action ; au clavier, celle de l'action vaut un dash quand il n'y a rien à faire
+function dashAgit105() { return memeTouche105() && Input.pressed('roll') && aPortee105(); }
+function actionDashe105() { return memeTouche105() && Input.pressed('interact') && !(typeof devPad === 'function' && devPad()) && !aPortee105(); }
+// ---------- 3. rien devant les portes ----------
+const PORTE105 = { l: 20, p: 30 };   // demi-largeur et profondeur à laisser libres
+function devantPorte105(room, x, y, m = 0) {
+  return Object.keys(room.doors || {}).some(k => { const [a, b] = doorPosOf(k), d = doorDir(k), L = PORTE105.l + m, P5 = PORTE105.p + m; return d === 'n' ? Math.abs(x - a) < L && y < b + P5 : d === 's' ? Math.abs(x - a) < L && y > b - P5 : d === 'w' ? Math.abs(y - b) < L && x < a + P5 : Math.abs(y - b) < L && x > a - P5; });
+}
+function placeLibre105(room, x, y, autres, p) {   // la case de sol la plus proche, loin des portes et des autres objets
+  const C5 = roomCols(room), R5 = roomRows(room), vu = p && p.x > IX0 && p.y > IY0 && p.x < IX1 && p.y < IY1 ? reste918(room, p.x, p.y, new Set()) : null; let best = null;
+  for (let b = 0; b < R5; b++) for (let a = 0; a < C5; a++) {
+    if (tileAt(room, a, b) !== T_FLOOR || (vu && vu.size > 6 && !vu.has(b * C5 + a))) continue; const X = IX0 + a * TILE + 8, Y = IY0 + b * TILE + 8;
+    if (devantPorte105(room, X, Y) || autres.some(o => Math.hypot(o.x - X, o.y - Y) < (o.item ? 26 : 16))) continue;
+    const d = Math.hypot(X - x, Y - y) + (p && Math.hypot(X - p.x, Y - p.y) < 20 ? 40 : 0); if (!best || d < best[2]) best = [X, Y, d];
+  }
+  return best;
+}
+// à la création de l'étage : les salles déjà garnies
+onHook('floor', 950, () => {
+  const run = G.run; if (!run || run.mode === 'tuto') return;
+  for (const room of run.rooms.values()) { if (!room.init || !room.tiles) continue; withRoomDims(room, () => { const L = [...room.init.peds, ...room.init.picks]; for (const o of L) if (devantPorte105(room, o.x, o.y)) { const q = placeLibre105(room, o.x, o.y, L.filter(k => k !== o), null); if (q) { o.x = q[0]; o.y = q[1]; } } }); }
+});
+// en jeu : un objet qui vient de tomber glisse hors du passage dès qu'il s'arrête
+const GLISSE105 = new WeakMap();
+onHook('play', 615, dt => {
+  const run = G.run, room = run && run.room, p = run && run.player; if (!dt || !p || !room || run.mode === 'tuto' || (!run.peds.length && !run.picks.length)) return;
+  const tout = [...run.peds.filter(o => o.item), ...run.picks.filter(o => !o.gone)];
+  for (const o of tout) {
+    const g = GLISSE105.get(o);
+    if (g) { o.x += (g[0] - o.x) * Math.min(1, dt * 9); o.y += (g[1] - o.y) * Math.min(1, dt * 9); if (o.vx) o.vx = o.vy = 0; if (Math.hypot(g[0] - o.x, g[1] - o.y) < 0.6) { o.x = g[0]; o.y = g[1]; GLISSE105.delete(o); } continue; }
+    if (o.follow || Math.hypot(o.vx || 0, o.vy || 0) > 4 || !devantPorte105(room, o.x, o.y)) continue;
+    const q = placeLibre105(room, o.x, o.y, tout.filter(k => k !== o).map(k => { const c = GLISSE105.get(k); return c ? { x: c[0], y: c[1], item: k.item } : k; }), p); if (q) GLISSE105.set(o, q);
+  }
+});
+// ---------- 4. l'ombre jumelle : ta silhouette, dessinée dans la salle et non plus sur l'écran ----------
+// elle restait à une place fausse dans les grandes salles, où la caméra bouge
+{ const _dr = drawRoom; drawRoom = function (x) {
+  const r = _dr.apply(this, arguments), run = G.run;
+  if (run && run.curse === 'jumelle' && run.room && !run.room.cleared && ['play', 'pause'].includes(G.state)) { x.save(); x.translate(-CAMX, -CAMY); try { dessinOmbre105(x, run); } finally { x.restore(); } }
+  return r;
+}; }
+
 // HISTOIRE · textes
 // ====================================================================
 // v10.2 : tous les textes de l'histoire, dans le ton du conte.
@@ -23415,20 +23647,21 @@ const persosNeufs104 = () => PERSOS104.filter(id => phrasesPerso104(id).length >
 const OUV102 = { c: null, x: null, fonds: {}, dernier: '' };
 function ouvrir102(ensuite) { G.ouv = { sc: 0, t: 0, ensuite, livre: G.book, faits: {} }; G.book = null; G.state = 'ouverture'; G.click = null; SFX.play('menu'); }
 function fermerOuv102() {
-  const o = G.ouv; G.ouv = null; lore102().ouv = 1; saveStats(); Input.virt && Input.virt.clear && Input.virt.clear();
+  const o = G.ouv; G.ouv = null; if (!o.fin) { lore102().ouv = 1; saveStats(); } Input.virt && Input.virt.clear && Input.virt.clear();
   if (o.ensuite === 'livre' && o.livre) { G.book = o.livre; G.state = 'livre'; } else G.state = o.ensuite || 'title';
-  SFX.play('menu');
+  SFX.play(o.ensuite === 'win' ? 'win' : 'menu'); if (o.ensuite === 'win' && G.run && G.run.corbeau) G.run.corbeau.t = G.t;
 }
-function suiteOuv102(o) { const S = OUV_TEXTES[o.sc], p = S.slice(1).find(l => l[0] > o.t + 0.05); if (p) { o.t = p[0]; return; } o.sc++; o.t = 0; if (o.sc >= OUV_TEXTES.length) fermerOuv102(); }
+function suiteOuv102(o) { const TX = o.textes || OUV_TEXTES, S = TX[o.sc], p = S.slice(1).find(l => l[0] > o.t + 0.05); if (p) { o.t = p[0]; return; } o.sc++; o.t = 0; if (o.sc >= TX.length) fermerOuv102(); }
 function updateOuv102(dt) {
   const o = G.ouv; if (!o) { G.state = 'title'; return; }
   if (Input.pressed('back') || Input.pressed('pause')) { fermerOuv102(); return; }
   if (Input.pressed('confirm') || Input.pressed('interact') || Input.pressed('active') || G.click) { G.click = null; suiteOuv102(o); return; }
   o.t += dt; LUM.t += dt; const une = (k, t, f) => { if (o.t >= t && !o.faits[k]) { o.faits[k] = 1; f(); } };
-  if (o.sc === 0) { for (let i = 0; i < 12; i++) une('r' + i, 0.95 + i * 0.36, () => SFX.play('coin')); une('oeil', 5.4, () => SFX.play('boss')); }
-  if (o.sc === 1) { une('chute', 0.05, () => SFX.play('fall')); une('boum', 5.0, () => { SFX.play('explode'); if (!calm()) G.trauma = 0.5; }); }
-  if (o.sc === 2) { une('vient', 2.2, () => SFX.play('corbeau')); for (let i = 0; i < 3; i++) une('bec' + i, 3.5 + i * 0.28, () => SFX.play('hit')); une('dit', 5.7, () => SFX.play('corbeau')); }
-  if (o.t >= OUV_TEXTES[o.sc][0]) { o.sc++; o.t = 0; if (o.sc >= OUV_TEXTES.length) fermerOuv102(); }
+  if (o.fin) { for (const s of o.sons) if (s[1] === o.sc) une(s.join(), s[2], () => { SFX.play(s[3]); if (s[3] === 'explode' && !calm()) G.trauma = 0.4; }); if (o.sc === o.textes.length - 1) une('carte', 0.5, () => SFX.play('hit')); }
+  else if (o.sc === 0) { for (let i = 0; i < 12; i++) une('r' + i, 0.95 + i * 0.36, () => SFX.play('coin')); une('oeil', 5.4, () => SFX.play('boss')); }
+  else if (o.sc === 1) { une('chute', 0.05, () => SFX.play('fall')); une('boum', 5.0, () => { SFX.play('explode'); if (!calm()) G.trauma = 0.5; }); }
+  else if (o.sc === 2) { une('vient', 2.2, () => SFX.play('corbeau')); for (let i = 0; i < 3; i++) une('bec' + i, 3.5 + i * 0.28, () => SFX.play('hit')); une('dit', 5.7, () => SFX.play('corbeau')); }
+  const TX = o.textes || OUV_TEXTES; if (o.t >= TX[o.sc][0]) { o.sc++; o.t = 0; if (o.sc >= TX.length) fermerOuv102(); }
 }
 function fondOuv102(k, ch, fn) {
   if (OUV102.fonds[k]) return OUV102.fonds[k];
@@ -23509,15 +23742,20 @@ function scene3Ouv(x, t) {
 }
 const lisse102 = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const OUV_SCENES = [scene1Ouv, scene2Ouv, scene3Ouv];
+// une scène dans l'image à part, éclairée ; sert aussi aux fins et à leurs gravures
+function projeter102(scene, t) {
+  if (!OUV102.c) { OUV102.c = mk(W, H); OUV102.x = OUV102.c.getContext('2d'); }
+  const lx = OUV102.x; lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalAlpha = 1; lx.imageSmoothingEnabled = false; lx.clearRect(0, 0, W, H);
+  const d = scene(lx, t);
+  if (!d.brut && !(lumActif() && lumApply(OUV102.c, lx, { room: null, cam: [0, 0], lights: d.lights, ents: [], amb: d.amb, grade: d.grade, shadow: false, norm: 2.2, vig: 0.75 }))) { const v = lx.createRadialGradient(CX, CY, 50, CX, CY, 170); v.addColorStop(0, 'rgba(8,5,8,0.1)'); v.addColorStop(1, 'rgba(8,5,8,0.9)'); lx.fillStyle = v; lx.fillRect(0, 0, W, H); }
+  if (d.apres) d.apres(lx); return d;
+}
 function drawOuv102(x) {
-  const o = G.ouv; if (!o) return; if (!OUV102.c) { OUV102.c = mk(W, H); OUV102.x = OUV102.c.getContext('2d'); }
-  const lx = OUV102.x, S = OUV_TEXTES[o.sc], t = o.t; lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalAlpha = 1; lx.imageSmoothingEnabled = false; lx.clearRect(0, 0, W, H);
-  const d = OUV_SCENES[o.sc](lx, t);
-  if (!(lumActif() && lumApply(OUV102.c, lx, { room: null, cam: [0, 0], lights: d.lights, ents: [], amb: d.amb, grade: d.grade, shadow: false, norm: 2.2, vig: 0.75 }))) { const v = lx.createRadialGradient(CX, CY, 50, CX, CY, 170); v.addColorStop(0, 'rgba(8,5,8,0.1)'); v.addColorStop(1, 'rgba(8,5,8,0.9)'); lx.fillStyle = v; lx.fillRect(0, 0, W, H); }
+  const o = G.ouv; if (!o) return; const S = (o.textes || OUV_TEXTES)[o.sc], t = o.t, d = projeter102((o.scenes || OUV_SCENES)[o.sc], t);
   x.fillStyle = '#0a0706'; x.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); const [cx, cy] = d.cam, zh = 70; x.drawImage(OUV102.c, clamp(cx, 0, W - 136), cy, 136, zh, Math.round(G.shkX || 0), 8, 272, zh * 2);   // vue rapprochée, deux pixels pour un
   const noir = Math.max(1 - clamp(t / 0.45, 0, 1), clamp((t - S[0] + 0.45) / 0.45, 0, 1), d.noir || 0); if (noir > 0) { x.fillStyle = 'rgba(10,7,6,' + noir.toFixed(2) + ')'; x.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, H); }
   // texte du conte, lettre à lettre, dans une bande sombre
-  const T = TS(), lh = LH(T), cur = S.slice(1).filter(l => l[0] <= t).pop(), bande = T > 1 ? 40 : 30; x.fillStyle = '#0a0706'; x.fillRect(-VIEW.ox, H - bande, W + 2 * VIEW.ox, bande); x.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, 8);
+  const T = TS(), lh = LH(T), cur = S.slice(1).filter(l => l[0] <= t).pop(), bande = T > 1 ? 40 : 30; x.fillStyle = '#0a0706'; x.fillRect(-VIEW.ox, H - bande, W + 2 * VIEW.ox, bande); x.fillRect(-VIEW.ox, 0, W + 2 * VIEW.ox, 8); if (d.titre && noir < 0.9) d.titre(x);
   if (cur) { const L = wrapPx(cur[1], W - 24, T).slice(0, 3); let n = Math.floor((t - cur[0]) * 34); L.forEach((l, i) => { const s = l.slice(0, Math.max(0, n)); n -= l.length + 1; if (s) drawText(x, s, Math.round(CX - textWidth(l, T) / 2), H - bande + Math.round((bande - 8 - L.length * lh) / 2) + 1 + i * lh, C.cream, T, 'left', null); }); }
   if (!Input.isTouch) drawText(x, kl('confirm') + ' : SUITE    ' + kl('back') + ' : PASSER', CX, H - 8, '#8a7f70', 1, 'center', null);
 }
@@ -23534,6 +23772,272 @@ function drawOuv102(x) {
   const v = a => () => { (Input.virt = Input.virt || new Set()).add(a); };
   if (G.state === 'ouverture') return [['SUITE', v('confirm')], ['← PASSER', v('back')]];
   const L = _ti.apply(this, arguments); return G.state === 'livre' && G.book && G.book.kind === 'chronique' && !L.length ? [['← PAGE', v('left')], ['PAGE →', v('right')], ['← RETOUR', v('back')]] : L;
+}; }
+
+// HISTOIRE · textes des fins
+// ====================================================================
+// v10.5 : les fins 1 à 6. Même règle que l'ouverture : récit au passé, phrases courtes, ton du conte.
+// [nom, texte de la page de Chronique, indice tant que la fin n'est pas vue, scènes : [durée, [début, texte], …]]
+// ====================================================================
+const FINS105 = {
+  porte: ['La porte', 'Dehors, il faisait jour. Treize marcha jusqu’au soir. Il n’entendait plus rien gratter. La chaîne, elle, était toujours à sa cheville.', 'Bats le Gardien du sceau, puis laisse la trappe dorée.', [
+    [8.6, [0.6, 'Dehors, il faisait jour.'], [3.0, 'Treize marcha jusqu’au soir.'], [5.9, 'La chaîne était toujours à sa cheville.']],
+  ]],
+  couronne: ['La couronne', 'Il posa la couronne sur sa tête. Elle était à sa taille. La porte se referma, et la chaise cessa d’avoir faim, pour un soir.', 'Bats le Treizième Roi et coiffe sa couronne.', [
+    [8.2, [0.4, 'La chaise était encore tiède.'], [2.9, 'Il posa la couronne sur sa tête. Elle était à sa taille.'], [5.8, 'Derrière lui, la porte se referma.']],
+    [6.0, [0.5, 'Un soir, on jeta quelqu’un d’autre dans le trou.'], [3.4, '« Bonjour, Quatorze. »']],
+  ]],
+  refus: ['Le refus', 'Il cassa la couronne sur le bord de la chaise. En bas, les cellules s’ouvrirent l’une après l’autre. Il y avait plus de monde que de rois.', 'Bats le Treizième Roi avec une balance d’au moins +3, et brise sa couronne.', [
+    [7.0, [0.4, 'Il souleva la couronne. Elle pesait le poids de douze hommes.'], [3.5, 'Il la cassa sur le bord de la chaise.']],
+    [8.4, [0.5, 'En bas, les cellules s’ouvrirent l’une après l’autre.'], [4.6, 'Il y avait beaucoup plus de monde que de rois.']],
+  ]],
+  tyran: ['Le tyran', 'Personne ne fuyait plus. Personne n’osait. Les marchands fermèrent, et le Corbeau changea de maître sans changer de perchoir.', 'Bats le Treizième Roi avec une balance de −3 ou moins, et coiffe sa couronne.', [
+    [8.0, [0.4, 'Personne ne fuyait plus. Personne n’osait.'], [3.4, 'Le Corbeau changea de maître.'], [5.6, '« À vos ordres. » Son œil était rouge.']],
+    [6.4, [0.5, 'Les marchands fermèrent, un soir après l’autre.'], [4.3, 'On n’entendit plus que la chaise.']],
+  ]],
+  page: ['La dernière page', 'L’Auteur tomba, et sa plume avec lui. L’encre remonta vers le plafond, lettre par lettre. Puis l’histoire s’arrêta au milieu d’une', 'Bats l’Auteur, et laisse sa plume par terre.', [
+    [9.6, [0.5, 'L’encre remonta vers le plafond, lettre par lettre.'], [3.6, 'La plume tomba.'], [5.2, 'Et l’histoire s’arrêta au milieu d’une']],
+  ]],
+  plume: ['La plume', 'Il ramassa la plume. Elle était encore chaude. Il relut la première phrase du livre et trouva qu’un mot n’allait pas.', 'Bats l’Auteur et ramasse sa plume.', [
+    [6.4, [0.5, 'Il ramassa la plume. Elle était encore chaude.'], [3.3, 'Il relut la toute première phrase.']],
+    [9.0, [0.4, 'Un mot n’allait pas.'], [6.2, 'Alors il recommença.']],
+  ]],
+};
+const ORDRE_FINS = ['porte', 'couronne', 'refus', 'tyran', 'page', 'plume'];
+
+// HISTOIRE · les fins
+// ====================================================================
+// v10.5 : six fins, chacune avec sa scène animée et sa page de Chronique (chapitre « Les fins »).
+// Le choix se fait dans la salle du dernier boss : la couronne du roi, la plume de l'Auteur.
+// Les scènes passent par le même projecteur que l'ouverture (ouverture.js) ; ENTRÉE avance, Échap passe.
+// G.stats.lore.fins = { porte: { n: fois, h: héros de la première fois }, … }, G.stats.lore.roi = héros assis sur la chaise
+// ====================================================================
+const fins105 = () => { const L = lore102(); return (L.fins = L.fins || {}); };
+// ---------- acteurs et accessoires ----------
+const PLUME_ROWS = ['...........##.', '.........##ww#', '.......##wwwg#', '......#wwwwg#.', '.....#wwwwg#..', '....#wwwwgg#..', '....#wwwwg#...', '...#wwwwg#....', '...#wwwgg#....', '..#wwgg##.....', '..#wgg#.......', '..#k##........', '.#k#..........', '#k#...........', '##............'];
+const COURONNE_G = ['...#....#....#...', '..#Y#..#Y#..#Y#..', '..#YY##YYY##YY#..', '..#YYYYYYYYYYG#..', '..#YYYYYYYYYGG#..', '..#GRRGGSSGGRR#..', '..#GRRGGSSGGRg#..', '..#GGGGGGGGGgg#..', '...###########...'];
+const ACC105 = {};
+function accessoire105(k) { if (ACC105[k]) return ACC105[k]; const R = k === 'plume' ? PLUME_ROWS : COURONNE_G, P = { '#': '#222222', w: '#fdf7ed', g: '#b6cbcf', k: '#34324a', Y: '#ffcc68', G: '#ee8e2e', g2: '#8a503e', R: '#9f294e', S: '#da4e38' }, c = mk(R[0].length + 1, R.length), x = c.getContext('2d'); R.forEach((r, y) => { for (let i = 0; i < r.length; i++) { const q = r[i]; if (q === '.') continue; x.fillStyle = k !== 'plume' && q === 'g' ? P.g2 : P[q]; x.fillRect(i, y, 1, 1); } }); return (ACC105[k] = c); }
+let ACTEUR105 = null;   // le héros filmé : celui de la partie, avec son équipement ; sinon celui qui a vu la fin
+function acteur105(id) { const f = fins105()[id], run = G.run; ACTEUR105 = run && run.player && run.fin105 === id ? run.player : newPlayer(f && CHARS.some(c => c.id === f.h) ? f.h : 'treize'); }
+function poseHeros105(t, marche, dir) { const p = ACTEUR105 || (acteur105(), ACTEUR105), q = Object.assign(Object.create(Object.getPrototypeOf(p)), p, { vx: marche ? (dir === 'w' ? -60 : 60) : 0, vy: 0, lastH: dir === 'w' ? -1 : 1, headDir: dir, face: dir, anim: t * 1.3, invuln: 0, shootT: 0, hold: null, roll: null, transfo: [] }); return drawPlayer(null, q); }
+const HAUT105 = new WeakMap();
+function haut105(g) { let y = HAUT105.get(g); if (y != null) return y; const d = g.getContext('2d').getImageData(0, 0, g.width, g.height).data; for (y = 0; y < g.height; y++) { let n = 0; for (let i = 0; i < g.width; i++) if (d[(y * g.width + i) * 4 + 3] > 100) n++; if (n > 3) break; } HAUT105.set(g, y); return y; }
+// dessine le héros, pieds en (X, Y) ; renvoie la hauteur de sa tête
+function heros105(x, X, Y, t, marche, dir, o = {}) {
+  const g = poseHeros105(t, marche, dir); if (!g) return Y - 20; const u = Math.round(X - g.width / 2), v = Math.round(Y - g.height + GEAR_PAD + 2); if (!o.assis) shadowAt(x, Math.round(X), Math.round(Y) + 1, 12);
+  x.drawImage(g, u, v); const h = v + haut105(g); if (o.couronne) x.drawImage(couronne102(), Math.round(X) - 3, h - 4); return h;
+}
+function perso105(x, id, X, Y, t, marche, sens = 1, baisse = 0) { const F = npcFrames(id), L = marche && F.run ? F.run : F.idle, f = L[Math.floor(t * (marche ? 9 : 5)) % L.length][sens < 0 ? 'l' : 'r']; shadowAt(x, Math.round(X), Math.round(Y) + 1, 10); const h = f.height - baisse; x.drawImage(f, 0, 0, f.width, h, Math.round(X - f.width / 2), Math.round(Y + 2 - h), f.width, h); }
+const orange105 = hex90('#ffb35c'), rouge105 = hex90('#ff3d2a'), vacille105 = (k = 0) => 0.92 + 0.08 * Math.sin(Math.floor(LUM.t * 10) * 1.7 + k);
+const torche105 = (X, Y, r, k, c = orange105) => [X, Y, r, 24, c[0] * k, c[1] * k, c[2] * k, true];
+const lettres105 = (x, T, X, Y, w, col) => wrapPx(T, w, 1).forEach((l, i) => drawText(x, l, X, Y + i * 9, col, 1, 'left', null));
+// ---------- 1. la porte : le jour, la route, le soir, et la chaîne qui se tend ----------
+const CIEL105 = [['#3f7fb8', '#5698cc', '#7cb4dc', '#a8d4ec', '#d8ecec'], ['#4a4a88', '#8a5a98', '#d8788c', '#f0a860', '#f8dc90'], ['#1c1c34', '#2c2848', '#4a3860', '#7a4868', '#b86060']];
+const mele105 = (a, b, k) => { const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',') + ')'; };
+function arbre105(x, X, Y, n, k) { const V = ['#2f6e49', '#4ba747', '#97da3f'].map(c => mele105(c, '#3a2848', k)), T = mele105('#8a503e', '#2a1c30', k); x.fillStyle = '#222222'; x.fillRect(X - 2, Y - 8, 5, 8); x.fillStyle = T; x.fillRect(X - 1, Y - 8, 3, 7); const r = [8, 10, 7][n % 3], cy = Y - 8 - r; x.fillStyle = '#222222'; pxCircle(x, X, cy, r + 1, '#222222'); pxCircle(x, X, cy, r, V[0]); pxCircle(x, X - 1, cy - 1, r - 2, V[1]); pxCircle(x, X - 3, cy - 3, Math.max(2, r - 6), V[2]); }
+function scenePorte105(x, t) {
+  const jour = clamp((t - 2.4) / 3.4, 0, 1), k2 = clamp((t - 5.8) / 2.2, 0, 1), c = i => k2 > 0 ? mele105(CIEL105[1][i], CIEL105[2][i], k2) : mele105(CIEL105[0][i], CIEL105[1][i], jour), stop = 6.5, av = Math.min(t, stop) * 26, sol = 106;
+  for (let y = 0; y < sol; y++) { const v = clamp((y - 30) / 62, 0, 0.999) * 4, i = Math.floor(v), d = (v - i) * 4; x.fillStyle = c(i); x.fillRect(0, y, W, 1); x.fillStyle = c(i + 1); for (let u = (y * 2) % 4; u < W; u += 4) if (d > 1 + (y % 2) * 1.4) x.fillRect(u, y, d > 3 ? 3 : d > 2 ? 2 : 1, 1); }
+  if (k2 > 0.3) for (let i = 0; i < 26; i++) { x.globalAlpha = clamp(k2 * 1.6 - 0.5 - (i % 5) * 0.1, 0, 1); x.fillStyle = i % 4 ? '#b6cbcf' : '#fdf7ed'; x.fillRect((i * 47) % W, 20 + (i * 29) % 46, 1, 1); } x.globalAlpha = 1;
+  const sy = Math.round(48 + t * 8.5), sx = CX + 34; if (sy < sol) { pxCircle(x, sx, sy, 9, k2 || jour > 0.5 ? '#f8dc90' : '#fdf7ed'); pxCircle(x, sx, sy, 7, k2 || jour > 0.5 ? '#ffcc68' : '#fff5c8'); }
+  const som = Math.max(jour * 0.5, 0.5 + k2 * 0.4) * (jour > 0 ? 1 : 0);
+  for (const [v, h, col, am, pas] of [[0.12, 22, '#6c8cb0', 7, 31], [0.3, 13, '#4a7a70', 5, 23]]) { x.fillStyle = mele105(col, '#3a2848', som); for (let u = 0; u < W; u++) { const q = Math.round(h + Math.sin((u + av * v) / pas) * am + Math.sin((u + av * v) / (pas * 0.43) + 2) * am * 0.4); x.fillRect(u, sol - q, 1, q); } }
+  for (let i = -1; i < 9; i++) { const X = Math.round(i * 46 + 20 + (i * 17 % 13) - (av * 0.6) % 46), n = i + Math.floor(av * 0.6 / 46); arbre105(x, X, sol + 1, Math.abs(n * 7) % 3, som * 0.8); }
+  const H1 = mele105('#4ba747', '#3a2848', som * 0.75), H2 = mele105('#97da3f', '#5a3858', som * 0.75), TE = mele105('#b58057', '#3a2438', som * 0.7), TE2 = mele105('#8a503e', '#2a1c30', som * 0.7);
+  x.fillStyle = H1; x.fillRect(0, sol, W, H - sol); x.fillStyle = H2; x.fillRect(0, sol, W, 1); x.fillStyle = TE; x.fillRect(0, sol + 7, W, 11); x.fillStyle = TE2; x.fillRect(0, sol + 17, W, 1); x.fillRect(0, sol + 7, W, 1);
+  for (let i = 0; i < 40; i++) { const u = ((i * 31 - av) % (W + 20) + W + 20) % (W + 20) - 10; x.fillStyle = i % 3 ? H2 : TE2; if (i % 3) { x.fillRect(u, sol + 2 + (i * 5 % 4), 1, 2); x.fillRect(u + 2, sol + 1 + (i * 5 % 4), 1, 3); } else x.fillRect(u, sol + 10 + (i % 6), 2, 1); }
+  const dx = Math.round(CX - 76 - av);   // l'entrée du donjon, qui s'éloigne
+  if (dx > -60) { x.fillStyle = '#222222'; x.fillRect(dx - 34, sol - 48, 66, 62); x.fillStyle = '#775c55'; x.fillRect(dx - 33, sol - 47, 64, 60); for (let y = 0; y < 60; y += 8) for (let u = 0; u < 64; u += 16) { x.fillStyle = (u + y) % 3 ? '#8a6e62' : '#aa8d7a'; x.fillRect(dx - 32 + u + (y / 8 % 2) * 4 - 1, sol - 46 + y, Math.min(13, 62 - u - (y / 8 % 2) * 4), 6); } x.fillStyle = '#222222'; x.fillRect(dx + 3, sol - 24, 24, 38); x.fillStyle = '#0e0a0c'; x.fillRect(dx + 5, sol - 22, 20, 36); }
+  const hx = CX - 4 + (t > stop && t < stop + 0.3 ? -Math.round(Math.sin((t - stop) / 0.3 * Math.PI) * 3) : 0), hy = sol + 13, tendu = clamp((t - stop + 0.4) / 0.4, 0, 1);
+  for (let i = 1; i < 60; i++) { const u = hx - 4 - i * 3, v = hy - 1 + Math.round((1 - tendu) * Math.sin(i * 0.5 + t * 3) * 1.3) - (i < 3 ? 1 : 0); if (u < 0) break; const l = i % 2; x.fillStyle = '#222222'; x.fillRect(u - 1, v - 1, 4, l ? 3 : 4); x.fillStyle = l ? '#6c7094' : '#9aa4c0'; x.fillRect(u, v, l ? 3 : 2, l ? 1 : 2); }
+  heros105(x, hx, hy, t, t < stop, t > stop + 1.1 ? 'w' : 'e');
+  if (t > 1 && t < 8) { const b = corbeau102(Math.floor(t * 8) % 2 ? 'vol1' : 'vol2', false, 1); x.drawImage(b, Math.round(CX - 90 + t * 22), Math.round(56 + Math.sin(t * 2) * 5)); }
+  if (som > 0) { x.globalCompositeOperation = 'multiply'; x.fillStyle = mele105('#ffffff', k2 > 0 ? '#8878b0' : '#f0b8a0', clamp(som * 0.8, 0, 0.75)); x.fillRect(0, sol - 30, W, H); x.globalCompositeOperation = 'source-over'; }
+  return { brut: true, cam: [CX - 68, 56] };
+}
+// ---------- la salle du trône, commune à trois fins ----------
+function trone105(x, t, e, rouge, fl = 1) {
+  const fond = fondOuv102('trone', 11, c => { c.fillStyle = '#62232f'; c.fillRect(CX - 15, IY0, 30, IY1 - IY0 + 4); c.fillStyle = '#9f294e'; c.fillRect(CX - 13, IY0, 26, IY1 - IY0 + 4); c.fillStyle = '#8a503e'; c.fillRect(CX - 15, IY0, 1, IY1 - IY0 + 4); c.fillRect(CX + 14, IY0, 1, IY1 - IY0 + 4); });
+  x.drawImage(fond, 0, 0); const s1 = CX - 44, s2 = CX + 43; if (fl > 0.1) { drawSconce(x, s1, '#ffb35c', LUM.t); drawSconce(x, s2, '#ffb35c', LUM.t + 0.4); }
+  const ty = IY0 + 26; shadowAt(x, CX, ty + 1, 34); for (let i = 0; i < 12; i++) x.drawImage(couronne102(), CX + (i % 2 ? 1 : -1) * (24 + (i * 5 % 11)) - 3, ty - 5 - Math.floor(i / 4) * 3 + (i * 3 % 3)); x.drawImage(chaise102(), CX - 17, ty - 36); oeilChaise102(x, CX, ty - 23, e);
+  const a = vacille105() * 1.5 * fl; return { ty, lights: [torche105(s1, IY0 + 4, 120, a), torche105(s2, IY0 + 4, 120, a), [CX, ty - 20, 46 + rouge * 30, 14, rouge105[0] * (0.25 + rouge), rouge105[1] * (0.25 + rouge), rouge105[2] * (0.25 + rouge), false]] };
+}
+// ---------- 2. la couronne : il monte, s'assoit, la couronne descend sur sa tête, l'œil s'ouvre ----------
+function sceneCouronne105(x, t) {
+  const e = clamp((t - 6.2) * 2.5, 0, 1), S = trone105(x, t, 0, e * 0.9, 1 - clamp((t - 5.8) / 1.6, 0, 0.75)), m = clamp(t / 2.2, 0, 1), assis = t > 2.5, hy = assis ? S.ty - 4 : lerp(S.ty + 52, S.ty + 6, m);
+  const h = heros105(x, CX, hy, t, !assis && m < 1, assis ? 's' : 'n', { assis }); if (assis) oeilChaise102(x, CX, h - 6, e);
+  const k = clamp((t - 2.9) / 1.2, 0, 1), cy = t < 2.5 ? S.ty - 30 : lerp(S.ty - 44, h - 4, k * k); if (t > 2.6) x.drawImage(couronne102(), CX - 3, Math.round(cy));
+  if (t > 4.1 && t < 4.5) { x.fillStyle = '#fdf7ed'; for (let i = 0; i < 6; i++) { const a = i * 1.05, r = (t - 4.1) * 40; x.fillRect(Math.round(CX + Math.cos(a) * r), Math.round(h - 3 + Math.sin(a) * r * 0.6), 1, 1); } }
+  const q = 1 - clamp((t - 5.8) / 1.6, 0, 0.62); return { lights: S.lights, amb: [0.5 * q, 0.44 * q, 0.48 * q], grade: [1.05, 0.97, 0.95], cam: [CX - 68, Math.round(lerp(26, 12, lisse102(t / 2.6)))] };
+}
+function sceneQuatorze105(x, t) {
+  const d = scene3Decor105(x), g = clamp(t / 1.2, 0.15, 1), fx = d.mx + 13 * 4; traits102(x, d.mx, d.my, t > 2.6 ? 14 : 13, t > 2.6); const f = npcFrames('rival').idle[0].r; x.save(); x.translate(CX + 38, 64); x.rotate(-Math.PI / 2); x.drawImage(f, -8, -13); x.restore();
+  let bx, by, im; if (t < 1.5) { const k = clamp(t / 1.5, 0, 1); bx = lerp(CX - 20, fx - 20, k); by = lerp(38, d.my + 13, k); im = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else if (t < 2.8) { const q = (t - 1.5) % 0.3 < 0.12; bx = fx - 20 + (q ? 3 : 0); by = d.my + 13; im = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; if (q) { x.fillStyle = '#ffcc68'; for (let i = 0; i < 4; i++) x.fillRect(fx + (i * 7 % 9) - 3, d.my + 3 + (i * 5 % 8), 1, 1); } } else { const k = clamp((t - 2.8) / 0.6, 0, 1); bx = lerp(fx - 20, CX - 8, k); by = lerp(d.my + 13, 72, k); im = k < 1 ? (Math.floor(t * 9) % 2 ? 'vol1' : 'vol2') : t < 5 && Math.floor(t * 8) % 2 ? 'parle' : 'pose'; if (k === 1) shadowAt(x, bx + 10, by, 11); }
+  const c = corbeau102(im, false, 1); x.drawImage(c, Math.round(bx), Math.round(by - c.height + 1)); return cellule105(d, g);
+}
+function scene3Decor105(x) { scene3Ouv(OUV102.tmp || (OUV102.tmp = mk(W, H).getContext('2d')), 0); x.drawImage(OUV102.fonds.cellule, 0, 0); drawSconce(x, CX + 84, '#ffb35c', LUM.t); return { mx: CX + 24, my: 20, sx: CX + 84 }; }   // la cellule de l'ouverture
+function cellule105(d, g) { const a = vacille105() * g * 1.5, b = hex90('#8fb4ff'); return { lights: [torche105(d.sx, IY0 + 4, 130, a), [d.mx + 26, d.my + 8, 70, 22, orange105[0] * 0.8 * g, orange105[1] * 0.8 * g, orange105[2] * 0.8 * g, false], [CX, 34, 54, 20, b[0] * 0.8, b[1] * 0.8, b[2] * 0.8, false]], amb: [0.42 * g, 0.38 * g, 0.44 * g], grade: [1.05, 0.98, 0.94], cam: [CX - 20, 10] }; }
+// ---------- 3. le refus : la couronne levée, cassée ; puis les cellules ----------
+function sceneRefus105(x, t) {
+  const casse = 4.1, e = t < casse ? clamp(1.2 - t * 0.1, 0, 1) : clamp(1 - (t - casse) * 2.2, 0, 1), S = trone105(x, t, e, t < casse ? 0.5 : e * 0.5), hy = S.ty + 20, h = heros105(x, CX - 20, hy, t, false, 'e');
+  const k = clamp(t / 1.8, 0, 1), f = clamp((t - 3.8) / 0.3, 0, 1);
+  if (t < casse) { x.drawImage(accessoire105('couronne'), Math.round(lerp(CX - 29, CX - 12, f)), Math.round(lerp(lerp(hy - 8, h - 11, lisse102(k)), S.ty - 12, f * f)) + (t > 1.8 && t < 3.8 ? Math.round(Math.sin(t * 30) * 0.5) : 0)); }
+  else {
+    const q = t - casse, c = accessoire105('couronne'), w = Math.floor(c.width / 2); for (const s of [0, 1]) { const r = Math.min(1, q / 0.7), X = CX - 4 + (s ? 1 : -1) * r * 18, Y = S.ty - 10 + r * 20 - Math.sin(r * Math.PI) * 12; x.save(); x.translate(Math.round(X), Math.round(Y)); x.rotate(Math.round((s ? 1 : -1) * r * 2) * Math.PI / 2 * (r < 1 ? 1 : 0)); x.drawImage(c, s ? w : 0, 0, w, c.height, -w / 2, -4, w, c.height); x.restore(); }
+    for (let i = 0; i < 18; i++) { const a = i * 0.9, r = q * (40 + i * 5 % 30); x.globalAlpha = clamp(1 - q * 1.1, 0, 1); x.fillStyle = i % 3 ? '#ffcc68' : '#fdf7ed'; x.fillRect(Math.round(CX + Math.cos(a) * r), Math.round(S.ty - 8 + Math.sin(a) * r * 0.5 + q * q * 30), i % 4 ? 1 : 2, 1); } x.globalAlpha = 1;
+    x.fillStyle = '#222222'; const n = Math.min(14, Math.floor(q * 12)); for (let i = 0; i < n; i++) x.fillRect(CX - 2 + [0, 1, 1, 0, -1, -2, -1, 0, 1, 2, 1, 0, -1, 0][i], S.ty - 32 + i * 2, 1, 2);   // la chaise se fend
+  }
+  const j = clamp((t - casse) * 0.5, 0, 1), L = S.lights.slice(); if (j > 0) L.push([CX, S.ty - 8, 90, 20, 1 * j, 0.95 * j, 0.8 * j, false]);
+  return { lights: L, amb: [0.44 + j * 0.3, 0.4 + j * 0.3, 0.44 + j * 0.28], grade: [1.04, 0.98, 0.95], cam: [CX - 68, 18] };
+}
+const GENS105 = () => { const P = lore104().pnj || {}, L = Object.keys(P).filter(k => P[k].b > 0 && npcFrames(k)); for (const k of ['prison', 'mendiant', 'cartographe', 'chefop', 'archiviste', 'cantine', 'necro', 'rival']) if (!L.includes(k)) L.push(k); return L.slice(0, 8); };
+function sceneCellules105(x, t) {
+  const fond = fondOuv102('couloir', 1); x.drawImage(fond, 0, 0); const X0 = CX - 51, G5 = (ACTEUR105 && ACTEUR105.gens105) || GENS105(), L = []; if (ACTEUR105) ACTEUR105.gens105 = G5;
+  for (let i = 0; i < 4; i++) { const u = X0 + i * 34, k = clamp((t - 0.8 - i * 0.75) / 0.5, 0, 1), h = Math.round(26 * (1 - k)); x.fillStyle = '#222222'; x.fillRect(u - 11, 2, 22, 31); x.fillStyle = '#aa8d7a'; x.fillRect(u - 10, 3, 20, 3); x.fillRect(u - 10, 3, 2, 29); x.fillStyle = '#775c55'; x.fillRect(u + 8, 3, 2, 29); x.fillStyle = '#0e0a0c'; x.fillRect(u - 8, 6, 16, 27); if (k > 0) { x.globalAlpha = k * 0.5; x.fillStyle = '#f0b860'; x.fillRect(u - 7, 7, 14, 25); x.globalAlpha = 1; L.push([u, 24, 50, 16, 1.2 * k, 0.95 * k, 0.6 * k, false]); } for (let b = 0; b < 4; b++) { x.fillStyle = '#6c7094'; x.fillRect(u - 7 + b * 4, 6, 2, h); x.fillStyle = '#9aa4c0'; x.fillRect(u - 7 + b * 4, 6, 1, h); } if (h > 4) { x.fillStyle = '#4a4a68'; x.fillRect(u - 8, 6 + Math.round(h * 0.55), 16, 2); } }
+  const M = []; for (let i = 0; i < G5.length; i++) { const c = i % 4, u = X0 + c * 34, a = t - 1.3 - c * 0.75 - (i > 3 ? 1.5 : 0); if (a < 0) continue; const des = clamp(a / 0.9, 0, 1), Y = lerp(31, 50 + (i * 7 % 11), des), b = Math.max(0, a - 1.3), X = u + (i > 3 ? -5 : 4) + b * 17; M.push([Y, () => perso105(x, G5[i], X, Y, t + i * 0.3, des < 1 || b > 0, 1)]); }
+  const hx = X0 - 8 + clamp(t / 1.2, 0, 1) * 4; M.push([66, () => heros105(x, hx, 66, t, false, t > 6 ? 's' : 'e')]); M.sort((a, b) => a[0] - b[0]); M.forEach(m => m[1]());
+  const j = clamp((t - 1) / 5, 0, 1); return { lights: L.concat([[hx, 56, 70, 20, 0.9, 0.8, 0.65, false]]), amb: [0.3 + j * 0.3, 0.28 + j * 0.28, 0.34 + j * 0.2], grade: [1.03, 0.98, 0.95], cam: [CX - 68, 2] };
+}
+// ---------- 4. le tyran : la cour à genoux, le Corbeau sur le dossier ; puis les lampes du marché ----------
+function sceneTyran105(x, t) {
+  const S = trone105(x, t, 1, 0.55, 0.7), A = ['marchand', 'enchanteur', 'cartographe', 'chefop'], h = heros105(x, CX, S.ty - 4, 0, false, 's', { assis: true, couronne: true });
+  x.fillStyle = '#da4e38'; x.fillRect(CX - 3, h + 9, 2, 1); x.fillRect(CX + 2, h + 9, 2, 1);
+  A.forEach((id, i) => { const s = i % 2 ? 1 : -1, X = CX + s * (42 + (i > 1 ? 16 : 0)), k = clamp((t - 0.5 - i * 0.25) / 0.4, 0, 1); perso105(x, id, X, S.ty + 5 + (i > 1 ? 4 : 0) + k * 2, 0, false, -s, Math.round(k * 4)); });
+  const a = clamp((t - 3.2) / 1.1, 0, 1); if (t > 3.2) { const c = corbeau102(a < 1 ? (Math.floor(t * 9) % 2 ? 'vol1' : 'vol2') : t > 5.6 && t < 7 && Math.floor(t * 8) % 2 ? 'parle' : 'pose', true, -1); x.drawImage(c, Math.round(lerp(CX + 80, CX + 4, a)), Math.round(lerp(4, S.ty - 35, a) - c.height + 1)); }
+  return { lights: S.lights, amb: [0.44, 0.34, 0.38], grade: [1.08, 0.93, 0.91], cam: [CX - 68, 4] };
+}
+function sceneMarche105(x, t) {
+  x.drawImage(fondOuv102('marche', 16), 0, 0); const A = ['marchand', 'cantine', 'brocante'], L = [];
+  A.forEach((id, i) => { const u = CX - 44 + i * 44, off = t > 1.4 + i * 1.1, k = off ? 0 : vacille105(i); if (!off) perso105(x, id, u, 46, t + i, false, 1); else if (t < 1.9 + i * 1.1) { x.fillStyle = '#aa8d7a'; for (let q = 0; q < 4; q++) x.fillRect(u + 16 + (q % 2), 30 - Math.round((t - 1.4 - i * 1.1) * 20) - q * 2, 1, 1); }
+    x.fillStyle = '#222222'; x.fillRect(u - 17, 44, 34, 15); x.fillStyle = '#8a503e'; x.fillRect(u - 16, 45, 32, 4); x.fillStyle = '#b87048'; x.fillRect(u - 16, 45, 32, 1); x.fillStyle = '#6b3c2e'; x.fillRect(u - 15, 50, 30, 8); x.fillStyle = '#4a2a24'; for (let q = -10; q < 15; q += 8) x.fillRect(u + q, 50, 1, 8);
+    const B = ['#9f294e', '#417089', '#4ba747'][i]; x.fillStyle = '#222222'; x.fillRect(u - 18, 12, 36, 9); for (let q = 0; q < 6; q++) { x.fillStyle = q % 2 ? '#d3bfa9' : B; x.fillRect(u - 17 + q * 6, 13, 5, 6 + (q % 2)); } if (off) { const v = Math.min(23, Math.round((t - 1.4 - i * 1.1) * 60)); x.fillStyle = '#222222'; x.fillRect(u - 16, 21, 32, v); for (let y = 0; y < v - 1; y += 4) { x.fillStyle = '#6b3c2e'; x.fillRect(u - 15, 22 + y, 30, Math.min(3, v - 1 - y)); } }
+    x.fillStyle = '#222222'; x.fillRect(u + 13, 21, 6, 8); x.fillStyle = off ? '#34324a' : '#ffcc68'; x.fillRect(u + 14, 23, 4, 5); if (!off) { x.fillStyle = '#fdf7ed'; x.fillRect(u + 15, 24, 2, 2); L.push([u + 12, 28, 62, 22, orange105[0] * 1.5 * k, orange105[1] * 1.5 * k, orange105[2] * 1.5 * k, false]); } });
+  const r = clamp((t - 4.3) * 1.5, 0, 1); if (r > 0) { const y = 74; for (const s of [-1, 1]) { x.fillStyle = '#ffcc68'; x.fillRect(CX + s * 5 - 1, y, 3, Math.max(1, Math.round(r * 2))); x.fillStyle = '#da4e38'; x.fillRect(CX + s * 5, y, 1, 1); } L.push([CX, y, 34, 12, 0.9 * r, 0.25 * r, 0.15 * r, false]); }
+  return { lights: L, amb: [0.34, 0.3, 0.4], grade: [1, 0.96, 1], cam: [CX - 68, 10] };
+}
+// ---------- 5. la dernière page : l'Auteur se défait en lettres, la plume tombe, le papier gagne ----------
+function bureau105(x) {
+  x.drawImage(fondOuv102('bureau', 18), 0, 0); x.fillStyle = '#222222'; x.fillRect(CX + 8, 47, 48, 16); x.fillStyle = '#8a503e'; x.fillRect(CX + 9, 48, 46, 5); x.fillStyle = '#b87048'; x.fillRect(CX + 9, 48, 46, 1); x.fillStyle = '#6b3c2e'; x.fillRect(CX + 11, 53, 42, 9); x.fillStyle = '#4a2a24'; x.fillRect(CX + 31, 53, 1, 9); x.fillStyle = '#facb3e'; x.fillRect(CX + 20, 57, 3, 1); x.fillRect(CX + 41, 57, 3, 1);
+  x.fillStyle = '#222222'; x.fillRect(CX + 17, 43, 27, 6); x.fillStyle = '#efe0cc'; x.fillRect(CX + 18, 43, 12, 5); x.fillRect(CX + 31, 43, 12, 5); x.fillStyle = '#aa8d7a'; for (let i = 0; i < 2; i++) { x.fillRect(CX + 20, 44 + i * 2, 8, 1); x.fillRect(CX + 33, 44 + i * 2, 8, 1); }
+  x.fillStyle = '#222222'; x.fillRect(CX + 47, 41, 6, 8); x.fillStyle = '#4a4a68'; x.fillRect(CX + 48, 43, 4, 5); x.fillStyle = '#fdf7ed'; x.fillRect(CX + 48, 43, 1, 2);
+}
+function encre105(g) {   // ne garde que les traits sombres d'un dessin, à l'encre
+  let c = encre105.m.get(g); if (c) return c; c = mk(g.width, g.height); const x = c.getContext('2d'); x.drawImage(g, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = a[i + 3] > 100 && a[i] + a[i + 1] + a[i + 2] < 190; a[i] = 46; a[i + 1] = 43; a[i + 2] = 58; a[i + 3] = n ? 255 : 0; } x.putImageData(d, 0, 0); encre105.m.set(g, c); return c;
+}
+encre105.m = new WeakMap();
+function scenePage105(x, t) {
+  bureau105(x); const A = statuette105('auteur', 46), ax = CX + 32, ay = 46, k = clamp((t - 0.6) / 2.6, 0, 1), lig = Math.floor(k * A.height);
+  x.drawImage(A, 0, lig, A.width, A.height - lig, Math.round(ax - A.width / 2), ay - A.height + lig, A.width, A.height - lig); bureauDevant105(x);
+  const M = 'ilétaitunefoisunechaisetreizeroisdouzecouronnescorbeau'; for (let i = 0; i < 34; i++) { const a = t - 0.6 - i * 0.075; if (a < 0 || a > 2.2) continue; x.globalAlpha = clamp(2.2 - a, 0, 1); drawText(x, M[i % M.length], Math.round(ax - 16 + (i * 13 % 33) + Math.sin(a * 3 + i) * 3), Math.round(ay - A.height + i * 1.2 - a * 15), i % 3 ? '#fdf7ed' : '#b6cbcf', 1, 'left', null); } x.globalAlpha = 1;
+  const hx = CX - 30, hy = 66, g = poseHeros105(t, false, 'e'); heros105(x, hx, hy, t, false, 'e');
+  const p = clamp((t - 2.9) / 1.1, 0, 1), pl = accessoire105('plume'), px = Math.round(ax - 6 - p * 26 + Math.sin(p * 9) * 4), py = Math.round(lerp(22, 58, p * p)); if (t > 1.2) x.drawImage(pl, px, t < 2.9 ? 22 + Math.round(Math.sin(t * 3)) : py);
+  const o = vacille105() * 1.3; return { lights: [torche105(CX + 50, 34, 90, o), torche105(CX - 46, 34, 90, o)], amb: [0.46, 0.42, 0.44], grade: [1.03, 0.99, 0.95], cam: [CX - 68, 6], apres: y => {
+    const w = clamp((t - 5) / 2.2, 0, 1); if (w <= 0) return; const P = '#e8d9b8'; for (let v = 0; v < 90; v++) { const b = CX + 80 - w * 170 + Math.sin(v * 0.4) * 4 + Math.sin(v * 0.13 + 1) * 7 + [0, 2, -1, 1, 3][v % 5]; if (b < W) { y.fillStyle = '#c3b088'; y.fillRect(Math.round(b) - 2, v, 2, 1); y.fillStyle = P; y.fillRect(Math.round(b), v, W, 1); } }
+    y.globalAlpha = clamp((w - 0.35) * 5, 0, 1) * clamp((8.2 - t) * 1.2, 0, 1); if (g) y.drawImage(encre105(g), Math.round(hx - g.width / 2), Math.round(hy - g.height + GEAR_PAD + 2)); if (w > 0.3) y.drawImage(encre105(pl), px, py); y.globalAlpha = 1; } };
+}
+function bureauDevant105(x) { const q = OUV102.bur || (OUV102.bur = (() => { const c = mk(W, H); bureau105(c.getContext('2d')); return c; })()); x.drawImage(q, CX + 8, 41, 48, 22, CX + 8, 41, 48, 22); }
+// ---------- 6. la plume : il s'assoit, relit, raye un mot et recommence ----------
+function scenePlume105(x, t) {
+  bureau105(x); const pris = t > 1.5, m = clamp((t - 2) / 1.3, 0, 1), hx = lerp(CX - 14, CX + 32, lisse102(m)), hy = m > 0.3 ? 46 : 64 - m * 20, pl = accessoire105('plume');
+  const h = heros105(x, hx, hy, t, m > 0 && m < 1, m >= 1 ? 's' : 'e', { assis: m >= 1 }); bureauDevant105(x); if (hy > 50) heros105(x, hx, hy, t, m > 0 && m < 1, 'e');
+  if (!pris) x.drawImage(pl, CX - 4, 54 - Math.round(clamp((t - 0.9) / 0.6, 0, 1) * 12)); else x.drawImage(pl, Math.round(hx + 5), Math.round(hy - 20 + (m >= 1 ? Math.round(Math.sin(t * 2)) : 0)));
+  const c = corbeau102(t % 2.6 < 0.12 ? 'cligne' : 'pose', false, 1); x.drawImage(c, CX - 62, 63 - c.height); void h; const o = vacille105() * 1.3; return { lights: [torche105(CX + 50, 34, 90, o), torche105(CX - 46, 34, 90, o), [CX + 30, 44, 50, 16, 0.9, 0.85, 0.7, false]], amb: [0.44, 0.4, 0.42], grade: [1.03, 0.99, 0.95], cam: [CX - 68, 6] };
+}
+function sceneEcrit105(x, t) {
+  const X = CX - 62, Y = 12; x.fillStyle = '#3a2418'; x.fillRect(0, 0, W, H); for (let i = 0; i < 24; i++) { x.fillStyle = i % 2 ? '#4a2f20' : '#42291c'; x.fillRect(0, i * 7, W, 6); }
+  x.fillStyle = '#222222'; x.fillRect(X - 1, Y - 1, 126, 74); x.fillStyle = '#e8d9b8'; x.fillRect(X, Y, 124, 72); x.fillStyle = '#d9c8a2'; x.fillRect(X, Y, 124, 2); x.fillRect(X + 120, Y, 4, 72); x.fillStyle = '#c3b088'; for (let i = 0; i < 5; i++) x.fillRect(X + 8, Y + 21 + i * 9, 108, 1);
+  drawText(x, 'I', CX, Y + 7, '#6a3a1a', 1, 'center', null); const I = '#2e2b3a', L1 = 'Il y avait une fois douze', L2 = 'rois, et une seule ', n = Math.floor((t - 0.5) * 22), v1 = Y + 14, v2 = v1 + 9, u = X + 8;
+  drawText(x, L1.slice(0, Math.max(0, n)), u, v1, I, 1, 'left', null); drawText(x, L2.slice(0, Math.max(0, n - L1.length)), u, v2, I, 1, 'left', null); const lg = T => textWidth(T, 1) / TXK(1), w2 = lg(L2), ch = 'chaise.', wc = lg(ch); drawText(x, ch.slice(0, Math.max(0, n - L1.length - L2.length)), u + w2, v2, I, 1, 'left', null);
+  const r = clamp((t - 3.6) / 0.5, 0, 1); if (r > 0) { x.fillStyle = '#9f294e'; x.fillRect(u + w2 - 1, v2 + 2, Math.round((wc + 1) * r), 1); x.fillRect(u + w2, v2 + 3, Math.round((wc - 2) * r), 1); }
+  const po = 'porte.', q = Math.floor((t - 4.5) * 9); drawText(x, po.slice(0, Math.max(0, q)), u + w2 + 3, v2 + 9, '#9f294e', 1, 'left', null);
+  // la plume suit ce qui s'écrit
+  let ex, ey; if (n <= L1.length) { ex = u + lg(L1.slice(0, Math.max(1, n))); ey = v1 + 6; } else if (r <= 0) { ex = u + lg((L2 + ch).slice(0, n - L1.length)); ey = v2 + 6; } else if (t < 4.5) { ex = u + w2 + wc * r; ey = v2 + 4; } else { ex = u + w2 + 3 + lg(po.slice(0, Math.max(1, q))); ey = v2 + 15; }
+  const g = accessoire105('plume'), z = Math.floor(t * 12) % 2; x.globalAlpha = 0.3; x.fillStyle = '#222222'; x.fillRect(Math.round(ex) + 2, Math.round(ey), 9, 2); x.globalAlpha = 1; x.drawImage(g, Math.round(ex), Math.round(ey) - g.height + z);
+  const o = vacille105(); return { lights: [[CX + 30, 30, 130, 40, 0.34 * o, 0.29 * o, 0.2 * o, false]], amb: [0.76, 0.71, 0.64], grade: [1.02, 0.99, 0.96], cam: [CX - 68, 8] };
+}
+// ---------- dernière image : le nom de la fin et les treize traits du mur ----------
+function carteFin105(id) { return (x, t) => {
+  x.drawImage(fondOuv102('mur105', 0, c => { for (let y = 0; y < 96; y += 16) for (let u = 0; u < W; u += 16) c.drawImage(X72.wallMid[(u / 16 * 5 + y / 16 * 3) % 3], u, y); c.globalCompositeOperation = 'multiply'; c.fillStyle = CHAPTERS[0].tint; c.fillRect(0, 0, W, 96); c.globalCompositeOperation = 'source-over'; }), 0, 0);
+  const F = fins105(); for (let i = 0; i < 13; i++) { const k = ORDRE_FINS[i], vu = k && F[k], ici = k === id, u = CX - 42 + i * 7, h = 15 + (i * 5 % 4), y = 38 + (i * 7 % 3), g = ici ? clamp((t - 0.5) * 3, 0, 1) : 1; x.fillStyle = '#120b08'; x.fillRect(u, y, 3, h); if (!vu && !ici) continue; x.fillStyle = ici ? '#ffcc68' : '#b8a892'; x.fillRect(u, y, 2, Math.round(h * g)); if (ici && g < 1) { x.fillStyle = '#fdf7ed'; for (let q = 0; q < 4; q++) x.fillRect(u - 2 + (q * 5 % 7), y + Math.round(h * g) + (q * 3 % 4), 1, 1); } }
+  const o = vacille105(); return { lights: [[CX, 30, 90, 24, orange105[0] * 1.4 * o, orange105[1] * 1.4 * o, orange105[2] * 1.4 * o, false]], amb: [0.3, 0.27, 0.3], grade: [1.05, 0.98, 0.94], cam: [CX - 68, 6], titre: y => {
+    const n = ORDRE_FINS.filter(k => F[k]).length; drawText(y, 'FIN', CX, 20, '#b58057', 1, 'center'); drawText(y, FINS105[id][0].toUpperCase(), CX, 31, C.amber, 2, 'center'); drawText(y, n + (n > 1 ? ' FINS VUES' : ' FIN VUE'), CX, 126, '#cdbda6', 1, 'center'); } };
+}; }
+const SCENES_FIN = { porte: [scenePorte105], couronne: [sceneCouronne105, sceneQuatorze105], refus: [sceneRefus105, sceneCellules105], tyran: [sceneTyran105, sceneMarche105], page: [scenePage105], plume: [scenePlume105, sceneEcrit105] };
+// sons : [fin, scène, moment, son]
+const SONS_FIN = [['porte', 0, 0.1, 'door'], ['porte', 0, 1.6, 'corbeau'], ['porte', 0, 6.5, 'hit'], ['couronne', 0, 4.1, 'item'], ['couronne', 0, 5.8, 'door'], ['couronne', 0, 6.3, 'boss'], ['couronne', 1, 1.5, 'hit'], ['couronne', 1, 1.8, 'hit'], ['couronne', 1, 2.4, 'hit'], ['couronne', 1, 3.4, 'corbeau'], ['refus', 0, 4.1, 'explode'], ['refus', 1, 0.8, 'unlock'], ['refus', 1, 1.55, 'unlock'], ['refus', 1, 2.3, 'unlock'], ['refus', 1, 3.05, 'unlock'], ['tyran', 0, 3.3, 'corbeau'], ['tyran', 0, 5.6, 'corbeau'], ['tyran', 1, 1.4, 'door'], ['tyran', 1, 2.5, 'door'], ['tyran', 1, 3.6, 'door'], ['tyran', 1, 4.4, 'boss'], ['page', 0, 0.6, 'es_magic'], ['page', 0, 4, 'hit'], ['page', 0, 5, 'secret'], ['plume', 0, 1.5, 'item'], ['plume', 1, 3.6, 'hit'], ['plume', 1, 6.2, 'secret']];
+function film105(id, ensuite) {
+  acteur105(id); const T = FINS105[id][3].concat([[4.2]]);
+  G.ouv = { sc: 0, t: 0, ensuite, livre: G.book, faits: {}, textes: T, scenes: SCENES_FIN[id].concat([carteFin105(id)]), fin: id, sons: SONS_FIN.filter(s => s[0] === id) }; G.book = null; G.state = 'ouverture'; G.click = null; G.npcAsk = null;
+}
+// ---------- quelle fin ? ----------
+const FIN_OK105 = run => !!run && !run.perso && !run.challenge && run.mode !== 'greed' && run.mode !== 'tuto';
+function finDe105(run) { if (!FIN_OK105(run)) return null; if (run.finChoix105) return run.finChoix105; if (run.floor >= 14) return 'page'; if (run.floor === 13) return (run.morale || 0) <= -3 ? 'tyran' : 'couronne'; return 'porte'; }
+// la fin est retenue quand la victoire tombe ; la scène passe avant la carte de victoire
+function finGagnee105(run) {
+  const id = finDe105(run); if (!id || run.fin105) return null; run.fin105 = id; const F = fins105(), deja = F[id]; F[id] = { n: (deja ? deja.n : 0) + 1, h: deja ? deja.h : run.charId };
+  const L = lore102(); if (id === 'couronne' || id === 'tyran') L.roi = { h: run.charId, tyran: id === 'tyran' ? 1 : 0 }; else if (run.floor >= 13) L.roi = null; saveStats(); return id;
+}
+{ const _ow = onWin; onWin = function () { const r = _ow.apply(this, arguments); try { finGagnee105(G.run); } catch (e) { logErr('fin', e); } return r; }; }
+{ const _up = update; update = function () { const av = G.state, r = _up.apply(this, arguments); if (G.state === 'win' && av !== 'win' && av !== 'ouverture' && G.run && G.run.fin105 && !G.run.finJouee105) { G.run.finJouee105 = 1; if (G.opts.scenesFin !== false) film105(G.run.fin105, 'win'); } return r; }; }
+// ---------- la couronne et la plume, au sol ----------
+onHook('floor', 41, () => { CHESTS.add('couronne105'); CHESTS.add('plume105'); });
+onHook('clear', 910, room => {
+  const run = G.run; if (!room || room.type !== 'boss' || !FIN_OK105(run) || G.autoDescente || run.picks.some(o => o.kind === 'couronne105' || o.kind === 'plume105')) return;
+  if (run.floor === 13 && lastFloor() <= 13) { run.picks.push(newPick('couronne105', CX, CY - 8)); G.winT = 0; G.banner = { title: 'La couronne roule au sol', col: C.gold, sub: run.trapdoor && run.trapdoor.rideau ? 'Décide de son sort, ou passe derrière le rideau' : 'Décide de son sort', t: 4 }; }
+  else if (run.floor >= 14) { run.picks.push(newPick('plume105', CX, CY - 8)); G.winT = 14; G.banner = { title: 'La plume est tombée', col: '#fdf7ed', sub: 'Ramasse-la, ou laisse l’histoire s’arrêter', t: 4 }; }
+});
+{ const _oc = openChest; openChest = function (o) {
+  const run = G.run;
+  if (o.kind === 'plume105') { o.gone = true; run.finChoix105 = 'plume'; G.winT = 0.7; puff(o.x, o.y - 6, 10); SFX.play('item'); return true; }
+  if (o.kind !== 'couronne105') return _oc.apply(this, arguments); if (o.cd && G.t - o.cd < 1.2) return false; o.cd = G.t;
+  const fini = k => { o.gone = true; run.finChoix105 = k; G.winT = 0.7; puff(o.x, o.y - 6, 12); SFX.play(k === 'refus' ? 'explode' : 'item'); };
+  askConfirm('La couronne', 'Elle est encore tiède. Il y a douze noms gravés dedans, et la place d’un treizième.', () => fini((run.morale || 0) <= -3 ? 'tyran' : 'couronne'), () => { if ((run.morale || 0) >= 3) return fini('refus'); G.toast = { txt: 'Elle plie, puis se redresse. Il faut une balance d’au moins +3.', t: 3 }; SFX.play('deny'); });
+  Object.assign(G.npcAsk, { oui: 'COIFFER', non: 'BRISER', laisse: true }); return false;
+}; }
+{ const _dp = drawPick; drawPick = function (x, o) {
+  if (o.kind !== 'couronne105' && o.kind !== 'plume105') return _dp.apply(this, arguments); const c = accessoire105(o.kind === 'plume105' ? 'plume' : 'couronne'), y = Math.round(o.y - c.height - 3 + Math.sin(G.t * 2.4) * 1.5), X = Math.round(o.x - c.width / 2);
+  shadowAt(x, Math.round(o.x), Math.round(o.y) + 1, 14); x.globalAlpha = 0.55 + 0.25 * Math.sin(G.t * 4); x.drawImage(glowOf(c, '#ffcc68'), X - 1, y - 1); x.globalAlpha = 1; x.drawImage(c, X, y); for (let i = 0; i < 3; i++) { const k = (G.t * 0.7 + i / 3) % 1; x.globalAlpha = 1 - k; x.fillStyle = '#ffcc68'; x.fillRect(X + 2 + (i * 7 % c.width), Math.round(y + 6 - k * 14), 1, 1); } x.globalAlpha = 1;
+}; }
+Object.assign(LUEURS105, { couronne105: [[0, -8, 54, '#ffcc68', 1]], plume105: [[0, -8, 54, '#cfe4ff', 0.9]] });
+// ---------- le roi suivant porte ton visage ----------
+const ROI_ORIG = {};
+function roiVisage105() {   // le héros assis sur la chaise, agrandi, couronné, drapé de rouge ou de noir
+  const r = lore102().roi, B = X72.boss; if (!ROI_ORIG.s) ROI_ORIG.s = B.realisateur; if (!r || !CHARS.some(c => c.id === r.h)) { B.realisateur = ROI_ORIG.s; return; }
+  const p = newPlayer(r.h), im = (run, k) => { const q = ACTEUR105; ACTEUR105 = p; let g = poseHeros105(k * 0.1, run, 'e'); ACTEUR105 = q; const y0 = haut105(g), c = mk(g.width, g.height + 5), x = c.getContext('2d'), m = Math.round(g.width / 2);
+    x.fillStyle = r.tyran ? '#222222' : '#62232f'; x.fillRect(m - 7, y0 + 18, 14, 11); x.fillStyle = r.tyran ? '#34324a' : '#9f294e'; x.fillRect(m - 6, y0 + 18, 12, 10 + (k % 2)); x.drawImage(g, 0, 5); x.drawImage(couronne102(), m - 3, y0 + 1); contour98(c); const d = epx928(c); return { r: d, l: flipH(d) }; };
+  B.realisateur = { idle: [0, 1, 2, 3].map(k => im(false, k)), run: [0, 1, 2, 3].map(k => im(true, k)) };
+}
+onHook('floor', 131, () => { if (G.run && (G.run.floor === 13 || ROI_ORIG.s)) try { if (G.run.floor === 13) roiVisage105(); else X72.boss.realisateur = ROI_ORIG.s; } catch (e) { logErr('roi', e); } });
+onHook('play', 905, () => { const run = G.run, r = lore102().roi; if (!r || !run || run.floor !== 13) return; for (const e of run.ents) if (e.kind === 'realisateur' && !e.roi105) { e.roi105 = 1; const c = CHARS.find(k => k.id === r.h); if (c) e.vname = 'LE TREIZIÈME ROI · ' + c.name.toUpperCase(); } });
+// ---------- le chapitre des fins, dans la Chronique ----------
+const FIN_INST = { porte: [0, 3.4], couronne: [0, 6.9], refus: [0, 4.35], tyran: [0, 6], page: [0, 2], plume: [1, 5.4] }, FIN_GRAV = {};
+function gravureFin105(id) {
+  if (FIN_GRAV[id]) return FIN_GRAV[id]; const q = ACTEUR105, [s, t] = FIN_INST[id], c = mk(GRAV.w, GRAV.h); acteur105(id); try { const d = projeter102(SCENES_FIN[id][s], t); c.getContext('2d').drawImage(OUV102.c, d.cam[0] + 16, d.cam[1] + (id === 'refus' || id === 'porte' ? 24 : 14), GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h); } catch (e) { logErr('gravure fin ' + id, e); } ACTEUR105 = q; return (FIN_GRAV[id] = c);
+}
+const finVue105 = id => !!fins105()[id];
+const pagesFin105 = () => { const b = G.book; if (!b || b.kind !== 'chronique' || b.anim) return []; return [0, 1].map(i => ORDRE_FINS[b.sp * 2 + i - CHRO_FINS - 2]).map(id => (id && finVue105(id) ? id : null)); };
+function pageFin105(id, i) { return (x, px, py) => {
+  const ok = finVue105(id), D = FINS105[id]; cadre104(x, px, py, (ok ? D[0] : 'Page blanche').toUpperCase(), ok);
+  if (!ok) { wrapPx(D[2], PW - 30, 1).forEach((l, k) => drawText(x, l, px + PW / 2, py + 52 + k * 8, INK2, 1, 'center', null)); return; }
+  image104(x, px, py, gravureFin105(id)); wrapPx(D[1], PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 68 + k * 7, INK, 1, 'left', null));
+  drawText(x, kl(i % 2 ? 'interact' : 'confirm') + ' : REVOIR', px + PW / 2, py + PH - 24, '#6a3a1a', 1, 'center', null);
+}; }
+if (CHRO_PAGES.length % 2) CHRO_PAGES.push(null);
+const CHRO_FINS = CHRO_PAGES.length;
+CHRO_PAGES.push(sommaire104('LES FINS', ORDRE_FINS, k => FINS105[k][0], k => (finVue105(k) ? 2 : 0), 'neufsF105'), (x, px, py) => { cadre104(x, px, py, 'LE RAYON VIDE', true); wrapPx('Le bibliothécaire garde une étagère pour les fins. Treize places, treize étiquettes. Il dit que les autres arrivent, et il époussette.', PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 24 + k * 8, INK, 1, 'left', null)); }, ...ORDRE_FINS.map(pageFin105));
+CHRO_CHAP.push(CHRO_FINS / 2);
+const finsNeuves105 = () => { const V = lore102().finsVues || {}; return ORDRE_FINS.filter(k => finVue105(k) && !V[k]); };
+{ const _cn = chroNeuves102; chroNeuves102 = function () { return _cn() + finsNeuves105().length; }; }
+{ const _ob = openBook; openBook = function (kind) {
+  const N = kind === 'chronique' ? finsNeuves105() : [], autres = kind === 'chronique' ? chroNeuves102() - N.length : 0, r = _ob.apply(this, arguments); if (kind !== 'chronique' || !G.book) return r;
+  const L = lore102(); L.finsVues = L.finsVues || {}; G.book.neufsF105 = N; N.forEach(k => { L.finsVues[k] = 1; }); if (N.length) { saveStats(); if (!autres) G.book.sp = Math.floor((CHRO_FINS + 2 + ORDRE_FINS.indexOf(N[0])) / 2); } return r;
+}; }
+{ const _ub = updateBook; updateBook = function () {
+  const [g, d] = pagesFin105(), cl = G.click; if (g || d) {
+    const id = cl && cl.y > H - 46 && cl.y < H - 14 ? (cl.x < CX ? g : d) : Input.pressed('confirm') ? g || d : Input.pressed('interact') ? d || g : null; if (id) { G.click = null; SFX.play('menu'); film105(id, 'livre'); return; }
+  }
+  return _ub.apply(this, arguments);
 }; }
 
 </script>
