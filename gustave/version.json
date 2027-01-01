@@ -1,11 +1,19 @@
 {
- "version": "0.91",
+ "version": "0.92",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "8d3a418af2607bd03802edf4a4427925c53bb869"
+  "commit": "40f3e0ac90e190191e91e6b307985192a1e63c9c"
  },
  "nouveautes": [
+  {
+   "version": "0.92",
+   "date": "2027-01-01",
+   "lignes": [
+    "Un graphique dont tu donnes les chiffres se dessine tout de suite, exact",
+    "Un quiz écrit par un petit modèle est relu avant d'être montré"
+   ]
+  },
   {
    "version": "0.91",
    "date": "2027-01-01",
@@ -155,15 +163,6 @@
    "date": "2027-01-01",
    "lignes": [
     "GUSTAVE se sert de tes programmes ouverts sous Windows sans prendre ta souris : il lit une fenêtre, appuie, écrit et choisit, après ton accord"
-   ]
-  },
-  {
-   "version": "0.72",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE surveille les nouveaux modèles qui sortent et te propose ceux qui tiennent sur ton PC",
-    "Plus rien ne s'efface d'un clic : il demande, et dit ce qui se perd",
-    "La météo réessaie quand le service a un trou"
    ]
   }
  ]
