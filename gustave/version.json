@@ -1,11 +1,19 @@
 {
- "version": "0.92",
+ "version": "0.93",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "40f3e0ac90e190191e91e6b307985192a1e63c9c"
+  "commit": "c468eb606c6d6b2500e3cf9f478cc6d285aecdc7"
  },
  "nouveautes": [
+  {
+   "version": "0.93",
+   "date": "2027-01-01",
+   "lignes": [
+    "Cartes : un mot à plusieurs sens se prend au sens du cinéma (GUSTAVE)",
+    "Même le petit modèle écrit des quiz et des fiches bien formés, aussi à partir d'un fichier joint"
+   ]
+  },
   {
    "version": "0.92",
    "date": "2027-01-01",
@@ -156,13 +164,6 @@
    "date": "2027-01-01",
    "lignes": [
     "GUSTAVE lit mieux les fenêtres des programmes sous Windows"
-   ]
-  },
-  {
-   "version": "0.73",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE se sert de tes programmes ouverts sous Windows sans prendre ta souris : il lit une fenêtre, appuie, écrit et choisit, après ton accord"
    ]
   }
  ]
