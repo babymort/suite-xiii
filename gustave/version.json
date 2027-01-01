@@ -1,11 +1,18 @@
 {
- "version": "0.81",
+ "version": "0.82",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "34a447278600f93e03a5891da83a69b51aa73ee8"
+  "commit": "474f060cbbe0637330e8ec4be3a011f7ec80df76"
  },
  "nouveautes": [
+  {
+   "version": "0.82",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE lit les voix livrées avec Pocket"
+   ]
+  },
   {
    "version": "0.81",
    "date": "2027-01-01",
@@ -164,13 +171,6 @@
    "date": "2026-12-27",
    "lignes": [
     "Les déroulés et les copies ne se perdent plus de vue sous Windows pendant une écriture"
-   ]
-  },
-  {
-   "version": "0.62",
-   "date": "2026-12-27",
-   "lignes": [
-    "La connexion à Kiro montre son code, et la zone d'écriture tient sur un petit téléphone"
    ]
   }
  ]
