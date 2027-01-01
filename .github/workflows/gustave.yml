@@ -79,6 +79,8 @@ jobs:
         run: bash gustave/outils/essai_installateur.sh
       - run: python -B gustave/outils/essais_pilotage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_mains.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_moteur_ici.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_parcourir.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '--reel' }}

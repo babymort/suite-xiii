@@ -1,11 +1,18 @@
 {
- "version": "0.72",
+ "version": "0.73",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "eddb939349069a438bce3c726e7108187e09c3b9"
+  "commit": "10c6b4d14887f1d9b9eb76cb536ad9a75e59bd0d"
  },
  "nouveautes": [
+  {
+   "version": "0.73",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE se sert de tes programmes ouverts sous Windows sans prendre ta souris : il lit une fenêtre, appuie, écrit et choisit, après ton accord"
+   ]
+  },
   {
    "version": "0.72",
    "date": "2027-01-01",
@@ -179,13 +186,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Le compte Grok est reconnu sous Windows"
-   ]
-  },
-  {
-   "version": "0.53",
-   "date": "2026-12-26",
-   "lignes": [
-    "Pour regarder une page de projet, il essaie chaque navigateur du PC"
    ]
   }
  ]
