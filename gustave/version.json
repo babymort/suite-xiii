@@ -1,11 +1,18 @@
 {
- "version": "0.102",
+ "version": "0.103",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "22e5d3fea5eb761cc84fa75beb3fe627497a6bfc"
+  "commit": "c9ad15ece163eb66565b4a277bed40c9087fcafd"
  },
  "nouveautes": [
+  {
+   "version": "0.103",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE écoute quand tu as passé une mauvaise journée, au lieu de chercher une panne"
+   ]
+  },
   {
    "version": "0.102",
    "date": "2027-01-02",
@@ -13,7 +20,7 @@
     "GUSTAVE en sait plus sur l'orage, les brûlures, la voix qui résonne et la 4K",
     "Une panne n'est plus prise pour un rendez-vous",
     "GUSTAVE cherche sur Internet la panne qu'il ne connaît pas au lieu de l'inventer, et ne ramène plus tout à un logiciel",
-    "GUSTAVE compte les remises et les cartes sans se tromper, répond plus court, et ne donne aucun conseil risqué pour un bébé",
+    "GUSTAVE compte lui-même les remises et la durée d'une carte, et écarte les conseils dangereux pour un bébé",
     "GUSTAVE s'appuie sur un carnet de faits vérifiés, tutoie partout et joue un rôle quand tu le demandes",
     "GUSTAVE suit le fil : une précision ou un échec appelle une vraie suite, jamais deux fois la même piste"
    ]
@@ -179,13 +186,6 @@
    "lignes": [
     "GUSTAVE à voix haute : il parle comme on parle, attend la fin de ta phrase, reprend après un simple « oui », et sait où tu l'as coupé",
     "XIII pour Windows : un installateur à cases à cocher (Backup, Mélangeur, Tally, Prompteur, Renommer, Calculatrice, applications mobiles, GUSTAVE), essayé sur un vrai Windows"
-   ]
-  },
-  {
-   "version": "0.83",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE parle avec la voix apprise : réglages du moteur remis dans la bonne forme"
    ]
   }
  ]
