@@ -1,0 +1,20 @@
+# Essai de la voix imitée (Pocket TTS, Kyutai) : se lit-elle, ressemble-t-elle, à quelle vitesse. Rien ne part d'ici dans l'application.
+name: Sonde de la voix
+on:
+  workflow_dispatch:
+  push: { branches: [beta], paths: ['.github/workflows/voix.yml', '.github/voix.py'] }
+permissions: { contents: read }
+jobs:
+  sonde:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -q sherpa-onnx==1.13.8 sherpa-onnx-core==1.13.8 numpy==2.5.5
+      - run: python -X utf8 .github/voix.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "voix-${{ matrix.os }}", path: sons/ }
