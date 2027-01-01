@@ -1,11 +1,18 @@
 {
- "version": "0.86",
+ "version": "0.87",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "572229682a71eac226133c9191e87016013a4bd4"
+  "commit": "dce531e2c868660d6a525040d4487077e755fd86"
  },
  "nouveautes": [
+  {
+   "version": "0.87",
+   "date": "2027-01-01",
+   "lignes": [
+    "La fenêtre rapide s'affiche d'abord, le reste se prépare ensuite"
+   ]
+  },
   {
    "version": "0.86",
    "date": "2027-01-01",
@@ -151,16 +158,6 @@
     "Il tourne sur Mac et sur Linux ARM",
     "Son navigateur se débloque seul quand une ancienne fenêtre tient encore",
     "Sur téléphone, la barre du haut tient en entier"
-   ]
-  },
-  {
-   "version": "0.67",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE a son navigateur et un menu Connexions extérieures : mails, messageries, réseaux, maison, Perplexity, et n'importe quel site",
-    "Mes ordinateurs : réveiller, éteindre, installer un modèle ou prendre un fichier sur un autre PC",
-    "Boutique de compétences, 4 666 savoir-faire en un geste, et celles de Claude",
-    "En haut, le PC qui calcule et celui du projet"
    ]
   }
  ]
