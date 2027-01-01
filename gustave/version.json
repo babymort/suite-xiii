@@ -1,11 +1,21 @@
 {
- "version": "0.66",
+ "version": "0.67",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "d3c7fec15c1976086f9b1650c447ab4469643bd3"
+  "commit": "caee82d0aca2403b68cd464f38d622d9c1c62c31"
  },
  "nouveautes": [
+  {
+   "version": "0.67",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE a son navigateur et un menu Connexions extérieures : mails, messageries, réseaux, maison, Perplexity, et n'importe quel site",
+    "Mes ordinateurs : réveiller, éteindre, installer un modèle ou prendre un fichier sur un autre PC",
+    "Boutique de compétences, 4 666 savoir-faire en un geste, et celles de Claude",
+    "En haut, le PC qui calcule et celui du projet"
+   ]
+  },
   {
    "version": "0.66",
    "date": "2027-01-01",
@@ -174,13 +184,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Le prêt entre PC retrouve ses rangs, signature exacte, une histoire reste une histoire"
-   ]
-  },
-  {
-   "version": "0.45",
-   "date": "2026-12-26",
-   "lignes": [
-    "Lit Wikipédia sans être refusé, propose de vrais autres titres, annonce la neige"
    ]
   }
  ]

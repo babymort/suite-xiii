@@ -125,6 +125,7 @@ def ile(h, pres):
     haut = max(0, min(t - int(60 * e), a.top - f.top)) if a else int(34 * e); bord = max(0, a.left - f.left) if a else int(8 * e); bas = min(t, haut + int(124 * e)); c = bas - haut
     U.SetWindowPos(h, P(-1 & 0xffffffffffffffff), x, m.top + int(10 * e) - haut, l, t, 0x50)
     U.SetWindowRgn(P(h), P(D.CreateRoundRectRgn(bord, haut, l - bord, bas, c, c)), 1); U.SetWindowLongW(P(h), -20, U.GetWindowLongW(P(h), -20) | 0x80000); U.SetLayeredWindowAttributes(P(h), 0, 226, 2); _etat["ile"] = True
+    if pres and pres != h and U.GetForegroundWindow() == h: U.keybd_event(0x12, 0, 0, 0); U.keybd_event(0x12, 0, 2, 0); U.SetForegroundWindow(pres)          # Edge vient de s'ouvrir et s'est mis devant : le clavier revient à ce qu'on faisait
 def placer(h, pres, voix=False):
     """Au-dessus de tout, en haut au milieu de l'écran où l'on travaille."""
     if voix:
