@@ -1,11 +1,19 @@
 {
- "version": "0.70",
+ "version": "0.71",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "bd26b00293da37c18a1e9e582a53fa699c83011b"
+  "commit": "75d055331746731d5f379d7509cea0cc3444dd04"
  },
  "nouveautes": [
+  {
+   "version": "0.71",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE installe de nouveau son moteur quand GitHub limite les demandes",
+    "Comparatif des projets, passation et licences à jour"
+   ]
+  },
   {
    "version": "0.70",
    "date": "2027-01-01",
@@ -182,13 +190,6 @@
     "Des réponses mieux mises en page, un point par source",
     "Visi écrit ce qu'il fait au-dessus de sa tête, et ses bulles ne poussent plus le texte",
     "Renommer et épingler une conversation d'un clic droit"
-   ]
-  },
-  {
-   "version": "0.51",
-   "date": "2026-12-26",
-   "lignes": [
-    "L'installateur fonctionne de nouveau"
    ]
   }
  ]
