@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.2';
+const VERSION = '10.3';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -13331,7 +13331,8 @@ function drawLevelUp(x) {
   if (TS() > 1 && run.perkChoice && run.perkChoice[G.perkSel]) wrapPx(run.perkChoice[G.perkSel].name.toUpperCase(), W - 12, 2).slice(0, 2).forEach((l, j) => drawText(x, l, CX, 132 + j * 12, C.cream, 2, 'center'));
   drawText(x, '← → : CHOISIR    ENTRÉE : PRENDRE', CX, H - 9, C.amber, 1, 'center');
 }
-function drawAch(ctx) {
+function drawAch(ctx) { if (G.achQueue && G.achQueue[0] && G.achQueue[0].jeu && G.state !== 'play') return;   // v10.3 : annonce du jeu, pas des menus (elle tombait sur la pliure)
+ 
   if (!G.achQueue || !G.achQueue.length) return; const S = TS(), lh = LH(S), ls = wrapPx(G.achQueue[0].txt, W - 20, S), w = Math.min(W - 8, Math.max(...ls.map(l => textWidth(l, S))) + 16), hh = 9 + ls.length * lh - (lh - 5 * S);
   const y4 = G.state === 'play' ? 22 : 4;   // v8.9 : sous la ligne du HUD en jeu
   ctx.fillStyle = 'rgba(28,18,11,0.95)'; ctx.fillRect(CX - w / 2, y4, w, hh); ctx.fillStyle = C.amber; ctx.fillRect(CX - w / 2, y4, w, 1); ctx.fillRect(CX - w / 2, y4 - 1 + hh, w, 1);
@@ -14759,6 +14760,7 @@ function updateBook() {
   const b = G.book; if (!b) { G.state = 'title'; return; }
   if (b.anim) { b.anim.t += 1 / 60; if (b.anim.t >= 0.4) { b.sp = b.anim.to; b.anim = null; } return; }
   const n = Math.ceil(bookPages().length / 2), go = d => { const to = b.sp + d; if (to < 0 || to >= n) { SFX.play('deny'); return; } b.anim = { to, d, t: 0 }; SFX.play('menu'); };
+  if (b.kind === 'chronique' && (Input.pressed('down') || Input.pressed('up'))) { chapitre103(Input.pressed('down') ? 1 : -1); return; }   // v10.3
   if (Input.pressed('right') || Input.pressed('active')) go(1);
   if (Input.pressed('left') || Input.pressed('bomb')) go(-1);
   if (b.kind === 'chronique' && !b.sp && Input.pressed('confirm')) { ouvrir102('livre'); return; }   // v10.2 : revoir l'ouverture
@@ -14785,7 +14787,7 @@ function drawBook(x) {
     x.fillStyle = 'rgba(74,46,26,' + (0.10 + 0.35 * om).toFixed(2) + ')'; x.fillRect(X, BY, w, PH); x.fillStyle = '#6b4a32'; x.fillRect(bord, BY, 1, PH);
   }
   drawText(x, (sp + 1) + ' / ' + n, CX, BY + PH + 6, '#8a7f70', 1, 'center');
-  drawText(x, (b.kind === 'chronique' && !sp ? kl('confirm') + ' : REVOIR L’OUVERTURE    ' : '') + '⟦nav⟧ : TOURNER LES PAGES    ' + kl('back') + ' : FERMER', CX, H - 9, C.amber, 1, 'center');
+  drawText(x, (b.kind === 'chronique' && !sp ? kl('confirm') + ' : REVOIR L’OUVERTURE    ' : '') + (b.kind === 'chronique' ? '⟦lr⟧ : PAGES    ↑ ↓ : CHAPITRES    ' : '⟦nav⟧ : TOURNER LES PAGES    ') + kl('back') + ' : FERMER', CX, H - 9, C.amber, 1, 'center');
 }
 function drawPage(x, pg, px, py, num) {
   if (!pg) return;
@@ -22922,11 +22924,11 @@ function chroMaj102() {
   const neuves = ok.filter(k => !deja.includes(k)); if (!neuves.length) return neuves;
   L.pages = deja.concat(neuves);   // une page gagnée le reste, même si l'XP baisse
   const t = CONTE.find(p => p[0] === neuves[neuves.length - 1])[1];
-  if (G.state === 'play') (G.achQueue = G.achQueue || []).push({ txt: 'Nouvelle page dans la Chronique : ' + t, t: 3 });   // en file, sans couvrir un autre message
+  if (G.state === 'play') (G.achQueue = G.achQueue || []).push({ txt: 'Nouvelle page dans la Chronique : ' + t, t: 3, jeu: 1 });   // en file, sans couvrir un autre message
   else if (G.run) G.run.page102 = t;
   return neuves;
 }
-const chroNeuves102 = () => { const L = lore102(); return (L.pages || ['chaise']).filter(k => !(L.vues || ['chaise']).includes(k)).length; };
+let chroNeuves102 = () => { const L = lore102(); return (L.pages || ['chaise']).filter(k => !(L.vues || ['chaise']).includes(k)).length; };
 function chroTitre102() { const n = chroNeuves102(); return n ? 'CHRONIQUE · ' + n + (n > 1 ? ' NOUVELLES PAGES' : ' NOUVELLE PAGE') : 'CHRONIQUE'; }
 onHook('floor', 900, () => { if (G.run && !G.run.perso && G.run.mode !== 'tuto') { chroMaj102(); saveStats(); } });
 onHook('clear', 900, room => { if (room && room.type === 'boss' && G.run && !G.run.perso && G.run.mode !== 'tuto') chroMaj102(); });
@@ -22965,6 +22967,171 @@ const CHRO_PAGES = [sommaire102, ...CONTE.map(pageConte102)];
 }; }
 // au démarrage : une sauvegarde d'avant la 10.2 retrouve d'un coup les pages qu'elle a méritées
 try { chroMaj102(); } catch (e) { logErr('chronique', e); }
+
+// HISTOIRE · textes des lieux
+// ====================================================================
+// v10.3 : les vingt-cinq lieux avalés par le donjon, et ce que les anciens matricules ont gravé sur les murs.
+// ====================================================================
+// identifiant du biome : [phrase de la première entrée, suite lue dans la Chronique]
+const LIEUX_TXT = {
+  oub: ['On y descend sans jugement. Les noms au mur s’arrêtent à douze.', 'Personne ne se souvient d’une porte fermée. Personne n’a essayé.'],
+  geo: ['Les gardiens aussi dorment derrière des barreaux.', 'Le soir, ils s’enferment eux-mêmes et se passent la clé.'],
+  bou: ['Une armée est venue libérer les prisonniers. Elle a coulé.', 'Par temps calme, on entend encore marcher au pas.'],
+  ego: ['Tout ce que le roi veut oublier finit ici.', 'Ses lettres flottent longtemps. Les rats savent lire, maintenant.'],
+  min: ['On a creusé pour sortir. Ça creusait déjà de l’autre côté.', 'Les deux tunnels se sont rejoints un mardi.'],
+  for: ['Elle a vu le donjon arriver et n’a plus bougé.', 'Les feuilles sont en pierre. Elles tombent quand même.'],
+  mar: ['L’eau garde le reflet de ceux qui sont passés.', 'Certains reflets sont restés sans leur maître.'],
+  gar: ['Des soldats payés pour cent ans. Il leur en reste un.', 'Ils ont déjà plié leurs affaires. Ils ne savent pas où aller.'],
+  oss: ['Rangés par taille, faute de noms.', 'Celui qui les rangeait a fini sur la troisième étagère.'],
+  cat: ['Les morts d’avant le donjon. Ils se plaignent du bruit.', 'On leur avait promis le repos. C’était écrit sur la pierre.'],
+  vil: ['Un dimanche, la place du marché est descendue.', 'Les volets étaient ouverts et la soupe encore chaude.'],
+  gla: ['Le froid y conserve les colères.', 'Une dispute y dure depuis deux rois. On en voit la buée.'],
+  tou: ['Il voulait ramener sa fille. Il a ramené tout le monde.', 'Elle n’était pas dans la foule. Il cherche encore.'],
+  frg: ['Les treize couronnes sont sorties du même moule.', 'Le moule est toujours tiède. Le forgeron n’y touche plus.'],
+  cha: ['On y priait le donjon pour qu’il s’arrête.', 'Un jour il a répondu. Plus personne n’est venu prier.'],
+  lav: ['C’est la fièvre de ce qui creuse.', 'Elle monte le soir, comme chez les enfants.'],
+  bib: ['Le même livre, sur toutes les étagères. Seule la fin change.', 'Il manque toujours la même page.'],
+  des: ['Un roi a voulu emporter son trône. Le trône est revenu.', 'On a trouvé le roi plus tard, assis dans le sable.'],
+  obs: ['C’est le dernier ciel que le donjon ait avalé.', 'L’astronome compte les étoiles. Il en manque une chaque nuit.'],
+  hor: ['On y fabriquait le temps des prisonniers.', 'Les horloges avancent de treize secondes. Personne n’ose les régler.'],
+  abi: ['La gorge.', 'On croit entendre le vent. Ce n’est pas le vent, il n’y a pas de vent.'],
+  tre: ['L’amende que chaque roi a payée pour partir.', 'Aucun n’est parti. On a gardé l’argent.'],
+  sce: ['La serrure est de ton côté.', 'On ne t’empêche pas de sortir. On empêche quelque chose d’entrer.'],
+  jar: ['Un cadeau du troisième roi à quelqu’un qui n’est jamais venu.', 'Il y a un banc, et deux places.'],
+  env: ['Des planches, de la peinture, et une chaise vide.', 'Sur un mur, quelqu’un a écrit la phrase que tu es en train de lire.'],
+};
+// ---------- les murs : [biome ou null, signataire (1 à 12), texte] ----------
+// Chaque matricule a son histoire. Un : celui qui a oublié. Trois : le jardin. Six : le soldat. Sept : l'enfant.
+// Neuf : celui qui s'est levé. Onze : celui qui creuse. Douze : celui qui attend.
+const GRAFFITIS = [
+  [null, 1, 'Je reviendrai chercher mon nom.'], [null, 1, 'Si tu lis ceci, regarde bien l’écriture.'], [null, 1, 'J’ai laissé la porte ouverte. On ne sait jamais.'],
+  [null, 2, 'Un est parti ce matin. La chaise est libre.'], [null, 2, 'Premier jour. On a froid, assis.'],
+  [null, 3, 'Je lui fais un jardin.'], [null, 3, 'Elle n’est pas venue. J’arrose quand même.'],
+  [null, 4, 'Cent quarante-deux marches.'], [null, 4, 'Cent quarante-trois marches. Hier, il y en avait une de moins.'],
+  [null, 5, 'J’ai prié. Ça a répondu.'], [null, 5, 'Ne priez plus.'],
+  [null, 6, 'Nous étions mille. J’écris petit.'], [null, 6, 'Je garde la couronne pour les autres. Ils arrivent.'],
+  [null, 7, 'J’ai sept ans et je suis roi.'], [null, 7, 'La chaise est trop haute. On m’a mis un coussin.'],
+  [null, 8, 'Ne prends pas la porte de gauche.'], [null, 8, 'J’ai pris la porte de gauche.'],
+  [null, 9, 'On peut se lever. Ça fait très mal.'], [null, 9, 'Si un vieil homme demande cinq pièces, c’est moi.'],
+  [null, 10, 'Le corbeau ment.'], [null, 10, 'Le corbeau ne ment pas toujours. C’est pire.'],
+  [null, 11, 'Je creuse. De l’autre côté, ça creuse aussi.'], [null, 11, 'On s’est rencontrés.'],
+  [null, 12, 'Encore un, et j’ai fini.'], [null, 12, 'Il est en retard.'], [null, 12, 'Treize, si c’est toi : pardon.'],
+  ['oub', 4, 'Quatre murs. J’ai vérifié.'], ['geo', 6, 'Mon geôlier pleure la nuit. Je fais semblant de dormir.'], ['bou', 6, 'Mille hommes, et pas une planche.'],
+  ['ego', 8, 'Ça sent la sortie. Ce n’est pas la sortie.'], ['min', 11, 'Tape trois fois. Si ça répond, cours.'], ['for', 3, 'Même les arbres retiennent leur souffle.'],
+  ['mar', 10, 'Mon reflet a cligné des yeux avant moi.'], ['gar', 2, 'Ils m’appellent chef. Je n’ai rien dit.'], ['oss', 4, 'Deux cent six chacun. J’ai compté deux fois.'],
+  ['cat', 5, 'Ils demandent qu’on parle moins fort.'], ['vil', 7, 'J’habitais ici. La porte bleue.'], ['gla', 7, 'J’ai collé ma langue au mur.'],
+  ['tou', 5, 'Elle a dit papa. Ce n’était pas sa voix.'], ['frg', 1, 'Bran, tu en as fait une de trop.'], ['cha', 5, 'Le banc du fond est encore chaud.'],
+  ['lav', 11, 'Il a de la fièvre. Mettez-lui un linge.'], ['bib', 10, 'J’ai lu la fin. Je ne dors plus.'], ['des', 9, 'Le trône est revenu avant lui.'],
+  ['obs', 3, 'J’ai donné son nom à une étoile. Elle est tombée.'], ['hor', 4, 'Il est treize heures, depuis hier.'], ['abi', 11, 'Ne crie pas. Ça réveille la faim.'],
+  ['tre', 9, 'Prends tout. Ça ne pèse rien, ici.'], ['sce', 12, 'J’ai regardé par la serrure. Ça regardait aussi.'], ['jar', 3, 'Banc réservé.'], ['env', 1, 'Tout est peint. Même ce mur.'],
+];
+const MATRICULES = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze'];
+
+// HISTOIRE · les lieux et les murs
+// ====================================================================
+// v10.3 : la première fois qu'on entre dans un lieu, une phrase s'affiche en bas et sa page s'ajoute à la Chronique.
+// Environ deux étages sur trois cachent une pierre gravée dans le mur du fond d'une salle : on la lit en s'approchant, salle vidée.
+// G.stats.lore.lieux = { id: 1 }, lieuxVus = { id: 1 } (page lue), dits103 = { id: 1 } (phrase affichée), graf = { numéro: 1 }
+// ====================================================================
+const LIEUX = Object.values(BIOMES).filter(b => LIEUX_TXT[b.id]).sort((a, b) => a.tier - b.tier).map(b => b.id);
+function lore103() {
+  const L = lore102(); if (L.lieux) return L;
+  // sauvegarde d'avant la 10.3 : les lieux de l'historique des parties sont déjà connus
+  L.lieux = {}; L.lieuxVus = {}; L.dits103 = {}; L.graf = {}; if ((G.stats.runs || 0) > 0) L.lieux.oub = 1;
+  for (const h of G.stats.history || []) for (const id of LIEUX) if (String(h.floor || '').toUpperCase().replace(/ I{1,2}( XL)?$/, '') === biomeName(id)) L.lieux[id] = 1;
+  return L;
+}
+const histoire103 = run => !!run && !run.perso && run.mode !== 'tuto' && run.mode !== 'greed';
+function lieuDe103(run) { if (!histoire103(run) || run.floor === 13) return null; return LIEUX.find(id => CHAPTERS[BIOMES[id].ch] === run.chapter) || null; }
+onHook('floor', 910, () => {
+  const run = G.run; G.conte103 = null; if (!histoire103(run)) return;
+  const L = lore103(), id = lieuDe103(run);
+  if (id) { L.lieux[id] = 1; if (!L.dits103[id]) { L.dits103[id] = 1; G.conte103 = { txt: LIEUX_TXT[id][0], t: -0.4, dur: 7 }; } saveStats(); }
+  poserGraffiti103(run, id);
+});
+// ---------- la pierre gravée ----------
+function poserGraffiti103(run, id) {
+  const r = subRng(run.seed, 'murs', run.floor), L = lore103(); run.graf103 = null; if (!run.rooms || !r.chance(0.65)) return;
+  const S = [...run.rooms.values()].filter(o => o.type === 'normal' && (o.cw || 1) === 1 && (o.ch || 1) === 1 && !o.hole); if (!S.length) return;
+  const A = GRAFFITIS.map((g, i) => i).filter(i => (!GRAFFITIS[i][0] || GRAFFITIS[i][0] === id)), neufs = A.filter(i => !L.graf[i]), ici = neufs.filter(i => GRAFFITIS[i][0]);
+  const n = ici.length && r.chance(0.5) ? ici[0] : neufs.length ? r.pick(neufs) : r.pick(A);
+  const s = r.pick(S), q = GRAFFITIS[n][1]; // le même matricule se lit toujours dans l'ordre
+  const suite = GRAFFITIS[n][0] ? n : neufs.find(i => !GRAFFITIS[i][0] && GRAFFITIS[i][1] === q); run.graf103 = { k: s.gx + ',' + s.gy, n: suite == null ? n : suite, x: r.chance(0.5) ? 65 : 207 };
+}
+const grafIci103 = () => { const run = G.run, g = run && run.graf103, r = run && run.room; return g && r && g.k === r.gx + ',' + r.gy && r.type === 'normal' ? g : null; };
+const PIERRES103 = {};
+function pierre103(n, lue) {
+  const k = n + (lue ? 'l' : ''); if (PIERRES103[k]) return PIERRES103[k]; const c = mk(26, 15), x = c.getContext('2d'), R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); }, t = ROMAIN102[n - 1];
+  R(1, 0, 24, 15, '#222222'); R(0, 1, 26, 13, '#222222'); R(1, 1, 24, 13, '#5a5048'); R(2, 2, 22, 11, lue ? '#6f6459' : '#a39480'); R(2, 2, 22, 1, lue ? '#9a8d7c' : '#e6d8be'); R(2, 2, 1, 10, lue ? '#877b6c' : '#c9b89c'); R(2, 12, 22, 1, '#443b34'); R(5, 11, 3, 1, '#5a5048'); R(19, 4, 2, 1, '#5a5048'); R(21, 5, 1, 2, '#5a5048');
+  drawText(x, t, 13, 6, lue ? '#877b6c' : '#d8c8ac', 1, 'center', null); drawText(x, t, 13, 5, '#1d1611', 1, 'center', null); return (PIERRES103[k] = c);
+}
+onHook('sol', 900, x => {
+  const g = grafIci103(); if (!g) return; const r = G.run.room;
+  if (r.beau924 && !r.graf103) { r.graf103 = 1; for (const k in r.beau924) if (Array.isArray(r.beau924[k])) r.beau924[k] = r.beau924[k].filter(e => { const a = Array.isArray(e) ? e[0] : e, b = Array.isArray(e) ? e[1] : 0; return typeof a !== 'number' || Math.abs(a - g.x) > 17 || b > 38; }); r.founts = (r.founts || []).filter(t => Math.abs(t * 16 + 8 - g.x) > 20); }
+  const lue = !!lore103().graf[g.n]; x.drawImage(pierre103(GRAFFITIS[g.n][1], lue), g.x - 13, 14);
+  if (!lue) { const k = (G.t * 0.5 + 0.3) % 1; if (k < 0.3) { x.fillStyle = '#fdf7ed'; x.fillRect(Math.round(g.x - 10 + k * 66), 16, 1, 8); } }   // un reflet passe dessus tant qu'elle n'est pas lue
+});
+onHook('play', 910, dt => {
+  const c = G.conte103; if (c) { const cache = !c.mur && (G.hint || inCombat()); if (!cache) c.t += dt; if (c.t > c.dur || (cache && c.t > 2.5)) G.conte103 = null; }   // cachée par un conseil ou un combat, la phrase attend
+  const g = grafIci103(), p = G.p; if (!g) { if (c && c.mur) G.conte103 = null; return; }
+  const pres = Math.hypot(p.x - g.x, p.y - IY0) < 30 && !inCombat();
+  if (pres && !(c && c.mur)) { const L = lore103(); if (!L.graf[g.n]) { L.graf[g.n] = 1; saveStats(); SFX.play('unlock'); } G.conte103 = { txt: GRAFFITIS[g.n][2], signe: MATRICULES[GRAFFITIS[g.n][1] - 1], mur: 1, t: 0, dur: 1e9 }; }
+  else if (!pres && c && c.mur) G.conte103 = null;
+});
+onHook('renderAfter', 890, x => {
+  const c = G.conte103; if (!c || c.t < 0 || G.state !== 'play' || G.bossIntro || G.hint || G.npcAsk || (!c.mur && inCombat())) return;
+  const T = TS(), lh = LH(T), L = wrapPx(c.mur ? '« ' + c.txt + ' »' : c.txt, 232, T).slice(0, 3), w = Math.min(W - 8, Math.max(c.mur ? 70 : 0, ...L.map(l => textWidth(l, T))) + 20), h = 9 + L.length * lh + (c.mur ? lh : 0), X = Math.round(CX - w / 2), Y = H - h - 8, n = Math.floor(c.t * 46);
+  x.globalAlpha = clamp(Math.min(c.t * 5, (c.dur - c.t) * 2), 0, 1);
+  x.fillStyle = '#222222'; x.fillRect(X - 1, Y - 1, w + 2, h + 2); x.fillStyle = c.mur ? '#5a5048' : '#8a5a32'; x.fillRect(X, Y, w, h); x.fillStyle = c.mur ? '#2e2722' : '#efe4cf'; x.fillRect(X + 1, Y + 1, w - 2, h - 2);
+  let r = n; L.forEach((l, i) => { const s = l.slice(0, Math.max(0, r)); r -= l.length + 1; if (s) drawText(x, s, Math.round(CX - textWidth(l, T) / 2), Y + 5 + i * lh, c.mur ? '#e8dcc4' : '#3b2a20', T, 'left', null); });
+  if (c.mur && r >= 0) drawText(x, c.signe.toUpperCase(), X + w - 7, Y + 5 + L.length * lh, '#c9955c', T, 'right', null);
+  x.globalAlpha = 1;
+});
+// ---------- les pages : 1 sommaire sur deux pages, 25 lieux, 1 page des murs ----------
+const HABITANT103 = { oub: 'limace', geo: 'cyclope', bou: 'serpent', ego: 'chauve_egout', min: 'fouisseur', for: 'champignon', mar: 'kappa', gar: 'orc_base', oss: 'sq_base', cat: 'crane', vil: 'rat_chevalier', gla: 'crane_gel', tou: 'sq_mage', frg: 'orc_war', cha: 'archere', lav: 'feu', bib: 'bougie', des: 'lezard', obs: 'hibou', hor: 'lanterne', abi: 'oeil_spectral', tre: 'mimique', sce: 'sq_war', jar: 'escargot', env: 'grimoire' };
+function gravureLieu103(id) {
+  const k = 'lieu_' + id; if (GRAV.c[k]) return GRAV.c[k]; const B = BIOMES[id], run = G.run, room = run && run.room; let fond = null; setRoomDims({});
+  try { G.run = { chapter: CHAPTERS[B.ch], seed: 'lieu' + id, floor: B.tier * 2 + 1, curse: null, rooms: new Map(), ents: [], mode: 'normal' }; fond = renderRoomBg({ gx: 2, gy: 2, tiles: new Uint8Array(COLS * ROWS), type: 'boss', doors: {}, cw: 1, ch: 1 }, CHAPTERS[B.ch], new RNG(hashTxt(k))); }
+  catch (e) { logErr('gravure ' + id, e); } finally { G.run = run; if (room) setRoomDims(room); }
+  const c = mk(GRAV.w, GRAV.h), x = c.getContext('2d'), s = GRAV.h - 3; x.drawImage(fond || decor102(B.ch, k), CX - 52, 11, GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h);
+  const q = HABITANT103[id], im = q && beastSprite(q);
+  shadowAt(x, 22, s, 11); x.drawImage(forcat928('n', 0, 0, 'classique'), 14, s - 21); if (im) { shadowAt(x, 84, s, 10); x.drawImage(flipH(im), Math.round(84 - im.width / 2), s + 1 - im.height); }
+  for (const [a, b] of [[0, 0], [GRAV.w - 1, 0], [0, GRAV.h - 1], [GRAV.w - 1, GRAV.h - 1]]) x.clearRect(a, b, 1, 1); return (GRAV.c[k] = c);
+}
+const titreLieu103 = id => biomeName(id);
+function pageLieu103(id) { return (x, px, py) => {
+  const L = lore103(), ok = L.lieux[id], m = px + PW / 2, t = BIOMES[id].tier;
+  drawText(x, ok ? titreLieu103(id) : 'PAGE BLANCHE', m, py + 9, ok ? '#6a3a1a' : INK2, 1, 'center', null); x.fillStyle = INK2; x.fillRect(px + 14, py + 16, PW - 28, 1);
+  if (!ok) { wrapPx('Un lieu des étages ' + (t * 2 + 1) + ' et ' + (t * 2 + 2) + '.', PW - 30, 1).forEach((l, k) => drawText(x, l, m, py + 52 + k * 8, INK2, 1, 'center', null)); return; }
+  x.fillStyle = '#6b4a32'; x.fillRect(Math.round(m - GRAV.w / 2) - 1, py + 20, GRAV.w + 2, GRAV.h + 2); x.drawImage(gravureLieu103(id), Math.round(m - GRAV.w / 2), py + 21);
+  wrapPx(LIEUX_TXT[id].join(' '), PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 68 + k * 7, INK, 1, 'left', null));
+}; }
+function sommaireLieux103(a, b, titre) { return (x, px, py) => {
+  const L = lore103(), N = G.book && G.book.neufs103 || []; drawText(x, titre, px + PW / 2, py + 9, '#6a3a1a', 1, 'center', null); x.fillStyle = INK2; x.fillRect(px + 14, py + 16, PW - 28, 1);
+  LIEUX.slice(a, b).forEach((id, i) => { const ok = L.lieux[id], y = py + 21 + i * 7; drawText(x, ok ? fitTxt(titreLieu103(id), 84) : '. . .', px + 14, y, ok ? INK : '#b39a74', 1, 'left', null); if (N.includes(id)) drawText(x, 'NOUVEAU', px + PW - 14, y, '#9f294e', 1, 'right', null); });
+}; }
+function pageMurs103(x, px, py) {
+  const L = lore103(), m = px + PW / 2; drawText(x, 'LES MURS', m, py + 9, '#6a3a1a', 1, 'center', null); x.fillStyle = INK2; x.fillRect(px + 14, py + 16, PW - 28, 1);
+  MATRICULES.forEach((n, i) => { const y = py + 21 + i * 7, G0 = GRAFFITIS.map((g, k) => k).filter(k => GRAFFITIS[k][1] === i + 1), nb = G0.filter(k => L.graf[k]).length; drawText(x, nb ? n.toUpperCase() : '. . .', px + 14, y, nb ? INK : '#b39a74', 1, 'left', null); G0.forEach((k, j) => { const u = px + PW - 15 - (G0.length - 1 - j) * 4; x.fillStyle = L.graf[k] ? '#6a3a1a' : '#d3c19b'; x.fillRect(u, y, L.graf[k] ? 2 : 1, 5); }); });
+  drawText(x, Object.keys(L.graf).length + ' / ' + GRAFFITIS.length + ' PIERRES LUES', m, py + 108, INK2, 1, 'center', null);
+}
+// une page par matricule : tout ce qu'on a lu de lui, dans l'ordre
+function pageMatricule103(i) { return (x, px, py) => {
+  const L = lore103(), m = px + PW / 2, K = GRAFFITIS.map((g, k) => k).filter(k => GRAFFITIS[k][1] === i + 1), lu = K.some(k => L.graf[k]); let y = py + 22;
+  drawText(x, lu ? MATRICULES[i].toUpperCase() : '. . .', m, py + 9, lu ? '#6a3a1a' : INK2, 1, 'center', null); x.fillStyle = INK2; x.fillRect(px + 14, py + 16, PW - 28, 1);
+  for (const k of K) { const ok = L.graf[k]; wrapPx(ok ? GRAFFITIS[k][2] : '. . .', PW - 27, 1).forEach(l => { drawText(x, l, px + 14, y, ok ? INK : '#b39a74', 1, 'left', null); y += 7; }); if (ok && GRAFFITIS[k][0]) { drawText(x, titreLieu103(GRAFFITIS[k][0]), px + PW - 14, y, '#a07a50', 1, 'right', null); y += 7; } y += 3; }
+}; }
+const CHRO_LIEUX = CHRO_PAGES.length;   // première page du chapitre des lieux
+CHRO_PAGES.push(sommaireLieux103(0, 13, 'LES LIEUX'), sommaireLieux103(13, 25, 'LES LIEUX (SUITE)'), ...LIEUX.map(pageLieu103), pageMurs103, ...MATRICULES.map((n, i) => pageMatricule103(i)));
+// chapitres : ↑ et ↓ sautent de l'un à l'autre
+const CHRO_CHAP = [0, CHRO_LIEUX / 2, (CHRO_LIEUX + 2 + LIEUX.length - 1) / 2];
+{ const _cn = chroNeuves102; chroNeuves102 = function () { const L = lore103(); return _cn() + Object.keys(L.lieux).filter(k => !L.lieuxVus[k]).length; }; }
+{ const _ob = openBook; openBook = function (kind) {
+  const conte = kind === 'chronique' ? (lore102().pages || []).some(k => !(lore102().vues || []).includes(k)) : 0, r = _ob.apply(this, arguments); if (kind !== 'chronique' || !G.book) return r;
+  const L = lore103(), N = G.book.neufs103 = LIEUX.filter(id => L.lieux[id] && !L.lieuxVus[id]); N.forEach(id => { L.lieuxVus[id] = 1; }); if (N.length) saveStats();
+  if (!conte && N.length) G.book.sp = Math.floor((CHRO_LIEUX + 2 + LIEUX.indexOf(N[0])) / 2); return r;
+}; }
+function chapitre103(d) { const b = G.book, sp = b.sp, to = d > 0 ? CHRO_CHAP.find(c => c > sp) : [...CHRO_CHAP].reverse().find(c => c < sp); if (to == null) { SFX.play('deny'); return; } b.anim = { to, d, t: 0 }; SFX.play('menu'); }
 
 // HISTOIRE · l'ouverture
 // ====================================================================
