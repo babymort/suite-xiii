@@ -1,11 +1,19 @@
 {
- "version": "0.89",
+ "version": "0.90",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "743e9e18757c01f8f4bb367c47ff4e1dce0f87d5"
+  "commit": "aa28abd6b17cfb46584c62791e81a26d8eba35c1"
  },
  "nouveautes": [
+  {
+   "version": "0.90",
+   "date": "2027-01-01",
+   "lignes": [
+    "Ton agenda marche aussi sous Windows et Mac, avec ses rappels",
+    "Les vidéos se récupèrent sur tous les Linux"
+   ]
+  },
   {
    "version": "0.89",
    "date": "2027-01-01",
@@ -154,13 +162,6 @@
    "lignes": [
     "GUSTAVE installe de nouveau son moteur quand GitHub limite les demandes",
     "Comparatif des projets, passation et licences à jour"
-   ]
-  },
-  {
-   "version": "0.70",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE peut confier son modèle à un moteur plus rapide installé à côté : Strata, Ollama, LM Studio, Jan ou Magnitude, trouvé tout seul, essayé avant de servir, et GUSTAVE reprend la main s'il s'arrête"
    ]
   }
  ]

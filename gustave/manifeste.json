@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.89",
- "numero": 89,
+ "version": "0.90",
+ "numero": 90,
  "date": "2027-01-01",
  "fichiers": {
   "cle-publique.txt": [
@@ -648,6 +648,14 @@
    "e6a26b93660698debf0b032f8c03828352ebc40848a28eb0aba0ba43ee49f916",
    4156
   ],
+  "xiii/agenda_donnees.py": [
+   "fd828ced42948c7f536a392a34d1f5b36035f84d7c2eb50c780665cb7e70f851",
+   13007
+  ],
+  "xiii/agenda_sync.py": [
+   "293f1e38d0a586b3713aecace82cc7d0640bb3e6c59a8ec644723cd43b2694fe",
+   20538
+  ],
   "xiii/agents.py": [
    "002303494baef8ca9f1494e3d1a6e99d007ae2cb24343732a91d4a5d91969571",
    17801
@@ -781,8 +789,8 @@
    63659
   ],
   "xiii/documents.py": [
-   "6cd87f6f3389764d94f67f87a90535af0850a8fe7c67d0a51ad6b2bbf1f63a63",
-   32937
+   "99fba2d38d707044b7ea5f6c2a71af229db696966916752b2fd9a65c7dd6abe4",
+   32945
   ],
   "xiii/drive.py": [
    "d11b7d1b9311e72f1e5fe23622752d799b54e7b73b3d3d2c5a9946956d7772d5",
@@ -857,8 +865,12 @@
    6097
   ],
   "xiii/gustave.py": [
-   "25b94ae6bc81ec9bf366a381cd144f588f4ad6052072f167db964aa9de10feea",
-   43147
+   "e08e8d684601d2d75547545fc73074c0040af992dc371fd5f5c58ca53a9b4396",
+   43201
+  ],
+  "xiii/horaires.py": [
+   "cb2bd5d2db4fd415fefa04082f0df99c2c495b4c5da44dc0fcb49c35bf6e27ba",
+   5551
   ],
   "xiii/hors_ligne.py": [
    "61e70fde342dc9cd72e13aecca1706f2e6f4d0b4698a4c7c6bf120ef0123e1bb",
@@ -913,16 +925,16 @@
    9658
   ],
   "xiii/magasin.py": [
-   "bca9a30a5c6395f1fc025ba3197a48c0aa1b9085021bccc54a3818f4ade4def9",
-   8878
+   "a4ff3e6bd15b69be6beef9dd3216dc9aa19375889f9beab447b3c839d688d51f",
+   8968
   ],
   "xiii/mains.py": [
    "59318da64ac97cbaa862b66c97e614c8da2e058df849d7fdd3615c4416509447",
    22599
   ],
   "xiii/majordome.py": [
-   "337fa0ebb1addec8199fdc1bc5981196acd7ab2f038af5cd87d4175f20e079e6",
-   213764
+   "2ff92ad6e44b6ca61e8107daa6d7c0e5c1e68a9e1a04943b5811d0bbe263efc0",
+   213796
   ],
   "xiii/melangeur.py": [
    "fc20869cc371d55d5b96cf4540a823681ae3c905c39820e01b0b8c5ef20b91c1",
@@ -985,8 +997,8 @@
    2740
   ],
   "xiii/outils_gustave.py": [
-   "53880ebce82cc5923c0bb7ceb858abed3a1c5dec96dfb83dee2877ae7def54c5",
-   55686
+   "a6824da4229a0006a2cc2ef129e652df6248d1a547121d48f4ace0f85f42aa84",
+   55742
   ],
   "xiii/pack.py": [
    "cc293dfca80d50a95284ac25e366a6431aed5d5d3900952fe158fa7261a03991",
@@ -1025,16 +1037,16 @@
    17950
   ],
   "xiii/point_matin.py": [
-   "fd56e33aca726ea1592241df80a651ecc883deecfbeb57ca84050f25faebbd61",
-   3147
+   "99d40d054e601294e962473a089434f450a0cae0972331a02ecd64e220b30fba",
+   3163
   ],
   "xiii/pont.py": [
    "f785e4a6e33c5846e1dd71bc14277e2a51769cd7c12f72b300348225f6edacd7",
    11430
   ],
   "xiii/poste.py": [
-   "128a68e2fc5789ef21cd6b4076e20c964f42298373f210c28a3aa73935721875",
-   6251
+   "dabda0cdf1f132a5c4ee5adfa5efdd559d5ef9e1096901239956358135f28fc4",
+   6322
   ],
   "xiii/pousser.py": [
    "8f93b8e188b845a806f18d84193eb4f57a638547ba21425482949499fbf3524f",
@@ -1081,8 +1093,8 @@
    12325
   ],
   "xiii/registre.py": [
-   "0c75ae313548b46104d6076694dbefe0aedb99dd94eca758ec8c8282563f717f",
-   11478
+   "033927e4fcacae8e6266246a28ba7fe5d7d5c6cc88bdd24ddea75d699e0646b2",
+   11486
   ],
   "xiii/reglages.py": [
    "2d1873a6c94f8886c6a06b1b573da4e4974fa3cb5dd0648d21e029bb25e74a71",
@@ -1181,8 +1193,8 @@
    10240
   ],
   "xiii/video_web.py": [
-   "21791101b5be1efa1948e6ffabf8cff2b1328112ff81141c1ba79824f09bfaf7",
-   19235
+   "65858bfa62485ae9b0bf777cfbc58efd1a65191bbc1003d1d33a0eb25a3c4955",
+   19547
   ],
   "xiii/videos.py": [
    "917f58540bbfde17dcb5098fd81e2b220783542292ce095283c14f9ca8ca63fc",
