@@ -1,11 +1,19 @@
 {
- "version": "0.77",
+ "version": "0.78",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "fa89668736339f7a3d67ed061879171ed147e814"
+  "commit": "81d7ce0b266f84d252ecfeeb2c3661019025aab3"
  },
  "nouveautes": [
+  {
+   "version": "0.78",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE lit le choix en cours dans une liste",
+    "Feuille de route, comparatif et passation à jour"
+   ]
+  },
   {
    "version": "0.77",
    "date": "2027-01-01",
@@ -173,17 +181,6 @@
     "Ctrl + K retrouve une conversation, un réglage ou une action",
     "Un travail coupé par un redémarrage se reprend",
     "Claude reste ouvert entre deux questions et le PC ne s'endort pas pendant un travail"
-   ]
-  },
-  {
-   "version": "0.58",
-   "date": "2026-12-26",
-   "lignes": [
-    "GUSTAVE dans la poche : une application Android, reliée au PC par un code à viser, de partout et chiffrée",
-    "Un partage ou un texte choisi dans une autre application arrive dans la demande",
-    "Les mêmes conversations, projets et pages sur le téléphone",
-    "GUSTAVE montre qui fait quoi dans un projet sous forme d'arbre : touche un nœud pour changer d'IA",
-    "Plus de tirets doublés dans les listes"
    ]
   }
  ]
