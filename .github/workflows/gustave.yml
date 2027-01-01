@@ -95,6 +95,10 @@ jobs:
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_rangement.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_a_ma_facon.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_vitesse.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_strata_ici.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_mains.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}

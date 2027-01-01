@@ -38,7 +38,7 @@ i, x = parler("liste les fichiers", dossier=W); dire("notes" in x and "vieux" in
 _i, x = parler("quand a lieu le tournage, d'après notes.txt ?", i); dire("12" in x, "Il lit un fichier de l'ordinateur", x)
 _i, x = parler("mets vieux.txt à la corbeille", i); dire(not os.path.exists(os.path.join(W, "vieux.txt")), "Il range, après accord", x)
 _i, x = parler("annule", i); dire(os.path.exists(os.path.join(W, "vieux.txt")), "Il revient en arrière", x)
-i, x = parler("Pourquoi la mer est salée ?"); dire(re.search("sel|salé|minéra|roche", x), "Il discute", x)
+t1 = time.time(); i, x = parler("Pourquoi la mer est salée ?"); s = time.time() - t1; print("INFO      VITESSE VÉCUE : %.1f s pour une question, %.2f s par mot" % (s, s / max(1, len(x.split()))), flush=True); dire(re.search("sel|salé|minéra|roche", x), "Il discute", x)
 K = os.path.join(os.path.expanduser("~"), "Documents", "GUSTAVE", "Compétences"); open(os.path.join(K, "legendes.md"), "w", encoding="utf-8").write("---\nname: legendes\ndescription: mes légendes de photos\ndeclencheurs: légende\n---\nChaque légende finit toujours par le mot « Clap ».\n")
 for _ in range(3):                                                   # deux milliards de paramètres : il lui arrive d'oublier la consigne une fois
     _i, x = parler("propose une légende pour ma photo de tournage au coucher du soleil")
