@@ -1,11 +1,21 @@
 {
- "version": "0.93",
+ "version": "0.94",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "c468eb606c6d6b2500e3cf9f478cc6d285aecdc7"
+  "commit": "0ea3ee6ae45743a41dc9d7f9b1c9e46045d2d296"
  },
  "nouveautes": [
+  {
+   "version": "0.94",
+   "date": "2027-01-01",
+   "lignes": [
+    "Une barre de progression au bord du champ, avec un point par étape",
+    "Range tes conversations dans des dossiers, ou fusionne-les",
+    "Les réponses de plusieurs IA côte à côte",
+    "Un curseur entre avant et après sur tes images"
+   ]
+  },
   {
    "version": "0.93",
    "date": "2027-01-01",
@@ -157,13 +167,6 @@
    "date": "2027-01-01",
    "lignes": [
     "GUSTAVE lit aussi une fenêtre qui se dit hors de l'écran"
-   ]
-  },
-  {
-   "version": "0.74",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE lit mieux les fenêtres des programmes sous Windows"
    ]
   }
  ]
