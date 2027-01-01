@@ -1,11 +1,18 @@
 {
- "version": "0.69",
+ "version": "0.70",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "fbc8753c90364f07e8f5ac61aaaf0b7fae4bd8e3"
+  "commit": "bd26b00293da37c18a1e9e582a53fa699c83011b"
  },
  "nouveautes": [
+  {
+   "version": "0.70",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE peut confier son modèle à un moteur plus rapide installé à côté : Strata, Ollama, LM Studio, Jan ou Magnitude, trouvé tout seul, essayé avant de servir, et GUSTAVE reprend la main s'il s'arrête"
+   ]
+  },
   {
    "version": "0.69",
    "date": "2027-01-01",
@@ -182,15 +189,6 @@
    "date": "2026-12-26",
    "lignes": [
     "L'installateur fonctionne de nouveau"
-   ]
-  },
-  {
-   "version": "0.50",
-   "date": "2026-12-26",
-   "lignes": [
-    "Une page « Version et mise à jour » dans Réglages, Ce PC",
-    "Visi annonce chaque nouvelle version, et rien ne s'installe sans ton accord",
-    "Retour à la version d'avant en un clic"
    ]
   }
  ]
