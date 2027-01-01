@@ -1,11 +1,25 @@
 {
- "version": "0.88",
+ "version": "0.89",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "2a144db15729153459904d33c8d5dd1867e8f4c0"
+  "commit": "743e9e18757c01f8f4bb367c47ff4e1dce0f87d5"
  },
  "nouveautes": [
+  {
+   "version": "0.89",
+   "date": "2027-01-01",
+   "lignes": [
+    "Équipes toutes prêtes (Économe, Qualité, Hors ligne)",
+    "« Faire vérifier » sous une réponse",
+    "Le point du matin et tes agents à heure fixe",
+    "« / » appelle une compétence",
+    "Les rendez-vous se répètent",
+    "« Prêt sans Internet » avant un tournage",
+    "Il prévient si un disque est plein ou si la carte chauffe",
+    "Conversations à archiver"
+   ]
+  },
   {
    "version": "0.88",
    "date": "2027-01-01",
@@ -147,16 +161,6 @@
    "date": "2027-01-01",
    "lignes": [
     "GUSTAVE peut confier son modèle à un moteur plus rapide installé à côté : Strata, Ollama, LM Studio, Jan ou Magnitude, trouvé tout seul, essayé avant de servir, et GUSTAVE reprend la main s'il s'arrête"
-   ]
-  },
-  {
-   "version": "0.69",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE répond vraiment à une demande quand il est à court d'idées, au lieu de « Ça marche. »",
-    "Une page faite une fois n'affiche plus deux versions",
-    "Images créées sur les Mac à puce Apple",
-    "Relief : plus d'ombre en trop sous tes messages"
    ]
   }
  ]

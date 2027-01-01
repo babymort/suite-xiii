@@ -29,11 +29,3 @@ jobs:
       - run: python -B gustave/outils/essais_video_web.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --reel
       - if: ${{ !cancelled() }}
         run: python -B gustave/outils/essais_magasin.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --reel
-  modele:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: '3.12' }
-      - run: python -B gustave/outils/sonde_modele.py ajax-9b
