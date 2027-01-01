@@ -1,11 +1,18 @@
 {
- "version": "0.75",
+ "version": "0.76",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "a04970e8f4c2ab789377c7b521ee117e37cf2d05"
+  "commit": "914af41fa24c473f2ce71b2fd3bce28eba52fda0"
  },
  "nouveautes": [
+  {
+   "version": "0.76",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE reconnaît les boutons des programmes classiques sous Windows"
+   ]
+  },
   {
    "version": "0.75",
    "date": "2027-01-01",
@@ -178,13 +185,6 @@
    "lignes": [
     "GUSTAVE ne perd plus ses listes sans points finaux",
     "Sans page à lire, il compare sans inventer de chiffres"
-   ]
-  },
-  {
-   "version": "0.56",
-   "date": "2026-12-26",
-   "lignes": [
-    "GUSTAVE donne à chaque source le titre de sa page"
    ]
   }
  ]
