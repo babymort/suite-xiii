@@ -1,11 +1,23 @@
 {
- "version": "0.101",
- "date": "2027-01-01",
+ "version": "0.102",
+ "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "43853973d237e79b552e57e76f420ac129580b34"
+  "commit": "22e5d3fea5eb761cc84fa75beb3fe627497a6bfc"
  },
  "nouveautes": [
+  {
+   "version": "0.102",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE en sait plus sur l'orage, les brûlures, la voix qui résonne et la 4K",
+    "Une panne n'est plus prise pour un rendez-vous",
+    "GUSTAVE cherche sur Internet la panne qu'il ne connaît pas au lieu de l'inventer, et ne ramène plus tout à un logiciel",
+    "GUSTAVE compte les remises et les cartes sans se tromper, répond plus court, et ne donne aucun conseil risqué pour un bébé",
+    "GUSTAVE s'appuie sur un carnet de faits vérifiés, tutoie partout et joue un rôle quand tu le demandes",
+    "GUSTAVE suit le fil : une précision ou un échec appelle une vraie suite, jamais deux fois la même piste"
+   ]
+  },
   {
    "version": "0.101",
    "date": "2027-01-01",
@@ -174,13 +186,6 @@
    "date": "2027-01-01",
    "lignes": [
     "GUSTAVE parle avec la voix apprise : réglages du moteur remis dans la bonne forme"
-   ]
-  },
-  {
-   "version": "0.82",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE lit les voix livrées avec Pocket"
    ]
   }
  ]

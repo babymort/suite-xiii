@@ -1,8 +1,8 @@
 {
  "nom": "GUSTAVE",
- "version": "0.101",
- "numero": 101,
- "date": "2027-01-01",
+ "version": "0.102",
+ "numero": 102,
+ "date": "2027-01-02",
  "fichiers": {
   "cle-publique.txt": [
    "1638b71706f2a83dab88b77f5d23c6c9e062e7480f692053f4d81c4028b3500a",
@@ -749,16 +749,16 @@
    8940
   ],
   "xiii/causette.py": [
-   "c56746866eb10115ae66870fbf23658d710494a31860417cea02d0f931b0e24f",
-   26093
+   "b86dfe073909a1a93fe0308a480a398ab2c2bedb91efbcf65fe6e6d2f3620c68",
+   26083
   ],
   "xiii/certificat.py": [
    "507cbd4a0adf52d8ca6aaf9c101be4b98527356486f770ea28c08c5a9921eb10",
    2744
   ],
   "xiii/cerveau.py": [
-   "f84a8467e27b556ac4ebf6883bda21c138241ee94623c67382c9c63986f1f894",
-   52575
+   "5c09d2664c9d6382a3762a8c9297919610a865ca6c8679e047c631feaaa13089",
+   55781
   ],
   "xiii/changements.py": [
    "ba2623e715cc8022c0490ff794926a18afc4ccd289d65897cca28441060ecde5",
@@ -793,8 +793,8 @@
    8343
   ],
   "xiii/conduite.py": [
-   "99275e58eebccfcea522496fe9882a69673661f3e702c7df86e887487333307b",
-   30042
+   "be5d55ae2981b6f64d30173b07d407200ebc4190a64d7ca71d710184811019d7",
+   31098
   ],
   "xiii/config.py": [
    "c6c73b951f98b38591f980551e3d17f35b6d9713b11aaf1ed2ee2acb1c7d9016",
@@ -904,6 +904,10 @@
    "e11abb8b4b5dc861c8c893176feeab619f93f4bf6ad6da81f3c65f5226117b15",
    29501
   ],
+  "xiii/faits.py": [
+   "e15f444426f19c6bc97153b9fc06325432df2448b5cc8a68eb633e082e8f4579",
+   32458
+  ],
   "xiii/fiches_tournage.py": [
    "b282c0a6b4bdc80aaa0f2ccc06ca8623dd36c76e87cc70b12b27364c2e6a4aa3",
    28880
@@ -989,16 +993,16 @@
    9658
   ],
   "xiii/magasin.py": [
-   "a4ff3e6bd15b69be6beef9dd3216dc9aa19375889f9beab447b3c839d688d51f",
-   8968
+   "23d30b5f23bfb03dab70fc44a96655a488965449bcf69fddf0f602fe4e5aada5",
+   9665
   ],
   "xiii/mains.py": [
    "59318da64ac97cbaa862b66c97e614c8da2e058df849d7fdd3615c4416509447",
    22599
   ],
   "xiii/majordome.py": [
-   "cf9a3afa1079a581d3eaf4d6cfa860d4674fe43f807b070c34931b851d24cef8",
-   214123
+   "e1d1521496e48a33772394ecb0fd406a40e5884667ab9c5a3b5c2a9f811db339",
+   217147
   ],
   "xiii/melangeur.py": [
    "fc20869cc371d55d5b96cf4540a823681ae3c905c39820e01b0b8c5ef20b91c1",
@@ -1235,6 +1239,10 @@
   "xiii/studio_donnees.py": [
    "959167e5ef9ad4790981d8262aab662b6b7f739ac7448e0e4d087d0f7221abe7",
    7111
+  ],
+  "xiii/suivi.py": [
+   "6e8ec1667351180d64be9759bd48748a532e58f0f92cdcebf7c0fe852d79ffca",
+   35605
   ],
   "xiii/systeme.py": [
    "9a712030a964980074f48ed5ca9dbddd5a2a17e26410665afd0e39eb5473cea3",
