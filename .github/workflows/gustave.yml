@@ -43,7 +43,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 35          # un essai raté n'arrête pas les suivants : tout ce qui cloche se voit d'un coup, et la version n'est signée que si tout passe
     steps:
       - uses: actions/download-artifact@v4
         with: { name: gustave, path: gustave }
@@ -52,50 +52,89 @@ jobs:
       - run: python -I -B gustave/poste/demarrer.py --controle
       - run: python -I -B gustave/outils/essais.py
       - run: python -B gustave/outils/essais_pont.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_page.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_reglages.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_puissance.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_apprendre.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_aiguillage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_equipe.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_echange.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_lecons.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}python -B gustave/outils/essais_connexions.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_systemes.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --vrai
+        if: ${{ !cancelled() }}
       - name: Installateur pour Linux, puis retrait
         if: runner.os == 'Linux'
         shell: bash
         run: bash gustave/outils/essai_installateur.sh
       - run: python -B gustave/outils/essais_pilotage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_moteur_ici.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
-      - run: python -B gustave/outils/essais_parcourir.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_parcourir.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '--reel' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_confort.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_oral.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_monde.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_causette.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - name: Le vrai Internet
         run: python -B gustave/outils/essais_monde.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }} --reel
       - run: python -B gustave/outils/essais_dossiers.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_voisinage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_version.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_mise_en_page.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_telephone.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_changements.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_compteurs.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_apercu.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_reprise.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_copies.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_deroules.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_terminal.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_projets.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_commun.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_claude.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_regard.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_emprunt.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_trouver.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_moteurs.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_arriere.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_partout.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -m pip install -q pillow imageio-ffmpeg
         if: runner.os != 'Windows'
       - if: runner.os == 'Windows'
@@ -104,10 +143,15 @@ jobs:
         run: python -B gustave/outils/essais_pdf.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         env: { PYTHONPATH: "${{ runner.temp }}/pdf/bibliotheques", GUSTAVE_DOSSIER: "${{ runner.temp }}/pdf" }
       - run: python -B gustave/outils/essais_atelier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_videos.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_veille.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_alpha.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_chantier.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -I -B gustave/outils/installateur.py --verifier
   windows:
     # L'installateur, le lanceur, le moteur et le vrai modèle sur un vrai Windows : ce que fera la personne.

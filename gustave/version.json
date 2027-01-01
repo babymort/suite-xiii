@@ -1,11 +1,20 @@
 {
- "version": "0.71",
+ "version": "0.72",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "75d055331746731d5f379d7509cea0cc3444dd04"
+  "commit": "eddb939349069a438bce3c726e7108187e09c3b9"
  },
  "nouveautes": [
+  {
+   "version": "0.72",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE surveille les nouveaux modèles qui sortent et te propose ceux qui tiennent sur ton PC",
+    "Plus rien ne s'efface d'un clic : il demande, et dit ce qui se perd",
+    "La météo réessaie quand le service a un trou"
+   ]
+  },
   {
    "version": "0.71",
    "date": "2027-01-01",
@@ -177,19 +186,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Pour regarder une page de projet, il essaie chaque navigateur du PC"
-   ]
-  },
-  {
-   "version": "0.52",
-   "date": "2026-12-26",
-   "lignes": [
-    "Nouveaux Projets, avec feuille de route, saisons, audit et une IA par travail",
-    "Il lit les PDF scannés et les plans de feux",
-    "Une très longue conversation s'ouvre tout de suite, et sa réponse s'écrit sans ralentir",
-    "Grok, Copilot et ChatGPT se posent mieux sous Windows",
-    "Des réponses mieux mises en page, un point par source",
-    "Visi écrit ce qu'il fait au-dessus de sa tête, et ses bulles ne poussent plus le texte",
-    "Renommer et épingler une conversation d'un clic droit"
    ]
   }
  ]
