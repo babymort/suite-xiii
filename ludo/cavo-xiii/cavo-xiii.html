@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.8';
+const VERSION = '10.9';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -137,7 +137,7 @@ const FONT_SRC = {
   '(': '010100100100010', ')': '010001001001010', '%': '101001010100101', '<': '001010100010001', '>': '100010001010100',
   '=': '000111000111000', '$': '011110010011110', '#': '101111101111101', '*': '101010101000000', '"': '101101000000000',
   '↑': '010111010010010', '↓': '010010010111010', '←': '010100111100010', '→': '010001111001010', '×': '000101010101000',
-  '_': '000000000000111', '·': '000000010000000', '…': '000000000000101',
+  '_': '000000000000111', '·': '000000010000000', '…': '000000000000101', '«': '000011110011000', '»': '000110011110000',
 };
 const FONT = {};
 for (const k in FONT_SRC) FONT[k] = FONT_SRC[k].split('').map(Number);
@@ -153,7 +153,7 @@ function glyphs(s) {
 { const h = Math.hypot; Math.hypot = function (a, b, c, d) { return b === undefined ? (a === undefined ? 0 : Math.abs(a)) : c === undefined ? Math.sqrt(a * a + b * b) : d === undefined ? Math.sqrt(a * a + b * b + c * c) : h(a, b, c, d); }; }
 function glyphsCalc(s) {
   const out = [];
-  for (const ch of s.replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[’‘]/g, "'").replace(/[«»]/g, '"').replace(/[−–—]/g, '-').toUpperCase().normalize('NFD')) {
+  for (const ch of s.replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/[’‘]/g, "'").replace(/\u00a0/g, ' ').replace(/[−–—]/g, '-').toUpperCase().normalize('NFD')) {
     if (MARKS[ch]) { if (out.length) out[out.length - 1][1] = ch; } else if (!/[\u0300-\u036f]/.test(ch)) out.push([ch, null]);
   }
   return out;
@@ -1000,6 +1000,8 @@ const MONO_SRC = {"0": "000ehpljhe00", "1": "000464444v00", "2": "000ehg842v00",
 const MONO = {};
  for (const k in MONO_SRC) MONO[k] = [...MONO_SRC[k]].map(c => parseInt(c, 32));
 // flèches dessinées pour CAVO (absentes de Monogram)
+MONO['«'] = [...'00000i9i0000'].map(c => parseInt(c, 32));   // guillemets français, dessinés pour CAVO (v10.9)
+MONO['»'] = [...'000009i90000'].map(c => parseInt(c, 32));
 MONO['↑'] = [...'0004el444400'].map(c => parseInt(c, 32));
 MONO['↓'] = [...'0004444le400'].map(c => parseInt(c, 32));
 MONO['→'] = [...'000048v84000'].map(c => parseInt(c, 32));
@@ -11779,7 +11781,7 @@ function askUpdate() {
   G.npcAsk = null;
   if (pick) a.onYes && a.onYes(); else { SFX.play('menu'); a.onNo && a.onNo(); }
 }
-onHook('play', 30, askUpdate);
+onHook('play', 30, () => { const a = G.npcAsk; if (a && !a.vue109) { a.vue109 = 1; G.click = null; return; } askUpdate(); });   // v10.9 : l'appui qui ouvre la question ne doit pas y répondre (la couronne se coiffait toute seule)
 { const _ui = updateInv; updateInv = function () { if (G.npcAsk) { askUpdate(); return; } return _ui.apply(this, arguments); }; }
 { const _up = updatePlay; updatePlay = function () { if (G.npcAsk) { runHooks('play', 0); return; } return _up.apply(this, arguments); }; }   // le jeu attend la réponse
 onHook('renderAfter', 50, x => {
@@ -15661,7 +15663,7 @@ function v21Update() {
   const run = G.run; if (!run) return;
   if (G.state === 'play') {
     autoEquipCheck();
-    if (Input.pressed('interact') || dashAgit105()) interactNear();
+    if (!G.npcAsk && (Input.pressed('interact') || dashAgit105())) interactNear();   // v10.9 : question ouverte, la touche y répond
     if (Input.pressed('map')) { G.state = 'bigmap'; SFX.play('menu'); }
   } else if (G.state === 'bigmap') { if (Input.pressed('map') || Input.pressed('back') || Input.pressed('pause') || G.click) { G.click = null; G.state = 'play'; } }
   else if (G.state === 'log') { if (Input.pressed('back') || Input.pressed('pause') || Input.pressed('confirm') || G.click) { G.click = null; G.state = 'pause'; G.menu = 5; } }
@@ -22808,14 +22810,14 @@ onHook('play', 615, dt => {
 // ---------- l'ouverture : [durée de la scène, [début, texte], …] ----------
 const OUV_TEXTES = [
   [6.6, [0.4, 'Il y avait une fois douze rois, et une seule chaise.'], [3.5, 'Les rois passaient. La chaise avait encore faim.']],
-  [5.4, [0.2, 'Un soir, on jeta un garçon dans le trou.'], [2.7, 'On ne demanda pas son nom. On lui donna son tour.']],
+  [5.8, [0.2, 'Un soir, on jeta un garçon dans le trou.'], [2.7, 'On ne demanda pas son nom. On lui donna son tour.']],
   [8.2, [0.6, 'Au réveil, il y avait douze traits sur le mur.'], [3.3, 'Un corbeau grava le treizième.'], [5.7, '« Bonjour, Treize. »']],
 ];
 
 // ---------- la Chronique : le conte en treize pages ----------
 // [identifiant, titre, texte, condition (nombre à atteindre), indice]
 const CONTE = [
-  ['chaise', 'La chaise', 'Il y avait une fois douze rois et une seule chaise. Chacun s’assit. Aucun ne se releva. On posait leurs couronnes à côté, en tas.', null],
+  ['chaise', 'La chaise', 'Il y avait une fois douze rois et une seule chaise. Chacun s’assit. On n’en vit aucun se relever. On posait leurs couronnes à côté, en tas.', null],
   ['trou', 'Le trou', 'On jeta un garçon au fond. Il n’avait pas de nom. On l’appela par son tour, Treize. Il mit longtemps à toucher le sol.', ['parties', 1], 'Commence une partie.'],
   ['corbeau', 'Le corbeau', 'Un corbeau l’attendait au réveil. Il comptait les chutes sur le mur. Il mentait une fois sur trois, et son œil rougissait quand il mentait.', ['morts', 1], 'Le Corbeau te la racontera, après une chute.'],
   ['marches', 'Les marches', 'Toutes les portes descendaient. Treize chercha un escalier qui monte. Il trouva surtout ceux qui l’avaient cherché avant lui.', ['etage', 3], 'Descends jusqu’à l’étage 3.'],
@@ -22862,9 +22864,9 @@ const CORB_CAUSE = [
   [/Gelée|Limace|Limaçon|boues|visqueu/i, ['Elle a gardé ta forme un instant. Puis elle a oublié.', 'Tu t’es enfoncé doucement, comme dans un lit trop mou.']],
   [/feu|forge|Brasier|magma|lave|Soleil|Bougie|Lanterne|Citrouille|braise/i, ['Le feu ne choisit pas. Il était là, toi aussi.', 'Tu as brûlé comme une page. J’ai ramassé les bords.', 'Une étincelle est restée sur ta manche. Je l’ai éteinte.']],
   [/Squelette|Crâne|Lancier|os$|d’os|tombeau|Paladin/i, ['Il portait un nom, avant. Toi aussi.', 'Les os se souviennent des coups. Ils te les ont rendus.', 'Il a rangé ses côtes, puis les tiennes.']],
-  [/Orque|Ogre|Chef de guerre|gobelin|brute|Soldat|Archère|Contremaître/i, ['On les a payés pour cent ans. Ils ne savent plus qui les paie.', 'L’ogre avait faim. Dans les contes, l’ogre a toujours faim.', 'Ils ont chanté, après. Une chanson assez triste.']],
-  [/chauve|hibou/i, ['Elle dormait depuis un siècle. Tu as marché trop fort.', 'Nous avons des ailes, elles et moi. Nous ne nous parlons plus.']],
-  [/Araignée|Serpent|Larve|Fouisseur|Escargot|Ver |Insecte|mouche|Pondeuse/i, ['Une toute petite bête. Beaucoup de contes finissent ainsi.', 'Elle tissait un drap. Il était à ta taille.', 'Ça rampait avant les rois. Ça rampera après.']],
+  [/Orque|Ogre|Chef de guerre|gobelin|brute|Soldat|Archère|Contremaître/i, ['On les a payés pour cent ans. Ils ne savent plus qui les paie.', 'Ils avaient faim. Dans les contes, ceux-là ont toujours faim.', 'Ils ont chanté, après. Une chanson assez triste.']],
+  [/chauve|hibou/i, ['Ça dormait depuis un siècle. Tu as marché trop fort.', 'Nous avons des ailes, tous les deux. Nous ne nous parlons plus.']],
+  [/Araignée|Serpent|Larve|Fouisseur|Escargot|Ver |Insecte|mouche|Pondeuse/i, ['Une toute petite bête. Beaucoup de contes finissent ainsi.', 'On se méfie des grandes dents. Jamais des petites.', 'Ça rampait avant les rois. Ça rampera après.']],
   [/Fantôme|Âme|Spectre|Esprit|spectral|Goule|Momie/i, ['Il voulait que tu restes. Il est seul depuis longtemps.', 'Ne lui en veux pas. Il te prenait pour son frère.']],
   [/Nécro|mage|chaman|Grimoire|Archiviste|Médecin|Astronome/i, ['Il cherchait un mot. Tu étais la rime.', 'Le livre a mordu. Il n’aime pas qu’on lise la fin.', 'Il a prononcé trois syllabes. La troisième, c’était toi.']],
   [/Kraken|Kappa|eaux|canaux|Crapaud|Reptile|Lézard/i, ['L’eau s’est refermée sans un pli. Elle a l’habitude.', 'On jette des pièces dans l’eau pour un vœu. Tu as jeté le reste.']],
@@ -23484,7 +23486,7 @@ const BOSS_TXT = {
   archange: ['cha', 'Il est tombé en se penchant pour voir jusqu’où ça descendait.'],
   demon_ancien: ['abi', 'Il était là quand le trou était petit. Il l’a nourri à la main.'],
   regisseur: ['sce', 'Il tourne le dos à la salle. Ce n’est pas toi qu’il surveille, c’est la porte.'],
-  realisateur: ['sce', 'Il ne veut pas te tuer. Il veut se lever, et il faut bien que quelqu’un s’assoie.'],
+  realisateur: ['sce', 'C’est le douzième. On l’appelle déjà Treizième, parce qu’il t’attend. Il voudrait se lever, et il faut bien que quelqu’un s’assoie.'],
   ombre: ['mar', 'Un roi a eu des remords. Son ombre est partie avec.'],
   cyclope_demon: ['min', 'Il a donné un œil pour voir l’avenir. Il l’a vu. Depuis, il regarde ailleurs.'],
   grand_esprit: ['vil', 'C’est l’âme d’une maison entière, de la cave au grenier.'],
@@ -23788,11 +23790,11 @@ const FINS105 = {
     [8.6, [0.6, 'Dehors, il faisait jour.'], [3.0, 'Treize marcha jusqu’au soir.'], [5.9, 'La chaîne était toujours à sa cheville.']],
   ]],
   couronne: ['La couronne', 'Il posa la couronne sur sa tête. Elle était à sa taille. La porte se referma, et la chaise cessa d’avoir faim, pour un soir.', 'Bats le Treizième Roi et coiffe sa couronne.', [
-    [8.2, [0.4, 'La chaise était encore tiède.'], [2.9, 'Il posa la couronne sur sa tête. Elle était à sa taille.'], [5.8, 'Derrière lui, la porte se referma.']],
+    [8.6, [0.4, 'La chaise était encore tiède.'], [2.7, 'Il posa la couronne sur sa tête. Elle était à sa taille.'], [6.0, 'Derrière lui, la porte se referma.']],
     [6.0, [0.5, 'Un soir, on jeta quelqu’un d’autre dans le trou.'], [3.4, '« Bonjour, Quatorze. »']],
   ]],
   refus: ['Le refus', 'Il cassa la couronne sur le bord de la chaise. En bas, les cellules s’ouvrirent l’une après l’autre. Il y avait plus de monde que de rois.', 'Bats le Treizième Roi avec une balance d’au moins +3, et brise sa couronne.', [
-    [7.0, [0.4, 'Il souleva la couronne. Elle pesait le poids de douze hommes.'], [3.5, 'Il la cassa sur le bord de la chaise.']],
+    [7.6, [0.3, 'Il souleva la couronne. Elle pesait le poids de douze hommes.'], [4.0, 'Il la cassa sur le bord de la chaise.']],
     [8.4, [0.5, 'En bas, les cellules s’ouvrirent l’une après l’autre.'], [4.6, 'Il y avait beaucoup plus de monde que de rois.']],
   ]],
   tyran: ['Le tyran', 'Personne ne fuyait plus. Personne n’osait. Les marchands fermèrent, et le Corbeau changea de maître sans changer de perchoir.', 'Bats le Treizième Roi avec une balance de −3 ou moins, et coiffe sa couronne.', [
@@ -23844,15 +23846,15 @@ const SOUV108 = {
   file: ['La file', 11, 10.5, [0.6, 'Un laissa la place à Deux, et Deux à Trois.'], [5.6, 'Personne ne demandait où allaient les précédents.']],
   neuf: ['Neuf', 11, 10.5, [0.6, 'Neuf se leva. Personne ne l’avait fait avant lui.'], [5.4, 'Il laissa la couronne assise, et partit sans se retourner.']],
   oubli: ['L’oubli', 1, 9.5, [0.6, 'En bas, Un oublia la clé, puis le clou.'], [4.8, 'Son nom partit en dernier.']],
-  trait: ['Le premier trait', 0, 11, [0.6, 'Il n’y avait qu’un trait sur son mur. C’était le sien.'], [5.4, 'Le Corbeau en ajouta douze, pour lui tenir compagnie.']],
+  trait: ['Le premier trait', 0, 11, [0.6, 'Il n’y avait qu’un trait sur son mur. C’était le sien.'], [5.4, 'Le Corbeau en ajouta onze, et garda le dernier pour son réveil.']],
 };
 const ORDRE_SOUV = Object.keys(SOUV108);
 ORDRE_FINS.push('treizieme');
-FINS105.treizieme = ['La porte ouverte', 'La porte n’était pas fermée : elle ne l’avait jamais été. Treize sortit, et douze rois derrière lui. Le Corbeau effaça les traits.', 'Vois les douze autres fins. Puis, au tout début d’une partie, regarde le mur.', [
+FINS105.treizieme = ['La porte ouverte', 'La porte n’était pas fermée : elle ne l’avait jamais été. Treize sortit, et onze rois derrière lui. Le Corbeau effaça les traits.', 'Vois les douze autres fins. Puis, au tout début d’une partie, regarde le mur.', [
   [9.6, [0.6, 'Au mur, près de la porte, une clé pendait à un clou.'], [4.0, 'Il la prit, et alla jusqu’à la porte.'], [6.6, 'Elle n’était pas fermée. Elle ne l’avait jamais été.']],
   [8.0, [0.5, 'Il regarda les traits une dernière fois.'], [3.8, 'Le premier était de sa main.']],
   [10.6, [0.5, 'Il avait été le premier roi. Il avait pendu la clé pour les suivants.'], [4.6, 'Puis il avait oublié la clé, le clou et son nom.'], [8.0, 'Un et Treize, c’était lui.']],
-  [10.4, [0.5, 'Il laissa sa chaîne sur la paillasse, et monta.'], [4.6, 'Derrière lui, on se leva. Douze rois, et beaucoup d’autres.']],
+  [10.4, [0.5, 'Il laissa sa chaîne sur la paillasse, et monta.'], [4.6, 'Derrière lui, on se leva. Onze rois, et beaucoup d’autres.']],
   [11.0, [0.6, 'Le Corbeau effaça les traits, un par un.'], [6.0, 'Il y avait une fois une porte ouverte.']],
 ]];
 { const p = CONTE.find(q => q[0] === 'arrachee'); p[2] = 'Il avait été Un avant d’être Treize. La clé pendait au clou, à sa place. La porte n’était pas fermée. Il avait suffi de la pousser.'; p[3] = ['fin13', 1]; }   // la page arrachée, une fois retrouvée
@@ -24255,7 +24257,7 @@ const EPI107 = {
   bricoleuse: ['Elle posa sa dernière mèche au pied de la porte.', 'Puis elle se ravisa, et y accrocha une lanterne.'],
   vampire: ['Il attendit le soir pour sortir.', 'Le soleil lui avait gardé une minute. Il resta jusqu’au bout.'],
   gardien: ['Il se souvint de ce qu’il gardait : un portail de jardin.', 'Il était encore fermé. Il l’ouvrit.'],
-  chefop: ['Elle finit sa carte. Il restait un blanc au milieu.', 'Elle y écrivit : ne pas creuser.'],
+  chefop: ['Elle finit sa carte. Elle avait bien la forme d’un ventre.', 'Au milieu, elle écrivit : ne pas creuser.'],
   eclaireur: ['Il courut prévenir les autres. Cette fois, il y en avait.', 'On lui fit une place près du feu.'],
   chevaliere: ['Elle avait juré de ne pas tomber. Elle s’assit : ce n’est pas pareil.', 'Son bouclier sert de table. On y mange bien.'],
   magicienne: ['Elle ralentit la neige devant sa maison.', 'Chaque flocon met un hiver à descendre.'],
@@ -24328,7 +24330,7 @@ const TABLEAUX107 = {
   necromancienne: dedans107(16, (x, t, y) => { const X = CX + 24; x.fillStyle = '#222222'; x.fillRect(X - 31, 13, 62, 40); x.fillStyle = '#e8d9b8'; x.fillRect(X - 30, 14, 60, 38); x.fillStyle = '#c3b088'; for (let i = 0; i < 6; i++) { x.fillRect(X - 26, 19 + i * 5, 22, 1); x.fillRect(X + 5, 19 + i * 5, 21, 1); } const z = v => X + Math.round(Math.sin(v * 0.9) * 2); x.fillStyle = '#2a1c2c'; for (let v = 14; v < 52; v++) x.fillRect(z(v), v, 2, 1); const n = Math.floor(clamp((t - 0.8) / 4, 0, 1) * 9); x.fillStyle = '#222222'; for (let i = 0; i < n; i++) { x.fillRect(z(17 + i * 4) - 4, 17 + i * 4, 10, 1); } if (n < 9) { const v = 17 + n * 4; x.fillStyle = '#9aa4c0'; x.fillRect(z(v) + Math.round(Math.sin(t * 9) * 5), v - 1, 5, 1); } heros105(x, CX - 26, y + 2, t, false, n < 9 ? 'e' : 's'); bougie105((a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); }, CX - 50, y, 10); flamme105((a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); }, CX - 50, y - 10, Math.floor(t * 6)); }, [[-46, 46, 80, 1], [24, 30, 80, 0.8]]),
 };
 // ---------- dans le film de la fin : un tableau de plus, la première fois ----------
-const textes107 = id => [7.6, [0.5, EPI107[id][0]], [4.0, EPI107[id][1]]];
+const textes107 = id => [8.4, [0.4, EPI107[id][0]], [4.4, EPI107[id][1]]];
 { const _ow = onWin; onWin = function () { const run = G.run, r = _ow.apply(this, arguments); try { if (FIN_OK105(run) && TABLEAUX107[run.charId]) { const E5 = epi107(); if (!E5[run.charId]) run.epi107 = 1; E5[run.charId] = 1; (lore102().epiVus = lore102().epiVus || {}); saveStats(); } } catch (e) { logErr('épilogue', e); } return r; }; }
 { const _f = film105; film105 = function (id, ensuite) {
   _f.apply(this, arguments); const o = G.ouv, run = G.run; if (!o || ensuite !== 'win' || !run || !run.epi107) return; run.epi107 = 0;
@@ -24386,7 +24388,7 @@ const SCENES108 = {
   file(x, t) { const Y = 92; x.drawImage(chaise102(), CX - 17, Y - 36); const pas = (t - 0.5) / 0.85; for (let i = 0; i < 12; i++) { const d = i - pas; if (d < -1) { const a = clamp((-d - 1) / 0.8, 0, 1); x.drawImage(couronne102(), Math.round(lerp(CX - 3, CX + (i % 2 ? 22 + (i * 5 % 14) : -29 - (i * 5 % 14)), a)), Math.round(lerp(Y - 24, Y - 2 - Math.floor(i / 4) * 3, a) - Math.sin(a * Math.PI) * 8)); continue; } const assis = d < 0, X = assis ? CX : CX + 6 + d * 19, y = assis ? Y - 5 : Y + 10; if (X > CX + 92) continue; x.globalAlpha = assis ? clamp(1 + d, 0, 1) : 1; if (i === 0) un108(x, X, y, assis ? 's' : 'w', t, false, 1); else roi108(x, i, X, y, t, !assis, -1, 1); x.globalAlpha = 1; } },
   neuf(x, t) { const Y = 92; x.drawImage(chaise102(), CX - 17, Y - 36); const lev = clamp((t - 1.2) / 1, 0, 1), part = clamp((t - 5.6) / 4, 0, 1), F = npcFrames('mendiant'); const f = (part > 0 ? F.run[Math.floor(t * 9) % 4] : F.idle[0])[part > 0 ? 'l' : 'r'], X = CX - part * 76, y = lerp(Y - 5, Y + 14, lev); if (lev > 0) shadowAt(x, Math.round(X), Math.round(y) + 1, 10); x.drawImage(f, Math.round(X - 8), Math.round(y + 2 - f.height)); const k = clamp((t - 3.4) / 1, 0, 1), h = y + 2 - f.height + 11; x.drawImage(couronne102(), CX - 3, Math.round(t < 3.4 ? h - 3 : lerp(h - 3, Y - 15, k) - Math.sin(k * Math.PI) * 10)); if (part > 0) { x.fillStyle = '#222222'; x.fillRect(Math.round(X - 13), Math.round(y - 8), 7, 4); x.fillStyle = '#b87048'; x.fillRect(Math.round(X - 12), Math.round(y - 8), 5, 3); } if (t > 4.6) oeilChaise102(x, CX, Y - 23, clamp((t - 4.6) * 2, 0, 1)); },
   oubli(x, t) { const Y = 100, a = clamp(t / 7.4, 0, 1), X = lerp(CX - 74, CX + 46, a); un108(x, X, Y, a < 1 ? 'e' : 's', t, a < 1, 0, t < 3 ? 1 : 0); const P = [[1.6, 'cle'], [3.2, 'clou'], [5.2, 'nom']]; for (const [d, q] of P) { const k = (t - d) / 2.4; if (k < 0 || k > 1) continue; const u = Math.round(lerp(CX - 74, CX + 46, d / 7.4)), v = Math.round(Y - 24 - k * 24); x.globalAlpha = 1 - k; if (q === 'cle') x.drawImage(cle108(), u, v - 8); else if (q === 'clou') clou108(x, u, v, false); else { drawText(x, 'U', u - 5 - Math.round(k * 8), v, '#fdf7ed', 2, 'left', null); drawText(x, 'N', u + 5 + Math.round(k * 8), v - 3, '#fdf7ed', 2, 'left', null); } x.globalAlpha = 1; } },
-  trait(x, t) { const Y = 100; x.fillStyle = '#222222'; x.fillRect(CX - 8, Y - 52, 64, 22); x.fillStyle = '#5a5048'; x.fillRect(CX - 7, Y - 51, 62, 20); x.fillStyle = '#6f6459'; x.fillRect(CX - 7, Y - 51, 62, 1); paillasse108(x, CX - 50, Y - 9); const im = forcat928('s', 0, 0, 'classique'); x.save(); x.translate(CX - 27, Y - 6); x.rotate(-Math.PI / 2); x.drawImage(im, -8, -11); x.restore(); const n = 1 + Math.floor(clamp((t - 4.4) / 4.8, 0, 1) * 12), mx = CX - 2, my = Y - 47; traits102(x, mx, my, n, t > 4.4 && n < 13); let bx, by, p; if (t < 2.6) return; if (t < 4.2) { const k = (t - 2.6) / 1.6; bx = lerp(CX + 84, mx + 4 * n + 2, k); by = lerp(Y - 70, my + 22, k); p = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else if (n < 13) { bx = mx + 4 * n + 2 - (Math.floor(t * 10) % 2 ? 2 : 0); by = my + 22; p = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else { const k = clamp((t - 9.2) / 0.7, 0, 1); bx = lerp(mx + 54, CX + 8, k); by = lerp(my + 22, Y + 4, k); p = k < 1 ? 'vol1' : 'pose'; } const c = corbeau102(p, false, -1); x.drawImage(c, Math.round(bx), Math.round(by - c.height + 1)); },
+  trait(x, t) { const Y = 100; x.fillStyle = '#222222'; x.fillRect(CX - 8, Y - 52, 64, 22); x.fillStyle = '#5a5048'; x.fillRect(CX - 7, Y - 51, 62, 20); x.fillStyle = '#6f6459'; x.fillRect(CX - 7, Y - 51, 62, 1); paillasse108(x, CX - 50, Y - 9); const im = forcat928('s', 0, 0, 'classique'); x.save(); x.translate(CX - 27, Y - 6); x.rotate(-Math.PI / 2); x.drawImage(im, -8, -11); x.restore(); const n = 1 + Math.floor(clamp((t - 4.4) / 4.8, 0, 1) * 11), mx = CX - 2, my = Y - 47; traits102(x, mx, my, n, t > 4.4 && n < 12); let bx, by, p; if (t < 2.6) return; if (t < 4.2) { const k = (t - 2.6) / 1.6; bx = lerp(CX + 84, mx + 4 * n + 2, k); by = lerp(Y - 70, my + 22, k); p = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else if (n < 12) { bx = mx + 4 * n + 2 - (Math.floor(t * 10) % 2 ? 2 : 0); by = my + 22; p = Math.floor(t * 9) % 2 ? 'vol1' : 'vol2'; } else { const k = clamp((t - 9.2) / 0.7, 0, 1); bx = lerp(mx + 54, CX + 8, k); by = lerp(my + 22, Y + 4, k); p = k < 1 ? 'vol1' : 'pose'; } const c = corbeau102(p, false, -1); x.drawImage(c, Math.round(bx), Math.round(by - c.height + 1)); },
 };
 // la scène passe dans une image à part, bleuie comme un souvenir, puis se pose sur le décor
 const COUCHE108 = {};
@@ -24454,8 +24456,8 @@ function sceneUn108(x, t) {
 }
 function sceneMontee108(x, t) {
   const P = paysage105(x, 12, clamp(0.8 - t * 0.1, 0, 1), 0, Math.round(92 - t * 4), null), y = P.sol + 13; for (let i = 12; i >= 0; i--) { const X = CX - 44 + i * 8, h = 4 + i * 4, L5 = CX + 84 - X; x.fillStyle = '#222222'; x.fillRect(X - 1, y - h, L5 + 2, h + 2); x.fillStyle = i % 2 ? '#aa8d7a' : '#b89c88'; x.fillRect(X, y - h + 1, L5, 3); x.fillStyle = '#775c55'; x.fillRect(X, y - h + 4, L5, Math.max(0, h - 3)); x.fillStyle = '#d3bfa9'; x.fillRect(X, y - h + 1, 8, 1); }
-  const marche = n => { const i = clamp(Math.floor(n), -1, 12); return [CX - 44 + n * 8 + 2, n < 0 ? y : y - 3 - i * 4, n < 12.5]; }, G5 = ['mendiant', 'prison', 'chefop', 'jules', 'archiviste', 'cartographe'], F = [];
-  for (let i = 0; i < 18; i++) { const n = (t - 2.6) * 1.9 - 1.5 - i * 1.55, [X, Y, m] = marche(Math.min(n, 15)); if (X < CX - 84 || n > 14.6) continue; F.push(() => { if (i < 12) { x.globalAlpha = 0.9; roi108(x, i % OUV_ROIS().length, X, Y, t + i * 0.2, true, 1, 0); x.globalAlpha = 1; } else perso105(x, G5[i - 12], X, Y, t + i * 0.2, true, 1); }); }
+  const marche = n => { const i = clamp(Math.floor(n), -1, 12); return [CX - 44 + n * 8 + 2, n < 0 ? y : y - 3 - i * 4, n < 12.5]; }, G5 = ['prison', 'rival', 'chefop', 'jules', 'archiviste', 'cartographe'], F = [];
+  for (let i = 0; i < 17; i++) { const n = (t - 2.6) * 1.9 - 1.5 - i * 1.55, [X, Y, m] = marche(Math.min(n, 15)); if (X < CX - 84 || n > 14.6) continue; F.push(() => { if (i < 11 && i !== 7) roi108(x, 1 + i, X, Y, t + i * 0.2, true, 1, 0); else perso105(x, i === 7 ? 'mendiant' : G5[i - 11], X, Y, t + i * 0.2, true, 1); }); }
   F.reverse().forEach(f => f()); const n = Math.min(12.6, t * 1.9 - 1), [X, Y, m] = marche(n); if (n < 12.5 || t < 9) heros105(x, X, Y, t, m, m ? 'e' : 's', { assis: true }); voile105(x, P, 0); return { brut: true, cam: [CX - 68, 50], grav: 20 };
 }
 function sceneVide108(x, t) {
