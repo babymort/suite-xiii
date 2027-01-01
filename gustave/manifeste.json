@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.95",
- "numero": 95,
+ "version": "0.96",
+ "numero": 96,
  "date": "2027-01-01",
  "fichiers": {
   "cle-publique.txt": [
@@ -919,6 +919,10 @@
   "xiii/imitation.py": [
    "5dae8e56ee645d868f74c20cdfb7a5bf1ee90c5c93aed29de50c89a617f632d8",
    34915
+  ],
+  "xiii/importer.py": [
+   "62a41bf0658861c89727b40b4ca255c8986aa833af42bd01fc1f1bda92980506",
+   5842
   ],
   "xiii/invites.py": [
    "3cb83c3569a090ffb682d91bd020225c97f15d2195c8b19f337284884fc96ab5",
