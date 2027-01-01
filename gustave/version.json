@@ -1,11 +1,19 @@
 {
- "version": "0.78",
+ "version": "0.79",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "81d7ce0b266f84d252ecfeeb2c3661019025aab3"
+  "commit": "a7097f36874b99ed5206c4c63faa70b433386a35"
  },
  "nouveautes": [
+  {
+   "version": "0.79",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE ne touche jamais aux notifications de Windows, où il pourrait s'accorder des droits",
+    "Un fichier qui porte son nom se lit"
+   ]
+  },
   {
    "version": "0.78",
    "date": "2027-01-01",
@@ -168,19 +176,6 @@
    "date": "2026-12-27",
    "lignes": [
     "Les premiers mots arrivent tout de suite sur le téléphone relié par Google"
-   ]
-  },
-  {
-   "version": "0.59",
-   "date": "2026-12-27",
-   "lignes": [
-    "GUSTAVE montre ce qu'une réponse a changé dans les fichiers, ligne par ligne : tu remets un passage, un fichier, ou tu laisses une remarque",
-    "« Revenir avant » une question, fichiers et conversation compris",
-    "La page du projet s'affiche à côté et tu montres un élément du doigt",
-    "« Mes limites » : ce qui reste chez Claude et ChatGPT",
-    "Ctrl + K retrouve une conversation, un réglage ou une action",
-    "Un travail coupé par un redémarrage se reprend",
-    "Claude reste ouvert entre deux questions et le PC ne s'endort pas pendant un travail"
    ]
   }
  ]
