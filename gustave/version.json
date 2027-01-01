@@ -1,11 +1,21 @@
 {
- "version": "0.68",
+ "version": "0.69",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "ce6f797f512a133f3d700dc8aa32edd69c099be6"
+  "commit": "fbc8753c90364f07e8f5ac61aaaf0b7fae4bd8e3"
  },
  "nouveautes": [
+  {
+   "version": "0.69",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE répond vraiment à une demande quand il est à court d'idées, au lieu de « Ça marche. »",
+    "Une page faite une fois n'affiche plus deux versions",
+    "Images créées sur les Mac à puce Apple",
+    "Relief : plus d'ombre en trop sous tes messages"
+   ]
+  },
   {
    "version": "0.68",
    "date": "2027-01-01",
@@ -181,13 +191,6 @@
     "Une page « Version et mise à jour » dans Réglages, Ce PC",
     "Visi annonce chaque nouvelle version, et rien ne s'installe sans ton accord",
     "Retour à la version d'avant en un clic"
-   ]
-  },
-  {
-   "version": "0.47",
-   "date": "2026-12-26",
-   "lignes": [
-    "Rangs du prêt entre PC réparés, il propose de nouveau de retenir une correction"
    ]
   }
  ]

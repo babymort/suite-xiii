@@ -14,4 +14,5 @@ Canaux : `beta` pour les machines d'essai, `main` pour le public.
 Le modèle de langage (plusieurs Go) n'est pas dans le dépôt.
 
 Application développée par Matthieu Lamotte.
-- `installer/` : `modele.cmd` est la source des deux .cmd (`outils/installateur.py`). `Installeur.cs` met le même script dans un .exe avec une fenêtre ; `outils/executable.py` le construit sous Windows seulement quand ses sources changent, et la CI l'envoie avec la version signée.
+- `README.md` : la page que les gens lisent sur GitHub, avec un bouton par système. Les vues sont dans `images/`.
+- `installer/` : `modele.cmd` est la source des deux .cmd, `modele.sh` celle des deux .sh pour Mac et Linux (`outils/installateur.py`). `Installeur.cs` met le même script dans un .exe avec une fenêtre ; `outils/executable.py` le construit sous Windows seulement quand ses sources changent, et la CI l'envoie avec la version signée.
