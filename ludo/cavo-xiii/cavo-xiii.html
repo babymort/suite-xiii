@@ -19,7 +19,7 @@
 // ====================================================================
 // CAVO XIII — noyau : constantes, aléatoire à graine, couleurs, police
 // ====================================================================
-const VERSION = '10.5';
+const VERSION = '10.6';
 const TILE = 16, B_COLS = 13, B_ROWS = 7, WALL = 32;
 const W = B_COLS * TILE + WALL * 2;   // 272 : un écran (une case de la carte)
 const H = B_ROWS * TILE + WALL * 2;   // 176
@@ -11527,7 +11527,7 @@ npcTalk = function (n) {
     if (run.prisoner === run.floor) return npcSay('prison', 'Je te couvre jusqu’à la fin de l’étage !');
     if (n.freed) return;
     if (p.keys < 1) return npcSay('prison', 'Une clé… par pitié, une clé !');
-    p.keys--; n.freed = true; run.prisoner = run.floor; run.room.npc = null; recalcStats(p); SFX.play('unlock');
+    p.keys--; n.freed = true; run.liberes106 = (run.liberes106 || 0) + 1; run.prisoner = run.floor; run.room.npc = null; recalcStats(p); SFX.play('unlock');
     G.banner = { title: 'Prisonnier libéré', col: '#cae6f5', sub: 'Il combat à tes côtés jusqu’à la fin de l’étage', t: 2.6 }; return;
   }
   return _npcTalkZ(n);
@@ -11764,14 +11764,17 @@ function npcAskBox() {
   const a = G.npcAsk, S = TS(), lh = LH(S), w = 170, lines = wrapPx(a.q, w - 12, S).slice(0, 4), h = 16 + (lines.length + 1) * lh + 14;
   return { x: Math.round(CX - w / 2), y: Math.round(CY - h / 2), w, h, lines, lh, S, bw: 48, by: Math.round(CY - h / 2) + h - 18 };
 }
+function askBoutons(a, b) { return a.plus ? [[a.oui || 'OUI', CX - 78, 0], [a.non || 'NON', CX - 24, 1], [a.plus.t, CX + 30, 2]] : [[a.oui || 'OUI', CX - 54, 0], [a.non || 'NON', CX + 6, 1]]; }
 function askUpdate() {
   const a = G.npcAsk; if (!a) return;
-  const b = npcAskBox(), yes = [CX - 54, b.by, b.bw, 13], no = [CX + 6, b.by, b.bw, 13];
+  const b = npcAskBox(), B = askBoutons(a, b), yes = [B[0][1], b.by, b.bw, 13], no = [B[1][1], b.by, b.bw, 13];
   let pick = null;
-  if (Input.pressed('left') || Input.pressed('right')) { a.sel = 1 - a.sel; SFX.play('menu'); }
+  if (Input.pressed('left') || Input.pressed('right')) { a.sel = (a.sel + (Input.pressed('left') ? B.length - 1 : 1)) % B.length; SFX.play('menu'); }
+  const tiers = () => { const f = a.plus.f; G.npcAsk = null; G.click = null; f(); };   // v10.6 : une troisième réponse, quand la question en a une
+  if (a.plus && a.sel === 2 && (Input.pressed('confirm') || Input.pressed('interact'))) return tiers();
   if (Input.pressed('confirm') || Input.pressed('interact')) pick = a.sel === 0;
   if (Input.pressed('back') || Input.pressed('pause')) { if (a.laisse) { G.npcAsk = null; SFX.play('menu'); return; } pick = false; }   // v10.5 : Échap peut laisser la question sans réponse
-  if (G.click) { const c = G.click, inR = r => c.x >= r[0] && c.x <= r[0] + r[2] && c.y >= r[1] && c.y <= r[1] + r[3]; if (inR(yes)) pick = true; else if (inR(no)) pick = false; G.click = null; }
+  if (G.click) { const c = G.click, inR = r => c.x >= r[0] && c.x <= r[0] + r[2] && c.y >= r[1] && c.y <= r[1] + r[3]; if (inR(yes)) pick = true; else if (inR(no)) pick = false; else if (B[2] && inR([B[2][1], b.by, b.bw, 13])) return tiers(); G.click = null; }
   if (pick === null) return;
   G.npcAsk = null;
   if (pick) a.onYes && a.onYes(); else { SFX.play('menu'); a.onNo && a.onNo(); }
@@ -11786,7 +11789,7 @@ onHook('renderAfter', 50, x => {
   if (!skinPanel(x, b.x, b.y, b.w, b.h)) { x.fillStyle = 'rgba(15,10,6,0.95)'; x.fillRect(b.x, b.y, b.w, b.h); x.fillStyle = C.amber; x.fillRect(b.x, b.y, b.w, 1); x.fillRect(b.x, b.y + b.h - 1, b.w, 1); x.fillRect(b.x, b.y, 1, b.h); x.fillRect(b.x + b.w - 1, b.y, 1, b.h); }
   drawText(x, a.title.toUpperCase(), CX, b.y + 7, C.amber, b.S, 'center');
   b.lines.forEach((l, i) => drawText(x, l, CX, b.y + 7 + (i + 1) * b.lh + 2, C.cream, b.S, 'center'));
-  [[a.oui || 'OUI', CX - 54, 0], [a.non || 'NON', CX + 6, 1]].forEach(([t, bx, i]) => { const on = a.sel === i; x.fillStyle = on ? 'rgba(240,180,41,0.3)' : '#2a1f17'; x.fillRect(bx, b.by, b.bw, 13); x.fillStyle = on ? C.amber : '#4a3a2c'; x.fillRect(bx, b.by, b.bw, 1); x.fillRect(bx, b.by + 12, b.bw, 1); x.fillRect(bx, b.by, 1, 13); x.fillRect(bx + b.bw - 1, b.by, 1, 13); drawText(x, t, bx + b.bw / 2, b.by + 4, on ? C.amber : C.cream, 1, 'center'); });
+  askBoutons(a, b).forEach(([t, bx, i]) => { const on = a.sel === i; x.fillStyle = on ? 'rgba(240,180,41,0.3)' : '#2a1f17'; x.fillRect(bx, b.by, b.bw, 13); x.fillStyle = on ? C.amber : '#4a3a2c'; x.fillRect(bx, b.by, b.bw, 1); x.fillRect(bx, b.by + 12, b.bw, 1); x.fillRect(bx, b.by, 1, 13); x.fillRect(bx + b.bw - 1, b.by, 1, 13); drawText(x, t, bx + b.bw / 2, b.by + 4, on ? C.amber : C.cream, 1, 'center'); });
   } finally { BOOK.raw = raw; }
 });
 // ---------- journal : quêtes en cours avec leur avancement ----------
@@ -23776,7 +23779,7 @@ function drawOuv102(x) {
 
 // HISTOIRE · textes des fins
 // ====================================================================
-// v10.5 : les fins 1 à 6. Même règle que l'ouverture : récit au passé, phrases courtes, ton du conte.
+// v10.5 : les fins 1 à 6 ; v10.6 : les fins 7 à 12. Même règle que l'ouverture : récit au passé, phrases courtes, ton du conte.
 // [nom, texte de la page de Chronique, indice tant que la fin n'est pas vue, scènes : [durée, [début, texte], …]]
 // ====================================================================
 const FINS105 = {
@@ -23802,12 +23805,35 @@ const FINS105 = {
     [6.4, [0.5, 'Il ramassa la plume. Elle était encore chaude.'], [3.3, 'Il relut la toute première phrase.']],
     [9.0, [0.4, 'Un mot n’allait pas.'], [6.2, 'Alors il recommença.']],
   ]],
+  dette: ['La dette', 'Dehors, trois silhouettes attendaient, bien habillées. Elles avaient apporté le contrat. Il avait signé trois fois. La quatrième ligne était déjà remplie.', 'Bats le Gardien du sceau avec trois pactes ou plus.', [
+    [8.0, [0.5, 'Dehors, trois silhouettes attendaient, bien habillées.'], [3.9, 'Elles avaient apporté le contrat.']],
+    [8.0, [0.4, 'Il avait signé trois fois.'], [4.0, 'Il restait une ligne. Elle était déjà remplie.']],
+  ]],
+  evasion: ['L’évasion', 'La porte du sceau pesait une montagne. Ils la tinrent à trois. Dehors, pour la première fois, Treize n’était pas seul, et quelqu’un portait sa chaîne.', 'Libère un prisonnier : il te dira où sont les autres. À trois, battez le Gardien du sceau.', [
+    [8.0, [0.5, 'La porte du sceau pesait une montagne.'], [3.9, 'Ils la tinrent à trois.']],
+    [7.8, [0.5, 'Dehors, Treize n’était pas seul.'], [3.7, 'Quelqu’un portait sa chaîne pour lui.']],
+  ]],
+  temoin: ['Le passage de témoin', 'Treize tendit la couronne à Quatorze. Quatorze s’assit. Il avait l’air fait pour ça. Il sourit, et Treize ne fut plus sûr d’avoir gagné.', 'Allie-toi au rival sans jamais le battre ensuite, puis tends-lui la couronne du roi.', [
+    [10.2, [0.4, 'Treize tendit la couronne à Quatorze.'], [3.5, 'Quatorze s’assit. Il avait l’air fait pour ça.'], [6.9, 'Il sourit. Treize ne fut plus sûr d’avoir gagné.']],
+  ]],
+  ombre: ['L’ombre', 'Sans son ombre, le roi ne tenait plus debout. Treize s’assit, juste pour souffler. Quand il se leva, la sienne resta assise.', 'Bats l’Ombre du roi, qui rôde vers l’étage 6, puis le roi, et coiffe sa couronne.', [
+    [6.8, [0.4, 'Le roi cherchait son ombre partout.'], [3.1, 'Sans elle, il ne tenait plus debout.']],
+    [8.0, [0.4, 'Treize s’assit, juste pour souffler.'], [3.7, 'Quand il se leva, son ombre resta assise.']],
+  ]],
+  silence: ['Le silence', 'Il était venu sans bruit. Le roi posa son épée : il n’avait jamais entendu quelqu’un arriver ainsi. Ils restèrent assis un moment, sans rien se demander.', 'Va au bout d’une partie en variante Pacifiste.', [
+    [9.0, [0.5, 'Il était venu sans bruit.'], [2.9, 'Le roi n’avait jamais entendu quelqu’un arriver ainsi.'], [6.0, 'Il posa son épée.']],
+    [7.4, [0.6, 'Ils restèrent assis un moment.'], [3.5, 'Personne ne demanda rien à personne.']],
+  ]],
+  coeur: ['Le cœur', 'Il brisa la couronne. Loin dessous, le Cœur s’arrêta, et plus rien ne creusa. Au matin, un clocher sortit de terre, puis un village entier.', 'Bats le Cœur du donjon, puis le Treizième Roi, et brise sa couronne.', [
+    [7.8, [0.4, 'Il brisa la couronne. Loin dessous, le Cœur ralentit.'], [4.6, 'Plus rien ne creusa.']],
+    [9.8, [0.5, 'Au matin, un clocher sortit de terre.'], [3.5, 'Puis un village entier.'], [6.3, 'On remit les noms sur les portes.']],
+  ]],
 };
-const ORDRE_FINS = ['porte', 'couronne', 'refus', 'tyran', 'page', 'plume'];
+const ORDRE_FINS = ['porte', 'couronne', 'refus', 'tyran', 'page', 'plume', 'dette', 'evasion', 'temoin', 'ombre', 'silence', 'coeur'];
 
 // HISTOIRE · les fins
 // ====================================================================
-// v10.5 : six fins, chacune avec sa scène animée et sa page de Chronique (chapitre « Les fins »).
+// v10.5 puis v10.6 (fins-suite.js) : douze fins, chacune avec sa scène animée et sa page de Chronique (chapitre « Les fins »).
 // Le choix se fait dans la salle du dernier boss : la couronne du roi, la plume de l'Auteur.
 // Les scènes passent par le même projecteur que l'ouverture (ouverture.js) ; ENTRÉE avance, Échap passe.
 // G.stats.lore.fins = { porte: { n: fois, h: héros de la première fois }, … }, G.stats.lore.roi = héros assis sur la chaise
@@ -23836,24 +23862,30 @@ const lettres105 = (x, T, X, Y, w, col) => wrapPx(T, w, 1).forEach((l, i) => dra
 const CIEL105 = [['#3f7fb8', '#5698cc', '#7cb4dc', '#a8d4ec', '#d8ecec'], ['#4a4a88', '#8a5a98', '#d8788c', '#f0a860', '#f8dc90'], ['#1c1c34', '#2c2848', '#4a3860', '#7a4868', '#b86060']];
 const mele105 = (a, b, k) => { const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',') + ')'; };
 function arbre105(x, X, Y, n, k) { const V = ['#2f6e49', '#4ba747', '#97da3f'].map(c => mele105(c, '#3a2848', k)), T = mele105('#8a503e', '#2a1c30', k); x.fillStyle = '#222222'; x.fillRect(X - 2, Y - 8, 5, 8); x.fillStyle = T; x.fillRect(X - 1, Y - 8, 3, 7); const r = [8, 10, 7][n % 3], cy = Y - 8 - r; x.fillStyle = '#222222'; pxCircle(x, X, cy, r + 1, '#222222'); pxCircle(x, X, cy, r, V[0]); pxCircle(x, X - 1, cy - 1, r - 2, V[1]); pxCircle(x, X - 3, cy - 3, Math.max(2, r - 6), V[2]); }
-function scenePorte105(x, t) {
-  const jour = clamp((t - 2.4) / 3.4, 0, 1), k2 = clamp((t - 5.8) / 2.2, 0, 1), c = i => k2 > 0 ? mele105(CIEL105[1][i], CIEL105[2][i], k2) : mele105(CIEL105[0][i], CIEL105[1][i], jour), stop = 6.5, av = Math.min(t, stop) * 26, sol = 106;
+// av : chemin parcouru · jour : 0 midi, 1 soir · k2 : la nuit qui tombe · sy : hauteur du soleil · dx : entrée du donjon (ou rien)
+function paysage105(x, av, jour, k2, sy, dx) {
+  const c = i => k2 > 0 ? mele105(CIEL105[1][i], CIEL105[2][i], k2) : mele105(CIEL105[0][i], CIEL105[1][i], jour), sol = 106;
   for (let y = 0; y < sol; y++) { const v = clamp((y - 30) / 62, 0, 0.999) * 4, i = Math.floor(v), d = (v - i) * 4; x.fillStyle = c(i); x.fillRect(0, y, W, 1); x.fillStyle = c(i + 1); for (let u = (y * 2) % 4; u < W; u += 4) if (d > 1 + (y % 2) * 1.4) x.fillRect(u, y, d > 3 ? 3 : d > 2 ? 2 : 1, 1); }
   if (k2 > 0.3) for (let i = 0; i < 26; i++) { x.globalAlpha = clamp(k2 * 1.6 - 0.5 - (i % 5) * 0.1, 0, 1); x.fillStyle = i % 4 ? '#b6cbcf' : '#fdf7ed'; x.fillRect((i * 47) % W, 20 + (i * 29) % 46, 1, 1); } x.globalAlpha = 1;
-  const sy = Math.round(48 + t * 8.5), sx = CX + 34; if (sy < sol) { pxCircle(x, sx, sy, 9, k2 || jour > 0.5 ? '#f8dc90' : '#fdf7ed'); pxCircle(x, sx, sy, 7, k2 || jour > 0.5 ? '#ffcc68' : '#fff5c8'); }
+  const sx = CX + 34; if (sy < sol) { pxCircle(x, sx, sy, 9, k2 || jour > 0.5 ? '#f8dc90' : '#fdf7ed'); pxCircle(x, sx, sy, 7, k2 || jour > 0.5 ? '#ffcc68' : '#fff5c8'); }
   const som = Math.max(jour * 0.5, 0.5 + k2 * 0.4) * (jour > 0 ? 1 : 0);
   for (const [v, h, col, am, pas] of [[0.12, 22, '#6c8cb0', 7, 31], [0.3, 13, '#4a7a70', 5, 23]]) { x.fillStyle = mele105(col, '#3a2848', som); for (let u = 0; u < W; u++) { const q = Math.round(h + Math.sin((u + av * v) / pas) * am + Math.sin((u + av * v) / (pas * 0.43) + 2) * am * 0.4); x.fillRect(u, sol - q, 1, q); } }
   for (let i = -1; i < 9; i++) { const X = Math.round(i * 46 + 20 + (i * 17 % 13) - (av * 0.6) % 46), n = i + Math.floor(av * 0.6 / 46); arbre105(x, X, sol + 1, Math.abs(n * 7) % 3, som * 0.8); }
   const H1 = mele105('#4ba747', '#3a2848', som * 0.75), H2 = mele105('#97da3f', '#5a3858', som * 0.75), TE = mele105('#b58057', '#3a2438', som * 0.7), TE2 = mele105('#8a503e', '#2a1c30', som * 0.7);
   x.fillStyle = H1; x.fillRect(0, sol, W, H - sol); x.fillStyle = H2; x.fillRect(0, sol, W, 1); x.fillStyle = TE; x.fillRect(0, sol + 7, W, 11); x.fillStyle = TE2; x.fillRect(0, sol + 17, W, 1); x.fillRect(0, sol + 7, W, 1);
   for (let i = 0; i < 40; i++) { const u = ((i * 31 - av) % (W + 20) + W + 20) % (W + 20) - 10; x.fillStyle = i % 3 ? H2 : TE2; if (i % 3) { x.fillRect(u, sol + 2 + (i * 5 % 4), 1, 2); x.fillRect(u + 2, sol + 1 + (i * 5 % 4), 1, 3); } else x.fillRect(u, sol + 10 + (i % 6), 2, 1); }
-  const dx = Math.round(CX - 76 - av);   // l'entrée du donjon, qui s'éloigne
-  if (dx > -60) { x.fillStyle = '#222222'; x.fillRect(dx - 34, sol - 48, 66, 62); x.fillStyle = '#775c55'; x.fillRect(dx - 33, sol - 47, 64, 60); for (let y = 0; y < 60; y += 8) for (let u = 0; u < 64; u += 16) { x.fillStyle = (u + y) % 3 ? '#8a6e62' : '#aa8d7a'; x.fillRect(dx - 32 + u + (y / 8 % 2) * 4 - 1, sol - 46 + y, Math.min(13, 62 - u - (y / 8 % 2) * 4), 6); } x.fillStyle = '#222222'; x.fillRect(dx + 3, sol - 24, 24, 38); x.fillStyle = '#0e0a0c'; x.fillRect(dx + 5, sol - 22, 20, 36); }
+  if (dx != null && dx > -60) {   // l'entrée du donjon
+   x.fillStyle = '#222222'; x.fillRect(dx - 34, sol - 48, 66, 62); x.fillStyle = '#775c55'; x.fillRect(dx - 33, sol - 47, 64, 60); for (let y = 0; y < 60; y += 8) for (let u = 0; u < 64; u += 16) { x.fillStyle = (u + y) % 3 ? '#8a6e62' : '#aa8d7a'; x.fillRect(dx - 32 + u + (y / 8 % 2) * 4 - 1, sol - 46 + y, Math.min(13, 62 - u - (y / 8 % 2) * 4), 6); } x.fillStyle = '#222222'; x.fillRect(dx + 3, sol - 24, 24, 38); x.fillStyle = '#0e0a0c'; x.fillRect(dx + 5, sol - 22, 20, 36); }
+  return { sol, som };
+}
+function voile105(x, P, k2) { if (!(P.som > 0)) return; x.globalCompositeOperation = 'multiply'; x.fillStyle = mele105('#ffffff', k2 > 0 ? '#8878b0' : '#f0b8a0', clamp(P.som * 0.8, 0, 0.75)); x.fillRect(0, P.sol - 30, W, H); x.globalCompositeOperation = 'source-over'; }
+function scenePorte105(x, t) {
+  const jour = clamp((t - 2.4) / 3.4, 0, 1), k2 = clamp((t - 5.8) / 2.2, 0, 1), stop = 6.5, av = Math.min(t, stop) * 26, P = paysage105(x, av, jour, k2, Math.round(48 + t * 8.5), Math.round(CX - 76 - av)), sol = P.sol;
   const hx = CX - 4 + (t > stop && t < stop + 0.3 ? -Math.round(Math.sin((t - stop) / 0.3 * Math.PI) * 3) : 0), hy = sol + 13, tendu = clamp((t - stop + 0.4) / 0.4, 0, 1);
   for (let i = 1; i < 60; i++) { const u = hx - 4 - i * 3, v = hy - 1 + Math.round((1 - tendu) * Math.sin(i * 0.5 + t * 3) * 1.3) - (i < 3 ? 1 : 0); if (u < 0) break; const l = i % 2; x.fillStyle = '#222222'; x.fillRect(u - 1, v - 1, 4, l ? 3 : 4); x.fillStyle = l ? '#6c7094' : '#9aa4c0'; x.fillRect(u, v, l ? 3 : 2, l ? 1 : 2); }
   heros105(x, hx, hy, t, t < stop, t > stop + 1.1 ? 'w' : 'e');
   if (t > 1 && t < 8) { const b = corbeau102(Math.floor(t * 8) % 2 ? 'vol1' : 'vol2', false, 1); x.drawImage(b, Math.round(CX - 90 + t * 22), Math.round(56 + Math.sin(t * 2) * 5)); }
-  if (som > 0) { x.globalCompositeOperation = 'multiply'; x.fillStyle = mele105('#ffffff', k2 > 0 ? '#8878b0' : '#f0b8a0', clamp(som * 0.8, 0, 0.75)); x.fillRect(0, sol - 30, W, H); x.globalCompositeOperation = 'source-over'; }
+  voile105(x, P, k2);
   return { brut: true, cam: [CX - 68, 56] };
 }
 // ---------- la salle du trône, commune à trois fins ----------
@@ -23972,11 +24004,20 @@ function film105(id, ensuite) {
 }
 // ---------- quelle fin ? ----------
 const FIN_OK105 = run => !!run && !run.perso && !run.challenge && run.mode !== 'greed' && run.mode !== 'tuto';
-function finDe105(run) { if (!FIN_OK105(run)) return null; if (run.finChoix105) return run.finChoix105; if (run.floor >= 14) return 'page'; if (run.floor === 13) return (run.morale || 0) <= -3 ? 'tyran' : 'couronne'; return 'porte'; }
+// plusieurs fins peuvent répondre au même geste : celle qu'on n'a pas encore vue passe d'abord, sinon la plus rare
+function finsPossibles105(run) {
+  const geste = run.finChoix105 || (run.floor >= 14 ? 'page' : run.floor === 13 ? 'couronne' : 'porte'), m = run.morale || 0; if (['page', 'plume', 'temoin'].includes(geste)) return [geste];
+  const L = []; if (run.variante === 'pacifiste') L.push('silence');
+  if (geste === 'porte') { if ((run.liberes106 || 0) >= 3) L.push('evasion'); if ((run.pacts || []).length >= 3) L.push('dette'); L.push('porte'); }
+  if (geste === 'couronne') { if (run.ombre106) L.push('ombre'); L.push(m <= -3 ? 'tyran' : 'couronne'); }
+  if (geste === 'refus') { if (run.coeur106) L.push('coeur'); if (m >= 3) L.push('refus'); }
+  return L;
+}
+function finDe105(run) { if (!FIN_OK105(run)) return null; const L = finsPossibles105(run), F = fins105(); return L.find(k => !F[k]) || L[0]; }
 // la fin est retenue quand la victoire tombe ; la scène passe avant la carte de victoire
 function finGagnee105(run) {
   const id = finDe105(run); if (!id || run.fin105) return null; run.fin105 = id; const F = fins105(), deja = F[id]; F[id] = { n: (deja ? deja.n : 0) + 1, h: deja ? deja.h : run.charId };
-  const L = lore102(); if (id === 'couronne' || id === 'tyran') L.roi = { h: run.charId, tyran: id === 'tyran' ? 1 : 0 }; else if (run.floor >= 13) L.roi = null; saveStats(); return id;
+  const L = lore102(); if (id === 'couronne' || id === 'tyran' || id === 'ombre') L.roi = { h: run.charId, tyran: id === 'couronne' ? 0 : 1 }; else if (id === 'temoin') L.roi = { h: run.temoin106 || 'chevalier', tyran: 0 }; else if (run.floor >= 13) L.roi = null; saveStats(); return id;
 }
 { const _ow = onWin; onWin = function () { const r = _ow.apply(this, arguments); try { finGagnee105(G.run); } catch (e) { logErr('fin', e); } return r; }; }
 { const _up = update; update = function () { const av = G.state, r = _up.apply(this, arguments); if (G.state === 'win' && av !== 'win' && av !== 'ouverture' && G.run && G.run.fin105 && !G.run.finJouee105) { G.run.finJouee105 = 1; if (G.opts.scenesFin !== false) film105(G.run.fin105, 'win'); } return r; }; }
@@ -23992,8 +24033,8 @@ onHook('clear', 910, room => {
   if (o.kind === 'plume105') { o.gone = true; run.finChoix105 = 'plume'; G.winT = 0.7; puff(o.x, o.y - 6, 10); SFX.play('item'); return true; }
   if (o.kind !== 'couronne105') return _oc.apply(this, arguments); if (o.cd && G.t - o.cd < 1.2) return false; o.cd = G.t;
   const fini = k => { o.gone = true; run.finChoix105 = k; G.winT = 0.7; puff(o.x, o.y - 6, 12); SFX.play(k === 'refus' ? 'explode' : 'item'); };
-  askConfirm('La couronne', 'Elle est encore tiède. Il y a douze noms gravés dedans, et la place d’un treizième.', () => fini((run.morale || 0) <= -3 ? 'tyran' : 'couronne'), () => { if ((run.morale || 0) >= 3) return fini('refus'); G.toast = { txt: 'Elle plie, puis se redresse. Il faut une balance d’au moins +3.', t: 3 }; SFX.play('deny'); });
-  Object.assign(G.npcAsk, { oui: 'COIFFER', non: 'BRISER', laisse: true }); return false;
+  askConfirm('La couronne', 'Elle est encore tiède. Il y a douze noms gravés dedans, et la place d’un treizième.', () => fini('couronne'), () => { if ((run.morale || 0) >= 3 || run.coeur106) return fini('refus'); G.toast = { txt: 'Elle plie, puis se redresse. Il faut une balance d’au moins +3, ou un Cœur arrêté.', t: 3 }; SFX.play('deny'); });
+  Object.assign(G.npcAsk, { oui: 'COIFFER', non: 'BRISER', laisse: true, plus: run.temoin106 ? { t: 'TENDRE', f: () => fini('temoin') } : null }); return false;
 }; }
 { const _dp = drawPick; drawPick = function (x, o) {
   if (o.kind !== 'couronne105' && o.kind !== 'plume105') return _dp.apply(this, arguments); const c = accessoire105(o.kind === 'plume105' ? 'plume' : 'couronne'), y = Math.round(o.y - c.height - 3 + Math.sin(G.t * 2.4) * 1.5), X = Math.round(o.x - c.width / 2);
@@ -24013,7 +24054,7 @@ onHook('play', 905, () => { const run = G.run, r = lore102().roi; if (!r || !run
 // ---------- le chapitre des fins, dans la Chronique ----------
 const FIN_INST = { porte: [0, 3.4], couronne: [0, 6.9], refus: [0, 4.35], tyran: [0, 6], page: [0, 2], plume: [1, 5.4] }, FIN_GRAV = {};
 function gravureFin105(id) {
-  if (FIN_GRAV[id]) return FIN_GRAV[id]; const q = ACTEUR105, [s, t] = FIN_INST[id], c = mk(GRAV.w, GRAV.h); acteur105(id); try { const d = projeter102(SCENES_FIN[id][s], t); c.getContext('2d').drawImage(OUV102.c, d.cam[0] + 16, d.cam[1] + (id === 'refus' || id === 'porte' ? 24 : 14), GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h); } catch (e) { logErr('gravure fin ' + id, e); } ACTEUR105 = q; return (FIN_GRAV[id] = c);
+  if (FIN_GRAV[id]) return FIN_GRAV[id]; const q = ACTEUR105, [s, t] = FIN_INST[id], c = mk(GRAV.w, GRAV.h); acteur105(id); try { const d = projeter102(SCENES_FIN[id][s], t); c.getContext('2d').drawImage(OUV102.c, d.cam[0] + 16, d.cam[1] + (d.grav != null ? d.grav : id === 'refus' || id === 'porte' ? 24 : 14), GRAV.w, GRAV.h, 0, 0, GRAV.w, GRAV.h); } catch (e) { logErr('gravure fin ' + id, e); } ACTEUR105 = q; return (FIN_GRAV[id] = c);
 }
 const finVue105 = id => !!fins105()[id];
 const pagesFin105 = () => { const b = G.book; if (!b || b.kind !== 'chronique' || b.anim) return []; return [0, 1].map(i => ORDRE_FINS[b.sp * 2 + i - CHRO_FINS - 2]).map(id => (id && finVue105(id) ? id : null)); };
@@ -24025,7 +24066,7 @@ function pageFin105(id, i) { return (x, px, py) => {
 }; }
 if (CHRO_PAGES.length % 2) CHRO_PAGES.push(null);
 const CHRO_FINS = CHRO_PAGES.length;
-CHRO_PAGES.push(sommaire104('LES FINS', ORDRE_FINS, k => FINS105[k][0], k => (finVue105(k) ? 2 : 0), 'neufsF105'), (x, px, py) => { cadre104(x, px, py, 'LE RAYON VIDE', true); wrapPx('Le bibliothécaire garde une étagère pour les fins. Treize places, treize étiquettes. Il dit que les autres arrivent, et il époussette.', PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 24 + k * 8, INK, 1, 'left', null)); }, ...ORDRE_FINS.map(pageFin105));
+CHRO_PAGES.push(sommaire104('LES FINS', ORDRE_FINS, k => FINS105[k][0], k => (finVue105(k) ? 2 : 0), 'neufsF105'), (x, px, py) => { cadre104(x, px, py, 'LE RAYON VIDE', true); wrapPx('Le bibliothécaire garde une étagère pour les fins. Treize places, treize étiquettes. La dernière est vide. Il dit qu’elle se lit en dernier, et il époussette.', PW - 27, 1).forEach((l, k) => drawText(x, l, px + 14, py + 24 + k * 8, INK, 1, 'left', null)); }, ...ORDRE_FINS.map(pageFin105));
 CHRO_CHAP.push(CHRO_FINS / 2);
 const finsNeuves105 = () => { const V = lore102().finsVues || {}; return ORDRE_FINS.filter(k => finVue105(k) && !V[k]); };
 { const _cn = chroNeuves102; chroNeuves102 = function () { return _cn() + finsNeuves105().length; }; }
@@ -24039,6 +24080,140 @@ const finsNeuves105 = () => { const V = lore102().finsVues || {}; return ORDRE_F
   }
   return _ub.apply(this, arguments);
 }; }
+
+// HISTOIRE · les fins 7 à 12
+// ====================================================================
+// v10.6 : la dette, l'évasion, le passage de témoin, l'ombre, le silence, le cœur.
+// 1. Ce que la partie doit retenir (run.liberes106, run.temoin106, run.ombre106, run.coeur106)
+// 2. Les scènes, avec les mêmes acteurs et la même lumière que fins.js
+// ====================================================================
+// ---------- 1. conditions ----------
+onHook('kill', 920, (e, had) => {
+  const run = G.run; if (!had || !e || !run) return;
+  if (e.kind === 'ombre' && e.boss) run.ombre106 = 1; if (e.kind === 'coeur' && e.boss) run.coeur106 = 1;
+  if (e.rival) run.temoin106 = null;   // battre un rival rompt l'alliance
+});
+{ const _nt = npcTalk; npcTalk = function (n) {
+  const run = G.run, av = run && run.rival && run.rival.etat, l0 = (run && run.liberes106) || 0, suit = n.id === 'rivalVaincu' && !n.fait, r = _nt.apply(this, arguments); if (!run) return r;
+  if (av === 'attend' && run.rival && run.rival.etat === 'allie') run.temoin106 = run.rival.hero;
+  if (suit && n.fait) run.temoin106 = n.hero || 'chevalier';   // vaincu puis pardonné : il marche avec toi
+  const l = run.liberes106 || 0; if (l > l0) { const t = l < 3 ? 'Il sait où sont les autres : ' + l + ' sur 3 libérés' : 'Ils sont trois. Ils t’attendront à la porte du sceau'; (G.achQueue = G.achQueue || []).push({ txt: t, t: 3, jeu: 1 }); }
+  return r;
+}; }
+// le premier prisonnier libéré montre les autres : une cellule à chaque étage jusqu'au troisième
+onHook('floor', 38, () => {
+  const run = G.run, l = (run && run.liberes106) || 0; if (!l || l >= 3 || !FIN_OK105(run) || run.floor > 12) return; const R = [...run.rooms.values()]; if (R.some(r => r.type === 'prison')) return;
+  const L = R.filter(r => r.type === 'normal' && !bigRoom(r) && !r.hole && !r.init.peds.length), seul = L.filter(r => Object.keys(r.doors).length === 1); if (!L.length) return;
+  const r = subRng(run.seed, 'cellule106', run.floor).pick(seul.length ? seul : L); r.type = 'prison'; r.spawns = []; r.cleared = true; r.tiles.fill(T_FLOOR); r.init.picks = [];
+});
+// ---------- 2. accessoires ----------
+// un créancier : haut-de-forme, costume, cravate rouge, queue fourchue
+function creancier106(i) { return toile105('creancier' + i, 22, 36, P => {
+  const N = '#2e2b3a', N2 = '#4a4a68', F = ['#9f294e', '#775c55', '#4a4a68'][i], F2 = ['#da4e38', '#aa8d7a', '#6c7094'][i];
+  P(7, 1, 8, 7, N); P(7, 1, 2, 7, N2); P(7, 6, 8, 1, F2); P(4, 8, 14, 2, N); P(4, 8, 14, 1, N2);   // chapeau
+  P(5, 6, 1, 2, '#efe0cc'); P(16, 6, 1, 2, '#efe0cc'); P(6, 10, 10, 7, F); P(6, 10, 3, 7, F2); P(8, 12, 2, 2, '#facb3e'); P(13, 12, 2, 2, '#facb3e'); P(9, 13, 1, 1, '#222222'); P(14, 13, 1, 1, '#222222'); P(8, 15, 6, 1, '#fdf7ed');   // cornes, visage, sourire
+  P(4, 17, 14, 12, N); P(4, 17, 2, 12, N2); P(9, 17, 4, 6, '#fdf7ed'); P(10, 17, 2, 7, '#da4e38'); P(2, 18, 3, 9, N); P(17, 18, 3, 9, N); P(2, 27, 3, 2, F2); P(17, 27, 3, 2, F2);   // costume
+  P(6, 29, 4, 5, N); P(12, 29, 4, 5, N); P(5, 33, 5, 2, '#62352b'); P(12, 33, 5, 2, '#62352b');
+}); }
+const clocher106 = () => toile105('clocher', 34, 62, (P, el) => {
+  for (let i = 0; i < 20; i++) { const w = 2 + i * 1.3 | 0; P(17 - Math.ceil(w / 2), 5 + i, w, 1, E105[1]); P(17 - Math.ceil(w / 2), 5 + i, Math.max(1, w >> 2), 1, E105[2]); if (i % 4 === 3) P(17 - Math.ceil(w / 2), 5 + i, w, 1, E105[0]); } P(16, 1, 2, 5, O105[3]); P(14, 2, 6, 1, O105[3]);
+  P(5, 25, 24, 3, S105[3]); P(5, 27, 24, 1, S105[1]); P(7, 28, 20, 32, S105[2]); P(7, 28, 3, 32, S105[3]); P(24, 28, 3, 32, S105[1]); for (let y = 31; y < 60; y += 6) for (let u = 10 + (y % 4); u < 24; u += 7) P(u, y, 5, 1, S105[1]);
+  P(11, 30, 12, 13, '#222222'); P(12, 29, 10, 1, '#222222'); el(17, 36, 3, 2, O105[2]); P(14, 37, 7, 3, O105[2]); P(13, 40, 9, 1, O105[1]); P(14, 36, 2, 4, O105[3]); P(16, 31, 2, 3, B105[1]);   // la cloche
+  P(12, 49, 10, 11, B105[1]); P(13, 48, 8, 12, B105[2]); P(13, 48, 2, 12, B105[3]); P(19, 54, 1, 1, O105[3]);
+});
+const maison106 = i => toile105('maison' + i, 38, 36, P => { const T = [R105, E105, B105][i % 3];
+  for (let k = 0; k < 13; k++) { P(18 - k - 3, 2 + k, 8 + k * 2, 1, T[2 - (k % 4 === 3 ? 1 : 0)]); P(18 - k - 3, 2 + k, 3, 1, T[3]); } P(2, 15, 34, 2, T[1]); P(26, 1, 4, 8, S105[1]); P(26, 1, 4, 1, S105[3]);
+  P(5, 17, 28, 17, S105[4]); P(30, 17, 3, 17, S105[3]); for (const u of [5, 18, 31]) P(u, 17, 2, 17, B105[2]); P(5, 17, 28, 1, B105[1]); P(5, 25, 15, 1, B105[2]); P(5, 33, 28, 1, S105[1]);
+  P(9, 19, 7, 5, '#222222'); P(10, 20, 5, 3, O105[3]); P(12, 20, 1, 3, B105[1]); P(22, 22, 7, 12, B105[1]); P(23, 23, 5, 11, B105[2]); P(23, 23, 1, 11, B105[3]); P(27, 28, 1, 1, O105[3]); P(21, 18, 9, 3, S105[2]); P(22, 19, 7, 1, S105[0]); });   // l'écriteau au-dessus de la porte
+const epee106 = () => toile105('epee', 30, 9, P => { P(1, 3, 20, 3, F105[3]); P(1, 3, 20, 1, F105[4]); P(3, 5, 18, 1, F105[2]); P(21, 1, 2, 7, O105[2]); P(21, 1, 2, 1, O105[3]); P(23, 3, 4, 3, R105[2]); P(27, 3, 2, 3, O105[3]); });
+const roi106 = () => { const B = X72.boss, a = B.realisateur; if (OBJ105.roi106) return OBJ105.roi106; if (ROI_ORIG.s) B.realisateur = ROI_ORIG.s; try { delete OBJ105['mini:realisateur40']; return (OBJ105.roi106 = statuette105('realisateur', 40)); } finally { B.realisateur = a; } };
+const roiNu106 = () => { if (OBJ105.roiNu106) return OBJ105.roiNu106; const R5 = roi106(), c = mk(R5.width, R5.height), x = c.getContext('2d'); x.drawImage(R5, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data, m = c.width / 2;   // le même roi, les mains vides
+  for (let y = Math.round(c.height * 0.5); y < c.height - 2; y++) for (let u = Math.round(m - 6); u <= m + 5; u++) { const i = (y * c.width + u) * 4; if (a[i + 3] < 100) continue; const q = u % 4 ? [52, 20, 30] : [72, 26, 38]; a[i] = q[0]; a[i + 1] = q[1]; a[i + 2] = q[2]; } x.putImageData(d, 0, 0); return (OBJ105.roiNu106 = c); };
+const poussiere106 = (x, X, Y, w, k, n = 7) => { for (let i = 0; i < n; i++) { const a = (k * 2 + i / n) % 1; x.globalAlpha = (1 - a) * 0.8; pxCircle(x, Math.round(X - w / 2 + (i * 11 % w)), Math.round(Y - a * 8), Math.max(1, Math.round(3 * (1 - a))), i % 2 ? '#d3bfa9' : '#aa8d7a'); } x.globalAlpha = 1; };
+// ---------- 7. la dette ----------
+function sceneDette106(x, t) {
+  const P = paysage105(x, 40, 1, 0.3, 100, CX - 62), y = P.sol + 13, m = clamp((t - 0.3) / 1.3, 0, 1);
+  for (let i = 2; i >= 0; i--) { const k = clamp((t - 0.9 - i * 0.35) / 0.35, 0, 1); if (k <= 0) continue; const c = creancier106(i), X = CX + 14 + i * 20, d = t > 1.8 && t < 3.4 ? Math.round(Math.sin(clamp((t - 1.9 - i * 0.2) / 0.6, 0, 1) * Math.PI) * 2) : 0; x.globalAlpha = k; shadowAt(x, X, y + 1, 14); x.drawImage(c, Math.round(X - c.width / 2), y + 2 - c.height + d); x.globalAlpha = 1; }   // ils saluent
+  const u = clamp((t - 3.7) / 1.5, 0, 1); if (u > 0) { const x1 = CX + 7, x0 = Math.round(x1 - u * 24); x.fillStyle = '#222222'; x.fillRect(x0 - 1, y - 2, x1 - x0 + 2, 6); x.fillStyle = '#efe0cc'; x.fillRect(x0, y - 1, x1 - x0, 4); x.fillStyle = '#aa8d7a'; for (let q = x0 + 2; q < x1 - 1; q += 3) { x.fillRect(q, y, 2, 1); x.fillRect(q, y + 2, 1, 1); } pxCircle(x, x0, y, 4, '#222222'); pxCircle(x, x0, y, 3, '#efe0cc'); x.fillStyle = '#aa8d7a'; x.fillRect(x0 - 1, y, 2, 1); }
+  heros105(x, lerp(CX - 48, CX - 29, m), y, t, m < 1, 'e'); voile105(x, P, 0.3); return { brut: true, cam: [CX - 68, 56], grav: 24 };
+}
+function sceneContrat106(x, t) {
+  const X = CX - 62, Y = 10; x.fillStyle = '#1c1420'; x.fillRect(0, 0, W, H); for (let i = 0; i < 24; i++) { x.fillStyle = i % 2 ? '#2a1c2c' : '#241826'; x.fillRect(0, i * 7, W, 6); } x.fillStyle = '#222222'; x.fillRect(X - 1, Y - 1, 126, 74); x.fillStyle = '#e8d9b8'; x.fillRect(X, Y, 124, 72); x.fillStyle = '#d9c8a2'; x.fillRect(X, Y, 124, 2);
+  const I = '#2e2b3a', N = ((G.run && G.run.pacts) || []).map(id => (PACTS.find(p => p[0] === id) || [])[1]).filter(Boolean), L = (N.length >= 3 ? N.slice(0, 3) : ['Fragile', 'Frénésie', 'Disette']).concat(['La chaise']); drawText(x, 'CONTRAT', CX, Y + 5, '#6a3a1a', 1, 'center', null);
+  L.forEach((n, i) => { const y = Y + 15 + i * 11, d = i === 3 ? 4.3 : 0.7 + i * 0.75, s = clamp((t - d) / 0.35, 0, 1); drawText(x, n.toUpperCase().slice(0, 17), X + 7, y, i === 3 ? '#9f294e' : I, 1, 'left', null); x.fillStyle = '#c3b088'; x.fillRect(X + 84, y + 7, 34, 1); if (s > 0) drawText(x, 'XIII'.slice(0, Math.ceil(s * 4)), X + 90, y - 1, '#9f294e', 1, 'left', null); if (s > 0 && s < 1) { x.fillStyle = '#da4e38'; for (let q = 0; q < 4; q++) x.fillRect(X + 92 + (q * 7 % 18), y + (q * 5 % 7), 1, 1); } });
+  if (t > 4.3) { const k = clamp((t - 4.3) * 2, 0, 1); x.fillStyle = '#9f294e'; pxCircle(x, CX, Y + 61, Math.round(4 * k), '#62232f'); pxCircle(x, CX, Y + 60, Math.max(0, Math.round(4 * k) - 1), '#9f294e'); }
+  const r = clamp((t - 4.3) / 1.2, 0, 1); return { lights: [[CX + 20, 30, 130, 40, 0.2, 0.15 - r * 0.08, 0.1 - r * 0.06, false]], amb: [0.74, 0.68 - r * 0.12, 0.61 - r * 0.13], grade: [1.03, 0.97, 0.94], cam: [CX - 68, 8] };
+}
+// ---------- 8. l'évasion ----------
+function sceneTenir106(x, t) {
+  x.drawImage(fondOuv102('couloir', 1), 0, 0); const o = clamp((t - 0.9) / 1.3, 0, 1) * (1 + Math.sin(t * 22) * 0.03 * (t < 5.8 ? 1 : 0)), w = Math.round(17 * o), L = [];
+  x.fillStyle = '#222222'; x.fillRect(CX - 23, 0, 46, 34); x.fillStyle = '#aa8d7a'; x.fillRect(CX - 22, 0, 44, 33); x.fillStyle = '#775c55'; for (let y = 2; y < 33; y += 6) { x.fillRect(CX - 22, y, 4, 1); x.fillRect(CX + 18, y, 4, 1); } x.fillStyle = '#222222'; x.fillRect(CX - 18, 2, 36, 32);
+  if (w > 0) { x.fillStyle = '#7cb4dc'; x.fillRect(CX - w, 3, w * 2, 18); x.fillStyle = '#d8ecec'; x.fillRect(CX - w, 15, w * 2, 6); x.fillStyle = '#4ba747'; x.fillRect(CX - w, 21, w * 2, 6); x.fillStyle = '#b58057'; x.fillRect(CX - w, 27, w * 2, 6); L.push([CX, 34, 90, 30, 0.75 * o, 0.68 * o, 0.52 * o, false]); }
+  for (const s of [-1, 1]) { const u = s < 0 ? CX - 18 : CX + w, q = 18 - w; if (q > 0) { x.fillStyle = '#8a503e'; x.fillRect(u, 3, q, 30); x.fillStyle = '#62352b'; for (let i = 3; i < q; i += 4) x.fillRect(u + i, 3, 1, 30); x.fillStyle = '#9aa4c0'; x.fillRect(u, 9, q, 2); x.fillRect(u, 24, q, 2); } }
+  if (w > 0) { x.globalAlpha = 0.16 * o; x.fillStyle = '#fff5c8'; for (let y = 34; y < 84; y++) { const r = w + (y - 34) * 0.7; x.fillRect(Math.round(CX - r), y, Math.round(r * 2), 1); } x.globalAlpha = 1; }
+  const tr = t > 0.9 && t < 6.4 ? Math.round(Math.sin(t * 26) * 0.6) : 0, M = [[40, () => perso105(x, 'prison', CX - 21 + tr, 40, t, t < 2.2, 1)], [41, () => perso105(x, 'chefop', CX + 21 - tr, 41, t + 0.3, t < 2.2, -1)]];
+  const a = clamp((t - 0.2) / 1.2, 0, 1), b = clamp((t - 6) / 1.4, 0, 1); M.push([44 + 8 * (1 - a), () => perso105(x, 'projo', CX + 6, lerp(62, 44, a) + b * -8, t, a < 1, 1)]);
+  const c = clamp((t - 4.3) / 2.4, 0, 1), hy = lerp(70, 35, c); M.push([hy, () => heros105(x, CX - 4, hy, t, c > 0 && c < 1, 'n')]); M.sort((p, q) => p[0] - q[0]).forEach(m => m[1]());
+  return { lights: L.concat([[CX, 66, 70, 20, 0.55, 0.5, 0.42, false]]), amb: [0.32 + o * 0.16, 0.3 + o * 0.15, 0.36 + o * 0.12], grade: [1.03, 0.98, 0.95], cam: [CX - 68, 2] };
+}
+function sceneRoute106(x, t) {
+  const av = 60 + t * 22, j = clamp(0.75 - t * 0.12, 0, 1), P = paysage105(x, av, j, 0, Math.round(98 - t * 5), null), y = P.sol + 13, G4 = [['prison', 34], ['projo', -44]];
+  G4.forEach(([id, d], i) => perso105(x, id, CX + d, y - 2 + i, t + i * 0.2, true, 1)); heros105(x, CX + 8, y, t, true, 'e');
+  for (let i = 0; i <= 9; i++) { const k = i / 9, u = Math.round(lerp(CX - 18, CX + 4, k)), v = Math.round(lerp(y - 7, y - 1, k) + Math.sin(k * Math.PI) * 4 + Math.sin(t * 8 + i) * 0.5), l = i % 2; x.fillStyle = '#222222'; x.fillRect(u - 1, v - 1, 4, l ? 3 : 4); x.fillStyle = l ? '#6c7094' : '#9aa4c0'; x.fillRect(u, v, l ? 3 : 2, l ? 1 : 2); }
+  perso105(x, 'chefop', CX - 20, y + 1, t + 0.35, true, 1); const b = corbeau102(Math.floor(t * 8) % 2 ? 'vol1' : 'vol2', false, 1); x.drawImage(b, Math.round(CX - 60 + t * 16), Math.round(62 + Math.sin(t * 2) * 4)); voile105(x, P, 0); return { brut: true, cam: [CX - 68, 56], grav: 24 };
+}
+// ---------- 9. le passage de témoin ----------
+function sceneTemoin106(x, t) {
+  const e = clamp((t - 7.1) * 2.4, 0, 1), S = trone105(x, t, 0, e * 0.9, 1 - clamp((t - 7) / 1.5, 0, 0.5)), don = clamp((t - 1.4) / 1, 0, 1), va = clamp((t - 2.9) / 1.3, 0, 1), assis = t > 4.3, y = S.ty + 22, F = npcFrames('rival'), part = clamp((t - 8.1) / 2, 0, 1);
+  const rx = lerp(CX + 20, CX, va), ry = assis ? S.ty - 4 : lerp(y, S.ty + 6, va), f = (va > 0 && va < 1 ? F.run[Math.floor(t * 9) % 4] : F.idle[assis ? 0 : Math.floor(t * 5) % 4])[va > 0 ? 'r' : 'l']; if (!assis) shadowAt(x, Math.round(rx), Math.round(ry) + 1, 11); x.drawImage(f, Math.round(rx - 8), Math.round(ry + 2 - f.height)); const th = ry + 2 - f.height + 11;
+  if (assis) { oeilChaise102(x, CX, S.ty - 30, e); if (e > 0) { x.fillStyle = '#ff3d2a'; x.fillRect(CX + 1, Math.round(th + 7), 1, 2); x.fillRect(CX + 3, Math.round(th + 7), 1, 2); } }
+  const hx = CX - 20, h = heros105(x, hx, y + part * 26, t, part > 0 && part < 1, t > 8 ? 's' : t > 5 && t < 5.9 ? 's' : 'e'), c = accessoire105('couronne'), pet = couronne102();
+  if (t < 1.4) x.drawImage(c, hx + 1, Math.round(h + 8)); else if (t < 2.9) x.drawImage(c, Math.round(lerp(hx + 1, CX + 4, don)), Math.round(h + 8 - Math.sin(don * Math.PI) * 5)); else if (!assis) x.drawImage(c, Math.round(rx - 16), Math.round(ry - 14)); else { const k = clamp((t - 4.6) / 0.9, 0, 1); x.drawImage(pet, CX - 3, Math.round(lerp(th - 22, th - 3, k * k))); }
+  const q = 1 - clamp((t - 7) / 1.5, 0, 0.45); return { lights: S.lights, amb: [0.5 * q, 0.44 * q, 0.48 * q], grade: [1.05, 0.97, 0.95], cam: [CX - 68, 16] };
+}
+// ---------- 10. l'ombre ----------
+function sceneRoiSeul106(x, t) {
+  const S = trone105(x, t, 0, 0.1, 1), R5 = roi106(), y = S.ty + 30, c = clamp((t - 3) / 1.5, 0, 1), d = t < 3 ? Math.round(Math.sin(t * 2.6) * 2) : 0, sens = Math.floor(t / 0.8) % 2 && t < 3, h = Math.round(R5.height * (1 - c * 0.72)), im = sens ? OBJ105.roi106g || (OBJ105.roi106g = flipH(R5)) : R5;
+  if (c < 1) x.drawImage(im, 0, 0, R5.width, h, Math.round(CX - R5.width / 2 + d), y - h, R5.width, h); else { x.drawImage(im, 0, 0, R5.width, h, Math.round(CX - R5.width / 2), y - h, R5.width, h); }
+  if (c > 0 && c < 1) poussiere106(x, CX, y, 34, t); if (c > 0.4) { const k = clamp((t - 3.7) / 1.1, 0, 1); x.drawImage(accessoire105('couronne'), Math.round(CX + 6 + k * 24), Math.round(y - 12 + k * 4 - Math.abs(Math.sin(k * 7)) * 6 * (1 - k))); }
+  heros105(x, CX - 44, y + 2, t, false, 'e'); const q = 1 - c * 0.2; return { lights: S.lights.concat([[CX, y - 16, 60, 24, 0.7, 0.62, 0.5, false]]), amb: [0.52 * q, 0.47 * q, 0.5 * q], grade: [1.04, 0.98, 0.95], cam: [CX - 68, 24] };
+}
+function sceneReste106(x, t) {
+  const lev = clamp((t - 3.5) / 1.5, 0, 1), e = clamp((t - 5.2) * 1.6, 0, 1), S = trone105(x, t, 0, e * 0.7, 1 - e * 0.5), g = poseHeros105(0, false, 's');
+  if (lev > 0 && g) { const o = ombreSpr105(g); x.globalAlpha = clamp(lev * 2, 0, 1) * 0.95; x.drawImage(o, Math.round(CX - o.width / 2), Math.round(S.ty - 4 - o.height + GEAR_PAD + 4)); x.globalAlpha = 1; x.drawImage(couronne102(), CX - 3, Math.round(S.ty - 4 - g.height + GEAR_PAD + 2 + haut105(g)) - 4); for (let i = 0; i < 6; i++) { const k = (t * 0.6 + i / 6) % 1; x.globalAlpha = (1 - k) * 0.6 * e; x.fillStyle = i % 2 ? '#8a5ad0' : '#2a1838'; x.fillRect(Math.round(CX + Math.sin(i * 2.4 + t) * 10), Math.round(S.ty - 8 - k * 20), 2, 2); } x.globalAlpha = 1; }
+  const y = lev > 0 ? lerp(S.ty + 2, S.ty + 24, lev) : S.ty - 4; heros105(x, CX, y, t, lev > 0 && lev < 1, 's', { assis: !lev, couronne: !lev });
+  const q = 1 - e * 0.35, v = hex90('#8a5ad0'); return { lights: S.lights.concat([[CX, S.ty - 16, 50, 16, v[0] * e, v[1] * e, v[2] * e, false]]), amb: [0.48 * q, 0.43 * q, 0.5 * q], grade: [1.03, 0.97, 0.98], cam: [CX - 68, 14] };
+}
+// ---------- 11. le silence ----------
+function sceneSansBruit106(x, t) {
+  const S = trone105(x, t, 0, 0.05, 1), R5 = roi106(), y = S.ty + 14, m = clamp((t - 0.3) / 4.6, 0, 1), d = Math.round(Math.sin(t * 1.4) * 0.6); shadowAt(x, CX, y + 1, 32); x.drawImage(t > 5.6 ? roiNu106() : R5, Math.round(CX - R5.width / 2), y - R5.height + d);
+  const k = clamp((t - 5.6) / 0.8, 0, 1); if (k > 0) { const E5 = epee106(); x.drawImage(E5, CX + 18, Math.round(lerp(y - 18, y - 4, k * k))); if (k === 1 && t < 6.7) poussiere106(x, CX + 32, y + 4, 26, t, 4); }
+  heros105(x, CX, lerp(S.ty + 56, S.ty + 34, m), t * 0.5, m > 0 && m < 1, 'n'); return { lights: S.lights.concat([[CX, S.ty + 46, 54, 20, 0.55, 0.5, 0.42, false]]), amb: [0.46, 0.42, 0.48], grade: [1.03, 0.98, 0.97], cam: [CX - 68, 26] };
+}
+function sceneAssis106(x, t) {
+  const S = trone105(x, t, 0, 0, 1 - clamp(t / 6, 0, 0.45)), y = S.ty + 20, R5 = roiNu106(), h = R5.height - 9; x.fillStyle = '#222222'; x.fillRect(CX - 40, y - 3, 80, 8); x.fillStyle = '#aa8d7a'; x.fillRect(CX - 39, y - 2, 78, 2); x.fillStyle = '#775c55'; x.fillRect(CX - 39, y, 78, 4);   // la marche
+  const s = Math.round(Math.sin(t * 1.2) * 0.6); x.drawImage(R5, 0, 0, R5.width, h, CX - 18 - Math.round(R5.width / 2), y + 1 - h + s, R5.width, h); heros105(x, CX + 17, y + 2, 0, false, 's', { assis: true }); x.drawImage(epee106(), CX - 52, y + 12);
+  const c = corbeau102(t % 3 < 2.2 ? 'cligne' : 'pose', false, -1); shadowAt(x, CX + 50, y + 13, 11); x.drawImage(c, CX + 40, y + 13 - c.height); const b = hex90('#8fb4ff'); return { lights: S.lights.concat([[CX, y - 10, 84, 24, 0.7 * b[0] + 0.3, 0.7 * b[1] + 0.2, 0.7 * b[2], false]]), amb: [0.4, 0.4, 0.52], grade: [0.98, 0.98, 1.03], cam: [CX - 68, 22] };
+}
+// ---------- 12. le cœur ----------
+function sceneBat106(x, t) {
+  x.drawImage(fondOuv102('abime', 9), 0, 0); const T5 = [0.3, 1.1, 2.1, 3.4, 5.0], b = T5.filter(a => a <= t).pop(), mort = t > 5.0, k = b == null ? 0 : Math.max(0, 1 - (t - b) / 0.35) * (mort ? 0.5 : 1), C5 = statuette105('coeur', 44), g = OBJ105.coeur106 || (OBJ105.coeur106 = recolor(C5, (r, v, l) => { const q = (r * 0.5 + v * 0.3 + l * 0.2); return r + v + l < 130 ? null : [q * 0.72 + 30, q * 0.7 + 28, q * 0.72 + 32]; })), y = 72, w = Math.round(C5.width * (1 + k * 0.12)), h = Math.round(C5.height * (1 + k * 0.12));
+  shadowAt(x, CX, y + 1, 50); x.drawImage(C5, Math.round(CX - w / 2), y - h, w, h); const p = clamp((t - 5.1) / 1.2, 0, 1); if (p > 0) { const n = Math.round(C5.height * p); x.drawImage(g, 0, C5.height - n, C5.width, n, Math.round(CX - C5.width / 2), y - n, C5.width, n); }   // la pierre monte
+  if (t > 5.9) { x.fillStyle = '#222222'; const n = Math.min(12, Math.floor((t - 5.9) * 14)); for (let i = 0; i < n; i++) x.fillRect(CX - 10 + [0, 1, 1, 2, 3, 3, 2, 3, 4, 4, 5, 6][i], y - C5.height + 4 + i, 1, 1); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { x.fillStyle = mort && p > 0.6 ? '#4a464c' : k > 0.3 ? '#da4e38' : '#62232f'; for (let q = 0; q < 26; q++) x.fillRect(Math.round(CX + s * (C5.width / 2 - 3 + q)), Math.round(y - 4 - i * 5 + Math.sin(q * 0.35 + i * 2) * 2 + q * (i - 1) * 0.16), 1, 1); }   // ses racines
+  if (k > 0.2) for (let i = 0; i < 5; i++) { x.fillStyle = '#aa8d7a'; x.fillRect((i * 53 + Math.floor(t * 3) * 17) % 130 + CX - 66, Math.round(36 + (1 - k) * 30 + i * 3), 1, 2); }   // le plafond s'effrite
+  const r = (0.5 + k) * (1 - p); return { lights: [[CX, y - 14, 96, 24, rouge105[0] * (0.5 + r), rouge105[1] * r + 0.25, rouge105[2] * r + 0.25, false]], amb: [0.42, 0.36, 0.42], grade: [1.02, 0.97, 0.98], cam: [CX - 68, Math.round(14 + Math.sin(t * 50) * k * 1.2)] };
+}
+function sceneVillage106(x, t) {
+  const j = clamp(0.9 - t * 0.16, 0, 1), P = paysage105(x, 20, j, 0, Math.round(100 - t * 5), null), y = P.sol + 6, V = [[clocher106(), 26, 0.9, 2.2], [maison106(0), -14, 3.6, 1], [maison106(1), 58, 4.1, 1], [maison106(2), -50, 4.6, 1]];
+  for (const [c, d, a, du] of V) { const k = clamp((t - a) / du, 0, 1); if (k <= 0) continue; const h = Math.round(c.height * (1 - (1 - k) * (1 - k))), tr = k < 1 ? Math.round(Math.sin(t * 40) * 0.6) : 0, X = Math.round(CX + d - c.width / 2 + tr); x.drawImage(c, 0, 0, c.width, h, X, y - h, c.width, h); if (k < 1) poussiere106(x, CX + d, y + 1, c.width, t, 9); else { x.fillStyle = mele105('#97da3f', '#5a3858', P.som * 0.75); for (let i = 0; i < 6; i++) x.fillRect(X + 2 + i * Math.floor(c.width / 6), y - 2 + (i % 2), 1, 2); } }
+  if (t > 6) ['marchand', 'mendiant', 'cantine'].forEach((id, i) => { const k = clamp((t - 6 - i * 0.4) / 0.5, 0, 1); if (k > 0) { x.globalAlpha = k; perso105(x, id, CX + [-8, 64, -44][i], y + 6 + i % 2, t + i, false, i % 2 ? -1 : 1); x.globalAlpha = 1; } });
+  heros105(x, CX + 4, y + 9, t, false, t > 7.6 ? 's' : 'e'); if (t > 3.2 && t < 9) { const k = (t - 3.2) * 1.4 % 1; x.globalAlpha = 1 - k; x.fillStyle = '#ffcc68'; for (const s of [-1, 1]) x.fillRect(Math.round(CX + 26 + s * (8 + k * 10)), y - 36 - Math.round(k * 3), 1, 3); x.globalAlpha = 1; }   // la cloche sonne
+  voile105(x, P, 0); return { brut: true, cam: [CX - 68, 49], grav: 26 };
+}
+Object.assign(SCENES_FIN, { dette: [sceneDette106, sceneContrat106], evasion: [sceneTenir106, sceneRoute106], temoin: [sceneTemoin106], ombre: [sceneRoiSeul106, sceneReste106], silence: [sceneSansBruit106, sceneAssis106], coeur: [sceneBat106, sceneVillage106] });
+Object.assign(FIN_INST, { dette: [0, 5.6], evasion: [1, 3.5], temoin: [0, 8], ombre: [1, 6.5], silence: [1, 4], coeur: [1, 7.5] });
+SONS_FIN.push(['dette', 0, 0.1, 'door'], ['dette', 0, 1.8, 'deny'], ['dette', 0, 3.7, 'menu'], ['dette', 1, 0.7, 'hit'], ['dette', 1, 1.45, 'hit'], ['dette', 1, 2.2, 'hit'], ['dette', 1, 4.3, 'boss'], ['evasion', 0, 0.9, 'door'], ['evasion', 0, 2.1, 'unlock'], ['evasion', 1, 1.5, 'corbeau'], ['temoin', 0, 1.5, 'item'], ['temoin', 0, 5.5, 'hit'], ['temoin', 0, 7.1, 'boss'], ['ombre', 0, 3, 'explode'], ['ombre', 0, 4, 'coin'], ['ombre', 1, 3.6, 'es_magic'], ['ombre', 1, 5.2, 'boss'], ['silence', 0, 6.3, 'hit'], ['coeur', 0, 0.3, 'hit'], ['coeur', 0, 1.1, 'hit'], ['coeur', 0, 2.1, 'hit'], ['coeur', 0, 3.4, 'hit'], ['coeur', 0, 5, 'explode'], ['coeur', 1, 0.9, 'door'], ['coeur', 1, 3.3, 'secret'], ['coeur', 1, 3.6, 'door'], ['coeur', 1, 6.3, 'item']);
 
 </script>
 </body>
