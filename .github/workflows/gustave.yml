@@ -59,6 +59,7 @@ jobs:
       - run: python -B gustave/outils/essais_aiguillage.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_equipe.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_echange.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+      - run: python -B gustave/outils/essais_lecons.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_parcourir.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_confort.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
       - run: python -B gustave/outils/essais_oral.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}

@@ -1,11 +1,23 @@
 {
- "version": "0.65",
+ "version": "0.66",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "7c6e8dc5677fcdc852e5a1f11cacac92e7d469a0"
+  "commit": "d3c7fec15c1976086f9b1650c447ab4469643bd3"
  },
  "nouveautes": [
+  {
+   "version": "0.66",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE apprend de tes corrections et de ses ratés, et Visi te laisse une note",
+    "Parler avec GUSTAVE ouvre un écran à part, Visi en grand",
+    "« Gustave » ouvre une petite île en haut à droite",
+    "Il entend la question suivante sans redire son nom",
+    "Les nombres, les heures et les phrases étrangères se lisent bien",
+    "Les sources ne sont plus lues"
+   ]
+  },
   {
    "version": "0.65",
    "date": "2027-01-01",
@@ -169,13 +181,6 @@
    "date": "2026-12-26",
    "lignes": [
     "Lit Wikipédia sans être refusé, propose de vrais autres titres, annonce la neige"
-   ]
-  },
-  {
-   "version": "0.44",
-   "date": "2026-12-26",
-   "lignes": [
-    "Disques à la manière de Steam, appareils de la maison, vrais titres d'actualité, deuxième audit corrigé"
    ]
   }
  ]

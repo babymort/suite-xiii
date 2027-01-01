@@ -13,7 +13,7 @@ for f, r, a in ((U.GetForegroundWindow, P, []), (U.GetWindowTextW, ctypes.c_int,
                 (U.ShowWindow, T.BOOL, [P, ctypes.c_int]), (U.SetForegroundWindow, T.BOOL, [P]), (U.SetWindowPos, T.BOOL, [P, P] + [ctypes.c_int] * 4 + [T.UINT]), (U.PostMessageW, T.BOOL, [P, T.UINT, T.WPARAM, T.LPARAM]), (U.GetDC, P, [P]), (U.ReleaseDC, ctypes.c_int, [P, P]),
                 (U.MonitorFromWindow, P, [P, T.DWORD]), (U.GetMonitorInfoW, T.BOOL, [P, P]), (U.SetThreadDpiAwarenessContext, P, [P]), (U.GetDpiForWindow, T.UINT, [P]), (U.RegisterHotKey, T.BOOL, [P, ctypes.c_int, T.UINT, T.UINT]), (U.UnregisterHotKey, T.BOOL, [P, ctypes.c_int]),
                 (U.GetMessageW, ctypes.c_int, [P, P, T.UINT, T.UINT]), (U.PostThreadMessageW, T.BOOL, [T.DWORD, T.UINT, T.WPARAM, T.LPARAM]), (D.CreateCompatibleDC, P, [P]), (D.CreateCompatibleBitmap, P, [P, ctypes.c_int, ctypes.c_int]), (D.SelectObject, P, [P, P]),
-                (D.BitBlt, T.BOOL, [P] + [ctypes.c_int] * 4 + [P, ctypes.c_int, ctypes.c_int, T.DWORD]), (D.GetDIBits, ctypes.c_int, [P, P, T.UINT, T.UINT, P, P, T.UINT]), (D.DeleteObject, T.BOOL, [P]), (D.DeleteDC, T.BOOL, [P])): f.restype, f.argtypes = r, a
+                (D.BitBlt, T.BOOL, [P] + [ctypes.c_int] * 4 + [P, ctypes.c_int, ctypes.c_int, T.DWORD]), (D.GetDIBits, ctypes.c_int, [P, P, T.UINT, T.UINT, P, P, T.UINT]), (D.DeleteObject, T.BOOL, [P]), (D.DeleteDC, T.BOOL, [P]), (D.CreateRoundRectRgn, P, [ctypes.c_int] * 6), (U.SetWindowRgn, ctypes.c_int, [P, P, T.BOOL]), (U.GetWindowLongW, T.LONG, [P, ctypes.c_int]), (U.SetWindowLongW, T.LONG, [P, ctypes.c_int, T.LONG]), (U.SetLayeredWindowAttributes, T.BOOL, [P, T.DWORD, ctypes.c_ubyte, T.DWORD]), (U.EnumChildWindows, T.BOOL, [P, P, T.LPARAM])): f.restype, f.argtypes = r, a
 TITRE = "GUSTAVE rapide"
 
 def _net():
@@ -108,8 +108,29 @@ def trouver():
         return True
     U.EnumWindows(voir, 0); return R[0] if R else None
 
-def placer(h, pres):
+def _enfant(h):
+    R = []
+    @ctypes.WINFUNCTYPE(T.BOOL, P, T.LPARAM)
+    def voir(f, _l):
+        if _texte(U.GetClassNameW, f) == "Chrome_RenderWidgetHostHWND": R.append(f)
+        return True
+    U.EnumChildWindows(P(h), voir, 0); return next((f for f in R if U.IsWindowVisible(f)), R[0] if R else None)
+def _page(h):
+    """La place de la page dans la fenêtre : sous la barre de titre qu'Edge dessine lui-même."""
+    f = _enfant(h); a = T.RECT(); return a if f and U.GetWindowRect(f, ctypes.byref(a)) and a.right - a.left > 50 else None
+def ile(h, pres):
+    """Appelée par la voix : seulement le visage et la phrase, en haut à droite, un peu transparents. Rien d'autre de la fenêtre ne se voit. Elle ne prend pas le clavier."""
+    m = _moniteur(pres or h).libre; e = max(1, U.GetDpiForWindow(h) / 96); l, t = int(460 * e), int(190 * e); x, y = m.right - l - int(8 * e), m.top + int(8 * e)
+    U.ShowWindow(h, 4); U.SetWindowPos(h, P(-1 & 0xffffffffffffffff), x, y, l, t, 0x50); time.sleep(.05); a = _page(h); f = T.RECT(); U.GetWindowRect(h, ctypes.byref(f))
+    haut = max(0, min(t - int(60 * e), a.top - f.top)) if a else int(34 * e); bord = max(0, a.left - f.left) if a else int(8 * e); bas = min(t, haut + int(124 * e)); c = bas - haut
+    U.SetWindowPos(h, P(-1 & 0xffffffffffffffff), x, m.top + int(10 * e) - haut, l, t, 0x50)
+    U.SetWindowRgn(P(h), P(D.CreateRoundRectRgn(bord, haut, l - bord, bas, c, c)), 1); U.SetWindowLongW(P(h), -20, U.GetWindowLongW(P(h), -20) | 0x80000); U.SetLayeredWindowAttributes(P(h), 0, 226, 2); _etat["ile"] = True
+def placer(h, pres, voix=False):
     """Au-dessus de tout, en haut au milieu de l'écran où l'on travaille."""
+    if voix:
+        try: return ile(h, pres)
+        except (OSError, ctypes.ArgumentError) as x: print("île :", x, file=sys.stderr)
+    if _etat.get("ile"): U.SetWindowRgn(P(h), None, 1); U.SetLayeredWindowAttributes(P(h), 0, 255, 2); _etat["ile"] = False
     m = _moniteur(pres or h).libre; e = max(1, U.GetDpiForWindow(h) / 96); l, t = min(int(600 * e), m.right - m.left), min(int(500 * e), m.bottom - m.top)
     U.ShowWindow(h, 9); U.SetWindowPos(h, P(-1 & 0xffffffffffffffff), m.left + (m.right - m.left - l) // 2, m.top + (m.bottom - m.top - t) // 5, l, t, 0x40)
     U.keybd_event(0x12, 0, 0, 0); U.keybd_event(0x12, 0, 2, 0); U.SetForegroundWindow(h)          # sans cette touche, Windows la ferait seulement clignoter dans la barre
@@ -127,7 +148,7 @@ def basculer(port, appel=False):
     from xiii import page_locale as L, regard as V
     _net(); h = trouver(); devant = U.GetForegroundWindow()
     if h and U.IsWindowVisible(h):
-        if appel: placer(h, devant); return
+        if appel: placer(h, devant, _etat.get("ile")); return
         cacher()
         if devant == h: return
         time.sleep(.2)
@@ -136,10 +157,11 @@ def basculer(port, appel=False):
         L.fenetre(port, "&rapide", "600,500"); fin = time.time() + 20
         while not (h := trouver()) and time.time() < fin: time.sleep(.05)
     if h:
-        placer(h, devant)
+        placer(h, devant, appel)
         if appel:                                                      # F24, qui n'existe sur aucun clavier : sans une touche, Edge refuserait à cette page de parler. Plusieurs fois, car elle met un moment à se charger
             for n in (.2, .4, .6, 1, 1.5):
                 time.sleep(n)
+                if _etat.get("ile"): U.PostMessageW(_enfant(h) or h, 0x100, 0x87, 0); U.PostMessageW(_enfant(h) or h, 0x101, 0x87, 0); continue          # posée dans la fenêtre de la page, sans lui donner le clavier
                 if U.GetForegroundWindow() != h: break
                 U.keybd_event(0x87, 0, 0, 0); U.keybd_event(0x87, 0, 2, 0)
 
