@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.100",
- "numero": 100,
+ "version": "0.101",
+ "numero": 101,
  "date": "2027-01-01",
  "fichiers": {
   "cle-publique.txt": [
@@ -337,8 +337,8 @@
    7029
   ],
   "partage/gustave-web/deroules.js": [
-   "08c5fcf75d98a787b35ce93230b6013a9b66dea6195c283feafbd2608c49d1cc",
-   13568
+   "10f52900070b0a1d2b85133227c4e7426f26c0673437b0ea5723ecf456ac5671",
+   15045
   ],
   "partage/gustave-web/echange.js": [
    "c5610d375840d435210e618d99ee1fa7ca9ad8df9d97dde53fb0145d284e0c20",
@@ -361,8 +361,8 @@
    21381
   ],
   "partage/gustave-web/index.html": [
-   "78e6cbafda37407c4edb075ea5403be7f04e2e211446b775e458c8d7dbbd38b8",
-   35615
+   "f120d71d11d810584468f9243d160b4df22bff9e7437b8927843ec1d1d30f053",
+   35651
   ],
   "partage/gustave-web/jsqr.js": [
    "e060437e6e626162a2f0f236b7964f19b6f46132ae62b3a2fb7bf7653245badb",
@@ -389,16 +389,20 @@
    139803
   ],
   "partage/gustave-web/palette.js": [
-   "7ee42257c2bdacc8518e8b545eed1d38a48db2b418ddcbe15df8bb01cd079da5",
-   10560
+   "6e32205089d3ce29f969b742c9385043eac8b07862c90743efd9342db24d98df",
+   10653
   ],
   "partage/gustave-web/plus.css": [
-   "8944578c63ad9d19ada8558c101fac06c8363e6c2c613ee6b094025b729bb056",
-   92732
+   "28c7a5273ff4bf33c3feccaba5db05d05e5e37e4e060090df459752cdcd3d4b8",
+   93782
   ],
   "partage/gustave-web/plus.js": [
    "e8f1a13eeae86006e50963511d0be10b3627d4f860e770c82146b1528c9d7066",
    88762
+  ],
+  "partage/gustave-web/plustard.js": [
+   "624a645bf19ada204bcc933952095627636d98b194c60d09abb277b42e14ba3a",
+   8010
   ],
   "partage/gustave-web/pointer.js": [
    "7a021cb2e6b2dc93f40fa8ed48fd7338390be9efba21272d74d5d2b01d9f150e",
@@ -724,6 +728,10 @@
    "e9966fe28e99df3d25b88598dc76b665a6d9b396e7a22cfac071c9301c0af96d",
    7966
   ],
+  "xiii/bilan_mois.py": [
+   "296380ee2e500bc306006964096aff62df85af37a12de55a0e46808f358e0307",
+   6774
+  ],
   "xiii/boitier.py": [
    "dd040760c85cb1974035ffcea94316e63c391c963cc7f5dae7d6f8980e3ec51e",
    18082
@@ -731,6 +739,10 @@
   "xiii/boutique.py": [
    "d6404c2e85faf2746101ae92585aee78ec4a44e4d19f23685b387666379540be",
    8139
+  ],
+  "xiii/carte_sd.py": [
+   "fbd5dcc3a232ceabc8988b6d9d7bd3a6fd2478113a505a3d11ffe30cba88a9a3",
+   11966
   ],
   "xiii/cartes.py": [
    "c3c171cc25da8afbbf34ea63ada1f0376e0a31d5736571eb1d50ec16c281c72b",
@@ -745,8 +757,8 @@
    2744
   ],
   "xiii/cerveau.py": [
-   "219f371bf0d0eb3003a95da33bb8358c2a15b9136fb3b9e947f21e16cfcfb2c8",
-   52328
+   "f84a8467e27b556ac4ebf6883bda21c138241ee94623c67382c9c63986f1f894",
+   52575
   ],
   "xiii/changements.py": [
    "ba2623e715cc8022c0490ff794926a18afc4ccd289d65897cca28441060ecde5",
@@ -763,6 +775,10 @@
   "xiii/codeur.py": [
    "37603a7df544fab145fe3f7267c0caad6084c3db57b974bbd25d283a27c8af76",
    9151
+  ],
+  "xiii/coffre_gustave.py": [
+   "0aefc098f3e9d31245573dc73f4c1d9ade43fde43ab4acefda76255be8bc92d0",
+   10861
   ],
   "xiii/commun.py": [
    "7dabaa5bf898fabeef12496c48f646bb78844d423a19c6bbcda3dff68731c026",
@@ -808,17 +824,21 @@
    "ff1fee9de69ca573f8ff1e648cfe9ba07f65b6fad6aaf10926590856c70cc393",
    16925
   ],
+  "xiii/deroule_dit.py": [
+   "05818a5e0645146d1f27c05ba0f8b6ccae9a157b15fc3674b21b1ecf572da50c",
+   6543
+  ],
   "xiii/deroules.py": [
-   "264f1bceda3670f699cb04474031042bfa3229aad83a0890cf677aa2fbfc3f86",
-   9944
+   "dae5b6978c3e8015ec689d741b86d887d201576a81527d7b03d6501b00b1f690",
+   15036
   ],
   "xiii/diapos.py": [
    "9d6dec246c82a9c452263b983d23c4008ae27051c63b5838cb013be8db5b1007",
    8718
   ],
   "xiii/distance.py": [
-   "cb61da7bb74a5d16c5a717ea1434470bb8003ea1c4f44d745b3d56d0123783e2",
-   66846
+   "8dc089b37298a2a17611e6690fcd0b31165e65f4b447f7dbb45af4742dbd64cd",
+   66877
   ],
   "xiii/documents.py": [
    "d74bde3a0069ee88773fdaab8b770bfd529fa140f1571ad6fc2ff5a90ff81af8",
@@ -905,8 +925,8 @@
    6097
   ],
   "xiii/gustave.py": [
-   "e08e8d684601d2d75547545fc73074c0040af992dc371fd5f5c58ca53a9b4396",
-   43201
+   "83bf7811231cf95bbf3a1dfbdd30a0e72404a8db429f0e0e750b2e8d9d42f911",
+   43223
   ],
   "xiii/horaires.py": [
    "cb2bd5d2db4fd415fefa04082f0df99c2c495b4c5da44dc0fcb49c35bf6e27ba",
@@ -1053,8 +1073,8 @@
    24806
   ],
   "xiii/page_locale.py": [
-   "a6db4ac5799bff6477567b43c29f143f2e42df4409bf55c924a4885665f34910",
-   13786
+   "1a9053bd63791d87beef88d8b6272abdad7b2713c5484380cd7d318b8f8fd88e",
+   13811
   ],
   "xiii/parcourir.py": [
    "3dedc201b8ab8eccae6cc02294784f8c081cdf7ba6152175c039fb58b4fd8e7e",
@@ -1088,9 +1108,13 @@
    "41457c23e60d048e351efbe2385b587fee3e741c04565d94e0ddeb672cb7d3e6",
    17950
   ],
+  "xiii/plus_tard.py": [
+   "21a5890a9fbd2b1b40f6cd2432b1c9bdc0a53a2a6877ec1a2971c434275c56e5",
+   5456
+  ],
   "xiii/point_matin.py": [
-   "99d40d054e601294e962473a089434f450a0cae0972331a02ecd64e220b30fba",
-   3163
+   "6de30b7552ca66ee8b409b16d68e41efcc12f8e8505c6d0c3d6673a1279f16fe",
+   3281
   ],
   "xiii/pont.py": [
    "f785e4a6e33c5846e1dd71bc14277e2a51769cd7c12f72b300348225f6edacd7",
@@ -1153,8 +1177,8 @@
    11486
   ],
   "xiii/reglages.py": [
-   "8031fefc693b55f3191c9133640c695971eccd90e9b01cc0bd7c514fd7ae0637",
-   62437
+   "2221aecb36bf564229412672aa3f37f0f70160d39d237b07138a6d335e48158d",
+   62546
   ],
   "xiii/relais_claude.py": [
    "1098d0f12587679f59ef327f2cdb3d6ab974b24f8251c07a0560f853f713c0eb",
