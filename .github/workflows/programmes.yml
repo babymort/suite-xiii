@@ -1,0 +1,17 @@
+# GUSTAVE et les programmes ouverts : le seul essai qui demande un vrai Windows avec des fenêtres. Une minute, pour ne pas attendre toutes les vérifications.
+name: Programmes sous Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta]
+    paths: ['gustave/poste/xiii/mains.py', 'gustave/outils/essais_mains.py', '.github/workflows/programmes.yml']
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: python -B gustave/outils/essais_mains.py gustave/poste gustave/poste/compat gustave/poste/compat/windows

@@ -340,6 +340,7 @@ jobs:
           git config user.name "GUSTAVE"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "GUSTAVE $(python -c 'import json; print(json.load(open("gustave/version.json"))["version"])') : version préparée depuis OS XIII"
           git pull -q --rebase origin beta      # si gustave/ a changé entre-temps, ça s'arrête ici : le passage suivant s'en charge
+          if ! cmp -s gustave/manifeste.json /tmp/gustave/manifeste.json; then echo "::notice::Une version plus récente est arrivée pendant les essais : c'est elle qui sera signée"; exit 0; fi      # une signature posée à côté d'une autre liste bloquerait tout le monde
           git push -q origin HEAD:beta
   telecharger:
     # Le chemin de la personne : l'installateur seul, qui va chercher la version signée sur GitHub et vérifie sa signature.

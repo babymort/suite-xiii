@@ -74,6 +74,14 @@ P.sha = "neuf"
 try: M.chercher(base, P, CLE); ok = False
 except M.Attente: ok = P.sha == "neuf"
 dire(ok, "Déjà à cette version : on attend la suivante, sans rien réinstaller")
+class Croise(Passe):                                                   # la signature de la version d'avant posée à côté d'une liste plus récente, comme le 1er janvier 2027
+    def __call__(self, nom, maxi=1 << 30):
+        b = Depot.__call__(self, nom, maxi); return b.replace(b'"0.2"', b'"0.3"') if nom == "manifeste.json" and self.sha != "bon" else b
+P = Croise(); P.version(2); vide = tempfile.mkdtemp(prefix="gustave vide "); m = M.chercher(vide, P, CLE); dire(m and m["numero"] == 2 and P.sha == "bon", "Signature en retard d'une version : la dernière version vraiment signée est prise")
+P.sha = "neuf"
+try: M.chercher(base, P, CLE); ok = False
+except M.Refus: ok = True
+dire(ok, "et celle qui ne correspond pas n'est jamais installée")
 D.version(3, change={"xiii/neuf.py": b"#"}); del D.f["poste/xiii/neuf.py"]; refus("Fichier manquant sur GitHub", "attente")
 for n in ("../dehors.py", "/etc/x", "C:/x.py", "a\\b.py", "xiii/../../x", "xiii/con.py", ".cache/x", "xiii/x.", "Demarrer.py"): D.version(3, change={n: b"x"}); refus("Nom de fichier piégé « %s »" % n)
 try: M.liste_signee(D, None); ok = False

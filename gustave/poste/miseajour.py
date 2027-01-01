@@ -17,6 +17,8 @@ SUIVI = {"etape": "", "dit": "", "part": None}       # où en est ce passage, po
 
 class Refus(Exception):
     """La version proposée n'est pas sûre : on garde la nôtre, et on dit pourquoi."""
+class Fausse(Refus):
+    """La signature ne va pas avec la liste. Jamais installée ; il arrive qu'une version plus récente se pose juste avant la signature de celle d'avant : on cherche alors la dernière vraiment signée."""
 class Attente(Exception):
     """Rien d'anormal : hors ligne, ou version pas encore signée. On réessaiera."""
 
@@ -70,8 +72,8 @@ def liste_signee(lire, cle):
     try: b = lire("manifeste.json", MAX_LISTE); s = lire("manifeste.json.sig", 1000)
     except FileNotFoundError: raise Attente("La nouvelle version n'est pas encore signée")
     try: s = base64.b64decode(s.strip(), validate=True)
-    except ValueError: raise Refus("Signature illisible")
-    if not signature.valide(cle, b, s): raise Refus("Signature fausse : cette version ne vient pas de Matthieu")
+    except ValueError: raise Fausse("Signature illisible")
+    if not signature.valide(cle, b, s): raise Fausse("Signature fausse : cette version ne vient pas de Matthieu")
     m = json.loads(b); f = m.get("fichiers")
     if m.get("nom") != "GUSTAVE" or type(m.get("numero")) is not int or not isinstance(f, dict) or not 0 < len(f) <= MAX_NOMBRE: raise Refus("Liste de fichiers incorrecte")
     for n, (h, t) in f.items():
@@ -93,11 +95,11 @@ def chercher(base=None, lire=None, cle=None):
     base = base or dossier(); e = etat(base)
     lire = lire or GitHub(e.get("canal", "public")); cle = cle or notre_cle()
     try: m = liste_signee(lire, cle)
-    except Attente:
+    except (Attente, Fausse):
         m = None; tete = getattr(lire, "sha", None)
         for lire.sha in lire.signes() if tete and cle else ():
             try: m = liste_signee(lire, cle); break
-            except Attente: continue
+            except (Attente, Fausse): continue
         if not m or m["numero"] <= e.get("numero", 0) or m["numero"] in e.get("refusees", []):
             if tete: lire.sha = tete
             raise
