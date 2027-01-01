@@ -1,11 +1,18 @@
 {
- "version": "0.74",
+ "version": "0.75",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "3509b36d81bc4b38949db7d15f7873498dd98abf"
+  "commit": "a04970e8f4c2ab789377c7b521ee117e37cf2d05"
  },
  "nouveautes": [
+  {
+   "version": "0.75",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE lit aussi une fenêtre qui se dit hors de l'écran"
+   ]
+  },
   {
    "version": "0.74",
    "date": "2027-01-01",
@@ -178,14 +185,6 @@
    "date": "2026-12-26",
    "lignes": [
     "GUSTAVE donne à chaque source le titre de sa page"
-   ]
-  },
-  {
-   "version": "0.55",
-   "date": "2026-12-26",
-   "lignes": [
-    "GUSTAVE compare deux appareils avec de vraies pages, sans inventer de chiffres",
-    "Une source qui n'apprend rien n'encombre plus la réponse"
    ]
   }
  ]
