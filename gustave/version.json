@@ -1,11 +1,21 @@
 {
- "version": "0.90",
+ "version": "0.91",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "aa28abd6b17cfb46584c62791e81a26d8eba35c1"
+  "commit": "8d3a418af2607bd03802edf4a4427925c53bb869"
  },
  "nouveautes": [
+  {
+   "version": "0.91",
+   "date": "2027-01-01",
+   "lignes": [
+    "Quiz, fiches et graphiques dans la réponse",
+    "Un tableau se trie et se copie vers Excel",
+    "Dépose un dossier entier dans la conversation",
+    "Il se branche à tes services comme Claude (Notion, Canva, Linear, data.gouv.fr…), avec ton accord pour écrire"
+   ]
+  },
   {
    "version": "0.90",
    "date": "2027-01-01",
@@ -154,14 +164,6 @@
     "GUSTAVE surveille les nouveaux modèles qui sortent et te propose ceux qui tiennent sur ton PC",
     "Plus rien ne s'efface d'un clic : il demande, et dit ce qui se perd",
     "La météo réessaie quand le service a un trou"
-   ]
-  },
-  {
-   "version": "0.71",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE installe de nouveau son moteur quand GitHub limite les demandes",
-    "Comparatif des projets, passation et licences à jour"
    ]
   }
  ]

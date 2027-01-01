@@ -287,9 +287,9 @@ class Dialogue:
 
     slash = ""                                                        # « /relire … » : la compétence appelée par son nom
     def demander(self, texte, contexte=""):
-        from . import competences, connexions, souvenirs
+        from . import competences, connecteurs, connexions, souvenirs
         self.slash, texte = competences.appelee(texte)
-        if any(o[0] == "retenir" for o in self.outils) and not competences.INVITE: self.outils = [o for o in self.outils if o[0] not in connexions.NOMS] + connexions.outils(texte, self)          # les sites et la maison que la personne a branchés
+        if any(o[0] == "retenir" for o in self.outils) and not competences.INVITE: self.outils = [o for o in self.outils if o[0] not in connexions.NOMS and not o[0].startswith("mcp_")] + connexions.outils(texte, self) + connecteurs.outils(texte, self)          # les sites et la maison que la personne a branchés
         self.messages[0]["content"] = self.consignes(); F.travail(self.dossier or None); souvenirs.sans_trace(self.prive); jour = date_du_jour(); vus = [m.get("jour", "")[:19] for m in self.messages]
         if len(self.messages) == 1 and any(o[0] == "retenir" for o in self.outils):
             jour += ("\n" + souvenirs.tout()).rstrip()                 # avec la première question : les consignes, elles, ne changent jamais
@@ -320,13 +320,14 @@ class Dialogue:
             if r is None: r = hors_ligne.repondre(self, texte)
             if r is None: r = video_web.repondre(self, texte)       # un lien de vidéo : la définition, le débit, puis le fichier
             if r is None: r = connexions.repondre(self, texte)       # « allume la lumière du salon », si Home Assistant est relié
+            if r is None: r = connecteurs.repondre(self, texte)     # « cherche dans Notion… », avec un petit modèle
             if r is None: r = voisinage.repondre(self, texte)        # « quels appareils sont sur mon réseau ? », « ouvre le NAS »
             if r is not None: return self.finir(r)
         from . import personnalite, renfort
         t = personnalite.ton(self, texte)
         if getattr(self.ecran, "oral", False): t = (t + "\n" + (conduite.PARLE_PETIT if self.petit() else conduite.PARLE) + ("\n(On vient de te couper la parole, juste après : « %s ». Réponds à ce qui est dit maintenant, sans reprendre ta phrase depuis le début.)" % self.ecran.coupe if getattr(self.ecran, "coupe", "") else "")).strip()
-        from . import lecons, magasin
-        t = (t + "\n" + lecons.pour(texte, ("facon",))).strip(); x_ = lecons.pour(texte, ("fait", "marche"))
+        from . import cartes, lecons, magasin
+        t = "\n".join(x for x in (t, lecons.pour(texte, ("facon",)), "" if getattr(self.ecran, "oral", False) else cartes.pour(texte)) if x).strip(); x_ = lecons.pour(texte, ("fait", "marche"))
         if any(o[0] == "executer_commande" for o in self.outils): x_ = "\n".join(x for x in (x_, magasin.pour(texte)) if x)
         if x_: contexte = (contexte + "\n\n" + x_).strip(); self.messages[-1]["contexte"] = contexte
         if t: self.messages[-1]["ton"] = "\n".join(x for x in (self.messages[-1].get("ton"), t) if x)
