@@ -15,5 +15,4 @@ jobs:
           curl -s https://raw.githubusercontent.com/odysseus-dev/odysseus/HEAD/services/hwfit/models.py | grep -n -i ajax | head -20
       - run: python3 gustave/outils/outils_choisis.py outils.json
         env: { GITHUB_TOKEN: '${{ github.token }}' }
-      - uses: actions/upload-artifact@v4
-        with: { name: outils, path: outils.json }
+      - run: gzip -9c outils.json | base64 -w 200 | sed 's/^/LISTE /'
