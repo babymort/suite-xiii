@@ -1,11 +1,19 @@
 {
- "version": "0.97",
+ "version": "0.98",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "f56520cb67ca248a47ad3313351a208c1b98038e"
+  "commit": "d2d8383772dad3ee3255ed655030b2e30b329e96"
  },
  "nouveautes": [
+  {
+   "version": "0.98",
+   "date": "2027-01-01",
+   "lignes": [
+    "GUSTAVE dit en clair comment il partage un gros travail",
+    "Il ne corrige pas ce que tu n'as pas demandé, il te le signale"
+   ]
+  },
   {
    "version": "0.97",
    "date": "2027-01-01",
@@ -166,14 +174,6 @@
    "lignes": [
     "GUSTAVE ne touche jamais aux notifications de Windows, où il pourrait s'accorder des droits",
     "Un fichier qui porte son nom se lit"
-   ]
-  },
-  {
-   "version": "0.78",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE lit le choix en cours dans une liste",
-    "Feuille de route, comparatif et passation à jour"
    ]
   }
  ]
