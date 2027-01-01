@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.79",
- "numero": 79,
+ "version": "0.80",
+ "numero": 80,
  "date": "2027-01-01",
  "fichiers": {
   "cle-publique.txt": [
@@ -317,8 +317,8 @@
    393
   ],
   "partage/gustave-web/catalogue.js": [
-   "eac123c7ef8918fed5bc964af7464b0dd3f35ade5d08ff24d843c1f8182339e1",
-   36715
+   "074137c51993ff4cf6da3907f864652b03b5b23339c3cef85bb2a8ba1c119647",
+   39750
   ],
   "partage/gustave-web/changements.js": [
    "40b8d2681f3b2bb28100ec0c2d80fbdd185d02f2289e765d4f8ea7443d6197b6",
@@ -381,8 +381,8 @@
    8152
   ],
   "partage/gustave-web/plus.css": [
-   "81030babfb57e942cc41864f7e0459341e091a9f314b434bfea7f4cfee2bfeae",
-   77712
+   "d7de874213ba9183981ec5431a74e62dccba6bdc89a2fe527d695a37938ff3c3",
+   77748
   ],
   "partage/gustave-web/plus.js": [
    "4b88e5523e70f4a3e2c88bb2ffb156faf6d464a125f01d212e3f9a03776676f5",
@@ -849,8 +849,8 @@
    6097
   ],
   "xiii/gustave.py": [
-   "c85482bd6425a93aeba34599a3c8402de8aa1375bda050daf91c2f98cd28f782",
-   42901
+   "4055bf667e283709a5f615ac24bfa5c0eacbfad5b593009dfbc5e6ec7cb2bc77",
+   42925
   ],
   "xiii/hybride.py": [
    "d4fae10b217ed6a0e8368794a594f8bebf22f81e3f8312e3b1044286a52deb26",
@@ -937,8 +937,8 @@
    13465
   ],
   "xiii/moteur_ici.py": [
-   "adee43aeca9d571cc03112562f175305841f1e1b52172e6586bf0caac1357f14",
-   11503
+   "82df7c46d8c1bb7b9fa9972511312abbce19b858d4d52279dbecfb5a86090eef",
+   11790
   ],
   "xiii/moteurs.py": [
    "2a934b894743122a5ecef155aec8f19dc880ce6dbcde743a271810f4f5c6d414",
@@ -1095,6 +1095,10 @@
   "xiii/souvenirs.py": [
    "11a6e33ce6ee6c4554e9320cab2537b189c08d2e927a05eee1458c02a922f0fe",
    14225
+  ],
+  "xiii/strata_ici.py": [
+   "2225f052407d38b5626a09d3bd482c0781847ed5d1c64e096d94a375666f4eec",
+   11523
   ],
   "xiii/studio_donnees.py": [
    "959167e5ef9ad4790981d8262aab662b6b7f739ac7448e0e4d087d0f7221abe7",

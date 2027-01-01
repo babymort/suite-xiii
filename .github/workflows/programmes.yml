@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [beta]
-    paths: ['gustave/poste/xiii/mains.py', 'gustave/outils/essais_mains.py', '.github/workflows/programmes.yml']
+    paths: ['gustave/poste/xiii/mains.py', 'gustave/outils/essais_mains.py', 'gustave/poste/xiii/strata_ici.py', 'gustave/outils/essais_strata_ici.py', '.github/workflows/programmes.yml']
 permissions: { contents: read }
 jobs:
   essai:
@@ -15,3 +15,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: python -B gustave/outils/essais_mains.py gustave/poste gustave/poste/compat gustave/poste/compat/windows
+      - run: python -B gustave/outils/essais_strata_ici.py gustave/poste gustave/poste/compat gustave/poste/compat/windows --reel
+        if: ${{ !cancelled() }}
