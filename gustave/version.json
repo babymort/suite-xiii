@@ -1,11 +1,18 @@
 {
- "version": "0.85",
+ "version": "0.86",
  "date": "2027-01-01",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "63817bdb3d3b292714e04b63d2a04e1b365c0684"
+  "commit": "572229682a71eac226133c9191e87016013a4bd4"
  },
  "nouveautes": [
+  {
+   "version": "0.86",
+   "date": "2027-01-01",
+   "lignes": [
+    "La première question après l'ouverture ne se fait plus attendre, jusqu'à 9 secondes de moins sur un PC lent"
+   ]
+  },
   {
    "version": "0.85",
    "date": "2027-01-01",
@@ -154,18 +161,6 @@
     "Mes ordinateurs : réveiller, éteindre, installer un modèle ou prendre un fichier sur un autre PC",
     "Boutique de compétences, 4 666 savoir-faire en un geste, et celles de Claude",
     "En haut, le PC qui calcule et celui du projet"
-   ]
-  },
-  {
-   "version": "0.66",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE apprend de tes corrections et de ses ratés, et Visi te laisse une note",
-    "Parler avec GUSTAVE ouvre un écran à part, Visi en grand",
-    "« Gustave » ouvre une petite île en haut à droite",
-    "Il entend la question suivante sans redire son nom",
-    "Les nombres, les heures et les phrases étrangères se lisent bien",
-    "Les sources ne sont plus lues"
    ]
   }
  ]
