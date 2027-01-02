@@ -1,7 +1,7 @@
 /* GUSTAVE Web, le style « Relief » (neumorphisme) : tout est taillé dans la même matière, éclairée d'en haut à gauche. Ce qui se touche ressort, ce qui se remplit ou qui est choisi s'enfonce.
    Une ombre seule ne suffit jamais à reconnaître un contrôle : un filet discret, la couleur ou le texte le disent aussi. Le style « Plat » d'avant reste dans Réglages, Thème. Application développée par Matthieu Lamotte. */
 :root[data-style=relief]{
-  --fond:light-dark(#e8e7e5,#242427);--carte:light-dark(#e8e7e5,#242427);--moi:light-dark(#dedcd9,#1d1d20);--texte:light-dark(#1f1e1c,#f1f0ee);--second:light-dark(#56534e,#b3b1ac);--contour:light-dark(#8b8781,#7d7b77);--bord:light-dark(rgba(80,72,60,.13),rgba(255,255,255,.07));
+  --fond:light-dark(#e8e7e5,#242427);--carte:light-dark(#e8e7e5,#242427);--moi:light-dark(#dedcd9,#1d1d20);--texte:light-dark(#1f1e1c,#f1f0ee);--second:light-dark(#56534e,#b3b1ac);--contour:light-dark(#84807a,#7d7b77);--bord:light-dark(rgba(80,72,60,.13),rgba(255,255,255,.07));
   --accent:light-dark(#8a4a10,#f0b378);--rouge:light-dark(#a8241c,#ff9a90);--vert:light-dark(#17683f,#86d8ab);--alerte:light-dark(#7a4f00,#f2c46d);
   --ombre:light-dark(#c3c0bb,#141416);--clair:light-dark(#ffffff,#343438);
   --haut:6px 6px 14px var(--ombre),-6px -6px 14px var(--clair);--petit:3px 3px 7px var(--ombre),-3px -3px 7px var(--clair);--creux:inset 3px 3px 7px var(--ombre),inset -3px -3px 7px var(--clair);--fin:inset 1.5px 1.5px 4px var(--ombre),inset -1.5px -1.5px 4px var(--clair)}

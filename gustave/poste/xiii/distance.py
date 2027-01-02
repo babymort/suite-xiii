@@ -11,7 +11,7 @@ from . import accords as A, config, ecoute, ecran, emprunt, gustave as G, invite
 
 PAGES = config.partage("gustave-web")
 VOIX = re.compile(r"/voix/([a-z0-9-]{2,20}\.mp3)")
-FICHIERS = {"/": "index.html", "/rapide": "index.html", "/page.js": "page.js", "/page.css": "page.css", "/icone.png": "icone.png", "/gustave.webmanifest": "gustave.webmanifest", "/veilleur.js": "veilleur.js", "/plus.js": "plus.js", "/projet.js": "projet.js", "/cartes.js": "cartes.js", "/progres.js": "progres.js", "/espaces.js": "espaces.js", "/reunion.js": "reunion.js", "/plustard.js": "plustard.js", "/pouce.js": "pouce.js", "/tuto.js": "tuto.js", "/ecart.js": "ecart.js", "/bac.js": "bac.js", "/echange.js": "echange.js", "/catalogue.js": "catalogue.js", "/relief.css": "relief.css", "/oral.js": "oral.js", "/oreille.js": "oreille.js", "/plus.css": "plus.css", "/visi.js": "visi.js", "/visage.js": "visage.js", "/arbre.js": "arbre.js", "/changements.js": "changements.js", "/palette.js": "palette.js", "/copies.js": "copies.js", "/deroules.js": "deroules.js", "/pointer.js": "pointer.js", **{"/ia/%s.svg" % k: "ia/%s.svg" % k for k in ("claude", "chatgpt", "gemini", "grok", "copilot", "opencode", "kiro")}}
+FICHIERS = {"/": "index.html", "/rapide": "index.html", "/page.js": "page.js", "/page.css": "page.css", "/icone.png": "icone.png", "/gustave.webmanifest": "gustave.webmanifest", "/veilleur.js": "veilleur.js", "/plus.js": "plus.js", "/projet.js": "projet.js", "/cartes.js": "cartes.js", "/progres.js": "progres.js", "/espaces.js": "espaces.js", "/reunion.js": "reunion.js", "/plustard.js": "plustard.js", "/pouce.js": "pouce.js", "/tuto.js": "tuto.js", "/ecart.js": "ecart.js", "/bac.js": "bac.js", "/echange.js": "echange.js", "/catalogue.js": "catalogue.js", "/relief.css": "relief.css", "/themes.css": "themes.css", "/tableau.js": "tableau.js", "/partager.js": "partager.js", "/oral.js": "oral.js", "/oreille.js": "oreille.js", "/plus.css": "plus.css", "/visi.js": "visi.js", "/visage.js": "visage.js", "/arbre.js": "arbre.js", "/changements.js": "changements.js", "/palette.js": "palette.js", "/copies.js": "copies.js", "/deroules.js": "deroules.js", "/pointer.js": "pointer.js", **{"/ia/%s.svg" % k: "ia/%s.svg" % k for k in ("claude", "chatgpt", "gemini", "grok", "copilot", "opencode", "kiro")}}
 mimetypes.add_type("image/svg+xml", ".svg"); mimetypes.add_type("text/javascript", ".js")          # la base de Windows ne les connaît pas toujours
 VALIDE, ESSAIS, TEXTE, FICHIER = 600, 10, 1 << 18, 200 << 20         # code : dix minutes, dix essais ; fichier joint : 200 Mo au plus
 ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"                         # sans les signes qui se confondent
@@ -131,8 +131,8 @@ def appareil(jeton):
         return x
 
 # --- conversations
-GENRES = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "mp4": "video/mp4", "avi": "video/x-msvideo"}
-def genre_de(p): return "video" if p.lower().endswith((".mp4", ".avi")) else "image"
+GENRES = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "mp4": "video/mp4", "avi": "video/x-msvideo", "wav": "audio/wav"}
+def genre_de(p): return "son" if p.lower().endswith(".wav") else "video" if p.lower().endswith((".mp4", ".avi")) else "image"
 def _avant(p):
     from . import images
     return {"avant": True} if images.avant_de(p) else {}
@@ -202,7 +202,7 @@ class Fil:
         with self.c: self.brouillon = t; self.c.notify_all()
     def moi(self, t): V = self.versions or []; self.dire("moi", texte=t, n=len(self.d.messages) - 1, **({"versions": len(V) + 1, "rang": len(V)} if V else {}))
     def reponse(self, t): self.dire("reponse", texte=t, **({"par": self.d.renfort} if self.d.renfort else {}), **({"voix": self.d.voix} if self.d.voix else {}), **({"pensees": self.d.pensees} if self.d.pensees else {}))
-    def visuel(self, i, titre): self.dire("visuel", id=i, titre=titre)
+    def visuel(self, i, titre, g=""): self.dire("visuel", id=i, titre=titre, **({"g": g} if g else {}))
     def enroute(self, t): self.dire("reponse", texte=t, enroute=True, **({"par": self.d.renfort} if self.d.renfort else {}))        # dit en plein travail, avant la réponse
     def outil(self, t):
         from . import reprise
@@ -367,6 +367,11 @@ class Porte(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.entree(): return
         u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query))
+        if u.path.startswith("/p/"):                                  # un partage en lecture seule : le lien suffit, aucun appareil n'est associé (partager.py)
+            from . import partager
+            m = partager.ADRESSE.fullmatch(u.path); r = partager.servir(m.group(1)) if m else None
+            if not r: return self.rendre(404, "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Partage fini</title><p style='font:18px system-ui;padding:40px'>Ce partage est fini, ou il a été retiré.</p>".encode(), "text/html; charset=utf-8")
+            self.regles = r[1]; return self.rendre(200, r[0], "text/html; charset=utf-8")
         if u.path in FICHIERS or VOIX.fullmatch(u.path):
             f = os.path.join(PAGES, FICHIERS[u.path]) if u.path in FICHIERS else os.path.join(PAGES, "voix", VOIX.fullmatch(u.path).group(1))
             try: return self.rendre(200, open(f, "rb").read(), "application/manifest+json" if f.endswith("manifest") else mimetypes.guess_type(f)[0] + ("; charset=utf-8" if not f.endswith(("png", "mp3")) else ""))

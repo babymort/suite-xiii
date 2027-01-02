@@ -21,11 +21,12 @@ METIERS = {"discuter": ("Discuter et agir", "Le modèle de base. Il comprend tes
            "voir": ("Voir les images", "Photos jointes, captures, ce que tu as à l'écran. Rien ne sort de ce PC."),
            "dessiner": ("Dessiner", "« Dessine-moi… »"),
            "chef": ("Diriger ALPHA GUSTAVE", "Le chef d'équipe : il comprend, partage le travail, fait relire et assemble. Prends le plus fort que ta machine supporte."),
-           "filmer": ("Faire des vidéos", "« Fais une vidéo de… », ou « anime ce dessin ». Il faut une carte graphique.")}
-REGLAGES = {"dessiner": "images", "filmer": "videos"}                  # ces deux métiers ont leur propre moteur (images.py, videos.py)
+           "filmer": ("Faire des vidéos", "« Fais une vidéo de… », ou « anime ce dessin ». Il faut une carte graphique."),
+           "composer": ("Faire de la musique", "« Fais une musique de… », « écris une chanson sur… ». Un fichier .wav, prêt pour le montage.")}
+REGLAGES = {"dessiner": "images", "filmer": "videos", "composer": "musiques"}                  # ces métiers ont leur propre moteur (images.py, videos.py, musique.py)
 def studio(metier):
-    from . import images, videos
-    return {"dessiner": images, "filmer": videos}.get(metier)
+    from . import images, musique, videos
+    return {"dessiner": images, "filmer": videos, "composer": musique}.get(metier)
 COMPTES = {"claude": "Claude", "gemini": "Gemini", "chatgpt": "ChatGPT", "grok": "Grok", "copilot": "Copilot", "opencode": "OpenCode", "kiro": "Kiro"}
 class Pas(ValueError):
     """Une phrase à montrer."""
@@ -120,7 +121,7 @@ def _mieux(metier):
     if metier == "discuter": return G.choisir()
     return next((k for k in ORDRE.get(metier, "").split() if (k in studio(metier).MODELES and not studio(metier).avis(k) if metier in REGLAGES else k in G.PAR_CLE and (not re.search("disque|Trop", avis_chef(G.PAR_CLE[k])) if metier == "chef" else not avis(G.PAR_CLE[k])))), "")
 def _liste(metier, C, IM, RF):
-    if metier == "filmer": s = studio(metier); return [{"id": k, "nom": v["nom"], "dit": v["dit"], "go": s.go(k), "la": s.present(k), "avis": s.avis(k), "genre": "local", "licence": v["licence"]} for k, v in s.MODELES.items()]
+    if metier in ("filmer", "composer"): s = studio(metier); return [{"id": k, "nom": v["nom"], "dit": v["dit"], "go": s.go(k), "la": s.present(k), "avis": s.avis(k), "genre": "local", "licence": v["licence"]} for k, v in s.MODELES.items()]
     if metier == "dessiner": return [{"id": k, "nom": v[0], "dit": IM.DITS.get(k, ""), "go": v[2], "la": IM.present(k), "avis": IM.avis(k), "genre": "local", "licence": IM.LICENCES.get(k, "")} for k, v in IM.MODELES.items()]
     R = []
     for k, p in sorted(G.PAR_CLE.tous().items(), key=lambda x: x[1][4]):
@@ -456,7 +457,7 @@ def o_regarder(fichier, question="Décris cette image."):
 # --- un mélange tout prêt pour ce PC
 STYLES = {"equilibre": ("Équilibré", ("code", "ecrire", "voir")), "code": ("Développeur", ("code", "reflechir")), "creation": ("Création", ("ecrire", "voir", "dessiner")), "complet": ("Complet", ("code", "reflechir", "ecrire", "traduire", "voir", "dessiner"))}
 ORDRE = {"chef": "deepseek-4 glm-flash-5 qwen-122b gpt-oss-120b qwen4-35b muse15-30b qwen-27b gemma-26b gpt-oss-20b gemma-12b ministral-14b", "code": "muse15-30b muse-30b coder-30b qwen-27b devstral-24b coder-14b gpt-oss-20b coder-7b coder-1.5b", "reflechir": "qwen-27b gemma-31b gpt-oss-20b ministral-14b phi-14b r1-8b ministral-8b-r qwen-think-4b phi-mini", "ecrire": "gemma-31b gemma-26b ministral-14b gemma-12b ministral-8b gemma-e4b ministral-3b gemma-e2b",
-         "traduire": "eurollm-9b gemma-trad", "voir": "gemma-26b gemma-12b qwen-vl-8b qwen-vl-4b qwen-vl-2b", "dessiner": "zimage klein xl soigne rapide", "filmer": "wan-5b wan-petit"}
+         "traduire": "eurollm-9b gemma-trad", "voir": "gemma-26b gemma-12b qwen-vl-8b qwen-vl-4b qwen-vl-2b", "dessiner": "zimage klein xl soigne rapide", "filmer": "wan-5b wan-petit", "composer": "ace-xl ace ace-leger"}
 def proposer(style):
     """Pour chaque métier du style, le meilleur modèle qui tient ici sans ramer. Regroupe : un modèle qui sert à deux métiers ne se télécharge qu'une fois."""
     from . import images as IM
@@ -478,7 +479,7 @@ def exportable():
         v = choisi(m); g = v.partition(":")[0]
         if m == "discuter" and v == "auto": M[m] = {"auto": True}; continue        # l'autre PC prendra celui qui lui va
         if not v or v == "auto" or g in ("cle", "adresse"): continue
-        M[m] = {"compte": v[7:]} if g == "compte" else {"dessin": v} if m == "dessiner" else {"video": v} if m == "filmer" else {"modele": fiche(v)} if fiche(v) else {"palier": v}
+        M[m] = {"compte": v[7:]} if g == "compte" else {"dessin": v} if m == "dessiner" else {"video": v} if m == "filmer" else {"musique": v} if m == "composer" else {"modele": fiche(v)} if fiche(v) else {"palier": v}
     return M
 def exporter(competences=False):
     """Le contenu d'un fichier .gustave."""
@@ -523,7 +524,7 @@ def lire_melange(d):
         if m == "discuter" and x.get("auto") is True: R["metiers"][m] = "auto"; R["dit"].append("%s : automatique, ici %s" % (t, G.PAR_CLE[G.choisir()][1])); continue
         if x.get("compte") in COMPTES: R["metiers"][m] = "compte:" + x["compte"]; R["dit"].append("%s : %s%s" % (t, COMPTES[x["compte"]], "" if x["compte"] in RF.actives() else ", à relier ici dans les Réglages")); continue
         if m in REGLAGES:
-            s = studio(m); v = x.get("dessin" if m == "dessiner" else "video")
+            s = studio(m); v = x.get({"dessiner": "dessin", "filmer": "video"}.get(m, "musique"))
             if v in s.MODELES: a = s.avis(v); R["metiers"][m] = "auto" if a.startswith("Trop") else v; R["dit"].append("%s : %s" % (t, s.nom(v) if R["metiers"][m] != "auto" else "automatique, l'autre est trop lourd ici"))
             continue
         if x.get("palier") in G.PAR_CLE.base: k = x["palier"]; p = G.PAR_CLE[k]; f = {}

@@ -253,7 +253,7 @@ class Majordome:
         if not J_ and not self.d.danger and len(self.d.messages) > 2:          # « cherche encore », « montre le calcul » : la suite de l'échange, pas une action sur l'ordinateur
             from . import suivi
             if suivi.lire(self.d.messages[1:-1], texte).reste(self.dernier.get("geste")) and conduite.directe(texte, plat(texte)) is None: return self.discuter(texte)
-        x = self.g_filmer(texte) or self.g_atelier(texte) or self.g_programmes(texte)       # avant de couper : « en noir et blanc » n'est pas deux demandes
+        x = self.g_tableau(texte, plat(texte)) or self.g_musique(texte, plat(texte)) or self.g_filmer(texte) or self.g_atelier(texte) or self.g_programmes(texte)       # avant de couper : « en noir et blanc » n'est pas deux demandes
         if x: return x
         parties = self.couper(texte); R = []
         for t in parties:
@@ -1762,6 +1762,34 @@ class Majordome:
         d = re.sub(r"(?i)\b(?:au |en )?(?:format )?(?:vertical(?:e)?|story|reel|tiktok|short|carr[ée]e?|portrait)\b", " ", d[m.end():]); d = re.sub(r"(?i)^[\s,:]*(?:(?:de |d'|du |des |avec |qui montre |montrant |o[uù] (?:l'on |on )?(?:voit )?|sur |pour montrer )\s*)?", "", re.sub(r"\s+", " ", d)).strip(" ,:.")
         return self.g_video(d, duree, "portrait" if re.search(r"\b(?:vertical\w*|story|reel|tiktok|short|portrait)\b", p) else "carre" if re.search(r"\bcarree?\b", p) else "paysage")
     def _anglais(self, t): return self.modele(DISCUTER, [{"role": "user", "content": "Traduis en anglais : " + t}], flux=False, temperature=0, max_tokens=140).strip(" \"«».\n").split("\n")[0] or t
+    def g_tableau(self, t, p):
+        """« Fais un tableau blanc pour la réunion », « mets ça sur un tableau blanc », « ajoute une caméra au tableau »."""
+        from . import tableaux as TB
+        v = self.dernier.get("tableau"); suite = v and re.search(r"\b(?:tableau|plan)\b", p) and re.match(r"(?:ajoute|enleve|retire|change|mets|deplace|remplace|renomme|relie)\w*\b", p)
+        if not TB.voulu(p) and not suite: return None
+        try: d = TB.lire(v) if suite else None
+        except ValueError: d = None
+        reste = re.sub(TB.VOULU, "", p); vague = not suite and len([w for w in mots(reste) if w not in ("fais", "moi", "cree", "mets", "sur", "dans", "met")]) < 1
+        avant = next((m["content"] for m in reversed(self.d.messages[1:-1]) if m["role"] == "assistant" and m.get("content")), "")
+        if vague and not avant: d = TB.neuf("Tableau"); self.d.montrer_visuel(d["id"], d["titre"], "tableau"); self.note("tableau", tableau=d["id"]); return self.dire("Ton tableau blanc est ouvert. Dis-moi ce que j'y mets, ou pose tout à la main.")
+        self.d.ecran.etat("Je remplis le tableau")
+        try: titre, N, F = TB.remplir(lambda c, M: self.modele(c, M, flux=False, temperature=.3, max_tokens=900), t + ("\n\nÀ partir de ceci :\n" + avant[:5000] if re.search(r"\b(?:ca|cela|ceci|cette reponse|tout)\b", p) and avant else ""), d)
+        except ValueError as e: return self.dire(str(e))
+        d = TB.garder(dict(d, N=N, F=F)) if d else TB.neuf(titre, N, F); self.d.montrer_visuel(d["id"], d["titre"], "tableau"); self.note("tableau", tableau=d["id"])
+        return self.dire("C'est changé sur « %s »." % d["titre"] if suite else "Voilà « %s » : %d éléments, ouverts à côté. Tout se déplace à la main. Tu peux aussi me dire « ajoute… au tableau »." % (d["titre"], len([n for n in N if n["g"] != "zone"])))
+    def g_musique(self, t, p):
+        """« Fais une musique d'ambiance de 30 secondes », « écris-moi une chanson sur la pluie »."""
+        from . import musique as MU
+        if not MU.voulue(p): return None
+        r = MU.refus(t)
+        if r: return self.dire(r[:1].upper() + r[1:] + ".")
+        d = MU.duree_dite(p); chantee = bool(re.search(r"\bchansons?\b|\bparoles\b|\bchante\w*|\bvoix\b", p)) and not re.search(r"\b(?:instrumentale?|sans (?:voix|paroles))\b", p); dites = t.split("\n", 1)[1].strip() if "\n" in t else ""
+        self.d.ecran.etat("J'écris les paroles" if chantee and not dites else "Je prépare la musique"); paroles = (MU.nettoyer(dites) if len(dites) > 40 else MU.ecrire_paroles(self._muet, t)) if chantee else ""
+        if self.d.arret.is_set(): return ""
+        r = self.faire("creer_musique", description=MU.style(self._muet, t.split("\n")[0]), duree=d or (90 if chantee else 30), **({"paroles": paroles} if paroles else {}))
+        if r and r.startswith("Musique créée"): self.note("musique", fichiers=[r.split(" : ", 1)[1]])
+        return self.dire(self.suite(r, "Voilà, dans Musique/GUSTAVE. C'est un .wav en 48 kHz, prêt pour ton montage." + ("\n\n" + re.sub(r"\[(\w[\w-]*)\]", lambda m: "**%s**" % {"Verse": "Couplet", "Chorus": "Refrain", "Bridge": "Pont", "Pre-Chorus": "Pré-refrain"}.get(m[1], m[1]), paroles).replace("\n", "  \n") if paroles else "")))
+    def _muet(self, consigne, M): return self.modele(consigne, M, flux=False, temperature=.8, max_tokens=500)
     def g_video(self, description, duree=3, format="paysage"):
         d = (description or "").strip(" .!?")
         if len(d) < 3: return self.demande("Une vidéo de quoi ?", "video", "description", duree=duree, format=format)

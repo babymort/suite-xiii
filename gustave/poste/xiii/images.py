@@ -96,8 +96,8 @@ def preparer(k, dire=lambda t: None):
     return MOTEUR, modele
 
 def journal(): return os.path.join(DOSSIER, "moteur.log")
-def tourner(cmd, corps, chemin="txt2img", dire=lambda t: None, verbe="Je dessine", delai=1800, arret=None):
-    """Démarre le moteur, lui passe une demande, dit où il en est, l'arrête. Un seul à la fois sur ce PC. Lève Arrete si la personne arrête."""
+def tourner(cmd, corps, chemin="txt2img", dire=lambda t: None, verbe="Je dessine", delai=1800, arret=None, faire=None, pret="/sdapi/v1/sd-models"):
+    """Démarre le moteur, lui passe une demande, dit où il en est, l'arrête. « faire » : une autre demande que le dessin (musique.py). Un seul à la fois sur ce PC. Lève Arrete si la personne arrête."""
     tmp = os.path.join(DOSSIER, "tmp"); os.makedirs(tmp, exist_ok=True)              # le moteur se déplie ici, pas en mémoire (/tmp)
     stop = lambda: arret is not None and arret.is_set(); base = "http://127.0.0.1:%d/sdapi/v1/" % PORT; pr = None
     with open(os.path.join(DOSSIER, ".moteur"), "a") as v:
@@ -111,10 +111,14 @@ def tourner(cmd, corps, chemin="txt2img", dire=lambda t: None, verbe="Je dessine
                 if stop(): raise Arrete("arrêté")
                 if pr.poll() is not None: raise OSError("le moteur d'images ne démarre pas (journal : %s)" % journal())
                 if time.time() - t0 > 600: raise OSError("le moteur d'images ne répond pas")
-                try: urllib.request.urlopen(base + "sd-models", timeout=2).read(); break
+                try: urllib.request.urlopen("http://127.0.0.1:%d%s" % (PORT, pret), timeout=2).read(); break
                 except OSError: time.sleep(0.5)
             dire(verbe); cle = os.urandom(6).hex(); fini = {}
             def demander():
+                if faire:
+                    try: fini["r"] = faire()
+                    except Exception as e: fini["e"] = e
+                    return
                 q = urllib.request.Request(base + chemin, json.dumps(dict(corps, genkey=cle)).encode(), {"Content-Type": "application/json"})
                 try:
                     with urllib.request.urlopen(q, timeout=delai) as r: fini["r"] = json.load(r)
@@ -123,7 +127,7 @@ def tourner(cmd, corps, chemin="txt2img", dire=lambda t: None, verbe="Je dessine
             while th.is_alive():
                 th.join(.25)
                 if stop(): raise Arrete("arrêté")
-                if time.time() - vu < 2 or not th.is_alive(): continue
+                if faire or time.time() - vu < 2 or not th.is_alive(): continue
                 vu = time.time()
                 try: a = json.load(urllib.request.urlopen(base + "progress?genkey=" + cle, timeout=3)).get("progress") or 0
                 except (OSError, ValueError, AttributeError): continue

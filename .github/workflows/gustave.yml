@@ -188,6 +188,14 @@ jobs:
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_compte.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_tableaux.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_partager.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_musique.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_themes.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_bac.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_ecart.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}

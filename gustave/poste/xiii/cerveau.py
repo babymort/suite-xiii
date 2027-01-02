@@ -533,9 +533,9 @@ class Dialogue:
         """Le plan suivi et les choix touchés restent avec la réponse, pour qui rouvre la conversation."""
         self.messages[-1].update(**({"pensees": self.pensees} if self.pensees else {}), **({"plan": list(self.plan)} if self.plan else {}), **({"choix": [list(x) for x in self.choix]} if self.choix else {}), **({"voix": list(self.voix)} if self.voix else {}), **({"vues": list(self.vues)} if self.vues else {}), **({"images": list(self.images)} if self.images else {}))
 
-    def montrer_visuel(self, i, titre):
+    def montrer_visuel(self, i, titre, g=""):
         """Une page créée (visuels.py) : la fenêtre l'ouvre à côté de la conversation."""
-        self.vues = [x for x in self.vues if x["id"] != i] + [{"id": i, "titre": titre}]; f = getattr(self.ecran, "visuel", None); f and f(i, titre)
+        self.vues = [x for x in self.vues if x["id"] != i] + [dict({"id": i, "titre": titre}, **({"g": g} if g else {}))]; f = getattr(self.ecran, "visuel", None); f and (f(i, titre, g) if g else f(i, titre))
     def montrer_image(self, f):
         """Une image faite pour cette réponse, par n'importe quelle IA."""
         self.images = [*self.images, f]; self.ecran.resultat("creer_image", "Image créée : " + f)
@@ -640,5 +640,9 @@ class Dialogue:
             from . import visuels
             m = visuels.CREEE.match(res)
             if m: self.montrer_visuel(m.group(2), m.group(1)); return res + ". Elle est affichée à côté. Pour la changer, rappelle creer_page avec remplace=%s." % m.group(2)
+        if f["name"] == "creer_tableau":
+            from . import tableaux
+            m = tableaux.CREE.match(res)
+            if m: self.montrer_visuel(m.group(2), m.group(1), "tableau"); return res + ". Il est ouvert à côté, et la personne peut le déplacer à la main. Pour le changer, rappelle creer_tableau avec remplace=%s." % m.group(2)
         if f["name"] in ("chercher_fichiers", "lister_dossier", "lire_fichier", "consulter") and (f["name"], res) in self.vus: self.redites += 1; return "Même résultat que tout à l'heure : avance avec ce que tu as déjà."      # il cherche en variant les mots
         self.vus.add((f["name"], res)); return res

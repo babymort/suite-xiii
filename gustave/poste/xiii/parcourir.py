@@ -11,7 +11,7 @@ from . import config, gustave as G, modeles as MO, moteurs as M
 from .francais import plat
 
 LIBRE = re.compile(r"dolphin|uncensored|abliterat|heretic|unfiltered|obliterat", re.I)
-CAPACITES = {"discuter": "Discuter", "code": "Code", "reflechir": "Raisonner", "ecrire": "Écrire", "traduire": "Traduire", "voir": "Voir les images", "dessiner": "Dessiner", "filmer": "Vidéo"}
+CAPACITES = {"discuter": "Discuter", "code": "Code", "reflechir": "Raisonner", "ecrire": "Écrire", "traduire": "Traduire", "voir": "Voir les images", "dessiner": "Dessiner", "filmer": "Vidéo", "composer": "Musique"}
 def est_libre(k): f = M.fiche(k); return bool(f.get("libre") or LIBRE.search(f.get("depot", "") + " " + f.get("nom", "")))
 def reglage():
     r = G.reglage(); return {"auto": r.get("modeles_auto") is not False, "libre": r.get("modele_libre", "auto") if r.get("modele_libre", "auto") in ("auto", "non") else "auto", "maj": r.get("modeles_maj", "proposer") if r.get("modeles_maj", "proposer") in ("auto", "proposer", "non") else "proposer"}

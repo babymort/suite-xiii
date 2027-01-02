@@ -8,7 +8,7 @@
 import concurrent.futures, http.client, json, os, re, socket, sys, time
 from . import config, gustave as G
 
-PORTS = ((8080, "Strata"), (11434, "Ollama"), (1234, "LM Studio"), (10100, "Magnitude"), (1337, "Jan"), (8095, "XeStrata"), (8765, "YASAKANI"))
+PORTS = ((8080, "Strata"), (11434, "Ollama"), (1234, "LM Studio"), (10100, "Magnitude"), (1337, "Jan"), (8095, "XeStrata"), (8765, "YASAKANI"), (8000, "Serveur local"))
 NOMS = {"strata": "Strata", "library": "Ollama", "llamacpp": "llama.cpp", "magnitude": "Magnitude", "basalt": "Basalt"}
 MINI = 12000                                                          # consignes, outils et réponse : en dessous, il oublierait le début sans le dire
 SITE = "https://github.com/Niko1221/Strata/releases/latest"
@@ -58,7 +58,7 @@ def chercher(ports=None):
     """Les moteurs qui répondent sur ce PC. Ceux de GUSTAVE (8013 à 8018) n'en sont pas."""
     d = choisi(); P = list(ports or PORTS) + ([(d["port"], d["nom"])] if d and d["port"] not in [p for p, _n in ports or PORTS] else [])
     with concurrent.futures.ThreadPoolExecutor(len(P)) as x: T = list(x.map(lambda p: _modeles(p[0], d["cle"] if d and d["port"] == p[0] else ""), P))
-    return [{"port": p, "nom": n if m == "cle" else NOMS.get(next((x["par"] for x in m), ""), n), "cle": m == "cle", "modeles": [] if m == "cle" else [{k: x[k] for k in ("id", "ctx", "charge")} for x in m]} for (p, n), m in zip(P, T) if m]
+    return [{"port": p, "nom": n if m == "cle" else "Neutrino-2" if any("neutrino" in x["id"].lower() for x in m) else NOMS.get(next((x["par"] for x in m), ""), n), "cle": m == "cle", "modeles": [] if m == "cle" else [{k: x[k] for k in ("id", "ctx", "charge")} for x in m]} for (p, n), m in zip(P, T) if m]
 
 def rang(modele):
     """Sa place parmi les modèles de GUSTAVE, d'après la taille écrite dans son nom. Un petit modèle garde les guides du majordome."""
@@ -99,7 +99,7 @@ def prendre_(port, modele="", cle="", nom=""):
     if not L: raise Pas("Il répond, mais aucun modèle n'y est installé.")
     x = next((m for m in L if m["id"] == modele), None) or next((m for m in L if m["charge"]), L[0] if len(L) == 1 else None)
     if not x: raise Pas("Choisis un modèle.")
-    o = {"port": port, "nom": _net(nom, 30) or NOMS.get(x["par"]) or dict(PORTS).get(port, "Moteur de ce PC"), "modele": x["id"], "cle_api": cle}; t = time.time(); premier = 0; n = 0; texte = ""
+    o = {"port": port, "nom": _net(nom, 30) or ("Neutrino-2" if "neutrino" in x["id"].lower() else "") or NOMS.get(x["par"]) or dict(PORTS).get(port, "Moteur de ce PC"), "modele": x["id"], "cle_api": cle}; t = time.time(); premier = 0; n = 0; texte = ""
     from .emprunt import Perdu
     try:
         h, r = envoyer(o, {"messages": [{"role": "user", "content": "Écris deux phrases sur la mer, en français."}], "max_tokens": 120, "niveau": "faible"})

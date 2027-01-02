@@ -1,11 +1,22 @@
 {
- "version": "0.115",
+ "version": "0.116",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "714f0fb6187ea4484fd9117cfc21b406c652b198"
+  "commit": "3eb110d0c1db1de5a7a320ebce3e5e3bc5c2307c"
  },
  "nouveautes": [
+  {
+   "version": "0.116",
+   "date": "2027-01-02",
+   "lignes": [
+    "Créer de la musique, avec ou sans voix",
+    "Un tableau blanc et des plans de feux qu'il remplit et range",
+    "Partager une conversation ou une page en lecture seule",
+    "Six thèmes, clairs, sombres et contrastés",
+    "Neutrino-2 reconnu s'il est installé"
+   ]
+  },
   {
    "version": "0.115",
    "date": "2027-01-02",
@@ -174,13 +185,6 @@
     "Un gros travail se partage entre plusieurs agents",
     "Même le petit modèle change une fonction, et remet le fichier s'il l'abîme",
     "Sous Visi, seulement le logo de l'IA qui travaille"
-   ]
-  },
-  {
-   "version": "0.96",
-   "date": "2027-01-01",
-   "lignes": [
-    "La page « Reprendre de Claude ou ChatGPT » s'ouvre aussi dans l'application"
    ]
   }
  ]

@@ -141,14 +141,14 @@ def _la(quoi, d):
     return x or os.path.join(_racines().get(d["id"]) or os.path.join(d["chemin"], "GUSTAVE"), RANGS[quoi])
 def _noms():
     """{(genre, fichier): (clé, nom affiché)} : les fichiers d'un même modèle ne font qu'une ligne."""
-    from . import ecoute, images as IM, parole as PA, videos as V
+    from . import ecoute, images as IM, musique as MU, parole as PA, videos as V
     N = {}
     for k, p in G.PAR_CLE.tous().items():
         for _u, f, _o, _s in G.parties(p): N["modeles", os.path.basename(f)] = (k, p[1])
         N["modeles", k + ".vision.gguf"] = (k, p[1])
     for k, m in IM.MODELES.items():
         for f in [IM.ici(m[1])] + [f for _o, _u, f in IM.fichiers(k)]: N["images", os.path.basename(f)] = (k, m[0])
-    for k, m in V.MODELES.items():
+    for k, m in [*V.MODELES.items(), *MU.MODELES.items()]:
         for f in m["fichiers"]: N.setdefault(("images", os.path.basename(f[2])), (k, m["nom"]))
     for k, m in PA.PACKS.items(): N["voix", k] = (k, "Voix " + m[0])
     for k, m in ecoute.MODELES.items(): N["voix", "ecoute-" + k] = ("ecoute-" + k, m[0])

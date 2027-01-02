@@ -260,6 +260,7 @@ def _image(p):
 def _pour_tel(e):
     f = e.pop("f", None)
     if e["t"] == "image" and f: e["src"] = _image(f)
+    if e["t"] == "son": return {"t": "outil", "i": e.get("i"), "texte": "Une musique est prête sur le PC"}
     if e["t"] in ("video", "image") and not e.get("src"): return {"t": "outil", "i": e.get("i"), "texte": "Une %s est prête sur le PC" % ("vidéo" if e["t"] == "video" else "image")}
     return _couper_texte(e)
 
@@ -297,7 +298,7 @@ def _bonjour():
 def _conv(cid):
     f = D.fil(cid)
     if not f: raise Pas("Cette conversation n'est pas sur ce PC.")
-    f.relire(); M = D._montrer(f.d.messages[1:] if not f.occupe else f.d.messages[1:f.base]); return f, {"t": "conv", "id": f.id, "titre": f.titre, "occupe": f.occupe, "avec": f.d.avec, "M": [_pour_tel(dict(e)) if e["t"] not in ("image", "video") else {"t": "outil", "texte": "Une %s, à voir sur le PC" % ("vidéo" if e["t"] == "video" else "image")} for e in M[-60:]]}
+    f.relire(); M = D._montrer(f.d.messages[1:] if not f.occupe else f.d.messages[1:f.base]); return f, {"t": "conv", "id": f.id, "titre": f.titre, "occupe": f.occupe, "avec": f.d.avec, "M": [_pour_tel(dict(e)) if e["t"] not in ("image", "video", "son") else {"t": "outil", "texte": "Une %s, sur le PC" % {"video": "vidéo", "son": "musique"}.get(e["t"], "image")} for e in M[-60:]]}
 def _joints(L):
     R = []
     for x in (L if isinstance(L, list) else [])[:5]:

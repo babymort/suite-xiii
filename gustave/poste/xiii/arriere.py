@@ -9,7 +9,7 @@ import datetime, fcntl, hashlib, json, os, re, sys, threading, time
 from . import competences as K, config, gustave as G, modeles as MO
 from .francais import plat
 
-GARDES, MAXI, CLES = 40, 2_000_000, ("palier", "images", "videos", "melange", "cerveau")
+GARDES, MAXI, CLES = 40, 2_000_000, ("palier", "images", "videos", "musiques", "melange", "cerveau")
 _vus = {}
 def _d(*x): return os.path.join(G.DOSSIER, "retours", *x)
 def _json(f, sinon):
