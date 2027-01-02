@@ -1,11 +1,20 @@
 {
- "version": "0.105",
+ "version": "0.106",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "6038fa4a6c6351e7bb0ea953ef424be9d618b8a4"
+  "commit": "4c218935ecd5fef274e14dbc026256eadd0dc29c"
  },
  "nouveautes": [
+  {
+   "version": "0.106",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE se calibre tout seul pour ton PC : il se mesure, choisit ses modèles et ses réglages, vérifie, et revient en arrière si ce n'est pas mieux",
+    "Un tutoriel s'ouvre la première fois, en chapitres à déplier, et se passe d'un clic",
+    "Les cartes NVIDIA des séries 20 à 50 sont prises en charge sous Windows comme sous Linux"
+   ]
+  },
   {
    "version": "0.105",
    "date": "2027-01-02",
@@ -184,13 +193,6 @@
    "date": "2027-01-01",
    "lignes": [
     "La fenêtre rapide s'affiche d'abord, le reste se prépare ensuite"
-   ]
-  },
-  {
-   "version": "0.86",
-   "date": "2027-01-01",
-   "lignes": [
-    "La première question après l'ouverture ne se fait plus attendre, jusqu'à 9 secondes de moins sur un PC lent"
    ]
   }
  ]

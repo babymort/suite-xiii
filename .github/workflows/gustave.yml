@@ -182,6 +182,8 @@ jobs:
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_automatiser.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
+      - run: python -B gustave/outils/essais_premiers_pas.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
+        if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_pouce.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
         if: ${{ !cancelled() }}
       - run: python -B gustave/outils/essais_choix_ia.py gustave/poste gustave/poste/compat ${{ runner.os == 'Windows' && 'gustave/poste/compat/windows' || '' }}
