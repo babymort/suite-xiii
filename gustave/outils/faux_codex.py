@@ -1,7 +1,7 @@
 # Un faux « codex » pour les essais : mêmes lignes JSON que le vrai (0.180), et le vrai relais d'outils au bout. Le scénario vient de CODEX_SCENE : [["outil", {…}], "texte", "LIMITE"].
 # Application développée par Matthieu Lamotte.
 import json, os, subprocess, sys, tomllib
-a = sys.argv[1:]; d = lambda **k: print(json.dumps(k, ensure_ascii=False), flush=True)
+sys.stdout.reconfigure(encoding="utf-8"); a = sys.argv[1:]; d = lambda **k: print(json.dumps(k, ensure_ascii=False), flush=True)
 if a[:2] == ["login", "status"]: print("Logged in using ChatGPT", file=sys.stderr); sys.exit()
 q = sys.stdin.buffer.read().decode(); S = json.load(open(os.environ["CODEX_SCENE"], encoding="utf-8")); vu = {"args": a, "q": q, "outils": []}
 c = next((a[i + 1] for i, x in enumerate(a) if x == "-c" and a[i + 1].startswith("mcp_servers.gustave=")), ""); p = None; n = 0
