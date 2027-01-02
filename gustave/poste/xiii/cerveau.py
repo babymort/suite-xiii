@@ -329,6 +329,9 @@ class Dialogue:
             if r is None: r = suivi.compter(texte, self.messages[1:-1])
             if r is not None: return self.finir(r)
             from . import bilan_mois, cartes, causette, deroule_dit, hors_ligne, monde, point_matin, verifier, version, video_web, voisinage
+            from . import bac
+            r = bac.repondre(texte)
+            if r is not None: return self.finir(r)
             r = causette.exact(self, texte)
             if r is not None: return self.finir(r)
             r = causette.jeu(self, texte)                            # un quiz, une devinette : les questions, les réponses et le score sont tenus ici

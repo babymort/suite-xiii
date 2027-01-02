@@ -301,6 +301,18 @@ def plein(k=""):
     if r["plafond"] and e["n"] >= r["plafond"]: return "Tu as atteint ta limite de %d questions par jour aux autres IA" % r["plafond"]
     return "Tu as atteint ta limite de %d questions par jour à %s" % (r["plafonds"][k], IA[k][0]) if r["plafonds"].get(k) and n >= r["plafonds"][k] else ""
 
+EN_COURS = {}                                                          # {conversation: nombre} : les projets qui travaillent en ce moment
+def garde(k, d=None):
+    """Le reste de la limite Claude est gardé pour un projet (NV8) : la phrase à dire à une autre conversation, sinon « ». Ne joue pas si la personne a choisi cette IA elle-même."""
+    from . import gustave as G
+    R_ = G.reglage().get("projet_reserves") if k == "claude" else None
+    if not isinstance(R_, dict) or not R_ or d is not None and getattr(d, "avec", "") == k: return ""
+    from . import aiguillage as AG
+    part = max((x["part"] for x in AG.jauge()), default=0); ici = [getattr(getattr(d, "ecran", None), "id", "")] if d is not None else list(EN_COURS)
+    if any(i in R_ for i in ici): return ""
+    x = next((v for v in R_.values() if isinstance(v, dict) and isinstance(v.get("part"), int) and 0 < v["part"] <= 60 and part >= 1 - v["part"] / 100), None)
+    return "Je garde le reste de ta limite Claude pour le projet « %s »" % str(x.get("nom") or "")[:60] if x else ""
+
 def limites(): x = _etat().get("limites"); return x if isinstance(x, dict) else {}
 def _temps(t): return t / 1000 if t > 1e11 else t                     # selon les versions, en secondes ou en millièmes
 def _jauger(i):
@@ -660,6 +672,7 @@ def confier(d, question, ordre, carte, pourquoi="", image=None):
     envoi = ("Échanges précédents, pour le contexte :\n" + "\n".join("Question : %s\nRéponse : %s" % (a, b[:3000]) for a, b in fil) + "\n\nNouvelle question :\n" if fil else "") + question
     for k in ordre:
         if plein(k): raison = plein(k); continue
+        if garde(k, d): raison = garde(k, d); continue
         if repos(k): raison = "%s se repose jusqu'à %s" % (IA[k][0], heure(repos(k))); continue
         def montrer(phrase):
             avant = d.toujours

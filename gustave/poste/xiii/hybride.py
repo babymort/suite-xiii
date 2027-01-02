@@ -85,7 +85,7 @@ def reunir(d, texte, R, parts=False, chef=None, consigne="", mod=""):
 
 def repondre(d, texte):
     """La réponse hybride, ou None si moins de deux IA ont répondu à quelque chose."""
-    P = [k for k in EQ.participants() if k == "gustave" or not RF.repos(k)]; mode = EQ.hybride()["mode"]
+    P = [k for k in EQ.participants() if k == "gustave" or not RF.repos(k) and not RF.garde(k, d)]; mode = EQ.hybride()["mode"]
     if len(P) < 2: return None
     if mode == "relecture":
         from . import verifier

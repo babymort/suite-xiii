@@ -43,10 +43,10 @@ async function ouvrirChangements(id) {
 }
 
 /* Revenir juste avant une question : les fichiers reprennent leur état d'alors, et la conversation aussi si on le veut. */
-async function revenirAvant(n) {
+async function revenirAvant(n, titre_ = "Revenir avant cette question ?") {
   if (occupe) return etat("Attends la fin de sa réponse"); let r; try { r = await chgApi({ faire: "avant", n: n - 1 }); } catch (x) { return avertir({ titre: "Impossible de revenir", texte: x.message, genre: "erreur" }); }
   const c = H("input", { type: "checkbox", checked: true, id: "chgconv" }), F = r.fichiers, corps = H("div", { className: "chg-retour" }, F.length ? H("ul", {}, ...F.slice(0, 8).map(x => H("li", { textContent: x })), F.length > 8 ? H("li", { textContent: `et ${mot(F.length - 8, "autre", "autres")}` }) : null) : null, H("label", { className: "coche", htmlFor: "chgconv" }, c, " Reprendre aussi la conversation d'ici"), H("p", { className: "second", textContent: "La suite est gardée dans une copie." }));
-  if (!F.length) { c.disabled = true; } if (!await sur("Revenir avant cette question ?", { detail: F.length ? mot(F.length, "fichier reprend son contenu d'alors :", "fichiers reprennent leur contenu d'alors :") : "Aucun fichier n'a changé depuis : seule la conversation revient en arrière.", corps, oui: "Revenir" })) return;
+  if (!F.length) { c.disabled = true; } if (!await sur(titre_, { detail: F.length ? mot(F.length, "fichier reprend son contenu d'alors :", "fichiers reprennent leur contenu d'alors :") : "Aucun fichier n'a changé depuis : seule la conversation revient en arrière.", corps, oui: "Revenir" })) return;
   try {
     const v = await chgApi({ faire: "revenir", n: n - 1, conversation: c.checked }); fermerVisuel(); await ouvrir(ici); lister();
     avertir({ titre: "Revenu en arrière", texte: v.faits.length ? mot(v.faits.length, "fichier remis", "fichiers remis") : "La suite est dans une copie", ...(v.ids.length ? { bouton: "Annuler", faire: async () => { try { const z = await chgApi({ faire: "defaire", ids: v.ids }); etat(`${mot(z.n, "fichier rétabli", "fichiers rétablis")}`); } catch (x) { etat(x.message); } } } : {}) });

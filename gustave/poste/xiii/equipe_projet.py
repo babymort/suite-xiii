@@ -67,7 +67,7 @@ def modele_auto(m, ia):
     return next((i for i in L if (FIN if METIERS[m][3] else LEGER).search(i)), "")
 
 def choix(): c = G.reglage().get("projet_metiers"); return c if isinstance(c, dict) else {}
-def dispo(ia): return ia == "gustave" or ia in RF.actives() and not RF.repos(ia)
+def dispo(ia): return ia == "gustave" or ia in RF.actives() and not RF.repos(ia) and not RF.garde(ia)
 def conseil(m):
     """(ia, modèle) proposés d'office, avec ce qui est relié sur ce PC."""
     A = set(RF.actives()) | {"gustave"}; L = [k for k in METIERS[m][4] if k in A]; k = next((x for x in L if avis(m, x)[0] == "oui"), None) or next((x for x in L if avis(m, x)[0] == "bien"), None) or (L[0] if L else "gustave"); return k, modele_auto(m, k)

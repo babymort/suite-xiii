@@ -2,6 +2,7 @@
 #   projet = {id (la conversation), nom, but, dossier, precisions: [[question, réponse]], competences: [{id, titre}], saison, saisons: [{nom, but, etapes: [étape], audit}]}
 #   étape  = {id, texte, metier (equipe_projet.py), effort, etat (a_faire, en_cours, fait), bilan}
 #   mener(d, texte)        le travail complet pour cette phrase, ou None si une réponse ordinaire suffit
+#   VIFS                   ce qui se fait à l'instant, pour l'arbre et la feuille de route ; noter() garde le fil : qui a fait quoi, et où revenir
 #   ordonner(c)            la page : lire, cocher, ajouter, changer, effacer une étape ; les réglages
 # Ce qui est tenu ici, et pas par un modèle : l'avancement, la prochaine étape, l'effort conseillé, le verdict de l'audit. Un modèle qui se trompe ne coche rien.
 # Aucun programme n'est lancé et rien n'est écrit hors du dossier du projet. Ce qui est remplacé y est gardé, dans .gustave/avant. Application développée par Matthieu Lamotte.
@@ -43,10 +44,25 @@ def lire(i):
 def garder(p):
     with _verrou: os.makedirs(_rep(), exist_ok=True); p["t"] = time.time(); config.ecrire_json(_f(p["id"]), p, 0o600, ensure_ascii=False)
 def est(i): return os.path.exists(_f(i))
+VIFS = {}                                                              # {projet: {"etape", "L": [{metier, ia, etat, faire}]}}
+def vif(p, metier, ia, etat, faire=""):
+    L = VIFS.setdefault(p["id"], {"etape": "", "L": []})["L"]; x = next((x for x in L if x["metier"] == metier and x["faire"] == faire), None) or {"metier": metier, "faire": faire}
+    x.update(ia=ia, etat=etat); x in L or L.append(x)
+def noter(p, qui, quoi, n=None, **plus):
+    """Une ligne du fil du projet. n : la place de la réponse dans la conversation, là où l'on peut revenir."""
+    p["fil"] = (p.get("fil") or [])[-299:] + [dict({"t": time.time(), "qui": qui, "quoi": re.sub(r"\s+", " ", str(quoi)).strip()[:240], "n": n}, **plus)]
 def oublier(i):
     """La conversation s'efface : la feuille de route aussi. Le dossier du projet, lui, reste."""
     try: os.remove(_f(i))
     except OSError: pass
+    reserver(i, 0)
+PARTS = (0, 10, 20, 30, 40, 50)
+def reserver(i, part, nom=""):
+    """La part de la limite Claude que les autres conversations ne touchent pas (NV8)."""
+    C = G.reglage().get("projet_reserves"); C = dict(C) if isinstance(C, dict) else {}; avant = C.get(i)
+    if part: C[i] = {"part": part, "nom": nom[:60]}
+    else: C.pop(i, None)
+    if C.get(i) != avant: G.regler(projet_reserves=C)
 def racine():
     from gi.repository import GLib
     return os.path.join(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS) or os.path.expanduser("~/Documents"), "GUSTAVE", "Projets")
@@ -265,7 +281,7 @@ def ouvrir(d, p, texte, R):
     if d.arret.is_set(): return ""
     N = chercher_competences(d, p, _resume(p), R)
     if d.arret.is_set(): return ""
-    p["saisons"] = _saisons(d, p, R); p["saison"] = 0; garder(p); T = depots(d, p, R)
+    p["saisons"] = _saisons(d, p, R); p["saison"] = 0; noter(p, EP.qui("feuille")[0], "La feuille de route est écrite", len(d.messages) - 1, genre="feuille"); garder(p); T = depots(d, p, R)
     return "**%s** : %s\n\n%s%s%s%s" % (p["nom"], p["but"], "L'**ébauche** est en tête de la feuille de route, pour te projeter. Dis-moi ce qui ne va pas : « dans l'ébauche, mets un fond plus sombre ».\n\n" if vue else "", en_clair(p), ("\n\n**Compétences installées** : %s." % ", ".join(N) if N else "") + _dire_depots(T), pied(p, "la feuille de route%s" % (", et %d compétence%s" % (len(N), "s" * (len(N) > 1)) if N else ""), R))
 
 # ---------------------------------------------------------------- les fichiers qu'une IA rend
@@ -378,6 +394,7 @@ def executer(d, p, P, texte):
     """Fait les parts : les indépendantes en même temps, puis celles qui en dépendent. Rend [(part, résultat)]."""
     R = {}; E = ["a_faire"] * len(P); un = threading.Lock(); ici = threading.Lock(); fin = {"etat": "a_faire"}; chef = EP.qui("controle")[0]
     def dire():
+        for i, t in enumerate(P): vif(p, t["metier"], t["ia"], E[i], re.sub(r"\s+", " ", t["faire"])[:120])
         d.plan = [{"texte": "%s, par %s" % (EP.METIERS[t["metier"]][0], EQ.NOMS[t["ia"]]) + (" : n'a pas abouti" if E[i] == "rate" else ""), "etat": "fait" if E[i] == "rate" else E[i]} for i, t in enumerate(P)] + ([{"texte": "Contrôle et synthèse, par %s" % EQ.NOMS[chef], "etat": fin["etat"]}] if len(P) > 1 else []); f = getattr(d.ecran, "plan", None); f and f(d.plan)
     def faire(i, avant):
         t = P[i]
@@ -436,20 +453,25 @@ def controler(d, p, e, P, R, debut):
     except (EM.Pas, OSError): pass
     return "**Contrôle sur capture** : j'ai vu et corrigé ceci. %s. Les dernières captures montrent le résultat." % " ; ".join(D)
 def etape(d, p, e, texte, R):
+    VIFS[p["id"]] = {"etape": e["texte"], "L": []}
+    try: return _etape_faite(d, p, e, texte, R)
+    finally: VIFS.pop(p["id"], None)
+def _etape_faite(d, p, e, texte, R):
     debut = time.time()
     if R["effort"] and getattr(d, "niveau_de", "") not in ("dit", "choisi"): d.niveau, d.niveau_de = e["effort"], "choisi"          # en Auto, l'effort conseillé s'applique
     if R["questions"] == "toujours": _questions(d, p, e["texte"] + "\n" + texte, R, 2)
     if R["ebauche"] and not p.get("ebauche") and not EM.accueil(p["dossier"]): EB.dessiner(d, p)          # un projet d'avant la 0.104, qui n'a encore rien à montrer
-    e["etat"] = "en_cours"; garder(p); d.ecran.outil("Étape : %s" % e["texte"]); P = partager(d, p, e, texte, R)
+    e["etat"] = "en_cours"; garder(p); d.ecran.outil("Étape : %s" % e["texte"]); k0 = EP.qui("controle")[0]; vif(p, "feuille", k0, "en_cours", "Répartit le travail"); P = partager(d, p, e, texte, R); vif(p, "feuille", k0, "fait", "Répartit le travail")
     if len(P) == 1: P[0]["seule"] = "oui"                            # elle répond directement à la personne : la forme complète. Sinon, c'est la synthèse qui la prend
     if d.arret.is_set(): return _reposer(p, e)
     if R["accord"] == "demander" and any(t["ia"] != "gustave" for t in P) and not d.ecran.autoriser("Lancer cette étape ?\n%s\n\n%s" % (e["texte"], "\n".join("%s, par %s : %s" % (EP.METIERS[t["metier"]][0], EQ.NOMS[t["ia"]], re.sub(r"\s+", " ", t["faire"])[:160]) for t in P))): return _reposer(p, e, "D'accord, je n'ai rien lancé. Change le partage dans Réglages, Projets, ou dis-moi autrement.")
     X = executer(d, p, P, texte)
     if d.arret.is_set(): return _reposer(p, e)
-    r = reunir(d, p, e, X, R) if X else ""
+    vif(p, "controle", EP.qui("controle")[0], "en_cours", "Relit et réunit"); r = reunir(d, p, e, X, R) if X else ""
     if not r: return _reposer(p, e, "Cette étape n'a pas abouti : aucune des IA prévues n'a rendu de résultat. Le détail est au-dessus. Elle reste à faire.")
     p = lire(p["id"]) or p; z = next((y for s in p["saisons"] for y in s["etapes"] if y["id"] == e["id"]), None)
     if z: z["etat"] = "fait"; z["bilan"] = re.sub(r"\s+", " ", re.sub(r"[*#`|]", "", r)).strip()[:500]; z["t"] = time.time()
+    noter(p, X[0][1]["par"] if len(X) == 1 else "gustave", e["texte"], len(d.messages) - 1, genre="etape", par=[[t["metier"], r_["par"]] for t, r_ in X], F=[f for _t, r_ in X for f in r_.get("fichiers") or []][:40])
     garder(p); vu = controler(d, p, e, P, R, debut); r += "\n\n" + vu if vu else ""; dit = revoir(d, p, R); p = lire(p["id"]) or p; manque = [EP.METIERS[t["metier"]][0].lower() for t in P if t not in [x[0] for x in X]]; return r + ("\n\nIl manque une part : %s." % ", ".join(manque) if manque else "") + ("\n\n" + dit if dit else "") + pied(p, e["texte"], R)
 def _reposer(p, e, dit=""):
     p = lire(p["id"]) or p
@@ -493,7 +515,7 @@ def auditer(d, p, R):
         n = p["saison"] + 1; E2 = [e for e in (_etape({"texte": x["correction"] or x["constat"], "metier": "redaction" if x["d"] == "textes" else "code" if EM.fichiers(p["dossier"], 1) else "redaction", "effort": "fort" if x["gravite"] == "bloquant" else "moyen"}) for x in aussi) if e]
         if n < len(p["saisons"]): p["saisons"][n]["etapes"] = E2 + p["saisons"][n]["etapes"]
         else: p["saisons"].append({"nom": "Corrections", "but": "Régler ce que l'audit a montré.", "etapes": E2, "audit": {}})
-    garder(p); L = ["## Audit de la saison %d" % (p["saison"] + 1), "**%s.** %s" % (titre, v), "| Domaine | Note | L'essentiel |\n|---|---|---|\n" + "\n".join("| %s | %s | %s |" % (AUDITS[a][0], "%s/10" % ("%.1f" % N[a]["note"]).rstrip("0").rstrip(".").replace(".", ",") if N[a]["note"] is not None else "–", (N[a]["points"][0]["constat"] if N[a]["points"] else N[a]["bien"] or "Rien à redire").replace("|", "/").replace("\n", " ")[:160]) for a in A if a in N)]
+    noter(p, "gustave", "Audit de la saison %d : %s" % (p["saison"] + 1, titre.lower()), len(d.messages) - 1, genre="audit", par=[[AUDITS[a][1], EP.qui(AUDITS[a][1])[0]] for a in N]); garder(p); L = ["## Audit de la saison %d" % (p["saison"] + 1), "**%s.** %s" % (titre, v), "| Domaine | Note | L'essentiel |\n|---|---|---|\n" + "\n".join("| %s | %s | %s |" % (AUDITS[a][0], "%s/10" % ("%.1f" % N[a]["note"]).rstrip("0").rstrip(".").replace(".", ",") if N[a]["note"] is not None else "–", (N[a]["points"][0]["constat"] if N[a]["points"] else N[a]["bien"] or "Rien à redire").replace("|", "/").replace("\n", " ")[:160]) for a in A if a in N)]
     for g, n in (("bloquant", "À régler avant d'aller plus loin"), ("important", "Important"), ("detail", "Détails")):
         X = [x for x in C if x["gravite"] == g][:8]
         if X: L.append("### %s\n%s" % (n, "\n".join("- **%s**%s : %s%s" % (AUDITS[x["d"]][0], " (`%s`)" % x["ou"] if x["ou"] else "", x["constat"], " → %s" % x["correction"] if x["correction"] else "") for x in X)))
@@ -509,7 +531,7 @@ def saison_suivante(d, p, R):
         a = (courante(p).get("audit") or {}).get("domaines") or {}; _questions(d, p, "Que doit apporter la prochaine saison de ce projet ?", R, 2)
         if d.arret.is_set(): return ""
         p["saisons"].append(_saisons(d, p, R, str(n + 1), "Ce que le dernier audit a relevé : " + "; ".join(x["constat"] for y in a.values() for x in y["points"])[:2000] if a else "")[0])
-    p["saison"] = n; garder(p); s = courante(p); N = chercher_competences(d, p, _resume(p), R)
+    p["saison"] = n; noter(p, "gustave", "Saison %d ouverte, %s" % (n + 1, courante(p)["nom"]), len(d.messages) - 1, genre="feuille"); garder(p); s = courante(p); N = chercher_competences(d, p, _resume(p), R)
     if d.arret.is_set(): return ""
     return "On ouvre la **saison %d, « %s »**. %s\n\n%s%s" % (n + 1, s["nom"], s["but"], en_clair(p), "\n\n**Compétences installées** : %s." % ", ".join(N) if N else "") + pied(p, "la saison %d est ouverte" % (n + 1), R)
 
@@ -521,7 +543,12 @@ EBAUCHE = re.compile(r"\bebauches?\b|\b(?:refais|change|modifie|montre|ouvre)\w*
 def mener(d, texte):
     p = de(d)
     if not p or d.origine or getattr(d.ecran, "voix", False): return None
-    R = reglage(); q = plat(texte).strip()
+    R = reglage(); q = plat(texte).strip(); RF.EN_COURS[p["id"]] = RF.EN_COURS.get(p["id"], 0) + 1
+    try: return _mener(d, p, texte, R, q)
+    finally:
+        RF.EN_COURS[p["id"]] -= 1
+        if RF.EN_COURS[p["id"]] < 1: RF.EN_COURS.pop(p["id"])
+def _mener(d, p, texte, R, q):
     try:
         if not p["saisons"]: return ouvrir(d, p, texte, R)
         if AUDIT.search(q): return auditer(d, p, R)
@@ -543,8 +570,33 @@ def mener(d, texte):
     except (Pas, EM.Pas) as x: return str(x)
 
 # ---------------------------------------------------------------- la page
+def fil(p):
+    """Le fil du projet, le plus récent d'abord : ce que les IA et la personne ont fait. « la » : la réponse est encore dans la conversation, on peut y ramener les fichiers."""
+    F = [dict(x) for x in p.get("fil") or [] if isinstance(x, dict)]; M = []
+    try:
+        from . import distance as D
+        M = D.fil(p["id"]).d.messages[1:]
+    except Exception: pass                                            # une conversation illisible n'empêche pas de lire sa feuille de route
+    vus = {x.get("n") for x in F}
+    for n, m in enumerate(M):                                         # une demande faite en passant, hors des étapes, qui a changé des fichiers
+        if m.get("role") == "assistant" and isinstance(m.get("changements"), dict) and n not in vus: F.append({"t": None, "qui": m.get("renfort") or "gustave", "quoi": re.sub(r"\s+", " ", str(next((y.get("content") for y in reversed(M[:n]) if y.get("role") == "user"), "") or "Changement")).strip()[:160], "n": n, "genre": "demande", "F": (m["changements"].get("noms") or [])[:20]})
+    rang = {id(x): (x["n"] if isinstance(x.get("n"), int) else -1) for x in F}; T = [x for x in F if x["t"] is not None]
+    for x in F:
+        if x["t"] is None: x["t"] = next((y["t"] for y in T if rang[id(y)] >= x["n"]), T[-1]["t"] + .5 if T else 0) - .1
+    F.sort(key=lambda x: x["t"], reverse=True); bas = 1 << 30; S = []
+    for x in F[:80]:
+        n = x.get("n"); la = isinstance(n, int) and 0 <= n < len(M) and n < bas and M[n].get("role") == "assistant"
+        if isinstance(n, int): bas = min(bas, n) if n < bas else bas
+        k = x["qui"] if x["qui"] == "toi" or x["qui"] in EQ.NOMS else "gustave"
+        S.append({"t": x["t"], "qui": k, "nom": "Toi" if k == "toi" else EQ.NOMS[k], "quoi": x["quoi"], "genre": x.get("genre", ""), "n": n if la else None, "par": [[EP.METIERS[m][0], EQ.NOMS.get(i, i), i] for m, i in x.get("par") or [] if m in EP.METIERS], "fichiers": x.get("F") or []})
+    return S
+def vifs(i=""):
+    """Ce qui se fait à l'instant. Sans projet précis : tous."""
+    V = [dict(VIFS[k], projet=k) for k in ([i] if i else list(VIFS)) if k in VIFS]
+    return [{"projet": v["projet"], "etape": v["etape"], "L": [dict(x, nom=EP.METIERS[x["metier"]][0], par=EQ.NOMS.get(x["ia"], x["ia"])) for x in list(v["L"])]} for v in V]
 def fiche(p):
-    t, e, q = ensuite(p); a, b = compte(p); return {"id": p["id"], "nom": p["nom"], "but": p["but"], "ebauche": EB.vignette(p), "dossier": p["dossier"].replace(os.path.expanduser("~"), "~", 1), "saison": p["saison"], "fait": a, "total": b, "competences": [c["titre"] for c in p["competences"]], "depots": p.get("depots") or [], "ensuite": {"texte": t, "effort": EF.nom(e).lower(), "qui": q}, "audit": audit_du(p),
+    r_ = (G.reglage().get("projet_reserves") or {}).get(p["id"]) or {}
+    t, e, q = ensuite(p); a, b = compte(p); return {"fil": fil(p), "vifs": vifs(p["id"]), "reserve": r_.get("part", 0), "claude": "claude" in RF.actives(), "id": p["id"], "nom": p["nom"], "but": p["but"], "ebauche": EB.vignette(p), "dossier": p["dossier"].replace(os.path.expanduser("~"), "~", 1), "saison": p["saison"], "fait": a, "total": b, "competences": [c["titre"] for c in p["competences"]], "depots": p.get("depots") or [], "ensuite": {"texte": t, "effort": EF.nom(e).lower(), "qui": q}, "audit": audit_du(p),
         "saisons": [{"nom": s["nom"], "but": s["but"], "audit": {"titre": verdict(s["audit"]["domaines"])[1], "dit": s["audit"].get("verdict", "")} if (s.get("audit") or {}).get("etat") == "fait" else None, "etapes": [dict({k: x[k] for k in ("id", "texte", "metier", "effort", "etat")}, par=EQ.NOMS[EP.qui(x["metier"])[0]]) for x in s["etapes"]]} for s in p["saisons"]]}
 def panneau():
     return dict(EP.panneau(), reglage=reglage(), choix=CHOIX, audits={k: [v[0], v[2]] for k, v in AUDITS.items()}, efforts={k: EF.nom(k) for k in EF.ORDRE}, reliees=len(RF.actives()), navigateur=bool(EM.navigateurs()))
@@ -565,8 +617,13 @@ def ordonner(c):
     if f == "modeles":
         if c.get("metier") not in EP.METIERS or c.get("ia") not in EQ.NOMS: raise ValueError("Travail inconnu")
         return {"modeles": EP.modeles(c["metier"], c["ia"])}
+    if f == "vif": return {"vifs": vifs(i)}
     p = lire(i)
     if not p: raise ValueError("Ce projet n'existe plus.")
+    if f == "reserver":
+        v = c.get("part")
+        if type(v) is not int or v not in PARTS: raise ValueError("Réglage inconnu")
+        reserver(i, v, p["nom"]); return {"projet": fiche(p)}
     if f == "lire": return {"projet": fiche(p), "metiers": {k: v[0] for k, v in EP.METIERS.items() if k != "controle"}, "efforts": {k: EF.nom(k) for k in EF.ORDRE}}
     if f == "dossier":
         import subprocess, sys
@@ -576,15 +633,16 @@ def ordonner(c):
         if f == "ajouter":
             n = c.get("saison"); e = _etape({"texte": str(c.get("texte") or "")})
             if not isinstance(n, int) or not 0 <= n < len(p["saisons"]) or not e: raise ValueError("Écris ce qu'il y a à faire.")
-            p["saisons"][n]["etapes"].append(e)
+            p["saisons"][n]["etapes"].append(e); noter(p, "toi", "Étape ajoutée : " + e["texte"])
         elif not x: raise ValueError("Cette étape n'existe plus.")
         elif x["etat"] == "en_cours" and f != "cocher": raise ValueError("GUSTAVE travaille sur cette étape.")
-        elif f == "cocher": x["etat"] = "fait" if c.get("on") is True else "a_faire"
+        elif f == "cocher": x["etat"] = "fait" if c.get("on") is True else "a_faire"; noter(p, "toi", ("Étape cochée : " if c.get("on") is True else "Étape décochée : ") + x["texte"])
         elif f == "changer":
             if str(c.get("texte") or "").strip(): x["texte"] = re.sub(r"\s+", " ", str(c["texte"])).strip()[:240]
             if c.get("metier") in EP.METIERS and c["metier"] != "controle": x["metier"] = c["metier"]
             if c.get("effort") in EF.ORDRE: x["effort"] = c["effort"]
-        elif f == "effacer": s["etapes"].remove(x)
+            noter(p, "toi", "Étape changée : " + x["texte"])
+        elif f == "effacer": s["etapes"].remove(x); noter(p, "toi", "Étape effacée : " + x["texte"])
         elif f == "placer":
             n = c.get("rang"); s["etapes"].remove(x); s["etapes"].insert(max(0, min(len(s["etapes"]), n if isinstance(n, int) else 0)), x)
         else: raise ValueError("Demande inconnue")

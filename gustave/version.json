@@ -1,11 +1,21 @@
 {
- "version": "0.109",
+ "version": "0.110",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "65070d3339fbbdaeedc064bf6b4d74f78cb3015b"
+  "commit": "00952330218b5c13c202490d5e3b200435433e08"
  },
  "nouveautes": [
+  {
+   "version": "0.110",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE montre quelle IA travaille, dans l'arbre et dans la feuille de route",
+    "« Qui a fait quoi » garde le fil de chaque projet, avec un retour par étape",
+    "Une part de ta limite Claude se garde pour un projet",
+    "Un programme douteux s'essaie dans un Windows ou un Linux à part"
+   ]
+  },
   {
    "version": "0.109",
    "date": "2027-01-02",
@@ -178,14 +188,6 @@
     "Un tableau se trie et se copie vers Excel",
     "Dépose un dossier entier dans la conversation",
     "Il se branche à tes services comme Claude (Notion, Canva, Linear, data.gouv.fr…), avec ton accord pour écrire"
-   ]
-  },
-  {
-   "version": "0.90",
-   "date": "2027-01-01",
-   "lignes": [
-    "Ton agenda marche aussi sous Windows et Mac, avec ses rappels",
-    "Les vidéos se récupèrent sur tous les Linux"
    ]
   }
  ]

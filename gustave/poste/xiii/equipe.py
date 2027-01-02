@@ -194,7 +194,7 @@ def _passer(d, L, b, texte):
         if k != "gustave" and (refus.get(k, 0) > 1 or k in RF.IA and RF.repos(k) or k == "hybride" and len([y for y in participants() if y == "gustave" or not RF.repos(y)]) < 2): continue
         if not capable(k, b, d): continue
         if k == "gustave": return None, True
-        if k != "gustave" and (p := _plein(k)):
+        if k != "gustave" and (p := _plein(k) or k in RF.IA and RF.garde(k, d)):
             if p not in dits: dits.add(p); d.ecran.outil(p)
             continue
         chef = k == next(y["id"] for y in L if y["on"]) and x["passe"] == "auto"          # placée en tête et sans carte : la personne lui parle directement, « mes documents » n'a rien d'une surprise
