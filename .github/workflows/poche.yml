@@ -1,0 +1,28 @@
+name: Petit modèle du téléphone
+# Le moteur que l'application télécharge pour répondre sans le PC (NV7) : ce qu'il y a dans l'archive officielle de llama.cpp, et le même construit pour l'émulateur.
+on:
+  push:
+    branches: [beta]
+    paths: ['.github/workflows/poche.yml', 'gustave/outils/essai_poche.py']
+permissions: { contents: read }
+jobs:
+  moteur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: L'archive officielle pour Android
+        id: o
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=30' --jq '.[] | .tag_name as $t | .assets[] | select(.name | test("android")) | [$t, .name, .size, .digest, .browser_download_url] | @tsv' | head -5 | tee a.tsv
+          T=$(head -1 a.tsv | cut -f1); U=$(head -1 a.tsv | cut -f5); echo "tag=$T" >> "$GITHUB_OUTPUT"; curl -sSLo a.tgz "$U"; tar tzvf a.tgz | head -80
+          mkdir x; tar xzf a.tgz -C x; F=$(find x -name llama-server | head -1); file $F; readelf -d $F | grep -E 'NEEDED|RUNPATH'; readelf -l $F | grep -E 'LOAD|interp' | head
+      - uses: actions/cache@v4
+        id: c
+        with: { path: moteur-x86, key: 'moteur-x86-${{ steps.o.outputs.tag }}' }
+      - name: Le même, pour l'émulateur
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          git clone -q --depth 1 -b ${{ steps.o.outputs.tag }} https://github.com/ggml-org/llama.cpp s; NDK=$(ls -d $ANDROID_HOME/ndk/* | sort -V | tail -1); echo $NDK
+          cmake -S s -B b -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=x86_64 -DANDROID_PLATFORM=android-29 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF -DGGML_LLAMAFILE=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+          cmake --build b -j4 --target llama-server 2>&1 | tail -5; mkdir moteur-x86; cp b/bin/llama-server moteur-x86/; $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip moteur-x86/llama-server; ls -la moteur-x86
