@@ -353,8 +353,9 @@ class Dialogue:
         from . import personnalite, renfort
         t = personnalite.ton(self, texte)
         if getattr(self.ecran, "oral", False): t = (t + "\n" + (conduite.PARLE_PETIT if self.petit() else conduite.PARLE) + ("\n(On vient de te couper la parole, juste après : « %s ». Réponds à ce qui est dit maintenant, sans reprendre ta phrase depuis le début.)" % self.ecran.coupe if getattr(self.ecran, "coupe", "") else "")).strip()
+        elif getattr(self.ecran, "support", "") in conduite.SUPPORTS: t = (t + "\n" + conduite.SUPPORTS[self.ecran.support]).strip()
         from . import cartes, lecons, magasin, mon_style
-        t = "\n".join(x for x in (t, lecons.pour(texte, ("facon",)), "" if getattr(self.ecran, "oral", False) else cartes.pour(texte), mon_style.pour(texte)) if x).strip(); x_ = lecons.pour(texte, ("fait", "marche"))
+        t = "\n".join(x for x in (t, lecons.pour(texte, ("facon",)), "" if getattr(self.ecran, "oral", False) or getattr(self.ecran, "support", "") else cartes.pour(texte), mon_style.pour(texte)) if x).strip(); x_ = lecons.pour(texte, ("fait", "marche"))
         if any(o[0] == "executer_commande" for o in self.outils): x_ = "\n".join(x for x in (x_, magasin.pour(texte)) if x)
         if x_: contexte = (contexte + "\n\n" + x_).strip(); self.messages[-1]["contexte"] = contexte
         if t: self.messages[-1]["ton"] = "\n".join(x for x in (self.messages[-1].get("ton"), t) if x)
@@ -470,7 +471,7 @@ class Dialogue:
         from . import parcourir
         n = parcourir.debloquer(self, texte, r)                      # un refus de principe : le modèle non censuré installé ici reprend la question
         if n: self.ecran.outil("Le modèle de base refusait d'en parler : %s a répondu" % parcourir.G.PAR_CLE[parcourir.libre()][1]); r = n
-        from . import mise_en_page; aerer = (lambda x: x) if getattr(self.ecran, "oral", False) else (lambda x: mise_en_page.embellir(x, texte))
+        from . import mise_en_page; aerer = (lambda x: x) if getattr(self.ecran, "oral", False) or getattr(self.ecran, "support", "") else (lambda x: mise_en_page.embellir(x, texte))
         F = methode.fautes(r, texte) if self.niveau in ("fort", "maximum") else ["Le calcul « %s = %s » est faux : le résultat est %s." % x for x in methode.comptes_faux(r)] + ["Tu as répondu en anglais : réponds en français."] * methode.en_anglais(r, texte)
         if F:
             self.ecran.etat("Je relis")
@@ -515,7 +516,7 @@ class Dialogue:
         x = methode.pour(texte, 9000 if ctx > 20000 else 3400 if ctx > 9000 else 1500) if not self.petit() else ""; b = "\n\n".join(y for y in (b, x and "[Ta méthode pour cette demande]\n" + x) if y)
         if self.danger: b = "[%s]" % conduite.ENSUITE; N = []
         if F.travail() and not any(self.dossier in (m.get("jour") or "") for m in self.messages): self.messages[-1]["jour"] = (self.messages[-1].get("jour", "") + "\nDossier de travail choisi : %s. Un nom de fichier sans chemin s'y trouve ; ce qui est créé va là." % self.dossier).strip()
-        from . import mise_en_page; f = "" if self.danger or getattr(self.ecran, "oral", False) else mise_en_page.consigne(texte)
+        from . import mise_en_page; f = "" if self.danger or getattr(self.ecran, "oral", False) or getattr(self.ecran, "support", "") else mise_en_page.consigne(texte)
         if f: b = (b + "\n\n[" + f + "]").strip()
         if a: self.messages[-1]["jour"] = (self.messages[-1].get("jour", "") + "\n" + a).strip()
         if b: self.messages[-1]["savoir"] = b

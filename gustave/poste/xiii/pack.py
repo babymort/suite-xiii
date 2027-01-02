@@ -98,7 +98,7 @@ PACK = [
      ["pi-hole", "pihole"], "#96060c", "shield-ban"),
     ("chatwoot", "Chatwoot", "Messagerie clients : site, WhatsApp, Instagram et e-mail dans une seule boîte", "conteneur:chatwoot", None, "Network;Office;",
      ["chatwoot"], "#1f93ff", "messages-square"),
-    ("voicestudio", "VoiceStudio", "Clonage de voix, doublage vidéo, dictée, livres audio — en local", "github:debpalash/VoiceStudio", None, "AudioVideo;Audio;",
+    ("voicestudio", "VoiceStudio", "Clonage de voix, doublage vidéo, dictée, livres audio, en local", "github:debpalash/VoiceStudio", None, "AudioVideo;Audio;",
      ["voicestudio", "omnivoice-studio"], "#7c3aed", "audio-waveform"),
     ("dyad", "Dyad", "Créer des applications avec l'IA, en local (alternative libre à Lovable / Bolt)", "github:dyad-sh/dyad", None, "Development;",
      ["dyad"], "#111827", "wand-sparkles"),
@@ -203,7 +203,7 @@ def icones(racine="/usr/share/icons", dest="/usr/share/icons/hicolor", apps="/us
             svg = IP.dessiner("lucide", glyphe, "#ffffff", 2, "degrade", coul) or IP.dessiner("lucide", "package", "#ffffff", 2, "degrade", coul)
             open(os.path.join(dest, "scalable", "apps", "xiii-pack-%s.svg" % cle), "w").write(svg)
         open(os.path.join(apps, nom_desktop(cle)), "w").write(
-            "[Desktop Entry]\nType=Application\nName=%s\nComment=%s — téléchargé au premier lancement (pack conseillé XIII)\n"
+            "[Desktop Entry]\nType=Application\nName=%s\nComment=%s, téléchargé au premier lancement (pack conseillé XIII)\n"
             "Exec=xiii-pack %s %%U\nIcon=xiii-pack-%s\nCategories=%s\nKeywords=%s;pack;xiii;\nX-XIII-Pack=%s\nTerminal=false\n"
             % (nom, desc, cle, cle, cats, nom.lower(), src))
         print(cle, "→", trouve or "icône dessinée")
@@ -286,7 +286,7 @@ def fenetre(x, fichiers):
                 if t == "github":
                     self.b.get_parent().prepend(bouton("Page du projet", "external-link", "fantome", rappel=lambda: S.detacher(["xdg-open", "https://github.com/" + v])))
                 self.b.set_label("Fermer"); return
-            self.pb.set_fraction(1); self.l.set_text("%s est installé ✓ — ouverture…" % nom)
+            self.pb.set_fraction(1); self.l.set_text("%s est installé ✓. Ouverture…" % nom)
             masquer_raccourci(cle); lancer(src, cmd, fichiers)
             GLib.timeout_add(1500, lambda: (self.w.close(), False)[1])
 

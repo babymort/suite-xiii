@@ -150,6 +150,10 @@ def evenements(debut, fin):
         from . import agenda_sync
         L += agenda_sync.en_cache(debut, fin)
     except Exception: pass
+    try:
+        from . import compte
+        L += compte.en_cache(debut, fin, ICI)                         # Google Agenda, par le script de la personne
+    except Exception as e: print("Google Agenda :", e, file=sys.stderr)
     # jours de tournage (plan de travail de la Suite) et dates du projet actif
     try:
         from .widgets import dernier_lien

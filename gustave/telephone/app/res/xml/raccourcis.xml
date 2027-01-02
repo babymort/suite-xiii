@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="parler" android:icon="@drawable/signe" android:shortcutShortLabel="@string/parler">
+    <intent android:action="android.intent.action.ASSIST" android:targetPackage="fr.xiii.gustave" android:targetClass="fr.xiii.gustave.Fenetre"/>
+  </shortcut>
+</shortcuts>

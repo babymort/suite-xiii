@@ -1,11 +1,43 @@
 {
- "version": "0.110",
+ "version": "0.114",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "00952330218b5c13c202490d5e3b200435433e08"
+  "commit": "dc2eb9223d264845e0a1bfe636a06c5ae713c15c"
  },
  "nouveautes": [
+  {
+   "version": "0.114",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE te prévient sur ton téléphone même application fermée",
+    "Un appui long ou une tuile pour lui parler",
+    "Il lit ton Google Agenda et résume tes mails",
+    "Il t'écrit un mail quand il a fini",
+    "Ses réponses s'adaptent à une télévision ou à une montre"
+   ]
+  },
+  {
+   "version": "0.113",
+   "date": "2027-01-02",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
+  {
+   "version": "0.112",
+   "date": "2027-01-02",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
+  {
+   "version": "0.111",
+   "date": "2027-01-02",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
   {
    "version": "0.110",
    "date": "2027-01-02",
@@ -152,42 +184,6 @@
     "Reprends ce que Claude ou ChatGPT savent déjà de toi, après l'avoir relu",
     "Ajoute une diapo au milieu d'une présentation, avec son style",
     "Chaque version vérifie qu'il ne ralentit pas"
-   ]
-  },
-  {
-   "version": "0.94",
-   "date": "2027-01-01",
-   "lignes": [
-    "Une barre de progression au bord du champ, avec un point par étape",
-    "Range tes conversations dans des dossiers, ou fusionne-les",
-    "Les réponses de plusieurs IA côte à côte",
-    "Un curseur entre avant et après sur tes images"
-   ]
-  },
-  {
-   "version": "0.93",
-   "date": "2027-01-01",
-   "lignes": [
-    "Cartes : un mot à plusieurs sens se prend au sens du cinéma (GUSTAVE)",
-    "Même le petit modèle écrit des quiz et des fiches bien formés, aussi à partir d'un fichier joint"
-   ]
-  },
-  {
-   "version": "0.92",
-   "date": "2027-01-01",
-   "lignes": [
-    "Un graphique dont tu donnes les chiffres se dessine tout de suite, exact",
-    "Un quiz écrit par un petit modèle est relu avant d'être montré"
-   ]
-  },
-  {
-   "version": "0.91",
-   "date": "2027-01-01",
-   "lignes": [
-    "Quiz, fiches et graphiques dans la réponse",
-    "Un tableau se trie et se copie vers Excel",
-    "Dépose un dossier entier dans la conversation",
-    "Il se branche à tes services comme Claude (Notion, Canva, Linear, data.gouv.fr…), avec ton accord pour écrire"
    ]
   }
  ]

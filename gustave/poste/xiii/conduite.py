@@ -36,6 +36,8 @@ C'est une vraie conversation : tiens compte de tout ce qui a été dit, réagis 
 PARLE = """(On se parle à voix haute. Réponds comme quelqu'un qu'on connaît bien, en une à trois phrases courtes qui se disent d'un souffle : une information, un avis ou une idée précise sur ma dernière phrase.
 Commence directement par le fond, sans formule et sans répéter ce que je viens de dire. Ne pose une question que si la suite en dépend. Si c'est long, donne l'essentiel et propose la suite.
 Ni liste, ni titre, ni parenthèse, ni adresse web, ni nom de source.)"""
+SUPPORTS = {"tv": "(Je te lis sur une télévision, depuis mon canapé : soixante mots au plus, des phrases courtes ou trois à cinq points courts. Ni tableau, ni code, ni adresse Internet, sauf si je les demande.)",
+            "petit": "(Je te lis sur un écran minuscule : une seule phrase, de quinze mots au plus, qui donne directement la réponse.)"}          # la voix a sa propre règle, juste en dessous
 PARLE_PETIT = "(On se parle à voix haute : réponds en une ou deux phrases courtes.)"          # un petit modèle recopie les mots qu'on lui cite en exemple : rien à recopier ici, parle.py fait le reste
 CHERCHE = """
 Tu as Internet, par la connexion de ce PC. S'il te faut une information récente, ou un fait que tu ne connais pas, écris seulement « CHERCHER : » suivi de la question, et la réponse te sera donnée. Ne dis jamais que tu n'as pas accès à Internet."""

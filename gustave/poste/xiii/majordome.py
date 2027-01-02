@@ -810,8 +810,8 @@ class Majordome:
             if y: self.d.ecran.outil("Compétence : " + y[0]["titre"]); self.note("discuter", sujet="", competence=y[0]["id"]); return y[1]
         date = "[%s] " % C.date_du_jour() if re.search(r"\b(?:jours?|date|heures?|demain|aujourd'hui|hier|semaine|mois|annee|noel|avant|depuis|quand)\b", p) else ""
         long = bool(re.search(r"\b(?:ecri[srt]|ecrire|redige|programme|script|code|detaille|liste|explique|histoire|scenario|plan)", p)); sait = " ; ".join(x for x in (MEM.pour(texte), lecons.pour(texte, ("fait",), 2)) if x); date += "[Ce que je t'ai dit avant, à n'utiliser que si ça sert : %s] " % sait if sait else ""; bloc = "" if self.d.danger else self.savoir(texte, nom, p)
-        if not consigne and not bloc and len(p.split()) > 5 and not conduite.ECRIT.match(p) and not self.d.danger: consigne = mise_en_page.consigne(texte) if not getattr(self.d.ecran, "oral", False) else ""; consigne = consigne or ME.rappel(texte, n=1)        # la forme de cette réponse, sinon une règle de la méthode
-        elif nom in ("explique", "idees", "choix") and not self.court() and not getattr(self.d.ecran, "oral", False) and mise_en_page.consigne(texte): consigne += " " + mise_en_page.consigne(texte)
+        if not consigne and not bloc and len(p.split()) > 5 and not conduite.ECRIT.match(p) and not self.d.danger: consigne = mise_en_page.consigne(texte) if not getattr(self.d.ecran, "oral", False) and not getattr(self.d.ecran, "support", "") else ""; consigne = consigne or ME.rappel(texte, n=1)        # la forme de cette réponse, sinon une règle de la méthode
+        elif nom in ("explique", "idees", "choix") and not self.court() and not getattr(self.d.ecran, "oral", False) and not getattr(self.d.ecran, "support", "") and mise_en_page.consigne(texte): consigne += " " + mise_en_page.consigne(texte)
         if re.search(r"\bcomment (?:on|ca se|tu|je) dis?t?\b.{0,80}\ben \w+", p) or re.match(r"\W*et (?:«|\").{1,40}(?:»|\")\W*$", texte) and re.search(r"en anglais|en espagnol|traduc", plat(avant)): consigne, taille = "Donne la traduction de ces mots-là, telle qu'on la dit sur un tournage si c'est du cinéma. Réponds en français, en une phrase.", 120
         if suite_: bloc, consigne, taille = "", "La personne retouche le texte que tu viens d'écrire. Redonne ce texte entier, avec le changement demandé et rien d'autre. Garde ce qu'elle ne remet pas en cause. Aucun commentaire.", max(420, len(suite_) // 2)
         elif nom == "pourquoi": a_ = next((m["content"] for m in reversed(H) if m["role"] == "assistant"), ""); consigne += " Ta dernière réponse : « %s »" % re.sub(r"\s+", " ", a_)[:300]
@@ -1023,7 +1023,13 @@ class Majordome:
 
     def g_courrier(self, texte):
         """GUSTAVE écrit, l'utilisateur envoie : rien ne part sans lui."""
-        t = self.discuter(re.sub(r"(?i)^(.*?)\b(envoie|envoyer|envoyez|réponds?|reponds?)\b", r"\1écris", texte)); return t and t + "\n\nJe ne l'ai pas envoyé : copie-le dans ta messagerie, ou dis « ouvre la Boîte »."
+        from . import compte
+        t = self.discuter(re.sub(r"(?i)^(.*?)\b(envoie|envoyer|envoyez|réponds?|reponds?)\b", r"\1écris", texte)); V = compte.ADRESSE.findall(texte) if t and compte.relie() else []
+        if V:
+            m = re.search(r"(?im)^\W*objet\W*:\W*(.+?)\W*$", t); corps = nu(re.sub(r"(?m)^\s*(?:\*\*|---+)\s*$", "", t[m.end():] if m else t)) if m else t
+            try: return t + "\n\n" + compte.envoyer(self.d, V[0], m.group(1) if m else "", corps.strip()).removeprefix("Erreur : ")
+            except (OSError, ValueError) as e: return t + "\n\nIl n'est pas parti : %s" % e
+        return t and t + "\n\nJe ne l'ai pas envoyé : copie-le dans ta messagerie, ou dis « ouvre la Boîte »."
 
     # ---------------------------------------------------------------- gestes : fichiers
     def dossier_nomme(self, t):
@@ -1603,7 +1609,7 @@ class Majordome:
         if not h: return self.demande("À quelle heure, %s ?" % dire_date(d), "ajouter_rdv_heure", "heure", titre=titre, lieu=lieu, jour=d.isoformat())
         r = self.faire("ajouter_evenement", titre=titre, debut="%sT%s" % (d.isoformat(), h), **dict({"fin": "%sT%s" % (d.isoformat(), f)} if f else {}, **({"lieu": lieu} if lieu else {}), **({"repete": self.repete} if self.repete else {})))
         from . import agenda_donnees as AG
-        L = AG.locaux(); self.note("ajouter_rdv", rdv=L[-1]["id"] if L else None); return self.dire(self.suite(r, "C'est noté : **%s**, %s à %s%s%s." % (titre, dire_date(d), dire_heure(h), ", " + lieu if lieu else "", ", puis " + AG.REPETE[self.repete][0].lower() if self.repete else "")))
+        L = [] if "Google Agenda :" in r else AG.locaux(); self.note("ajouter_rdv", rdv=L[-1]["id"] if L else None); return self.dire(self.suite(r, "C'est noté : **%s**, %s à %s%s%s." % (titre, dire_date(d), dire_heure(h), ", " + lieu if lieu else "", ", puis " + AG.REPETE[self.repete][0].lower() if self.repete else "")))
     def g_ajouter_rdv_heure(self, heure, titre, lieu, jour):
         h = quand(heure)[1] or (re.fullmatch(r"\D*(\d{1,2})\D*", heure) and quand(re.search(r"\d+", heure).group() + "h")[1]) or "09:00"; return self.g_ajouter_rdv(titre, "%s %sh%s" % (jour, h[:2], h[3:]), lieu)
     def g_deplacer_rdv(self, quel, quand=""):
@@ -1653,7 +1659,12 @@ class Majordome:
         if len(N) == 1 and N[0][1] == "Prénom": return self.dire("Enchanté %s, je m'en souviendrai." % MEM.prenom())
         return self.dire("C'est retenu : %s.%s" % (" ; ".join(MEM.phrase(x) for x in N), " Dis « oublie ça » pour l'effacer." if premiere else ""))
     def g_messages(self):
-        r = self.faire("consulter", quoi="boite"); self.note("messages"); return self.dire(r if r.startswith("Aucun") else "Voici tes messages non lus :\n" + r) + ("" if "Boîte" in r else "\n(D'après la Boîte XIII.)")
+        from . import compte
+        if re.search(r"resum|important|quoi de neuf|point sur", plat(self.d.messages[-1].get("content") or "")) and compte.relie():
+            self.note("messages")
+            try: self.d.ecran.etat("Je lis tes mails"); return self.dire(compte.resume(self.modele))
+            except (OSError, ValueError) as e: return self.dire("Gmail ne répond pas : %s" % e)
+        r = self.faire("consulter", quoi="boite"); self.note("messages"); return self.dire(r if r.startswith(("Aucun", "Gmail")) else "Voici tes messages non lus :\n" + r) + ("" if "Boîte" in r else "\n(D'après la Boîte XIII.)")
 
     # ---------------------------------------------------------------- gestes : ordinateur, création
     def jour_long(self):

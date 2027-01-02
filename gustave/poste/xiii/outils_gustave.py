@@ -303,7 +303,8 @@ def o_imprimer(fichier):
     r = subprocess.run(["lp", "--", p], capture_output=True, text=True, timeout=30); return "Envoyé à l'imprimante %s : %s" % (d.split(":", 1)[1].strip(), os.path.basename(p)) if r.returncode == 0 else "Échec : " + r.stderr.strip()
 
 def o_agenda(jours=7):
-    from . import agenda_donnees as AG
+    from . import agenda_donnees as AG, compte
+    compte.rafraichir()
     import datetime as dt
     d0 = dt.datetime.now(AG.ICI).replace(hour=0, minute=0, second=0, microsecond=0)
     L = AG.evenements(d0, d0 + dt.timedelta(days=int(jours)))
@@ -314,11 +315,23 @@ def o_ajouter_evenement(titre, debut, fin="", lieu="", notes="", repete="", jusq
     import datetime as dt
     d0 = dt.datetime.fromisoformat(_date(debut, True)); d1 = dt.datetime.fromisoformat(_date(fin, True)) if fin else d0 + dt.timedelta(hours=1)
     if d0.tzinfo is None: d0, d1 = d0.replace(tzinfo=AG.ICI), d1.replace(tzinfo=AG.ICI)
+    from . import compte
+    ailleurs = ""
+    if compte.y_ecrire() and repete not in AG.REPETE:                 # un rendez-vous qui se répète reste dans l'agenda de GUSTAVE, qui sait en retirer un seul
+        try: compte.ajouter(titre, d0, d1, lieu, notes); return "Rendez-vous ajouté à Google Agenda : %s le %s" % (titre, d0.strftime("%d/%m à %H:%M"))
+        except (OSError, ValueError) as e: ailleurs = ". Google Agenda n'a pas répondu (%s) : il est dans l'agenda de ce PC" % e
     i = studio.nid(); J.trace("fiche", "agenda", "", i, None); L = AG.locaux(); L.append({"id": i, "titre": titre, "debut": d0.isoformat(), "fin": d1.isoformat(), "lieu": lieu, "notes": notes, "journee": False, "rappel": 15, **({"repete": repete, "sauf": []} if repete in AG.REPETE else {}), **({"jusqu": _date(jusqu)[:10]} if repete in AG.REPETE and jusqu else {})})
-    AG.sauver(L); return "Rendez-vous ajouté à l'agenda : %s le %s%s" % (titre, d0.strftime("%d/%m à %H:%M"), ", " + AG.REPETE[repete][0].lower() if repete in AG.REPETE else "")
+    AG.sauver(L); return "Rendez-vous ajouté à l'agenda : %s le %s%s" % (titre, d0.strftime("%d/%m à %H:%M"), ", " + AG.REPETE[repete][0].lower() if repete in AG.REPETE else "") + ailleurs
 
 def o_boite():
-    from . import boite as B
+    from . import compte
+    if not compte.relie(): return _boite()
+    try: g = compte.en_texte()
+    except (OSError, ValueError) as e: g = "Gmail ne répond pas : %s" % e
+    b = _boite(); return g if b.startswith("Aucun") else g + "\n" + b
+def _boite():
+    try: from . import boite as B
+    except ImportError: return "Aucune boîte mail n'est reliée. Pour lire Gmail : Réglages, Connexions extérieures, Google Agenda et Gmail."          # l'application n'a pas la Boîte d'OS XIII
     try:
         from . import courrier
         courrier.tout_relever()                                       # le courrier relié se relève sans ouvrir la Boîte

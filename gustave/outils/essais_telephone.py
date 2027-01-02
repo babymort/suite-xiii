@@ -111,7 +111,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
 w3 = Serveur(("127.0.0.1", 0), functools.partial(Page, directory=ou)); threading.Thread(target=w3.serve_forever, daemon=True).start(); A = "http://127.0.0.1:%d/" % w3.server_port
 TU.veiller(); i_ = VI.creer("Budget du film", "<!doctype html><html><head><title>B</title></head><body><h1 id=h>Budget</h1><script>document.getElementById('h').textContent='Budget vivant'</script></body></html>")
 with sync_playwright() as w:
-    b = w.chromium.launch(); c = b.new_context(viewport={"width": 400, "height": 820}, device_scale_factor=2, user_agent="Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36", has_touch=True); p = c.new_page(); E = []; n = [0]
+    b = w.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]); c = b.new_context(viewport={"width": 400, "height": 820}, device_scale_factor=2, user_agent="Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36", has_touch=True); p = c.new_page(); E = []; n = [0]
     p.on("pageerror", lambda e: E.append(str(e))); p.on("console", lambda m: m.type == "error" and "net::ERR" not in m.text and "Failed to load" not in m.text and "WebSocket connection" not in m.text and E.append(m.text))
     def photo(t): n[0] += 1; vues and (os.makedirs(vues, exist_ok=True), p.screenshot(path="%s/t%02d-%s.png" % (vues, n[0], t)))
     p.goto(A); p.wait_for_selector("#loin >> text=Viser le code"); photo("accueil"); lien = TU.relier(); p.goto("about:blank"); p.goto(A + "#g=" + lien.split("#g=")[1]); p.wait_for_selector("text=Ouvrir dans GUSTAVE"); photo("arrivee"); dire(p.locator("a:has-text('Télécharger')").get_attribute("href").endswith(".apk"), "le code visé avec l'appareil photo propose l'application")
@@ -120,7 +120,7 @@ with sync_playwright() as w:
     clair = [m for m in vu if any(z in m for z in ("Bonjour", "Voici"))]; dire(VRAI or len(vu) > 10 and not clair, "le relais n'a vu passer aucun mot", clair[:1])
     p.evaluate("ouvrirVisuel('%s', 'Budget du film')" % (i_ if isinstance(i_, str) else i_["id"])); [p.wait_for_timeout(250) for _ in range(48) if not any("cadre" in z.url for z in p.frames)]; p.wait_for_timeout(700); f = next((z for z in p.frames if "cadre" in z.url), None); dire(f and f.locator("#h").inner_text() == "Budget vivant", "une page créée s'ouvre au téléphone, isolée", [z.url for z in p.frames]); photo("page"); p.click("#vifermer")
     p.click("#menu"); p.wait_for_timeout(500); photo("menu"); dire(p.locator(".conv").count() >= 1 and p.locator("#neufprojet").is_visible() and p.locator("#ouvrirhub").is_visible(), "conversations, projets et réglages sont là"); p.click("#ouvrirhub"); p.wait_for_selector("#hunav button"); p.wait_for_timeout(300); photo("reglages"); dire(p.locator("#hunav >> text=Appareils").count() == 0, "les réglages du PC n'apparaissent pas"); p.evaluate("montrerRub('metiers')"); p.wait_for_selector("#nd-code"); photo("arbre"); p.keyboard.press("Escape")
-    p.click("#qui"); p.wait_for_selector(".chezqui >> text=Allumé", timeout=9000); photo("pcs"); p.click(".chezqui .rond"); dire(True, "le PC choisi se dit allumé")
+    p.click("#qui"); p.wait_for_selector(".chezqui >> text=Allumé", timeout=9000); photo("pcs"); dire(p.locator(".chezqui >> text=Ajouter la tuile").count() == 0, "dans un navigateur, ni tuile ni assistant ne sont proposés"); p.click(".chezqui .rond"); dire(True, "le PC choisi se dit allumé")
     if not VRAI:
         coupe[0] = True
         for s in list(Relais.P.values()):
@@ -132,6 +132,20 @@ with sync_playwright() as w:
         coupe[0] = False; fin = time.time() + 40
         while time.time() < fin and not any("rushes" in t["texte"] for t in travaux.lire()["L"]): time.sleep(.5)
         dire(any("rushes" in t["texte"] for t in travaux.lire()["L"]), "il la prend en revenant", travaux.lire()["L"])
+    # l'application : ce que Java offre à la page, joué ici
+    from xiii import courbe as E_, pousser as PU; k_ = E_.neuve(); abo = {"endpoint": "https://fcm.googleapis.com/fcm/send/a:b", "keys": {"p256dh": PU.b64(E_.point(k_)), "auth": PU.b64(b"s" * 16)}}
+    p.add_init_script("window.GUSTAVE_APPLI = { appele: [], travail() {}, notifier() {}, modele: () => 'Pixel', verrou: () => true, avertir(i, c) { this.appele.push(c); setTimeout(() => { this.la = true; LOIN.abonne(i); }, 300); }, abonnement() { return this.la ? %s : ''; }, raccourci(q) { this.appele.push(q); } };" % json.dumps(json.dumps(abo)))
+    p.reload(); p.wait_for_selector("#tout:not([hidden]) #texte", timeout=40000); fin = time.time() + 15
+    while time.time() < fin and not TU.telephones()[0].get("push"): p.wait_for_timeout(300)
+    dire((TU.telephones()[0].get("push") or {}).get("endpoint", "").endswith("a:b") and p.evaluate("GUSTAVE_APPLI.appele[0]") == PU.cle_publique(), "l'application donne au PC de quoi la prévenir, avec la clé de ce PC", TU.telephones())
+    p.click("#qui"); p.wait_for_selector(".chezqui >> text=Ajouter la tuile"); photo("prevenir"); p.click("text=En faire l'assistant du téléphone"); p.click("label:has-text('Me prévenir quand')"); fin = time.time() + 10
+    while time.time() < fin and TU.telephones()[0].get("push"): p.wait_for_timeout(300)
+    dire(p.evaluate("GUSTAVE_APPLI.appele.at(-1)") == "assistant" and not TU.telephones()[0].get("push"), "ne plus être prévenu : le PC oublie l'adresse", TU.telephones()); p.click(".chezqui .rond")
+    p.evaluate("LOIN.parler()"); p.wait_for_timeout(600); dire(p.evaluate("!!oral && !document.getElementById('oral').hidden"), "le bouton de l'assistant ouvre l'écran de la voix"); photo("parler"); p.evaluate("document.getElementById('ofinir').click()"); p.wait_for_timeout(500)
+    # la même page sur une télévision, puis sur une montre : le support part avec la demande
+    for nom, ua, taille in (("tv", "Mozilla/5.0 (SMART-TV; Linux; Tizen 8.0) AppleWebKit/537.36 Chrome/120 Safari/537.36", (1920, 1080)), ("petit", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120", (220, 260))):
+        c2 = b.new_context(viewport=dict(zip(("width", "height"), taille)), screen=dict(zip(("width", "height"), taille)), user_agent=ua, storage_state=c.storage_state()); q = c2.new_page(); q.goto(A); q.wait_for_selector("#tout:not([hidden]) #texte", timeout=40000); q.fill("#texte", "Donne-moi deux idées de titre"); q.keyboard.press("Enter"); q.wait_for_selector(".rep li", state="attached", timeout=30000); q.wait_for_timeout(600)
+        f_ = list(D._fils.values())[-1]; dire(f_.support == nom and C.conduite.SUPPORTS[nom] in json.dumps(f_.d.messages, ensure_ascii=False), "%s : GUSTAVE sait où il est lu" % nom, f_.support); dire(q.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "%s : rien ne déborde" % nom, q.evaluate("[document.documentElement.scrollWidth, innerWidth]")); vues and q.screenshot(path="%s/z-%s.png" % (vues, nom)); c2.close()
     TU.retirer(TU.telephones()[0]["id"]); p.reload(); p.wait_for_selector("#loin", timeout=40000); dire("connaît plus" in p.locator("#loin").inner_text(), "retiré sur le PC, il doit être relié de nouveau"); photo("retire")
     dire(not E, "la page n'a pas d'erreur", E[:4]); b.close()
 print("%d raté(s)" % len(rates)); sys.stdout.flush(); os._exit(min(len(rates), 9))

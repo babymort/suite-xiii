@@ -133,7 +133,7 @@ class ATEM(Source):
                         self.modele = d.split(b"\0")[0].decode("utf-8", "replace")
                     elif nom == b"InCm":
                         pret = True
-                        self.etat_connexion(True, "Connecté — " + getattr(self, "modele", "ATEM"))
+                        self.etat_connexion(True, "Connecté : " + getattr(self, "modele", "ATEM"))
                         self.publier(etats, noms)
                     i += l
         finally:
@@ -157,7 +157,7 @@ class VMix(Source):
         try:
             s.settimeout(1); s.sendall(b"SUBSCRIBE TALLY\r\n")
             noms = self.noms_vmix(ip); tn = time.time(); tampon = b""; dernier = time.time()
-            self.etat_connexion(True, "Connecté — vMix")
+            self.etat_connexion(True, "Connecté à vMix")
             while self.actif:
                 try:
                     d = s.recv(4096)
@@ -198,7 +198,7 @@ class TriCaster(Source):
                     vrai = lambda k: (c.get(k) or "").lower() == "true"
                     etats[idx + 1] = PROGRAMME if vrai("on_pgm") else PREVIEW if vrai("on_prev") else REPOS
                     if c.get("name"): noms[idx + 1] = c.get("name")
-                if not self.connecte: self.etat_connexion(True, "Connecté — TriCaster")
+                if not self.connecte: self.etat_connexion(True, "Connecté au TriCaster")
                 self.publier(etats, noms); echecs = 0
             except Exception as e:
                 echecs += 1
@@ -239,7 +239,7 @@ class Melango(Source):
                 if not c: raise ConnectionError("NDI XIII ne répond pas")
                 h += c
             if b" 101 " not in h.split(b"\r\n")[0]: raise ConnectionError("NDI XIII : réponse inattendue")
-            self.etat_connexion(True, "Connecté — en attente de MELANGO (Sorties › Tally sur téléphone)")
+            self.etat_connexion(True, "Connecté, en attente de MELANGO (Sorties › Tally sur téléphone)")
             ws = WS(s, client=True); s.settimeout(10); vu = time.time()
             while self.actif:
                 try:
@@ -262,7 +262,7 @@ class Melango(Source):
                     if num(x): etats[num(x)] = PROGRAMME
                 noms = {num(k): v for k, v in (m.get("names") or {}).items() if num(k) and v}
                 n = max(list(noms) + list(etats) + [0])
-                self.etat_connexion(True, "Connecté — " + (m.get("prog") or "MELANGO") + (" · ⏺ REC" if m.get("rec") else ""))
+                self.etat_connexion(True, "Connecté : " + (m.get("prog") or "MELANGO") + (" · ⏺ REC" if m.get("rec") else ""))
                 self.publier({k: etats.get(k, REPOS) for k in range(1, n + 1)}, noms)
         finally:
             s.close()

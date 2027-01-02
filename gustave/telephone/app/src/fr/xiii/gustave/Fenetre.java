@@ -27,10 +27,10 @@ import org.json.*;
 public class Fenetre extends Activity {
     static final String HOTE = "gustave.invalid", PAGE = "https://" + HOTE + "/", DEPOT = "https://raw.githubusercontent.com/babymort/suite-xiii/beta/gustave/telephone/";      // « .invalid » n'existe pas sur Internet : rien ne peut répondre à notre place
     static final long REPOS = 5 * 60_000L, LOURD = 25L << 20;
-    WebView vue; FrameLayout cadre; SharedPreferences memoire; ValueCallback<Uri[]> fichiers; PermissionRequest demande; boolean ferme, prete, visible; long parti; String attente; int suite = 10;
+    WebView vue; FrameLayout cadre; SharedPreferences memoire; ValueCallback<Uri[]> fichiers; PermissionRequest demande; boolean ferme, prete, aParler; static volatile boolean visible; static volatile Fenetre ouverte; long parti; String attente;
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); memoire = getSharedPreferences("gustave", MODE_PRIVATE); Veille.canaux(this); cadre = new FrameLayout(this); vue = new WebView(this);
+        super.onCreate(b); ouverte = this; aParler = Intent.ACTION_ASSIST.equals(getIntent().getAction()); memoire = getSharedPreferences("gustave", MODE_PRIVATE); Veille.canaux(this); cadre = new FrameLayout(this); vue = new WebView(this);
         cadre.setBackgroundColor(getColor(R.color.fond)); vue.setBackgroundColor(getColor(R.color.fond)); cadre.addView(vue, -1, -1); setContentView(cadre);
         cadre.setOnApplyWindowInsetsListener((v, i) -> {
             if (Build.VERSION.SDK_INT >= 30) { Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
@@ -40,15 +40,18 @@ public class Fenetre extends Activity {
         vue.addJavascriptInterface(new Pont(), "GUSTAVE_APPLI"); vue.setWebViewClient(new Client()); vue.setWebChromeClient(new Chrome());
         if (getApplicationInfo() != null && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         String code = code(getIntent()); if (code == null) lire(getIntent());
-        ferme = memoire.getBoolean("verrou", true) && memoire.getBoolean("relie", false) && protege(); vue.loadUrl(PAGE + (code == null ? fil(getIntent()) : code)); if (ferme) verrouiller(); nouvelle();
+        ferme = memoire.getBoolean("verrou", true) && memoire.getBoolean("relie", false) && protege(); vue.loadUrl(PAGE + (code == null ? pc(getIntent()) + fil(getIntent()) : code)); if (ferme) verrouiller(); nouvelle();
     }
 
     static String fil(Intent i) { String f = i.getStringExtra("fil"); return f != null && f.matches("[\\w-]{1,60}") ? "#" + f : ""; }
+    static String pc(Intent i) { String p = i.getStringExtra("pc"); return p != null && p.matches("[\\w-]{1,40}") ? "?pc=" + p : ""; }
+    /** Demandé par le bouton de l'assistant ou la tuile : le micro ne s'ouvre qu'une fois l'application déverrouillée. */
+    void parler() { if (aParler && prete && !ferme) { aParler = false; js("LOIN.parler()"); } }
     static String code(Intent i) { Uri u = i.getData(); return Intent.ACTION_VIEW.equals(i.getAction()) && u != null && "gustave".equals(u.getScheme()) && u.getFragment() != null && u.getFragment().matches("g=[\\w-]{20,400}") ? "#" + u.getFragment() : null; }
 
     @Override protected void onNewIntent(Intent i) {
-        super.onNewIntent(i); setIntent(i); String c = code(i), f = fil(i);
-        if (c != null) js("LOIN.relier(" + JSONObject.quote(c) + ")"); else if (!f.isEmpty()) js("LOIN.ouvrir(" + JSONObject.quote(f.substring(1)) + ")"); else lire(i);
+        super.onNewIntent(i); setIntent(i); if (Intent.ACTION_ASSIST.equals(i.getAction())) { aParler = true; parler(); return; } String c = code(i), f = fil(i);
+        if (c != null) js("LOIN.relier(" + JSONObject.quote(c) + ")"); else if (!f.isEmpty()) js("LOIN.ouvrir(" + JSONObject.quote(f.substring(1)) + "," + JSONObject.quote(pc(i)) + ")"); else lire(i);
     }
 
     void js(String s) { runOnUiThread(() -> vue.evaluateJavascript("try{" + s + "}catch(e){}", null)); }
@@ -87,7 +90,7 @@ public class Fenetre extends Activity {
             Uri u = q.getUrl(); if (HOTE.equals(u.getHost())) return false; String s = u.getScheme();
             if (q.isForMainFrame() && ("https".equals(s) || "http".equals(s) || "mailto".equals(s) || "tel".equals(s))) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException x) { dire("Aucune application n'ouvre ce lien."); } return true;
         }
-        @Override public void onPageFinished(WebView v, String u) { if (u.startsWith(PAGE) && !prete) { prete = true; v.postDelayed(Fenetre.this::donner, 800); } }
+        @Override public void onPageFinished(WebView v, String u) { if (u.startsWith(PAGE) && !prete) { prete = true; v.postDelayed(() -> { donner(); parler(); }, 800); } }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
     }
 
@@ -113,7 +116,7 @@ public class Fenetre extends Activity {
 
     // --- l'empreinte, le visage ou le code du téléphone
     boolean protege() { return getSystemService(KeyguardManager.class).isDeviceSecure(); }
-    void ouvrir() { ferme = false; parti = 0; vue.setVisibility(View.VISIBLE); }
+    void ouvrir() { ferme = false; parti = 0; vue.setVisibility(View.VISIBLE); parler(); }
     void verrouiller() {
         ferme = true; vue.setVisibility(View.INVISIBLE);
         if (Build.VERSION.SDK_INT >= 30) new BiometricPrompt.Builder(this).setTitle("GUSTAVE").setSubtitle("Pour parler à ton PC").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL).build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
@@ -122,11 +125,11 @@ public class Fenetre extends Activity {
         });
         else { Intent i = getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("GUSTAVE", "Pour parler à ton PC"); if (i == null) ouvrir(); else startActivityForResult(i, 4); }
     }
-    @Override protected void onStart() { super.onStart(); visible = true; if (parti != 0 && (ferme || SystemClock.elapsedRealtime() - parti > REPOS) && memoire.getBoolean("verrou", true) && memoire.getBoolean("relie", false) && protege()) verrouiller(); else if (!ferme) parti = 0; getSystemService(NotificationManager.class).cancel(9); }
+    @Override protected void onStart() { super.onStart(); visible = true; if (parti != 0 && (ferme || SystemClock.elapsedRealtime() - parti > REPOS) && memoire.getBoolean("verrou", true) && memoire.getBoolean("relie", false) && protege()) verrouiller(); else if (!ferme) parti = 0; getSystemService(NotificationManager.class).cancelAll(); parler(); }
     @Override protected void onStop() { super.onStop(); visible = false; if (parti == 0) parti = SystemClock.elapsedRealtime(); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); int f = getColor(R.color.fond); cadre.setBackgroundColor(f); vue.setBackgroundColor(f); boolean clair = (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES; if (Build.VERSION.SDK_INT >= 30) { int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS; getWindow().getInsetsController().setSystemBarsAppearance(clair ? m : 0, m); } }
     @Override public void onBackPressed() { vue.evaluateJavascript("!!(window.LOIN&&LOIN.retour())", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
-    @Override protected void onDestroy() { stopService(new Intent(this, Veille.class)); cadre.removeAllViews(); vue.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (ouverte == this) ouverte = null; stopService(new Intent(this, Veille.class)); cadre.removeAllViews(); vue.destroy(); super.onDestroy(); }
 
     // --- une version plus récente de l'application, regardée une fois par jour
     int version() { try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); } catch (PackageManager.NameNotFoundException x) { return 0; } }
@@ -143,7 +146,15 @@ public class Fenetre extends Activity {
         @JavascriptInterface public boolean verrou() { return protege() && memoire.getBoolean("verrou", true); }
         @JavascriptInterface public void poserVerrou(boolean on) { memoire.edit().putBoolean("verrou", on).apply(); if (on && !protege()) dire("Choisis d'abord un code de verrouillage dans les réglages du téléphone."); }
         @JavascriptInterface public void travail(boolean on) { runOnUiThread(() -> { Intent i = new Intent(Fenetre.this, Veille.class); try { if (on && visible) { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !memoire.getBoolean("demande", false)) { memoire.edit().putBoolean("demande", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 5); } startForegroundService(i); } else if (!on) vue.postDelayed(() -> stopService(i), 1500); } catch (RuntimeException x) { } }); }
-        @JavascriptInterface public void notifier(String titre, String texte, String fil) { if (visible) return; Notification n = new Notification.Builder(Fenetre.this, Veille.VIF).setSmallIcon(R.drawable.signe).setColor(getColor(R.color.encre)).setContentTitle(titre).setContentText(texte).setStyle(new Notification.BigTextStyle().bigText(texte)).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(Veille.ouvrir(Fenetre.this, fil, suite++)).build(); getSystemService(NotificationManager.class).notify(9, n); }
+        @JavascriptInterface public void notifier(String titre, String texte, String fil) { if (!visible) Veille.montrer(Fenetre.this, titre, texte, fil, ""); }
+        /** Être prévenu, application fermée : la page donne la clé du PC, et reçoit l'adresse par LOIN.abonne dès qu'elle est connue. */
+        @JavascriptInterface public void avertir(String pc, String cle) { if (pc.matches("[\\w-]{1,40}") && cle.matches("[\\w-]{80,100}")) Poussee.demander(Fenetre.this, pc, cle); }
+        @JavascriptInterface public String abonnement(String pc) { return Poussee.abonnement(Fenetre.this, pc); }
+        /** « tuile » ou « assistant » : Android montre sa propre demande, et la personne choisit. */
+        @JavascriptInterface public void raccourci(String quoi) { runOnUiThread(() -> {
+            if ("tuile".equals(quoi)) { if (Build.VERSION.SDK_INT >= 33) getSystemService(StatusBarManager.class).requestAddTileService(new ComponentName(Fenetre.this, Tuile.class), getString(R.string.parler), android.graphics.drawable.Icon.createWithResource(Fenetre.this, R.drawable.signe), getMainExecutor(), r -> { }); else dire("Descends les réglages rapides, touche le crayon, puis glisse « Parler à GUSTAVE »."); }
+            else try { startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); } catch (ActivityNotFoundException x) { dire("Cherche « Assistant numérique » dans les réglages du téléphone."); }
+        }); }
         @JavascriptInterface public void enregistrer(String nom, String genre, String d) {
             ContentValues v = new ContentValues(); v.put(MediaStore.Downloads.DISPLAY_NAME, nom.replaceAll("[/\\\\\\x00-\\x1f]", " ")); v.put(MediaStore.Downloads.MIME_TYPE, genre); Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
             try (OutputStream o = u == null ? null : getContentResolver().openOutputStream(u)) { if (o == null) throw new IOException(); o.write(Base64.decode(d, Base64.DEFAULT)); dire("Enregistré dans les téléchargements"); } catch (IOException | IllegalArgumentException x) { if (u != null) getContentResolver().delete(u, null, null); dire("Le fichier n'a pas pu être enregistré."); }

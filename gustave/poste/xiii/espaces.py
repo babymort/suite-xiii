@@ -58,7 +58,7 @@ ESPACES = {
         ("Mots de passe", [("app", "xiii-coffre", "Mots de passe"), ("pack", "keepassxc", None), ("pack", "bitwarden", None)]),
         ("Équipe", [("pack", "thunderbird", None), ("pack", "chatwoot", None)])]),
     "entretien": ("Entretien du PC", "heart-pulse", "Santé, sauvegardes, nettoyage, pilotes, dépannage", [
-        ("Surveiller", [("app", "xiii-taches", "Gestionnaire des tâches"), ("pack", "missioncenter", None), ("app", "xiii-ensemble-sante", None)]),
+        ("Surveiller", [("app", "xiii-taches", "Gestionnaire des tâches"), ("pack", "missioncenter", None), ("app", "xiii-ensemble-sante", None), ("pack", "plugged", None)]),
         ("Sauvegarder", [("app", "xiii-sauvegarde", "Sauvegarde"), ("pack", "kopia", None), ("app", "xiii-recuperer", "Récupérer un ancien PC"), ("app", "xiii-cle", "Clé OS XIII")]),
         ("Nettoyer", [("pack", "bleachbit", None), ("pack", "czkawka", None)]),
         ("Commander le PC", [("app", "xiii-controle-vocal", "Contrôle vocal"), ("pack", "kando", None)]),

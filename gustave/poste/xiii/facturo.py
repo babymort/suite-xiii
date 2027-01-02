@@ -107,7 +107,7 @@ def depuis_deviso(d, P):
                 pu = r2(e.get("price") if e.get("price") is not None else e.get("p") if e.get("p") is not None else e.get("rate") or e.get("amount"))
                 q = r2(e.get("qty") or 1) * (r2(e.get("days")) or 1)
                 L.append({"libelle": e.get("name") or e.get("label") or e.get("role") or "Ligne", "qte": r2(q), "pu": pu, "tva": tv})
-        f = nouvelle(d, "facture", client, L or None, projet, ref, "D'après le devis %s — prix à vérifier (les tarifs de référence restent dans DEVISO)." % (ref or projet))
+        f = nouvelle(d, "facture", client, L or None, projet, ref, "D'après le devis %s, prix à vérifier (les tarifs de référence restent dans DEVISO)." % (ref or projet))
         f["source"] = "devis"; faites.append(f)
     return faites
 

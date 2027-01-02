@@ -12,14 +12,20 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+  <queries><package android:name="com.google.android.gms"/></queries>
   <application android:label="GUSTAVE" android:icon="@mipmap/icone" android:theme="@style/Theme" android:allowBackup="false" android:dataExtractionRules="@xml/rien" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
     <activity android:name=".Fenetre" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode|density|fontScale" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/raccourcis"/>
+      <intent-filter><action android:name="android.intent.action.ASSIST"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="gustave" android:host="relier"/></intent-filter>
       <intent-filter android:label="Demander à GUSTAVE"><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="*/*"/></intent-filter>
       <intent-filter android:label="Demander à GUSTAVE"><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="*/*"/></intent-filter>
       <intent-filter android:label="Demander à GUSTAVE"><action android:name="android.intent.action.PROCESS_TEXT"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
     </activity>
+    <receiver android:name=".Poussee" android:exported="true" android:permission="com.google.android.c2dm.permission.SEND"><intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/></intent-filter></receiver>
+    <service android:name=".Tuile" android:exported="true" android:label="@string/parler" android:icon="@drawable/signe" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
     <service android:name=".Veille" android:exported="false" android:foregroundServiceType="dataSync"/>
   </application>
 </manifest>

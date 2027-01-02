@@ -7,7 +7,7 @@
 # Mêmes garde-fous que devant l'écran : tout ce qui demande un accord l'attend dans la page, à chaque fois.
 # Application développée par Matthieu Lamotte.
 import datetime, hashlib, hmac, http.server, json, mimetypes, os, re, secrets, socket, sys, threading, time, urllib.parse
-from . import accords as A, config, ecoute, ecran, emprunt, gustave as G, invites, liaison, ordis, parole, pousser, registre
+from . import accords as A, config, ecoute, ecran, emprunt, gustave as G, invites, liaison, ordis, parole, pousser, registre, sceau
 
 PAGES = config.partage("gustave-web")
 VOIX = re.compile(r"/voix/([a-z0-9-]{2,20}\.mp3)")
@@ -226,7 +226,7 @@ class Fil:
             with self.c:
                 while self.reponses[n] is None and not self.d.arret.is_set() and time.time() - t0 < A.DUREE:
                     self.c.wait(1)
-                    if not dit and not self.vus and time.time() - t0 > 5: dit = True; threading.Thread(target=pousser.envoyer, args=("GUSTAVE a une question", question, "/#" + self.id), daemon=True).start()
+                    if not dit and time.time() - t0 > 5: dit = True; threading.Thread(target=pousser.envoyer, args=("GUSTAVE a une question", question, "/#" + self.id), kwargs={"vu": bool(self.vus)}, daemon=True).start()
         finally: self.attend = False
         r = self.reponses.pop(n) or ""; self.dire("choisi", n=n, question=question, valeur=r); return r
     def repondre(self, n, v):
@@ -239,7 +239,7 @@ class Fil:
     def autoriser(self, texte):
         n = A.deposer(texte, "À distance", self.id); self.dire("accord", n=n, texte=texte)
         def prevenir():                                              # page fermée ou téléphone en veille
-            if not self.vus: pousser.envoyer("GUSTAVE attend ton accord", texte.split("\n")[0], "/#" + self.id)
+            pousser.envoyer("GUSTAVE attend ton accord", texte.split("\n")[0], "/#" + self.id, vu=bool(self.vus))
         self.attend = True
         try: ok = A.attendre(n, self.d.arret.is_set, prevenir, 5) and not self.d.arret.is_set()
         finally: self.attend = False
@@ -293,7 +293,7 @@ class Fil:
                         from . import apprendre, lecons, nommer
                         a = apprendre.apres(self); a and self.dire("apprend", **a); self.occupe = False; self.dire("fin", n=len(self.d.messages)); nommer.apres(self); lecons.apres(self); break          # Claude a montré comment faire : GUSTAVE propose de le retenir (ID2)
                     self.montrer_file(); self.moi(q)
-            if not travail and not self.vus and time.time() - t0 > 20 and not self.d.arret.is_set(): pousser.envoyer("GUSTAVE a répondu", texte.split("\n")[0], "/#" + self.id)
+            if not travail and time.time() - t0 > 20 and not self.d.arret.is_set(): pousser.envoyer("GUSTAVE a répondu", texte.split("\n")[0], "/#" + self.id, vu=bool(self.vus))
         threading.Thread(target=travail, daemon=True).start()
 
 def fil(cid, creer=False):
@@ -411,7 +411,7 @@ class Porte(http.server.BaseHTTPRequestHandler):
             return self.rendre(200, {**({"puissance": puissance.proposition(), "vitesse": vitesse.conseil(), "tuto": tuto.a_ouvrir(), "version": version.etat()["version"], "maj": version.annonce()} if a.get("genre") == "ici" else {}), "pc": socket.gethostname(), "calcule": o["nom"] if o else "", "appareil": a["nom"], "travaux": self.compte(), "voix": ecoute.possible(), "oral": bool(parole.reglage()["voix"]), "mode": fils.etat(), "ecran": ecran.mode(), "courrier": {"cle": drive.cle_publique(), "app": a["id"], "connu": bool(a.get("courrier"))} if drive.actif() and pousser.possible() and a.get("genre") != "pc" else None, "pret": not local or bool(o) or G.pret(), "message": G.message_etat() if local and not o else "", "arret": A.arrete(), "accords": [{k: d[k] for k in ("n", "t", "texte", "source", "cid")} for d in A.en_attente()], "modele": "%s, sur %s" % (o["modele"] or "Modèle", o["nom"]) if o else (p[1] if p else "") if local else C.EN_LIGNE.get(C.choix(), ("OpenJarvis",))[0]})
         if u.path == "/api/reglages":
             x = A.absence()
-            return self.rendre(200, {"possible": pousser.possible(), "cle": pousser.cle_publique() if pousser.possible() else "", "push": bool(a.get("push")), "empreinte": bool(a.get("cles")), "nom": a["nom"], "id": pousser.b64(a["id"].encode()),
+            return self.rendre(200, {"possible": sceau.possible(), "cle": pousser.cle_publique() if sceau.possible() else "", "push": bool(a.get("push")), "empreinte": bool(a.get("cles")), "nom": a["nom"], "id": pousser.b64(a["id"].encode()),
                                      "gestes": {k: v[0] for k, v in A.GESTES.items()}, "dossiers": dossiers(), "absence": x and dict(x, dossier=x["dossier"].replace(os.path.expanduser("~") + "/", "~/", 1))})
         if u.path == "/api/conversations":
             from . import cerveau as C, espaces_travail as ET, fils
@@ -775,7 +775,7 @@ class Porte(http.server.BaseHTTPRequestHandler):
                     if isinstance(c.get("projet"), dict): from . import projet_ia; x = projet_ia.creer(f.id, c["projet"].get("nom"), c["projet"].get("dossier")); f.titre = x["nom"]; f.d.dossier = x["dossier"]
                 except ValueError as e: return self.rendre(400, {"erreur": str(e)})
             from . import parle
-            f.oral = c.get("oral") is True; f.coupe = parle.coupee(c.get("coupe")) if f.oral else ""; f.demander("\n".join([t.strip() or "Voici un fichier."] + ["Fichier joint : " + x[:300] for x in J]))
+            f.support = c.get("support") if c.get("support") in ("tv", "petit") else ""; f.oral = c.get("oral") is True; f.coupe = parle.coupee(c.get("coupe")) if f.oral else ""; f.demander("\n".join([t.strip() or "Voici un fichier."] + ["Fichier joint : " + x[:300] for x in J]))
         self.rendre(200, {"id": f.id})
 
 def arreter_fils():

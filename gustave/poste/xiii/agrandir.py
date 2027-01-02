@@ -173,7 +173,7 @@ def main():
             if any(f.lower().endswith(VIDEOS) for f in F): v.append(label("Vidéo : image par image, compter plusieurs minutes par minute de film sans carte graphique dédiée.", "petit", "attenue", wrap=True))
             s.pb = Gtk.ProgressBar(); v.append(s.pb); s.etat = label("", "attenue", wrap=True); v.append(s.etat)
             r = boite(False, 8, halign=Gtk.Align.END); v.append(r)
-            r.append(bouton("Ouvrir Upscayl", "external-link", "plat", tip="Upscayl (même moteur, plus de modèles) — installé au premier clic", rappel=lambda: S.detacher(["xiii-pack", "upscayl"] + F)))
+            r.append(bouton("Ouvrir Upscayl", "external-link", "plat", tip="Upscayl (même moteur, plus de modèles), installé au premier clic", rappel=lambda: S.detacher(["xiii-pack", "upscayl"] + F)))
             r.append(bouton("Fermer", None, "fantome", rappel=w.close)); s.go = bouton("Agrandir", "image-up", "pilule", rappel=s.lancer); r.append(s.go)
             w.present()
 

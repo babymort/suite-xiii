@@ -4,7 +4,7 @@
 #   verifier(…) : la signature d'une clé d'accès (WebAuthn). L'empreinte elle-même ne quitte jamais le téléphone.
 # Application développée par Matthieu Lamotte.
 import base64, hashlib, hmac, json, os, secrets, struct, sys, threading, time, urllib.error, urllib.parse, urllib.request
-from . import config, gustave as G
+from . import config, courbe as E, gustave as G, sceau as X
 
 SERVICES = ("fcm.googleapis.com", "updates.push.services.mozilla.com", ".push.apple.com", ".notify.windows.com")       # aucune autre adresse : un appareil ne doit pas faire appeler n'importe quoi à ce PC
 
@@ -12,38 +12,32 @@ def b64(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 def un64(t): return base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))
 
 def possible():
+    """Les clés d'accès et le courrier par Drive, qui demandent Cryptodome. Les notifications, elles, marchent partout (sceau.possible)."""
     try: import Cryptodome.PublicKey.ECC; return True
     except ImportError: return False
 
 def _cle():
     """La clé de ce PC pour les services de notification, créée la première fois."""
-    from Cryptodome.PublicKey import ECC
     f = os.path.join(G.DOSSIER, "cle-notifications.pem")
-    try: return ECC.import_key(open(f).read())
+    try: return E.lire(open(f).read())
     except (OSError, ValueError): pass
-    k = ECC.generate(curve="P-256"); os.makedirs(G.DOSSIER, exist_ok=True); t = f + ".tmp%d" % os.getpid()
-    with open(os.open(t, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as o: o.write(k.export_key(format="PEM"))
+    k = E.neuve(); os.makedirs(G.DOSSIER, exist_ok=True); t = f + ".tmp%d" % os.getpid()
+    with open(os.open(t, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as o: o.write(E.ecrire(k))
     os.replace(t, f); return k
 
-def _point(k): q = k.pointQ; return b"\4" + int(q.x).to_bytes(32, "big") + int(q.y).to_bytes(32, "big")
-def cle_publique(): return b64(_point(_cle()))
+def _point(k): q = k.pointQ; return b"\4" + int(q.x).to_bytes(32, "big") + int(q.y).to_bytes(32, "big")          # une clé de Cryptodome : drive.py
+def cle_publique(): return b64(E.point(_cle()))
 
 def _hkdf(sel, ikm, info, n): p = hmac.new(sel, ikm, hashlib.sha256).digest(); return hmac.new(p, info + b"\1", hashlib.sha256).digest()[:n]
 
 def chiffrer(texte, p256dh, auth, sel=None, ephemere=None):
-    from Cryptodome.Cipher import AES
-    from Cryptodome.PublicKey import ECC
-    eux = un64(p256dh); q = ECC.construct(curve="P-256", point_x=int.from_bytes(eux[1:33], "big"), point_y=int.from_bytes(eux[33:65], "big"))
-    k = ephemere or ECC.generate(curve="P-256"); nous = _point(k); sel = sel or secrets.token_bytes(16)
-    commun = int((q.pointQ * k.d).x).to_bytes(32, "big"); ikm = _hkdf(un64(auth), commun, b"WebPush: info\0" + eux + nous, 32)
-    c = AES.new(_hkdf(sel, ikm, b"Content-Encoding: aes128gcm\0", 16), AES.MODE_GCM, nonce=_hkdf(sel, ikm, b"Content-Encoding: nonce\0", 12)); x, tag = c.encrypt_and_digest(texte + b"\2")
-    return sel + struct.pack("!IB", 4096, 65) + nous + x + tag
+    eux = un64(p256dh); d = int(getattr(ephemere, "d", ephemere) or E.neuve()); nous = E.point(d); sel = sel or secrets.token_bytes(16)
+    ikm = _hkdf(un64(auth), E.commun(d, eux), b"WebPush: info\0" + eux + nous, 32)
+    return sel + struct.pack("!IB", 4096, 65) + nous + X._aes(_hkdf(sel, ikm, b"Content-Encoding: aes128gcm\0", 16), _hkdf(sel, ikm, b"Content-Encoding: nonce\0", 12), texte + b"\2", b"", True)
 
 def _signe(adresse):
-    from Cryptodome.Hash import SHA256
-    from Cryptodome.Signature import DSS
-    u = urllib.parse.urlsplit(adresse); k = _cle(); t = b64(b'{"typ":"JWT","alg":"ES256"}') + "." + b64(json.dumps({"aud": "https://" + u.netloc, "exp": int(time.time()) + 12 * 3600, "sub": "https://github.com/babymort/xiii-os"}).encode())
-    return "vapid t=%s.%s, k=%s" % (t, b64(DSS.new(k, "fips-186-3").sign(SHA256.new(t.encode()))), b64(_point(k)))
+    u = urllib.parse.urlsplit(adresse); k = _cle(); t = b64(b'{"typ":"JWT","alg":"ES256"}') + "." + b64(json.dumps({"aud": "https://" + u.netloc, "exp": int(time.time()) + 12 * 3600, "sub": "https://github.com/babymort/suite-xiii"}).encode())
+    return "vapid t=%s.%s, k=%s" % (t, b64(E.signer(k, t.encode())), b64(E.point(k)))
 
 def abonnement(d):
     """Vérifie ce qu'envoie l'appareil. Lève ValueError."""
@@ -56,11 +50,14 @@ def abonnement(d):
 def poster(adresse, corps, entetes):
     with urllib.request.urlopen(urllib.request.Request(adresse, corps, entetes), timeout=20) as r: return r.status
 
-def envoyer(titre, texte="", lien="/", sauf="", attendre=False, relais=True):
-    """À tous les appareils abonnés, en arrière-plan. Ne lève jamais d'erreur : une notification perdue n'arrête pas GUSTAVE."""
-    from . import distance as D
-    if not G.reglage().get("distance") or not possible(): return 0
-    L = [x for x in D.appareils() if x.get("push") and x["id"] != sauf]; m = json.dumps({"titre": titre[:80], "texte": texte[:300], "lien": lien}, ensure_ascii=False).encode()
+def envoyer(titre, texte="", lien="/", sauf="", attendre=False, relais=True, vu=False):
+    """À tous les appareils abonnés, en arrière-plan. Ne lève jamais d'erreur : une notification perdue n'arrête pas GUSTAVE.
+    « vu » : la page semble ouverte quelque part. Seules les applications de téléphone sont alors prévenues : elles se taisent quand elles sont à l'écran, et un téléphone rangé paraît ouvert un moment."""
+    from . import compte, distance as D
+    if not vu: compte.prevenir(titre, texte)
+    if not X.possible(): return 0
+    L = [x for x in D.appareils() if x.get("push") and x["id"] != sauf and (x.get("genre") == "mobile" or not vu and G.reglage().get("distance"))]; m = json.dumps({"titre": titre[:80], "texte": texte[:300], "lien": lien}, ensure_ascii=False).encode()
+    if vu and not L: return 0
     if not L and relais:                                             # aucun téléphone ici : ceux d'un PC lié sont prévenus par lui (GD4)
         from . import ordis
         T = ordis.avertir(titre, texte, lien)

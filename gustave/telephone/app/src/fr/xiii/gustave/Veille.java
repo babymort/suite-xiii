@@ -20,6 +20,14 @@ public class Veille extends Service {
         return PendingIntent.getActivity(c, n, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** Une par conversation : la plus récente remplace l'autre, sans sonner deux fois. */
+    static void montrer(Context c, String titre, String texte, String fil, String pc) {
+        canaux(c); Intent i = new Intent(c, Fenetre.class).putExtra("fil", fil).putExtra("pc", pc).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Notification n = new Notification.Builder(c, VIF).setSmallIcon(R.drawable.signe).setColor(c.getColor(R.color.encre)).setContentTitle(titre).setContentText(texte).setStyle(new Notification.BigTextStyle().bigText(texte)).setAutoCancel(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setContentIntent(PendingIntent.getActivity(c, fil.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+        c.getSystemService(NotificationManager.class).notify(fil, 9, n);
+    }
+
     @Override public int onStartCommand(Intent i, int f, int id) {
         canaux(this);
         Notification n = new Notification.Builder(this, CALME).setSmallIcon(R.drawable.signe).setContentTitle("GUSTAVE travaille").setContentText("Je te préviens dès que c'est fini.")
