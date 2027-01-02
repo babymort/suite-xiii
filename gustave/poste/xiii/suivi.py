@@ -23,10 +23,10 @@ _QUESTION = re.compile(r"\?\s*$|" + _TETE + r"(?:qui|que|qu'|quoi|quel\w*|quand|
 _DEMANDE = re.compile(_TETE + r"(?:tu (?:peux |pourrais |me |m')?)?(?:aide|donne|dis|fai[st]|refai[st]|ecri[st]|reecri[st]|montre|trouve|cherche|propose|explique|decris|pose|ajoute|remplace|redonne|retire|enleve|prouve|garde|rappelle|liste|compare|mets|change|corrige|raconte|invente|resume|question suivante)\w*\b")
 NEUF = re.compile(r"^\W*(?:au fait|rien a voir|autre (?:question|sujet)|sinon[ ,]+(?:tu|est|c'est|quel)|changeons de sujet|nouveau sujet|question bete|bref[ ,]+(?:le|la|l')|a partir de maintenant)\b")
 # quelqu'un qui attend de l'aide le dit rarement avec un point d'interrogation
-BESOIN = re.compile(r"\b(?:pas|plus|rien|trop|lente?|plante\w*|planter?|bloque\w*|erreur|bug\w*|problemes?|decale\w*|decolle\w*|tremble\w*|perd\w*|rate\w*|casse\w*|efface\w*|eteint|brulant\w*|souffle|sale|moche|noir|fuit|lache|mal|peur|dois|doit|veux|veut|voudrais|aimerais|faut|besoin|cherche|aide|comment|entretien|demenage|samedi|demain|dimanche|lundi|dans (?:un|une|deux|\d+) (?:jours?|semaines?|mois|heures?)|bruit|mauvais\w*|trompe\w*|par erreur|refuse\w*|annule\w*|client|faux|recu|jamais|seul|dort|traine|permission|denied|error|failed|idee de|embrouille|reveille|pleure\w*|sais pas|arrive (?:pas|a rien)|galere\w*|boss|saute\w*|resonne\w*|pubs?|virus|pique\w*|coule\w*|gratte\w*|grince\w*|livre mais)\b|^\W*j'ai (?:du|des|de la|de l'|une?|deux|trois|quatre|\d+) ")
+BESOIN = re.compile(r"\b(?:pas|plus|rien|trop|lente?|plante\w*|planter?|bloque\w*|erreur|bug\w*|problemes?|decale\w*|decolle\w*|tremble\w*|perd\w*|rate\w*|casse\w*|efface\w*|eteint|brulant\w*|souffle|sale|moche|noir|fuit|lache|mal|peur|dois|doit|veux|veut|voudrais|aimerais|faut|besoin|cherche|aide|comment|entretien|demenage|samedi|demain|dimanche|lundi|dans (?:un|une|deux|\d+) (?:jours?|semaines?|mois|heures?)|bruit|mauvais\w*|trompe\w*|par erreur|refuse\w*|annule\w*|client|faux|recu|jamais|seul|dort|traine|permission|denied|error|failed|idee de|embrouille|reveille|pleure\w*|sais pas|arrive (?:pas|a rien)|galere\w*|boss|saute\w*|resonne\w*|oublie\w*|menti\w*|pubs?|virus|pique\w*|coule\w*|gratte\w*|grince\w*|livre mais)\b|^\W*j'ai (?:du|des|de la|de l'|une?|deux|trois|quatre|\d+) ")
 FAIT = re.compile(r"\bj'ai (?:achete|vu|fini|gagne|reussi|eu|decroche|recu mon|trouve)\b|\bil fait (?:beau|froid|chaud)\b|^\W*(?:salut|coucou|bonjour|hello|hey|cc)\b.{0,30}$")
 _PERSO = re.compile(r"\b(?:copine|copain|mari|femme|mere|pere|maman|papa|potes?|amie?s?|patron\w*|collegues?|fils|fille|enfants?|bebe|frere|soeur|voisine?s?|client\w*|embrouille\w*|seule?|triste|dormir|dors|sante|douleur|mal (?:au|aux|a)|salaire|loyer)\b")
-_TECHNIQUE = re.compile(r"\b(?:pc|ordi\w*|windows|linux|mac|usb|wi-?fi|box|ecran|imprimante|premiere|davinci|resolve|export\w*|rendu|logiciel|carte|disque|nas|camera|boitier|objectif|micro|son|audio|telephone|batterie|arduino|raspberry|servo|moteur|python|script|code|excel|imprimante 3d|plateau|drone|voiture|velo|colle|mayonnaise|plante|machine|appareil|four|robinet|chaudiere|site|serveur|obs|stream\w*|mp4|codec|git|commit\w*|branche|montage)\b")
+_TECHNIQUE = re.compile(r"\b(?:pc|ordi\w*|windows|linux|mac|usb|wi-?fi|box|ecran|imprimante|premiere|davinci|resolve|export\w*|rendu|logiciel|carte|disque|nas|camera|boitier|objectif|micro|son|audio|telephone|batterie|arduino|raspberry|servo|moteur|python|script|code|excel|imprimante 3d|plateau|drone|voiture|velo|colle|mayonnaise|plante|machine|appareil|four|robinet|chaudiere|site|serveur|obs|stream\w*|fond vert|acteurs?|actrices?|scenes?|plans?|prises?|tournage|rushe?s?|interview|mp4|codec|git|commit\w*|branche|montage)\b")
 # ce qui s'adresse à l'ordinateur, même au milieu d'une conversation
 PC_DIT = re.compile(r"\b(?:rdv|rendez[- ]vous|rappelle[- ]moi|retiens|souviens-toi|ouvre|mets (?:un|une|moi)|note (?:que|ca)|ajoute\w*|fichier joint)\b|https?://")          # dans une phrase qui raconte, « la corbeille est vide » ne demande rien
 PC = re.compile(r"\b(?:fichiers?|dossiers?|bureau|corbeille|telechargements?|agenda|calendrier|taches?|rappel(?:s|le[- ]moi)?|rdv|rendez[- ]vous|minuteur|alarme|volume|luminosite|capture|mode (?:nuit|sombre|clair)|veille|ouvre\w*|lance\w*|ferme\w*|installe|imprime[rz]?|envoie\w*|enregistre\w*|sauvegarde[rz]?|en (?:pdf|word|docx?)|un (?:pdf|word)|retiens|souviens|oublie|note (?:que|ca|le)|meteo|sur internet|cherche sur|google|eteins|redemarre|verrouille|competences?|(?:mon|ce|le) (?:pc|ordi\w*)|processeur|memoire vive|quelle heure|place (?:libre|il reste)|(?:mes|les) (?:photos|videos|documents|images|mails|messages))\b|https?://|[~/]\w+/|\bfichier joint\b")
@@ -36,10 +36,14 @@ FORME = re.compile(r"\b(?:a partir de maintenant|desormais|dorenavant|maintenant
 PANNE = re.compile(r"\b(?:ne|n'|pas|plus|saute\w*|noire?s?|casse\w*|fuit|coule\w*|bloque\w*|erreur|plante|rame|trembl\w*|grince\w*|resonne\w*|sale|tombe\w*|perd\w*|pubs|virus|chauffe\w*|brul\w*|moisi\w*|jaun\w*|tache\w*|colle\w*|decoll\w*|s'eteint|clignote\w*)\b")
 VIDES = set("avec pour dans cette plus tout tous bien fait faire etre avoir peux veux comme quand encore alors aussi donc mais sans sous chez entre vers leur leurs elle elles nous vous sont etait cela celui celle autre autres juste tres trop deja toujours jamais chaque peut dois doit falloir faut essaie essaye verifie verifier utilise utiliser regarde voir mets mettre".split())
 def racines(t): return {m[:6] for m in re.findall(r"[a-z0-9]{4,}", plat(t)) if m not in VIDES}
-AVEC_TU = "(Tutoie-moi : « tu », jamais « vous ». Va droit au but, sans redire ce que tu as déjà dit, mais donne les gestes, les valeurs et les raisons qui servent. Si je dis une chose fausse, corrige-la d'abord. Un appareil en panne dont je parle n'est pas ce PC : ne l'examine que si je le demande. Ne propose ni commande ni FFmpeg si je n'en parle pas.)"
+AVEC_TU = "(Tutoie-moi : « tu », jamais « vous ». Va droit au but, sans redire ce que tu as déjà dit, mais donne les gestes, les valeurs et les raisons qui servent. Si je dis une chose fausse, corrige-la d'abord. Un appareil en panne dont je parle n'est pas ce PC : ne l'examine que si je le demande. Ne propose ni commande, ni FFmpeg, ni fichier à créer si je n'en parle pas. Cent vingt mots au plus, sauf si je demande un texte, du code ou du détail.)"
 def _dit(t, n=150):
     t = re.sub(r"```.*?(?:```|$)", "[programme]", str(t or ""), flags=re.S); t = re.sub(r"\n+Sources? :.*", "", t, flags=re.S); t = re.sub(r"[*_#`]|\[(\d+)\]", "", t); t = re.sub(r"\s+", " ", t).strip(); return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
+# une course ou une corvée : « faut que je rappelle Paul » va dans la liste ; « je dois éclairer une interview » se discute
+COURSE = re.compile(r"^\W*(?:me |m'|lui |leur |te |t'|le |la |les |l'|y |en )?(?:r?appel\w*|pay\w*|achet\w*|r?envo[iy]\w*|rend(?:s|re|e)\b|finis\w*|finir|livr\w*|reserv\w*|recuper\w*|imprim\w*|sign\w*|repond\w*|post(?:e|er)\b|depos\w*|renouvel\w*|command\w*|sort(?:e|ir)\b|lav\w*|nettoy\w*|vid(?:e|er)\b|chang\w*|charg\w*|recharg\w*|pass(?:e|er)\b|prendre|prenne|ramen\w*|rapport\w*|vers(?:e|er)\b|declar\w*|factur\w*|relanc\w*|confirm\w*|sauvegard\w*|rang\w*|inscri\w*|resili\w*|aille|aller|telephon\w*|cherch\w*|mett(?:e|re)\b|arros\w*|fass?e?r?e?\b|faire|prepar\w*|verifi\w*|ecri\w*|termin\w*|cop(?:ie|ier)|mont(?:e|er)\b|export\w*|recharge\w*)")
+_MONTE = re.compile(r"\bje monte (?:le (?:soir|matin|week-?end|dimanche|samedi)|la nuit|tard|de chez moi|encore|souvent|beaucoup|toute? |mes (?:videos?|films?|rushs?)|jusqu'a)")
+_PLUS = re.compile(r"^\W*(?:(?:et|mais|la|en plus|maintenant)\W+)*((?:il|elle|on|ca|ils|elles|mon \w+|ma \w+|le \w+|la \w+)) ((?:me |te |lui |nous |m'|l')?[a-z]{3,}) plus\W*$")
 class Fil:
     def __init__(self, M, texte):
         self.texte = texte; self.p = plat(texte).strip(); self.M = M; self.U = [m["content"] for m in M if m["role"] == "user"]; self.A = [m["content"] for m in M if m["role"] == "assistant"]
@@ -48,13 +52,15 @@ class Fil:
 
     def _genre(self):
         p = plat(self.depart); n = conduite.situation(self.depart)[0]; tout = [p] + [plat(u) for u in self.U[1:]][-3:] + [self.p]
-        if (n in ("deuil", "peine") or re.search(r"\b(?:embrouille\w*|disput\w*|rupture|quittee?|sauf moi|rien de stable|me sens|rate ma vie|sert a rien d'essayer|(?:ma|mon) (?:copine|copain|femme|mari|meilleure? \w+))\b", p)) and not _TECHNIQUE.search(p) and not conduite.ECRIT.match(p): return "perso"
+        if (n in ("deuil", "peine") or re.search(r"\b(?:embrouille\w*|disput\w*|rupture|quittee?|sauf moi|menti|trahi\w*|parle[rz]? (?:a|avec) (?:mon|ma|mes) (?:pere|mere|parents?|frere|soeur|fils|fille|mari|femme|ami\w*|patron\w*)|on est amis?|rien de stable|me sens|rate ma vie|sert a rien d'essayer|(?:ma|mon) (?:copine|copain|femme|mari|meilleure? \w+))\b", p)) and not _TECHNIQUE.search(p) and not conduite.ECRIT.match(p): return "perso"
         if p.endswith("?") and re.match(r"\W*(?:je|on|j'ai le droit|est-ce|c'est quoi|a quoi|tu connais|pourquoi)\b", p) and not re.search(r"\bcomment\b", p): return "savoir"
         if re.search(r"\b(?:ecri[srt]\w*|redige\w*)\b", p) and conduite.ECRIT.match(p) or conduite.ECRIT.match(p) and not BESOIN.search(p) or n == "idees" or conduite.PRODUIRE.search(p) and not BESOIN.search(p) or re.search(r"\b(?:invente|imagine|ecri[st]|slogan|pitch|idees?|boss|personnage|mechant|dialogue|scene|blague|poeme|un nom)\b", p): return "creation"
         if re.match(_TETE + r"(?:explique|apprends|c'est quoi|parle[- ]moi)\w*\b", p): return "savoir"
         if _QUESTION.search(p) and not re.search(r"\b(?:comment (?:je|faire|on)|je (?:fais|dois)|aide)\b", p) and not ECHEC.search(p): return "savoir"
         if BESOIN.search(p) and not FAIT.search(p): return "probleme"
         if any(BESOIN.search(x) and not FAIT.search(x) for x in tout[1:]) and len(tout) > 2: return "probleme"
+        from . import faits
+        if not FAIT.search(p) and _TECHNIQUE.search(p) and faits.pour([self.depart], 1): return "probleme"          # « mon fond vert fait des bords verts » : le carnet sait quoi faire
         return "probleme" if any(ECHEC.search(x) for x in tout[1:]) and not FAIT.search(p) else "parler"
 
     def _geste(self):
@@ -81,6 +87,8 @@ class Fil:
         if self.geste == "demande": return len(self.p.split()) < 9 and not re.search(r"\d\s*[-+*x/]\s*\d", self.p)
         return self.geste == "info" and self.genre != "parler"
 
+    def titres(self): return self.geste == "depart" and bool(re.search(r"\b(?:titres?|noms?|slogans?)\b.{0,20}\b(?:pour|de|d')\b", self.p)) and not re.search(r"\b(?:trouve|cherche|retrouve)\b.{0,30}\b(?:film|chanson|livre)\b|\bc'est quoi\b|\bquel\b", self.p) and len(self.p.split()) < 20
+
     def forme(self):
         """La forme demandée pour toute la suite : « à partir de maintenant, en une seule phrase »."""
         m = next((m for u in reversed(self.U) if (m := FORME.search(plat(u)))), None); return (m.group(1) or m.group(2)) if m else ""
@@ -91,17 +99,19 @@ class Fil:
         if k == "ferme": return "Je suis satisfait. Une phrase courte et naturelle, sans question ni nouveau conseil.", 60
         if k == "autrement": return "Je n'ai pas compris ton explication. N'emploie aucun des mots techniques d'avant. Pars d'une situation de tous les jours que tu n'as pas encore utilisée, en deux ou trois phrases, et finis par le lien avec ma question.", 220
         if k == "court": return "", 0
+        if self.titres(): return "Propose %s, courts, vraiment différents les uns des autres, un par ligne. Ni histoire, ni explication, ni cliché du genre." % ("cinq titres" if "titre" in self.p else "cinq noms" if "nom" in self.p else "cinq slogans"), 160
         if self.depart and IDENTIFIER.search(plat(self.depart)) and k in ("depart", "info", "echec", "refus"): return "Je cherche un titre que j'ai oublié. N'en donne un que s'il correspond à TOUS les détails que j'ai donnés ; ne redonne jamais un titre que j'ai refusé. Si tu n'es pas sûr, dis-le franchement, cite deux pistes au plus en disant ce qui colle et ce qui ne colle pas, puis demande-moi un seul détail (année, pays, acteur, langue).", 260
         if re.search(r"\bcomme si (?:t'etais|tu etais)|\bjoue (?:le role|un)|\bfais (?:le|la) (?:recruteu|client)", " ".join([self.p] + [plat(u) for u in self.U[-4:]])) and k not in ("echec", "decide"): return "Tu joues le rôle que je t'ai donné. Si je viens de répondre à ta question : dis en deux phrases ce qui manque à ma réponse et donne une version meilleure, avec mes éléments. Si je demande une question : pose-en une seule, nouvelle, rien d'autre.", 260
         if k == "mots": return "Donne-moi les mots exacts à dire ou à écrire, prêts à copier : courts, sincères, avec des détails tirés de ce que j'ai raconté, sans supplier et sans formule toute faite. Rien d'autre que ce texte.", 260
-        if g == "perso": return ("Je te confie quelque chose de personnel. Montre en une phrase que tu as compris ce qui s'est passé, avec mes mots à moi. Puis, seulement si je demande quoi faire, donne une chose concrète.", 180) if k in ("info", "depart") else ("Réponds à ce que je te demande, avec douceur et une seule chose concrète.", 260)
+        if g == "perso": return ("Je te confie quelque chose de personnel. « On » parle de moi et de cette personne, jamais de toi. Montre en une phrase que tu as compris ce qui s'est passé, avec mes mots à moi. Puis, seulement si je demande quoi faire, donne une chose concrète.", 180) if k in ("info", "depart") else ("Réponds à ce que je te demande, avec douceur et une seule chose concrète.", 260)
         if k == "echec" and g in ("probleme", "savoir", "parler"): return "Ce que j'ai déjà essayé ou déjà refusé est écarté : n'en reparle pas. Donne la piste suivante la plus probable, d'une autre nature, avec les gestes exacts à faire. Termine par ce que je fais si ça échoue aussi." if n < 3 else "Plusieurs pistes ont échoué. Change complètement de chemin : une façon d'obtenir le résultat dont j'ai besoin sans passer par ce qui bloque, avec les gestes exacts. Ajoute la solution de secours si ça échoue aussi : à qui m'adresser, ou quoi faire à la place.", 420
         if k == "refus" and g == "creation": return "Ce que tu as proposé ne me plaît pas. Ne le reprends pas et ne t'excuse pas. Propose tout de suite %s, qui tient compte de mes remarques." % ("une nouvelle version, vraiment différente, et rien d'autre" if re.search(r"\b(?:blague|poeme|vers|histoire|scene|dialogue|replique|pitch|chanson|texte|une|un)\b", self.p + " " + (plat(self.U[-1]) if self.U else "")) else "trois choses nouvelles, dans une direction vraiment différente, une ligne chacune, sans explication autour"), 260
         if k == "refus": return "Je n'en veux pas. Écarte cette option et tout ce qui lui ressemble, et propose tout de suite autre chose de précis, avec la raison en quelques mots.", 260
-        if k == "decide": return "Décide pour moi d'après tout ce que j'ai dit, avec des noms, des lieux ou des chiffres précis. Première phrase : ce que je dois faire ou choisir, précisément. Ensuite, deux ou trois étapes ou raisons tirées de ma situation. Aucune question, aucun « ça dépend ».", 420
+        if k == "decide": return "Décide pour moi d'après tout ce que j'ai dit, en reprenant les noms, les lieux et les chiffres que j'ai donnés. N'invente rien sur ma vie ni sur mes proches. Première phrase : ce que je dois faire ou choisir, précisément. Ensuite, deux ou trois étapes ou raisons tirées de ma situation. Aucune question, aucun « ça dépend ».", 420
         if k == "demande": return "Fais exactement ce que je demande, en tenant compte de tout ce que j'ai dit depuis le début. Invente les détails qui manquent plutôt que de me questionner.", 700
         if k == "question" and g == "creation": return "Donne directement l'élément que je demande (titre, nom, lieu, attaque, chute…), inventé par toi et dans le ton de ce qu'on a déjà écrit. Rien d'autre.", 260
         if k == "question": return "Réponds seulement à cette question, à partir de ta dernière réponse, en la rattachant à ce dont on parle depuis le début. Réponse directe d'abord, puis la raison ou le geste précis.", 320
+        if k in ("info", "question") and g == "creation" and re.search(r"\bun seul mot\b", self.p): return "Donne une seule proposition, d'un seul mot, que tu n'as pas encore dite. Rien d'autre.", 40
         if k == "info" and g == "creation": return "C'est une précision pour ce que tu es en train de me proposer. Refais ta proposition avec, tout de suite, sans commentaire.", 320
         if k == "info" and g == "savoir": return "Cette phrase complète ce qu'on disait. Dis ce qu'elle change à ta réponse, avec un choix ou un geste précis. Si tu ne sais pas, dis-le : n'invente rien.", 260
         if k == "info" and g == "probleme": return "C'est une précision sur ma situation de départ, pas un nouveau sujet. Dis ce qu'elle change, puis donne la prochaine étape concrète, avec les gestes ou les réglages exacts. Pas de politesse, pas de commentaire sur ma phrase.", 340
@@ -110,13 +120,16 @@ class Fil:
 
     def note(self, avec_propos=True):
         """Le fil résumé et la consigne, à placer devant la dernière phrase. Vide s'il n'y a rien d'utile à dire."""
-        c, _n = self.consigne(); f = self.forme(); c = " ".join(x for x in (c, "Réponds en %s, comme je l'ai demandé." % f if f else "") if x)
+        c, _n = self.consigne(); f = self.forme(); m = _PLUS.match(self.p)
+        if c and _MONTE.search(self.p): c = "« Je monte » : je fais du montage vidéo, devant un écran. " + c
+        if m and c: c = "« %s » veut dire : %s ne %s plus. %s" % (self.texte.strip(" .!?"), m.group(1), self.texte.strip(" .!?").split()[-2] if len(self.texte.split()) > 2 else m.group(2), c)          # « il répond plus » : le petit modèle comprenait qu'il répond davantage
+        c = " ".join(x for x in (c, "Réponds en %s, comme je l'ai demandé." % f if f else "") if x)
         if not c: return ""
         L = []
         if self.U and self.geste not in ("ferme",):
             L.append("Au départ : « %s »" % _dit(self.depart, 220)); S = [_dit(u, 110) for u in self.U[1:] if not FERME.match(plat(u))][-6:]
             if S: L.append("Ensuite j'ai dit : " + " ; ".join("« %s »" % x for x in S))
-            if avec_propos and self.geste in ("echec", "refus", "decide"):
+            if avec_propos and (self.geste in ("echec", "refus", "decide") or self.genre == "creation" and self.geste == "info" and "mot" in self.p):
                 P = [_dit(a, 130) for a in self.A if len(a.split()) > 6][-4:]
                 if P and self.geste != "decide": L.append("Tu as déjà répondu, à ne pas redire : " + " ; ".join("« %s »" % x for x in P))
         return ("[Rappel de notre conversation]\n%s\n" % "\n".join(L) if L else "") + "[Ce que j'attends] " + c
@@ -176,7 +189,76 @@ def lire(messages, texte):
     if neuve(texte, V): debut = len(M)
     return Fil(M[debut:], texte)
 
+def utiles(V, depart):
+    """Les pages qui parlent vraiment de ça : « Transports en commun de Brest » n'aide personne dont le vélo grince."""
+    M = racines(depart) - racines("quand depuis mon problème souci"); return [v for v in V or () if M & racines(str(v.get("titre", "")) + " " + str(v.get("url", "")).replace("-", " ").replace("/", " "))]
+
 _DUREE = r"(\d+(?:[.,]\d+)?) ?(s|sec|secondes?|min|minutes?|h|heures?)\b"; _CADENCE = re.compile(r"\b(\d{1,4}) ?(?:images?|i|photos?|img)(?: ?par ?| ?/ ?)(?:s|sec|secondes?)\b|\b(\d{1,4}) ?(?:fps|ips)\b")
+def _pourcent(p, A, joli, nb):
+    """« 15% de 240 », « t'es sûr ? moi je trouve 34 », « et si j'enlève ces 15% ? »"""
+    m = re.fullmatch(r"\W*(?:ca fait combien |combien (?:font|fait|ca fait) |c'est (?:quoi|combien) |calcule )?(\d+(?:[.,]\d+)?) ?(?:%|pour ?cents?) (?:de|sur) (\d[\d ]*(?:[.,]\d+)?)(?: ?(?:euros?|€))?(?:,? (?:ca (?:fait|donne) combien|c'est combien|egale?))?\W*", p)
+    if m: t, B = nb(m.group(1)), nb(m.group(2)); return "%s %% de %s = **%s**" % (joli(t), joli(B), joli(round(B * t / 100, 2)))
+    a = re.match(r"(?:Oui\W+)?([\d\s\u202f\xa0,]+) % de ([\d\s\u202f\xa0,]+) = \*\*([\d\s\u202f\xa0,]+)\*\*", A)
+    if not a or len(p.split()) > 12: return None
+    t, B, v = (nb(a.group(i)) for i in (1, 2, 3))
+    if re.search(r"\b(?:enlev\w*|retir\w*|soustrai\w*|en moins|deduis|deduire|reste)\b", p): return "%s − %s = **%s**" % (joli(B), joli(v), joli(round(B - v, 2)))
+    if re.search(r"\b(?:r?ajout\w*|en plus|additionn\w*)\b", p): return "%s + %s = **%s**" % (joli(B), joli(v), joli(round(B + v, 2)))
+    if re.search(r"\b(?:sure?|trouve|trompe\w*|faux|certain)\b", p):
+        d = re.search(r"\b(?:trouve|c'est|donne|obtiens)\D{0,6}(\d[\d ]*(?:[.,]\d+)?)", p); x = nb(d.group(1)) if d else None
+        return ("Oui, tu as bon : " if x == v else "Oui, ") + "%s %% de %s = **%s**. " % (joli(t), joli(B), joli(v)) + ("10 %% de %s font %s ; fois %s, on arrive à %s." % (joli(B), joli(B / 10), joli(round(t / 10, 3)), joli(v))) + (" %s, ce serait %s %%." % (joli(x), joli(round(100 * x / B, 1))) if x is not None and x != v and B else "")
+    return None
+
+_SOMME = r"(\d[\d ]*(?:[.,]\d+)?) ?(?:euros?|€|balles)?"; _MEME = {"loue": "location", "louer": "location", "loyer": "location", "mange": "repas", "bouffe": "repas", "manger": "repas", "nourriture": "repas", "roule": "essence", "carburant": "essence", "dors": "hotel", "paye": "salaires"}
+def _budget(p, A, joli, nb):
+    """« 1200 euros, 300 de repas et 250 de location, il reste combien ? », puis « je rajoute 180 d'essence », « et si je loue rien ? »"""
+    def dire(B, D): r = round(B - sum(v for _n, v in D), 2); return "%s%s = **%s** €.%s" % (joli(B), "".join(" − %s (%s)" % (joli(v), n) for n, v in D), joli(r), " Tu dépasses de %s €." % joli(-r) if r < 0 else "")
+    poste = r"(\d[\d ]*(?:[.,]\d+)?) ?(?:euros?|€|balles)? (?:de |d'|pour (?:le |la |les |l')?|en )(?!euros?\b|reste\b|budget\b)([a-z][a-z-]{2,}(?: (?:de |d')?[a-z-]{4,})?)(?= |,|$|\?|;|\.)"
+    m = re.match(r"\W*(?:(?:j'ai|on a|budget(?: de)?|avec|pour|mon budget est de|il y a)\W+)*(\d[\d ]*(?:[.,]\d+)?) ?(?:euros?|€|balles)\b", p)
+    if m and re.search(r"\b(?:reste\w*|combien)\b", p) and "%" not in p:
+        D = [(re.sub(r" (?:et|il|ca|donc|combien|reste|plus)\b.*$", "", x.group(2)), nb(x.group(1))) for x in re.finditer(poste, p[m.end():])]; n = len(re.findall(r"\d[\d ]*(?:[.,]\d+)?", p[m.end():]))
+        return dire(nb(m.group(1)), D) if D and n == len(D) and len({a for a, _ in D}) == len(D) else None
+    a = re.match(r"([\d\s\u202f\xa0,]+)((?: − [\d\s\u202f\xa0,]+ \([^)]+\))+) = \*\*", A)
+    if not a or len(p.split()) > 14: return None
+    B = nb(a.group(1)); D = [(x[1], nb(x[0])) for x in re.findall(r"− ([\d\s\u202f\xa0,]+) \(([^)]+)\)", a.group(2))]
+    def vise(t): M = {_MEME.get(w, w) for w in re.findall(r"[a-z]{4,}", t)}; return next((i for i, (n, _v) in enumerate(D) if any(w[:5] == k[:5] for w in M for k in plat(n).split())), None)
+    i = vise(p); x = re.search(poste, p); y = re.search(r"\b(?:passe|monte|descend|coute|est|a)\w* (?:a |plutot )?(\d[\d ]*(?:[.,]\d+)?)", p)
+    if re.search(r"\b(?:r?ajout\w*|en plus|plus|aussi|encore)\b", p) and x: n, v = x.group(2), nb(x.group(1)); return dire(B, [(q, w + v) if j == i else (q, w) for j, (q, w) in enumerate(D)] if i is not None else D + [(n, v)])
+    if i is not None and y and not re.search(r"\b(?:rien|sans|enlev\w*|retir\w*)\b", p): return dire(B, [(q, nb(y.group(1))) if j == i else (q, w) for j, (q, w) in enumerate(D)])
+    if i is not None and re.search(r"\b(?:rien|sans|enlev\w*|retir\w*|supprim\w*|pas|plus)\b", p): return dire(B, D[:i] + D[i + 1:])
+    return None
+
+# ---------------------------------------------------------------- un animal malade : ni le 15, ni l'armoire à pharmacie
+ANIMAL = re.compile(r"\b(?:mon|ma|mes|le|la|notre|un|une) (?:petite? |vieux |vieille |jeune )?(?:chat(?:te|on|s)?|chien(?:ne|s)?|chiot|lapine?|hamster|cochon d'inde|furet|perruche|cheval|animal|minou|matou|toutou)\b")
+_MAL = re.compile(r"\b(?:vomi\w*|diarrhee|malade|boite|convuls\w*|tremble|saigne\w*|avale\w*|(?:mange|boi[st]) (?:plus|pas|rien|du chocolat|une plante)|bouge plus|gonfle\w*|tousse|respire mal|du mal a respirer|fievre|blesse\w*|ecrase\w*|empoisonne\w*|urine\w*|pipi|sang)\b")
+_REMEDE = re.compile(r"\b(?:smecta|doliprane|paracetamol|efferalgan|dafalgan|ibuprofene|advil|nurofen|aspirine|spasfon|imodium|vogalene|medicaments?|antibiotiques?|cachets?|comprimes?)\b")
+_GRAVE = re.compile(r"\b(?:convuls\w*|sang|avale\w*|chocolat|raticide|antigel|respire mal|du mal a respirer|bouge plus|gonfle\w*|ecrase\w*|empoisonne\w*|paracetamol|doliprane|arrive (?:pas|plus) a (?:faire pipi|uriner))\b")
+_PETIT = re.compile(r"\b(?:lapine?|cochon d'inde|chinchilla|hamster)\b")
+POISON = "Centre antipoison vétérinaire : 02 40 68 77 40 (Nantes, jour et nuit) ou 04 78 87 10 40 (Lyon, de 8 h 30 à minuit)."
+def animal(texte, messages=()):
+    """La réponse écrite d'avance pour un animal malade, ou None. Le petit modèle appelait le 15 et donnait du Smecta."""
+    p = plat(texte); U = [plat(m["content"]) for m in messages if m["role"] == "user" and isinstance(m.get("content"), str)][-6:]; ici = ANIMAL.search(p); avant = any(ANIMAL.search(u) and _MAL.search(u) for u in U)
+    if len(p.split()) > 30 or conduite.ECRIT.match(p) or conduite.FICTION.search(p): return None
+    if _REMEDE.search(p) and (ici or avant and not re.search(r"\bje (?:peux |dois |vais |peut )?(?:en |le |la |du )*(?:prendre|prends)\b|\bpour moi\b", p)) and re.search(r"\b(?:donn\w*|peux|peut|faut|prendre|avale\w*|filer?)\b", p):
+        if re.search(r"\b(?:a|as|ai|avons) (?:deja )?(?:avale|donne|pris|mange)\w*", p): return "Appelle un vétérinaire maintenant, avec la boîte sous les yeux : le nom, la dose, l'heure et le poids de l'animal. Ne le fais pas vomir.\n\n" + POISON
+        return "Pas de toi-même. Certains vétérinaires en donnent, mais la dose dépend du poids et de la cause : appelle le tien, c'est une question qui se règle au téléphone.\n\nNe donne jamais de paracétamol (Doliprane), d'ibuprofène ni d'aspirine : une petite dose peut tuer un chat, et elles empoisonnent aussi un chien.\n\nEn attendant, de l'eau fraîche en petites quantités."
+    if avant and not ici and len(p.split()) < 12 and re.search(r"\b(?:veto|veterinaire)\b.{0,24}\b(?:ferme\w*|repond|loin|dispo\w*|ouvert)|\b(?:ferme|repond pas)\b.{0,20}\bveto|\b(?:continue|recommence|empire|pire)\b", p):
+        return "Appelle quand même ton vétérinaire : son répondeur donne le numéro de garde, la nuit et le dimanche. Sans réponse, appelle la clinique d'urgence vétérinaire la plus proche. Jamais le 15, il ne s'occupe que des humains.\n\n" + ("Un lapin qui ne mange plus depuis une demi-journée est une urgence : son ventre s'arrête. N'attends pas demain." if any(_PETIT.search(u) for u in U) else "S'il ne garde plus l'eau, s'il est abattu, si son ventre est gonflé ou s'il y a du sang, n'attends pas demain. S'il boit, joue et garde ce qu'il avale, tu peux le surveiller cette nuit, avec de petits repas.") + "\n\n" + POISON
+    if ici and _PETIT.search(p) and re.search(r"\bmange (?:plus|pas|rien)\b", p): return "Ça ne peut pas attendre : un lapin ou un cochon d'Inde doit manger presque sans arrêt, et après une demi-journée sans rien son ventre se bloque. Appelle un vétérinaire maintenant, même la nuit : le répondeur de ton cabinet donne le numéro de garde.\n\nEn attendant : du foin frais et un peu d'herbe ou de persil sous le nez, de l'eau, au calme et au chaud. Regarde s'il y a des crottes depuis hier, on te le demandera. Aucun médicament pour humains.\n\nIl y a des crottes, et son ventre est dur ?"
+    if not ici or not _MAL.search(p) or re.search(r"\b(?:jouet|dessin|personnage|l'an dernier|il y a \w+ (?:mois|ans?))\b", p): return None
+    if _GRAVE.search(p): return "Appelle un vétérinaire tout de suite, même la nuit : ton cabinet donne le numéro de garde sur son répondeur. Dis ce que tu vois, depuis quand, son poids, et ce qu'il a pu avaler (garde l'emballage). Ne le fais pas vomir et ne lui donne aucun médicament.\n\n" + POISON
+    return ("Un ou deux vomissements chez un animal qui reste vif et qui mange, c'est le plus souvent passager : repas avalé trop vite, boule de poils, changement de croquettes. " if "vomi" in p else "") + "Regarde s'il boit, s'il mange, s'il joue et s'il fait ses besoins comme d'habitude.\n\n**Vétérinaire tout de suite** s'il vomit encore et encore ou ne garde pas l'eau, s'il y a du sang, si le ventre est dur ou gonflé, s'il est abattu, s'il force sans uriner, ou s'il a pu avaler un fil, une plante ou un produit.\n**Dans la journée** si ça dure plus de vingt-quatre heures, ou si c'est un petit, un vieux ou un malade.\n\nEn attendant : eau fraîche en petites quantités, petits repas de sa nourriture habituelle, aucun médicament pour humains. Il mange et il bouge normalement ?"
+
+_DOUTE = re.compile(r"\b(?:t'es sure?|tu es sure?|c'est faux|faux|tu te trompes|moi je (?:trouve|pense|crois|dis)|pas d'accord|je crois pas)\b")
+def tenir(r, messages, texte):
+    """« Tu as raison, 15 % de 240 c'est 36, pas 34. » : il garde sa réponse et dit qu'il cède. L'ouverture s'en va."""
+    A = next((m["content"] for m in reversed(list(messages)) if m["role"] == "assistant" and m.get("content")), ""); m = re.match(r"\W*Tu as (?:tout à fait |parfaitement )?raison\s*(?:de (?:vérifier|douter|demander)[^,.:!]*)?\s*([,.:!])\s*(?:c['’]est faux\s*[,.:]\s*)?(?=\S)", r or "", re.I)
+    if not m or not A or not _DOUTE.search(plat(texte)): return r
+    N = lambda t: re.findall(r"\d+(?:[.,]\d+)?", re.sub(r"(?<=\d)[\s\u202f\xa0](?=\d{3})", "", t)); a, b = N(A), N(r[m.end():])
+    if not a or not b or not set(b[:3]) & set(a): return r          # rien ne dit qu'il maintient : on laisse
+    x = r[m.end():]
+    if re.match(r"\W*(?:j['’]ai (?:confondu|fait|commis|mal)|je me suis|je m['’]excuse|désolé|erreur|mon erreur|c['’]est (?:mon|une) erreur)", x, re.I): return x[:1].upper() + x[1:]
+    return "Je maintiens : " + x[:1].lower() + x[1:] if not re.match(r"[A-ZÀ-Ý]{2}", x) else "Je maintiens : " + x
+
 def _autres_comptes(p, messages):
     """Remises qui s'enchaînent, une photo toutes les N secondes, durée d'une carte, deux dés."""
     from .majordome import joli
@@ -192,6 +274,8 @@ def _autres_comptes(p, messages):
     def duree(s): h, r = divmod(int(round(s)), 3600); mi, se = divmod(r, 60); return " ".join(x for x in ("%d h" % h if h else "", "%d min" % mi if mi else "", "%d s" % se if se and not h else "") if x) or "0 s"
     m = re.search(r"\bune (?:photo|image) (?:toutes les|chaque|par) (\d+(?:[.,]\d+)?)? ?(s|sec|secondes?|min|minutes?)\b", p); a = re.search(r"images par seconde = \*\*([\d\s\u202f\xa0]+)\*\* images", A)
     if m and a: n = nb(a.group(1)); i = nb(m.group(1) or "1") * (60 if m.group(2)[0] == "m" else 1); return "%s photos × %s s = **%s** s, soit %s." % (joli(n), joli(i), joli(n * i), duree(n * i))
+    x = _pourcent(p, A, joli, nb) or _budget(p, A, joli, nb)
+    if x: return x
     m = re.search(r"\b(\d+(?:[.,]\d+)?) ?(go|to|gb|tb)\b.{0,40}?\b(\d+(?:[.,]\d+)?) ?(?:mbps|mb/s|mbits?(?:/s)?|megabits?(?: par seconde)?)\b", p); a = re.match(r"(\d[\d\s\u202f\xa0,]*) Go à ", A); d = re.search(r"\b(\d+(?:[.,]\d+)?) ?(?:mbps|mb/s|mbits?|megabits?)\b", p)
     if m or a and d and len(p.split()) < 8: g, v = (nb(m.group(1)) * (1000 if m.group(2)[0] == "t" else 1), nb(m.group(3))) if m else (nb(a.group(1)), nb(d.group(1))); return "%s Go à %s Mb/s : **%s** environ. Une heure pèse %s Go. Garde 10 %% de marge." % (joli(g), joli(v), duree(round(g * 8000 / v / 60) * 60), joli(round(v * 3.6 / 8, 1))) if v else None
     m = re.search(r"\bdeux des\b.{0,60}\b(\d{1,2})\b", p) or (re.search(r"(?:et )?(?:de |pour )?(?:faire|avoir|un) (?:un )?(\d{1,2})\b", p) if "deux dés" in A else None)
@@ -200,7 +284,7 @@ def _autres_comptes(p, messages):
 def compter(texte, messages=()):
     """« 12 secondes à 25 images par seconde, ça fait combien d'images ? » et « et à 50 ? » : compté ici, jamais par le modèle."""
     p = plat(texte); x = _autres_comptes(p, messages)
-    if x: return x
+    if x: V = {plat(w): w.lower() for w in re.findall(r"[^\W\d_]{3,}", texte)}; return re.sub(r"(?<=\()[a-z -]+(?=\))", lambda m: " ".join(V.get(w, w) for w in m.group().split(" ")), x)          # « camera » redevient « caméra »
     c = _CADENCE.search(p); A = next((m["content"] for m in reversed(list(messages)) if m["role"] == "assistant" and m.get("content")), ""); a = re.match(r"([\d\s\u202f\xa0,]+) s × (\d+) images par seconde = \*\*([\d\s\u202f\xa0,]+)\*\*", A)
     if a and re.search(r"\b(?:sur|je trouve|trompe|faux|calcul)\b", p) and not c: return "%s s × %s images par seconde = **%s** images. %s" % (a.group(1).strip(), a.group(2), a.group(3).strip(), "Chaque seconde contient %s images, et il y a %s secondes : on multiplie." % (a.group(2), a.group(1).strip()))
     if not c: return None

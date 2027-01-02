@@ -182,6 +182,7 @@ def secourir(d, texte, r):
     from . import recherche as R
     if R.mode() == "non" or not a_cherche(r) or not any(o[0] == "chercher_web" for o in d.outils): return None
     p = plat(texte)
+    if not QUESTION.search(p) and not re.search(r"\b(?:internet|web|en ligne|connecte\w*|site|actu\w*|google)\b", p) and not re.search(r"\b(?:acces|acceder|connexion)\b", plat(r)): return None          # « ma meilleure amie m'a menti » : il parle d'accès en passant, personne ne lui a demandé d'aller voir
     if not QUESTION.search(p) or R.A_MOI.search(p) and not re.search(r"\b(?:prix|actu|horaire|resultat)", p): return "Si, j'ai Internet : je passe par la connexion de ce PC. Dis-moi ce que tu veux savoir, et je cherche."
     d.ecran.etat("Cherche sur Internet"); L = R.enquete(texte, 7000 if not d.petit() else 2800)
     if d.arret.is_set() or not L: return None if d.arret.is_set() else "J'ai cherché sur Internet, sans rien trouver de sûr. Redemande-le avec d'autres mots." if en_ligne() else "Ce PC n'est pas relié à Internet en ce moment, je ne peux pas chercher."

@@ -1,7 +1,7 @@
 {
  "nom": "GUSTAVE",
- "version": "0.106",
- "numero": 106,
+ "version": "0.107",
+ "numero": 107,
  "date": "2027-01-02",
  "fichiers": {
   "cle-publique.txt": [
@@ -340,6 +340,10 @@
    "10f52900070b0a1d2b85133227c4e7426f26c0673437b0ea5723ecf456ac5671",
    15045
   ],
+  "partage/gustave-web/ecart.js": [
+   "5fcd59b0330d2db961c4397997b5f680037778ed34f92b49d8636fefd0c18732",
+   6186
+  ],
   "partage/gustave-web/echange.js": [
    "c5610d375840d435210e618d99ee1fa7ca9ad8df9d97dde53fb0145d284e0c20",
    25068
@@ -361,8 +365,8 @@
    21381
   ],
   "partage/gustave-web/index.html": [
-   "a99ec7cad851f50b344e834501e411420270c3033b0c7a15bfd551b3780dab0c",
-   36535
+   "4be59a4b860ce033f14b74ae8b483d9573ba16fa29575847a558e2e88ed6d77e",
+   36568
   ],
   "partage/gustave-web/jsqr.js": [
    "e060437e6e626162a2f0f236b7964f19b6f46132ae62b3a2fb7bf7653245badb",
@@ -393,8 +397,8 @@
    10653
   ],
   "partage/gustave-web/plus.css": [
-   "4bf7f6ce3dbf08904a7fc9f2101eb5c4f905556f70d4ae675a3c1ae7aa440988",
-   100185
+   "c55ccee13b5534b191d73a49b8d96a43717cb1ff89396623d82d2bac2bc815ef",
+   100924
   ],
   "partage/gustave-web/plus.js": [
    "df88fd0611e4f85b5b4842b91ebb0d561c4e6cc66b350ff771554d8d72e6f534",
@@ -645,8 +649,8 @@
    1346
   ],
   "partage/methode/22-longtemps.md": [
-   "8b6d9a1d63d74e62cef86b7a097a557ea74f312c54d43eb14287b5e50c024a9c",
-   1334
+   "e7d8f1d61703890573affad7a59229a55b9ff5255c40edb5b9422576e3c42542",
+   1360
   ],
   "partage/methode/23-xiii.md": [
    "81887d959617b40d7cf1d130602d6f1907d62982fed3fb70a9a04ae0069b3e32",
@@ -693,8 +697,8 @@
    13718
   ],
   "xiii/aiguillage.py": [
-   "38ad6ce72e58a3e754e7c036b9aa2f948a51301478d521be1d0d5d7e2acfb702",
-   6191
+   "51fb12d00b9540b24d0ccad3e913726927c40b36c9ac6f1345889a1eaa89e6b0",
+   6200
   ],
   "xiii/alpha.py": [
    "7ceede3ae0f35ff1ddcb73a18bb6d36850d86ee6aab12262466aefba91d6274b",
@@ -761,16 +765,16 @@
    8940
   ],
   "xiii/causette.py": [
-   "b86dfe073909a1a93fe0308a480a398ab2c2bedb91efbcf65fe6e6d2f3620c68",
-   26083
+   "3a3220232f54dc4dd4cfb470d5f1fe7764b7f5436d6e9ea002816ea38155c184",
+   26676
   ],
   "xiii/certificat.py": [
    "507cbd4a0adf52d8ca6aaf9c101be4b98527356486f770ea28c08c5a9921eb10",
    2744
   ],
   "xiii/cerveau.py": [
-   "f746fd0edaae5ac96b0f0d2acecc93e597e6c4e3fbfa899923fa6ee41fa01d3b",
-   57478
+   "69bede3a4e1e8acb452fee73b7f7fafcb4bbba3afc574a970194284087e35e90",
+   57794
   ],
   "xiii/changements.py": [
    "ba2623e715cc8022c0490ff794926a18afc4ccd289d65897cca28441060ecde5",
@@ -797,8 +801,8 @@
    28376
   ],
   "xiii/competences.py": [
-   "9c85337b0b4557a6593da1562e3cb8b4521cfc6fe1459ac522397d5cca26b211",
-   33581
+   "7d983202e86e7cecb4976cd9eb444296040ae27be90a681721f9926d4a678419",
+   33702
   ],
   "xiii/compteurs.py": [
    "735505fa4e96f4ed59f3500473614ed3a619c2154883a15a43d8c20e0180a859",
@@ -849,8 +853,8 @@
    8718
   ],
   "xiii/distance.py": [
-   "a7b429d47403cf38a038c4cf149e195eb048a709704e714f57a8f00ed3a3f095",
-   67043
+   "22b0dfce3d212df208ec7b80da52d26a8e948e03e3cf497722a388822e506cbc",
+   67068
   ],
   "xiii/documents.py": [
    "d74bde3a0069ee88773fdaab8b770bfd529fa140f1571ad6fc2ff5a90ff81af8",
@@ -863,6 +867,10 @@
   "xiii/ebauche.py": [
    "06349410f49f8edb5e01791bd1e544ef1c4fbae18304658cd26ce5eba40e81a7",
    20084
+  ],
+  "xiii/ecart.py": [
+   "2f172066b340d55e00aecc0b68d0f6ca4aa9e1544bf1822e4ba21bac8da00844",
+   11520
   ],
   "xiii/ecoute.py": [
    "87d28b0b6586cfa69eb7ac600c2bb0950d818cb837682eee2ac40df65b48fe36",
@@ -921,8 +929,8 @@
    29501
   ],
   "xiii/faits.py": [
-   "e15f444426f19c6bc97153b9fc06325432df2448b5cc8a68eb633e082e8f4579",
-   32458
+   "e7b281f448826a238c1cd56aad5246e0408cc3450d1553df230d6a4ba83d370c",
+   39817
   ],
   "xiii/fiches_tournage.py": [
    "b282c0a6b4bdc80aaa0f2ccc06ca8623dd36c76e87cc70b12b27364c2e6a4aa3",
@@ -1017,8 +1025,8 @@
    22599
   ],
   "xiii/majordome.py": [
-   "e1d1521496e48a33772394ecb0fd406a40e5884667ab9c5a3b5c2a9f811db339",
-   217147
+   "ff6f264431c98100a4b95deb86670d332b43ff76ec90d2b8d29774f10274c07a",
+   218341
   ],
   "xiii/melangeur.py": [
    "fc20869cc371d55d5b96cf4540a823681ae3c905c39820e01b0b8c5ef20b91c1",
@@ -1045,8 +1053,8 @@
    7159
   ],
   "xiii/monde.py": [
-   "073b70a5c035bdbc52fb04fcbffd24f79897055f8503731a4ed2f38035bf2b52",
-   20976
+   "6b49613109ca0b1acbdd4237940930d89c15b4b3bc0737b8599df73f48b43de1",
+   21286
   ],
   "xiii/moniteur.py": [
    "c0acfd8bf368779beda5031f1cd2facea664298214b7d2c7e45c7c151c661c61",
@@ -1093,8 +1101,8 @@
    24806
   ],
   "xiii/page_locale.py": [
-   "13b0e14c4d753a6f5ec6fc15e2608436a2cd72b31df335613e1a02ff75c7632c",
-   13832
+   "aa2a9b4348d740d53a6d5906842babafc96318aae653673d7fcb031d8bbe9c14",
+   13838
   ],
   "xiii/parcourir.py": [
    "08ee10854347719868c894194fe8a8aefe9214afd37234c471852c7b3afa8e10",
@@ -1201,8 +1209,8 @@
    11486
   ],
   "xiii/reglages.py": [
-   "7980d9b5ca7e588e573d7f268b4952d6bdecf4a876af01ad9f6bfceb5e08606f",
-   62775
+   "6b675d1c18125808ce35a693f82ba4a4ce85b39b6e82563403e6dfb0486b7202",
+   62858
   ],
   "xiii/relais_claude.py": [
    "1098d0f12587679f59ef327f2cdb3d6ab974b24f8251c07a0560f853f713c0eb",
@@ -1261,8 +1269,8 @@
    7111
   ],
   "xiii/suivi.py": [
-   "d4272a5fb3798ac530856fa4ac8725a46c8b53fb0b9d51ce30dae8e831ea0433",
-   35864
+   "887053d6f70d3b57de5767558e5e1a7aafeeb8804b7b024c11e395823025bfe2",
+   50228
   ],
   "xiii/systeme.py": [
    "9a712030a964980074f48ed5ca9dbddd5a2a17e26410665afd0e39eb5473cea3",

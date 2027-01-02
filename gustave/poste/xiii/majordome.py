@@ -12,7 +12,7 @@ from .francais import plat, mots, court, liste, pluriel, quand, dire_date, dire_
 PETITS = ("essai", "mini", "leger")
 
 # --- consignes fixes : lues une fois par PC, gardées sur le disque
-from . import causette, conduite, methode as ME, probleme as PB
+from . import causette, conduite, methode as ME, probleme as PB, suivi as suivi_
 DISCUTER = conduite.PETITE
 # un petit modèle imite mieux qu'il n'obéit : ces échanges lui donnent la longueur et le ton
 EXEMPLES = [("C'est quoi la capitale du Portugal ?", "Lisbonne."),
@@ -27,7 +27,7 @@ EXEMPLES = [("C'est quoi la capitale du Portugal ?", "Lisbonne."),
             ("Ma sœur vient d'emménager à Lyon", "Belle ville, elle va s'y plaire !"),
             ("Tu connais Claire ?", "Non, je ne la connais pas. Elle est dans ton équipe ?"),
             ("Commande un taxi", "Ça, je ne peux pas le faire : je n'ai pas accès aux services de commande. Je peux t'ouvrir un site si tu me dis lequel."),
-            ("J'ai un souci avec mon imprimante", "Qu'est-ce qui se passe exactement : elle ne s'allume pas, elle n'est pas trouvée, ou elle imprime mal ?"),
+            ("J'ai un souci avec ça", "Avec quoi, et qu'est-ce qui se passe exactement ?"),
             ("Il y a combien de photos sur mon téléphone ?", "Ça, je ne peux pas le voir d'ici."),
             ("Pourquoi le ciel est bleu ?", "L'air disperse davantage la lumière bleue du soleil que la rouge, et ce bleu nous arrive de toutes les directions.")]
 EXEMPLES = [m for q, r in EXEMPLES + conduite.ECHANGES for m in ({"role": "user", "content": q}, {"role": "assistant", "content": r})]
@@ -546,7 +546,7 @@ class Majordome:
         if re.search(r"\b(?:(?:qu'est-ce que|quoi|que|ce que|j'ai|reste|des (?:trucs|choses)|liste).{0,22}(?:a faire)|mes taches|ma (?:liste|to-?do)|taches? (?:du jour|en cours|a faire|en retard|prevues?)|(?:quelles|j'ai (?:des|combien de)) taches)", p) and not r("cree|ecri"): return self.g_agenda(o) if quand(o)[0] else self.g_taches()
 
         m = re.search(r"\b(?:faut|faudrait) (?:absolument |vraiment |encore )?que (?:je |j')(.+)$", p0) or re.match(r"(?:je dois|j'ai besoin de|je veux pas oublier de|il me faut penser a) (?:absolument |encore )?(\w+(?:er|ir|re)\b.+)$", p0)
-        if m and not q:
+        if m and not q and (suivi_.COURSE.search(plat(m.group(1))) or quand(texte)[0]):          # « je dois éclairer une interview », « faut que je quitte mon associé » : on en parle, ce n'est pas une ligne de liste
             x = plat(m.group(1)); z = texte.strip(" .!")[-len(x.strip(" .!")):]; v0, _sep, r0 = z.partition(" "); pv = plat(v0)
             v0 = {"fasse": "faire", "aille": "aller", "prenne": "prendre", "voie": "voir", "vienne": "venir", "mette": "mettre", "rende": "rendre", "finisse": "finir", "reponde": "répondre", "lise": "lire", "ecrive": "écrire", "achete": "acheter", "appelle": "appeler", "rappelle": "rappeler", "sois": "être", "recupere": "récupérer", "prepare": "préparer"}.get(pv) or (v0 + "r" if pv.endswith("e") and not pv.endswith("re") else v0)
             d0 = quand(texte[:len(texte.strip()) - len(z)])[0]; d, h, _f, y = quand(re.sub(r"(?i)\s*,?\s+(?:et|mais|donc|car)\s+(?:je|j['’]|on|ça|c['’]).*$", "", v0 + " " + r0)); d = d or d0; return self.g_ajouter_tache(y, d.isoformat() if d else "")
@@ -781,12 +781,13 @@ class Majordome:
         if suite_ or conduite.situation(texte, H)[0] in ("deuil", "stress", "joie", "toi", "taquin", "toujours daccord", "critique", "pourquoi", "reproche") or getattr(self, "imposee", None): F_ = self.d.fil_ = None
         fait_ = faits.pour((suivi.lire(self.d.messages[1:-1], texte).U if H else []) + [texte], 1 if self.court() else 2) if not suite_ and not self.d.danger and not conduite.ECRIT.match(p) and not suivi.FERME.match(p) and suivi.lire(self.d.messages[1:-1], texte).genre != "creation" else ""
         if fait_: fait_ = "[Faits vérifiés : sers-t'en, ne les contredis pas, ne récite que ce qui répond à ma phrase]\n%s\n\n" % fait_
-        fil_ = F_.note() if F_ and (F_.U or F_.genre == "probleme") else ""
+        fil_ = F_.note() if F_ and (F_.U or F_.genre == "probleme" or F_.titres()) else ""
         if not fil_: F_ = self.d.fil_ = None
         q_ = F_.question_web(not fait_) if F_ and R.mode() == "auto" else ""; web_ = ""
         if q_:                                                       # deux solutions ont échoué, ou un titre à retrouver : Internet apporte du neuf, la mémoire du modèle tourne en rond
             self.faire("chercher_web", libre=True, question=q_, maxi=2200); V_ = R.derniere
             if self.d.arret.is_set(): return ""
+            V_ = V_ if suivi.IDENTIFIER.search(plat(F_.depart)) else suivi.utiles(V_, F_.depart)
             if V_: F_.sources = V_; web_ = "[Trouvé sur Internet à l'instant. Prends-y ce qui répond à ma situation, sans citer de numéro]\n%s\n\n" % R.extraits(V_)[:3200]
         if not suite_ and not web_ and (not F_ or F_.geste == "question") and self.dernier.get("geste") == "web" and self.dernier.get("question") and R.mode() == "auto" and not self.d.danger and len(texte.split()) < 12 and not conduite.ECRIT.match(p) and conduite.situation(texte, H)[0] in ("", "insistance", "choix", "explique", "pourquoi") and ("?" in texte or re.match(r"\W*(?:et|contre|avec|qui|quand|ou|combien|quel\w*|depuis)\b", p) or R.soluce(self.dernier["question"]) and len(texte.split()) < 9):          # « contre qui ? » après une recherche : la question entière, puis une autre recherche
             q_ = self.suivre(texte); r = self.g_web(q_, seul=True) if q_ else None
@@ -798,6 +799,7 @@ class Majordome:
         if F_ and F_.geste != "question": o_ = ""; doute_ = False
         if not web_ and R.utile(texte) and (not F_ or F_.geste in ("question", "depart")) or R.mode() == "auto" and (o_ or doute_):          # l'actualité, une œuvre qu'il inventerait, un fait mis en doute : les pages décident, pas sa mémoire
             r = r_ = self.g_web(avant if doute_ and not R.utile(texte) else texte, seul=True)
+            if r is not None and "pas trouvé clairement" in r and not o_ and not R.FRAIS.search(p): r = None          # « combien d'os dans le corps » : les pages n'ont rien dit de net, mais ça ne change pas, il répond de lui-même
             if r is not None and not (o_ and sum(x in plat(r) for x in mots(o_)) < (len(mots(o_)) + 1) // 2): return r          # des pages sur une autre œuvre n'apprennent rien
         if o_: self.note("discuter", sujet=""); return "Je ne trouve rien de sûr sur « %s », et je préfère ne rien inventer. Dis-m'en deux mots et je te donne mon avis." % o_ if r_ else "Je ne connais pas assez « %s » pour t'en parler, et je préfère ne rien inventer. Dis-m'en deux mots et je te donne mon avis." % o_
         if self.d.danger: nom, consigne, taille = "danger", conduite.ENSUITE, 260
@@ -814,10 +816,11 @@ class Majordome:
         if suite_: bloc, consigne, taille = "", "La personne retouche le texte que tu viens d'écrire. Redonne ce texte entier, avec le changement demandé et rien d'autre. Garde ce qu'elle ne remet pas en cause. Aucun commentaire.", max(420, len(suite_) // 2)
         elif nom == "pourquoi": a_ = next((m["content"] for m in reversed(H) if m["role"] == "assistant"), ""); consigne += " Ta dernière réponse : « %s »" % re.sub(r"\s+", " ", a_)[:300]
         elif F_: consigne, taille = "", F_.consigne()[1] or taille or 320
-        elif causette.affirme(texte) and not consigne: consigne, taille = "La personne raconte ou réagit, elle ne demande rien. Réponds comme un collègue : une phrase sur ce qu'elle dit précisément, et une question seulement si elle t'intéresse vraiment. Pas d'explication, pas de conseil.", 140
+        elif causette.affirme(texte) and not consigne and not fait_: consigne, taille = "La personne raconte ou réagit, elle ne demande rien. Réponds comme un collègue : une phrase sur ce qu'elle dit précisément, et une question seulement si elle t'intéresse vraiment. Pas d'explication, pas de conseil.", 140
         m = suite_ and re.fullmatch(r"(?i)\W*(?:et )?signe(?:[- ]le)?(?: de| au nom de| par)? ([A-ZÀ-Ý][\w'’-]+(?: [A-ZÀ-Ý][\w'’-]+)?)\W*", texte.strip())
         if m:                                                         # la signature se pose sans modèle
             self.note("discuter", sujet=""); s_ = suite_.rstrip(); r = re.sub(r"\[(?:ton |votre |mon )?(?:pr[ée]nom|nom|signature)[^\]]*\]", m.group(1), s_, flags=re.I); return r if r != s_ or plat(s_).endswith(plat(m.group(1))) else s_ + "\n\n" + m.group(1)
+        if suite_ and (m_ := re.match(r"[^«\n]{0,60}«\s*(.{20,}?)\s*»[^«»]*$", suite_.strip(), re.S)): suite_ = m_.group(1)          # « Écris-lui : « … » » : on retouche ce qui est entre guillemets
         if suite_: H, date, consigne = [], "", ""; texte_ = "Voici un texte :\n<<<\n%s\n>>>\n\nRéécris ce texte en entier avec ce changement : %s\nDonne seulement le nouveau texte, sans commentaire." % (suite_[:3000], texte)          # seul devant le texte, même un petit modèle le retouche ; au milieu de la conversation, il la commente
         else: texte_ = texte
         m = suite_ and re.search(r"\b(un|une|deux|trois|quatre|cinq|d')\s?autres?\b", p)
@@ -828,6 +831,7 @@ class Majordome:
         o = {"max_tokens": 900 if long else 520 if bloc else taille or 320,  "dry_multiplier": 0 if re.search(r"\b(?:programme|script|code|commande)", p) else .6}         # freine les répétitions en boucle, sauf dans du code
         niveau = self.d.niveau if nom not in ("deuil", "peine", "stress", "joie", "bavardage", "danger", "toi") and not (self.d.niveau == "moyen" and self.d.niveau_de == "auto") else ""        # on ne réfléchit pas dix secondes devant quelqu'un qui pleure
         r = self.modele(DISCUTER, H + q, temperature=.3, niveau=niveau, **o)
+        if suite_ and re.search(r"\b(?:acceder|acces) a (?:ton|votre|ce|son) texte|\b(?:colle|copie)[rz]?[- ]?(?:le|moi|ton|votre|ici)\b", plat(r)): r = self.modele(DISCUTER, [{"role": "user", "content": "Rends ce message %s, en gardant le sens :\n« %s »\nÉcris seulement le nouveau message." % (re.sub(r"^\W*(?:un peu |encore )?", "", texte).strip(" .!?") or "meilleur", suite_[:3000])}], temperature=.2, **o)          # il l'a sous les yeux et dit qu'il ne l'a pas
         m = re.match(r"\W*(?:corrige[rz]?)(?:[- ](?:moi|ca|cette phrase))?\s*:\s*(.+)", p, re.S)
         if m and len(r.split()) < len(m.group(1).split()): r = self.modele(DISCUTER, [{"role": "user", "content": date + texte + "\n(Corrige seulement les fautes et les accents, garde tous les mots.)"}], temperature=0, max_tokens=900)      # il en avait perdu un
         if not F_: r = conduite.adoucir(nom, r)
