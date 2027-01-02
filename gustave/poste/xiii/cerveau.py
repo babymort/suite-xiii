@@ -328,7 +328,7 @@ class Dialogue:
             if r is None: r = suivi.animal(texte, self.messages[1:-1])
             if r is None: r = suivi.compter(texte, self.messages[1:-1])
             if r is not None: return self.finir(r)
-            from . import bilan_mois, cartes, causette, deroule_dit, hors_ligne, monde, point_matin, verifier, version, video_web, voisinage
+            from . import bilan_mois, cartes, causette, deroule_dit, hors_ligne, maison_auto, monde, point_matin, verifier, version, video_web, voisinage
             from . import bac
             r = bac.repondre(texte)
             if r is not None: return self.finir(r)
@@ -343,6 +343,7 @@ class Dialogue:
             if r is None: r = verifier.repondre(self, texte)
             if r is None: r = point_matin.repondre(self, texte)
             if r is None: r = bilan_mois.repondre(self, texte)       # « bilan du mois dernier »
+            if r is None: r = maison_auto.repondre(self, texte)           # « quand je pars, éteins tout sauf le NAS » : posé dans Home Assistant
             if r is None: r = deroule_dit.repondre(self, texte)      # « quand je branche une carte, copie-la, puis… »
             if r is None: r = hors_ligne.repondre(self, texte)
             if r is None: r = video_web.repondre(self, texte)       # un lien de vidéo : la définition, le débit, puis le fichier

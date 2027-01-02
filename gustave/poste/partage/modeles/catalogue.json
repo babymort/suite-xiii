@@ -411,11 +411,28 @@
   "version": "faa5b025c584459c13febfa5c59883516710ae39"
  },
  {
+  "cle": "inkling-petit",
+  "nom": "Inkling 2 Mini, version légère",
+  "auteur": "Thinking Machines",
+  "depot": "unsloth/Inkling-2-Mini-GGUF",
+  "fichier": "Mainline_Support/Inkling-2-Mini-UD-IQ2_XXS.gguf_file",
+  "octets": 8486237632,
+  "sha256": "2f953a44281cf861b19ccfdb2ce65f7648e1e92bda4af3729893604fd907c544",
+  "licence": "apache-2.0",
+  "metiers": [
+   "discuter",
+   "reflechir",
+   "code"
+  ],
+  "dit": "Le même, très comprimé : il tient sur une carte de 12 Go. Un peu moins juste que la version entière.",
+  "version": "8078d149286eec7193795413b9e0643da6d11fa1"
+ },
+ {
   "cle": "inkling-mini",
   "nom": "Inkling 2 Mini",
   "auteur": "Thinking Machines",
   "depot": "unsloth/Inkling-2-Mini-GGUF",
-  "fichier": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+  "fichier": "Mainline_Support/Inkling-2-Mini-UD-Q4_K_M.gguf_file",
   "octets": 16610544608,
   "sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae",
   "licence": "apache-2.0",
@@ -424,7 +441,7 @@
    "reflechir",
    "code"
   ],
-  "dit": "Polyvalent et récent. Demande un moteur à jour.",
+  "dit": "Raisonne bien, et vite pour sa taille. Il lui faut une carte de 24 Go, ou 32 Go de mémoire.",
   "version": "8078d149286eec7193795413b9e0643da6d11fa1"
  },
  {

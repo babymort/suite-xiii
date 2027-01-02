@@ -4,7 +4,7 @@
 import json, math, os, re
 PERSO = os.path.expanduser("~/.config/xiii/gustave-modeles.json")
 REPONSE = {"temperature": 0.4, "top_k": 40, "top_p": 0.95, "min_p": 0.05}
-CLE = re.compile(r"[a-z0-9][a-z0-9.-]{0,60}"); DEPOT = re.compile(r"[A-Za-z0-9][\w.-]{0,95}/[A-Za-z0-9][\w.-]{0,95}"); FICHIER = re.compile(r"(?:[\w][\w.+-]{0,150}/){0,3}[\w][\w.+-]{0,200}\.gguf", re.I)
+CLE = re.compile(r"[a-z0-9][a-z0-9.-]{0,60}"); DEPOT = re.compile(r"[A-Za-z0-9][\w.-]{0,95}/[A-Za-z0-9][\w.-]{0,95}"); FICHIER = re.compile(r"(?:[\w][\w.+-]{0,150}/){0,3}[\w][\w.+-]{0,200}\.gguf(?:_file)?", re.I)
 PARTIE = re.compile(r"-(\d{5})-of-(\d{5})\.gguf$", re.I)
 METIERS = ("discuter", "code", "reflechir", "ecrire", "traduire", "voir")          # « chef », le métier d'ALPHA, prend ceux qui savent réfléchir
 

@@ -16,7 +16,7 @@ def actif(): return G.reglage().get("alpha") is True
 def regler(oui): G.regler(alpha=bool(oui)); return bool(oui)
 
 # du moins au plus fort, d'après la taille, l'âge et l'usage annoncé ; « Comparer deux modèles » permet de le vérifier chez soi
-RANG = ("mini gemma-e2b leger gemma-e4b ministral-8b phi-14b ministral-14b gemma-12b standard gpt-oss-20b glm-flash inkling-mini north-code gemma-26b coder-30b devstral-24b puissant gemma-31b muse-30b qwen-27b "
+RANG = ("mini gemma-e2b leger gemma-e4b ministral-8b phi-14b ministral-14b gemma-12b standard gpt-oss-20b glm-flash inkling-petit inkling-mini north-code gemma-26b coder-30b devstral-24b puissant gemma-31b muse-30b qwen-27b "
         "coder-next muse15-30b qwen4-35b gpt-oss-120b qwen-122b glm-flash-5 glm-flash-5g deepseek-4 deepseek-4g").split()
 def force(k):
     if k in RANG: return RANG.index(k)

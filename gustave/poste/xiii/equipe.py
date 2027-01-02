@@ -13,7 +13,7 @@ from .francais import plat
 
 NOMS = {"gustave": "GUSTAVE", "claude": "Claude", "chatgpt": "ChatGPT", "gemini": "Gemini", "grok": "Grok", "copilot": "Copilot", "opencode": "OpenCode", "kiro": "Kiro", "hybride": "Hybride"}
 CHEZ = {"claude": "Anthropic", "chatgpt": "OpenAI", "gemini": "Google", "grok": "xAI", "copilot": "GitHub", "opencode": "l'éditeur du modèle choisi", "kiro": "Amazon"}
-FORT = {"gustave": "Agit sur ton PC, connaît tes fichiers. Rien ne sort.", "claude": "Longues analyses, textes, code. Se sert des outils de GUSTAVE.", "chatgpt": "Polyvalent, crée des images. Ne touche pas à ton PC.", "gemini": "Recherche et actualité, crée des images. Ne touche pas à ton PC.", "grok": "Actualité et ce qui se dit sur X. Ne touche pas à ton PC.", "copilot": "Code et questions courtes, avec un compte GitHub. Ne touche pas à ton PC.", "opencode": "Des modèles gratuits, sans compte. Ce qu'on leur envoie peut servir à les améliorer.", "kiro": "L'agent de code d'Amazon, avec un compte gratuit. Ne touche pas à ton PC.", "hybride": "Plusieurs IA pour une seule réponse."}
+FORT = {"gustave": "Agit sur ton PC, connaît tes fichiers. Rien ne sort.", "claude": "Longues analyses, textes, code. Se sert des outils de GUSTAVE.", "chatgpt": "Polyvalent, crée des images. Se sert des outils de GUSTAVE.", "gemini": "Recherche et actualité, crée des images. Ne touche pas à ton PC.", "grok": "Actualité et ce qui se dit sur X. Ne touche pas à ton PC.", "copilot": "Code et questions courtes, avec un compte GitHub. Ne touche pas à ton PC.", "opencode": "Des modèles gratuits, sans compte. Ce qu'on leur envoie peut servir à les améliorer.", "kiro": "L'agent de code d'Amazon, avec un compte gratuit. Ne touche pas à ton PC.", "hybride": "Plusieurs IA pour une seule réponse."}
 PASSES = ("auto", "demander"); PERSO = {"demander": "Me demander avant", "ici": "Garder sur ce PC", "libre": "Comme les autres"}
 MODES = {"addition": ("Addition", "Toutes reçoivent la question entière. GUSTAVE réunit leurs réponses en une seule."), "sequence": ("Séquençage", "La question est découpée. Chaque IA traite la part qui lui va le mieux, puis tout est assemblé."), "relecture": ("Relecture", "La première répond, une autre cherche ce qui ne va pas, puis la réponse est corrigée. Deux questions au lieu de quatre."), "comparer": ("Côte à côte", "Toutes répondent à la même question. Tu lis leurs réponses l'une à côté de l'autre, sans résumé.")}
 
@@ -112,7 +112,7 @@ def modeles(k):
 # ---------------------------------------------------------------- une IA, une question
 class Refus(Exception):
     """La personne a dit non."""
-def demander(d, k, question, mod="", systeme="", tout=True, flux=False, arret=None, lancer=None):
+def demander(d, k, question, mod="", systeme="", tout=True, flux=False, arret=None, lancer=None, agir=False):
     """La réponse de l'IA k à cette question, en texte. tout : avec la conversation. Lève renfort.Pas si elle ne vient pas. Peut être appelé depuis plusieurs fils."""
     from . import avec_claude as AC
     if k == "gustave": return _local(d, question, mod, systeme, tout, flux)
@@ -120,7 +120,12 @@ def demander(d, k, question, mod="", systeme="", tout=True, flux=False, arret=No
     systeme = (systeme + ME.dite(d) + "\n" + (d.messages[-1].get("ton") or "")).strip(); r = AC.raconter(d.messages[1:-1], FIL.get(k, 24000)) if tout else ""; question, vues = pieces.pour(d, question, k in RF.VOIENT, dire=d.ecran.etat); q = ("La conversation jusqu'ici :\n<conversation>\n%s\n</conversation>\n\nLa suite, à laquelle tu réponds :\n" % r if r else "") + question
     if RF.plein(k): raise RF.Pas(RF.plein(k))
     voir = getattr(d.ecran, "ia", None) or (lambda *_a: None); RF._noter(k); voir(k); niveau = d.niveau if getattr(d, "niveau_de", "") in ("dit", "choisi") else ""
-    try: return RF.echanger(k, (systeme + "\n\n" if systeme else "") + q, d.ecran.flux if flux else None, arret or d.arret, getattr(d.ecran, "voix", False), niveau=niveau, modele=mod or modele(k), **({"image": vues} if vues else {}))
+    def poser(role="", outils=None): return RF.echanger(k, (role + "\n\n" if role else "") + (systeme + "\n\n" if systeme else "") + q, d.ecran.flux if flux else None, arret or d.arret, getattr(d.ecran, "voix", False), niveau=niveau, modele=mod or modele(k), **({"image": vues} if vues else {}), **({"outils": outils} if outils else {}))
+    try:
+        if k == "chatgpt" and agir:
+            from . import avec_chatgpt as GP
+            if GP.possible(d): return GP.repondre(d, question, poser)
+        return poser()
     except RF.Pas as e:
         if e.repos: RF._noter(k, e.repos)
         prevenir(k, e); raise
@@ -164,6 +169,7 @@ def capable(k, b, d):
         if not any(x["passe"] == "auto" for x in apres): f = max(f, 2)          # après lui, tout demande une carte : pas pour une question moyenne
         return b["x"] < f + (min(t, 2) if b["x"] < 3 else 0)
     if k == "claude": return RF._complet(d)
+    if k == "chatgpt" and RF._complet(d) and not (b["projet"] or b["dessin"]) and not getattr(d.ecran, "voix", False): return True          # avec les outils de GUSTAVE, comme Claude (avec_chatgpt.py)
     if k == "hybride": return b["x"] >= 1 and not (b["geste"] or b["fichiers"] or b["projet"] or b["dessin"])
     return not (b["geste"] or b["fichiers"] or b["projet"] or b["dessin"])          # ChatGPT et Gemini écrivent et cherchent : les outils de ce PC restent à GUSTAVE et à Claude
 
@@ -210,7 +216,7 @@ def _passer(d, L, b, texte):
                 continue
         if sensible: d.__dict__.setdefault("perso_vus", {})[k] = len(d.messages)
         r = _confier(d, k, b, texte)
-        if r is None and k == "claude" and d.relais: return None, True          # il avait commencé à agir : GUSTAVE finit, une autre IA n'aurait pas les outils
+        if r is None and k in ("claude", "chatgpt") and d.relais: return None, True          # il avait commencé à agir : GUSTAVE finit, une autre IA n'aurait pas les outils
         if r is not None or d.arret.is_set(): return r or "", False
     return None, False
 
@@ -231,7 +237,7 @@ def _confier(d, k, b, texte):
     page = VI.voulue(texte) and not getattr(d.ecran, "voix", False)
     def f(question, ia):
         if page: from .agents import PAGE; question += "\n\n" + PAGE
-        issue["r"] = demander(d, ia, question, flux=not page); return issue["r"]
+        issue["r"] = demander(d, ia, question, flux=not page, agir=not page); return issue["r"]
     o = ("grande_ia", "Confie une question à une autre IA.", {"properties": {}, "required": []}, False, f)
     try: r = J.executer(o, {"question": texte, "ia": k}, "Question confiée à %s : %s" % (NOMS[k], re.sub(r"\s+", " ", texte)[:160]), None, lambda _t: None, d.lot)[0]
     except RF.Pas as e: r = "Erreur : %s" % e

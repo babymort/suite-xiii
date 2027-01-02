@@ -124,7 +124,7 @@ def _ouvrir(d, journal, consignes):
 
 def converser(d, texte, ch=None):
     """Un tour de Claude. ch : le projet où il travaille. En cas de coupure, d.relais garde ce qu'il faisait."""
-    os.makedirs(BASE, mode=0o700, exist_ok=True); ou = ch.racine if ch else BASE; s = getattr(d, "claude", None) or {}; n = len(d.messages) - 2; journal, dits, enroute = [], [], []; d.relais = ""; d.renfort = "claude"
+    os.makedirs(BASE, mode=0o700, exist_ok=True); ou = ch.racine if ch else BASE; s = getattr(d, "claude", None) or {}; n = len(d.messages) - 2; journal, dits, enroute = [], [], []; d.relais = ""; d.relais_de = d.renfort = "claude"
     suite = s if s.get("fil") and s.get("ou") == ou and s.get("vu", 0) <= n and not getattr(d, "prive", False) else None; avant = set(ch.changes()) if ch else set()
     pret = t = None; fermer = lambda p, x: (p.shutdown(), p.server_close(), shutil.rmtree(x, ignore_errors=True)); peut = not getattr(d, "prive", False) and RF.assez()
     voir_ia = getattr(d.ecran, "ia", None) or (lambda *_a: None); voir_ia("claude")
@@ -176,8 +176,8 @@ def _relais(d, ch, journal, dits, avant):
 
 def point(d):
     """Pour un petit modèle, qui ne saurait pas finir le travail d'un autre : dire où on en est, sans rien refaire."""
-    h = RF.repos("claude"); h = RF.heure(h) if h else ""; R = [x["texte"] for x in d.plan if x["etat"] != "fait"]
-    return "Claude s'est arrêté avant la fin%s. Voici où il en était.\n\nFait :\n%s%s\n\nLe modèle de ce PC est trop petit pour finir à sa place. %s" % (", sa limite est atteinte" if h else "", "\n".join("- " + x.split(" : ")[0] for x in d.entame[-12:]), "\n\nReste à faire :\n" + "\n".join("- " + x for x in R) if R else "",
+    k = getattr(d, "relais_de", "") or "claude"; h = RF.repos(k); h = RF.heure(h) if h else ""; R = [x["texte"] for x in d.plan if x["etat"] != "fait"]
+    return "%s s'est arrêté avant la fin%s. Voici où il en était.\n\nFait :\n%s%s\n\nLe modèle de ce PC est trop petit pour finir à sa place. %s" % (RF.IA[k][0], ", sa limite est atteinte" if h else "", "\n".join("- " + x.split(" : ")[0] for x in d.entame[-12:]), "\n\nReste à faire :\n" + "\n".join("- " + x for x in R) if R else "",
         ("Demande-moi une étape à la fois, ou dis « continue » %s : il reprendra son fil." % (("à partir du " + h[3:]) if h.startswith("le ") else "à partir de " + h)) if h else "Dis « continue » pour qu'il reprenne son fil, ou demande-moi une étape à la fois.")
 
 def tenter(d, texte):

@@ -302,7 +302,7 @@ def lieu(quoi, nom):
     r = reglage(); d = os.path.join(dossier_modeles(quoi), nom); q = r.get("quitte") or (); a = r.get("ailleurs"); a = a.get(quoi) or () if isinstance(a, dict) else ()
     return next((x for x in [d] + [os.path.join(x, nom) for x in a] if x not in q and os.path.exists(x)), d)
 def modele_local(p):
-    s = modeles.PARTIE.search(p[3]); return lieu("modeles", os.path.basename(p[3]) if p[0] not in PAR_CLE.perso() else p[0] + (s.group(0) if s else ".gguf"))
+    s = modeles.PARTIE.search(p[3]); return lieu("modeles", re.sub(r"\.gguf_file$", ".gguf", os.path.basename(p[3])) if p[0] not in PAR_CLE.perso() else p[0] + (s.group(0) if s else ".gguf"))
 def fichier_adaptateur(k): return lieu("modeles", "%s.adaptateur.gguf" % k)
 def parties(p):
     """[(fichier du dépôt, fichier ici, octets, empreinte)] à télécharger. Le premier vient en dernier : tant qu'il manque, le modèle n'est pas là."""

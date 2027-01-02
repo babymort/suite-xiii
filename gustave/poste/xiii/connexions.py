@@ -19,10 +19,10 @@ def _fha(): return os.path.join(G.DOSSIER, "maison.json")
 def _ha():
     try: d = json.load(open(_fha(), encoding="utf-8")); return d if d.get("url") and d.get("jeton") else {}
     except (OSError, ValueError, AttributeError): return {}
-def _maison(chemin, d=None, x=None, delai=8):
+def _maison(chemin, d=None, x=None, delai=8, methode=None):
     x = x or _ha()
     if not x: raise ValueError("Home Assistant n'est pas relié.")
-    r = urllib.request.Request(x["url"].rstrip("/") + "/api/" + chemin, data=None if d is None else json.dumps(d).encode(), headers={"Authorization": "Bearer " + x["jeton"], "Content-Type": "application/json"})
+    r = urllib.request.Request(x["url"].rstrip("/") + "/api/" + chemin, data=None if d is None else json.dumps(d).encode(), headers={"Authorization": "Bearer " + x["jeton"], "Content-Type": "application/json"}, method=methode)
     try: return json.loads(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=delai).read(1 << 22) or b"null")
     except urllib.error.HTTPError as e: raise ValueError("Home Assistant refuse ce jeton." if e.code in (401, 403) else "Home Assistant répond une erreur (%d)." % e.code) from e
     except (OSError, ValueError) as e: raise ValueError("Home Assistant ne répond pas à cette adresse.") from e

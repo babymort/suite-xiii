@@ -108,7 +108,7 @@ def _ici():
     R = {}
     for f in sorted(glob.glob(HISTO + "/*.json"), key=os.path.getmtime, reverse=True)[:400]:
         i = os.path.basename(f)[:-5]
-        if i.startswith("prog-") or not D.CID.fullmatch(i): continue
+        if i.startswith(("prog-", "claude-", "chatgpt-")) or not D.CID.fullmatch(i): continue
         m = os.stat(f).st_mtime_ns; v = _vues.get(i)
         if not v or v[0] != m:
             d = _lire_conv(i)

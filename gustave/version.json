@@ -1,11 +1,20 @@
 {
- "version": "0.116",
+ "version": "0.117",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "3eb110d0c1db1de5a7a320ebce3e5e3bc5c2307c"
+  "commit": "4461d70f4ee64a0e21afe95a27f9ca1b94adcd5b"
  },
  "nouveautes": [
+  {
+   "version": "0.117",
+   "date": "2027-01-02",
+   "lignes": [
+    "« quand je pars, éteins tout sauf le NAS », posé dans Home Assistant",
+    "ChatGPT se sert de ses outils, avec les mêmes cartes « Autoriser »",
+    "Inkling 2 Mini se télécharge de nouveau, et existe en version légère pour une carte de 12 Go"
+   ]
+  },
   {
    "version": "0.116",
    "date": "2027-01-02",
@@ -174,17 +183,6 @@
    "lignes": [
     "GUSTAVE dit en clair comment il partage un gros travail",
     "Il ne corrige pas ce que tu n'as pas demandé, il te le signale"
-   ]
-  },
-  {
-   "version": "0.97",
-   "date": "2027-01-01",
-   "lignes": [
-    "Il travaille sur le code de n'importe quel dossier, sans GitHub : il cherche, change, vérifie et recommence si ça ne marche pas",
-    "Un second agent relit ses changements",
-    "Un gros travail se partage entre plusieurs agents",
-    "Même le petit modèle change une fonction, et remet le fichier s'il l'abîme",
-    "Sous Visi, seulement le logo de l'IA qui travaille"
    ]
   }
  ]

@@ -341,10 +341,14 @@ def heure(t): return time.strftime("%H h %M" if time.strftime("%j", time.localti
 # --- l'échange
 SANS = ("shell_tool", "unified_exec", "apps", "plugins", "hooks", "view_image", "computer_use", "browser_use", "browser_use_external", "in_app_browser", "image_generation", "goals")
 INTERDIT = ("command_execution", "file_change", "mcp_tool_call", "collab_tool_call")
+def _outils_codex(o):
+    """La porte de GUSTAVE, et elle seule. Les accords se donnent dans GUSTAVE : Codex ne demande rien. Une carte peut attendre longtemps."""
+    q = lambda t: json.dumps(t, ensure_ascii=False)
+    return ["-c", 'approval_policy="never"', "-c", "mcp_servers.gustave={command=%s,args=[%s],env_vars=[\"GUSTAVE_RELAIS\"],default_tools_approval_mode=\"approve\",startup_timeout_sec=30,tool_timeout_sec=43200}" % (q(o["py"]), ",".join(map(q, ("-I", o["relais"]))))]
 def _genre(b): return "image/jpeg" if b[:3] == b"\xff\xd8\xff" else "image/png"
 def _montre(L): return [{"type": "image", "source": {"type": "base64", "media_type": _genre(b), "data": base64.b64encode(b).decode()}} for b in L or []]
-def _commande(k, p, voix, image=None, niveau="", projet="", avec=None, modele="", dessin=False):
-    c = CONSIGNES + (VOIX if voix else "")
+def _commande(k, p, voix, image=None, niveau="", projet="", avec=None, modele="", dessin=False, outils=None):
+    c = "" if outils else CONSIGNES + (VOIX if voix else "")
     if avec:                                                         # « Claude répond » (avec_claude.py) : toute la conversation, avec les outils de GUSTAVE et rien d'autre de ce PC
         a = avec; msg = lambda q: json.dumps({"type": "user", "message": {"role": "user", "content": _montre(a.get("images")) + [{"type": "text", "text": q}] if a.get("images") else q}}, ensure_ascii=False) + "\n"; natifs = (["Read", "Grep", "Glob"] + ([] if a["lecture"] else ["Edit", "Write"]) if a["projet"] else []) + (["WebSearch"] if a["web"] else [])
         return [p, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--model", a["modele"], "--append-system-prompt-file" if a["projet"] else "--system-prompt-file", a["consignes"], "--mcp-config", a["outils"], "--strict-mcp-config",
@@ -359,7 +363,7 @@ def _commande(k, p, voix, image=None, niveau="", projet="", avec=None, modele=""
             lambda q: json.dumps({"type": "user", "message": {"role": "user", "content": _montre(image) + [{"type": "text", "text": q}]}}, ensure_ascii=False) + "\n"
     if k == "chatgpt":                                               # sans commandes, ni fichiers, ni applis reliées au compte : il ne lui reste que la recherche web
         return [p, "exec", "--json", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--no-read-memories", "--no-subagents", "-s", "read-only", "--web-search", "live"] \
-            + (["-m", modele] if modele else []) + (["-c", 'model_reasoning_effort="%s"' % EF.CODEX[niveau]] if niveau else []) + [x for f in SANS if not (dessin and f == "image_generation") for x in ("--disable", f)] + (["--enable", "image_generation"] if dessin else []) + ["--image=" + x for x in image or []] + ["-"], lambda q: q if dessin else c + "\n\n" + q
+            + (_outils_codex(outils) if outils else []) + (["-m", modele] if modele else []) + (["-c", 'model_reasoning_effort="%s"' % EF.CODEX[niveau]] if niveau else []) + [x for f in SANS if not (dessin and f == "image_generation") for x in ("--disable", f)] + (["--enable", "image_generation"] if dessin else []) + ["--image=" + x for x in image or []] + ["-"], lambda q: q if dessin else c + "\n\n" + q
     if k == "grok":                                                  # le même format de messages que Claude Code. « search_tool » et « use_tool » ne voient que des outils reliés : il n'y en a aucun
         return [p, "--prompt-file", projet, "--output-format", "streaming-messages-json", "--include-partial-messages", "--tools", "web_search", "--permission-mode", "dontAsk", "--no-memory", "--no-subagents", "--no-plan", "--system-prompt", c] + (["-m", modele] if modele else []), lambda q: ""
     if k == "copilot":                                               # l'entrée porte la question ; aucun outil, donc ni commande ni fichier
@@ -450,7 +454,7 @@ def _prevoir(k, cmd):
     except Pas: return shutil.rmtree(d, ignore_errors=True)
     garder("neuf:" + k, Garde(cmd, p, err, d))
 
-def echanger(k, question, flux=None, arret=None, voix=False, image=None, niveau="", projet="", avec=None, modele="", dessin=None, suite=False):
+def echanger(k, question, flux=None, arret=None, voix=False, image=None, niveau="", projet="", avec=None, modele="", dessin=None, suite=False, outils=None):
     """La réponse de cette IA, lue au fil de l'eau. Lève Pas si elle ne vient pas. image : un PNG montré avec la question (Claude et ChatGPT).
     image peut être une liste : les pièces jointes (pieces.py). modele : l'un de ceux que propose son programme. dessin : une liste, où l'on range le numéro de l'échange pour retrouver l'image qu'il crée.
     suite : d'autres questions vont sans doute venir ; Claude et Gemini attendent alors la prochaine, déjà ouverts."""
@@ -472,17 +476,17 @@ def echanger(k, question, flux=None, arret=None, voix=False, image=None, niveau=
     if k == "grok":                                                  # la question passe par un fichier de ce dossier : les arguments, eux, se lisent dans la liste des processus
         qf = os.path.join(d, "question.txt")
         with open(qf, "w", encoding="utf-8") as f: f.write(question)
-    cmd, forme = _commande(k, prog, voix, vues or (image if k == "claude" else None), niveau, qf if k == "grok" else projet, avec, modele, dessin is not None)        # dossier vide : rien à lire autour, aucune consigne de projet
+    cmd, forme = _commande(k, prog, voix, vues or (image if k == "claude" else None), niveau, qf if k == "grok" else projet, avec, modele, dessin is not None, outils if k == "chatgpt" else None)        # dossier vide : rien à lire autour, aucune consigne de projet
     neuf = suite and k in ("claude", "gemini") and not (vues or projet or avec or dessin is not None); g = avec.get("garde") if avec else reprendre("neuf:" + k, cmd) if neuf else None; tenir = bool(avec and avec.get("garder"))
     if g: shutil.rmtree(d, ignore_errors=True); p, err, d = g.p, g.err, g.d; err.seek(0); err.truncate()
     else:
-        try: p, err = _lancer(k, cmd, projet or (avec["ou"] if avec else d), AVEC_ENV if avec else None)
+        try: p, err = _lancer(k, cmd, projet or (avec["ou"] if avec else d), AVEC_ENV if avec else outils["env"] if outils else None)
         except Pas: shutil.rmtree(d, ignore_errors=True); raise
     prise = _Prise(p); vu = [time.time()]; fini = threading.Event(); muet = []; t0 = time.time()
     def veiller():
         while not fini.wait(2):
-            if avec and avec["occupe"](): vu[0] = time.time()           # une carte attend la personne, ou un outil travaille
-            if time.time() - vu[0] > (SILENCE if not projet and not avec else 900): muet.append(1); prise.shutdown(); return
+            if (avec or outils) and (avec or outils)["occupe"](): vu[0] = time.time()           # une carte attend la personne, ou un outil travaille
+            if time.time() - vu[0] > (SILENCE if not projet and not avec and not outils else 900): muet.append(1); prise.shutdown(); return
     threading.Thread(target=veiller, daemon=True).start()
     if arret is not None:
         arret.prise = prise
@@ -531,7 +535,7 @@ def echanger(k, question, flux=None, arret=None, voix=False, image=None, niveau=
                 elif t in ("session.error", "error"): fin = {"type": "error", "message": i.get("message") or m.get("message")}
             elif k == "chatgpt":
                 i = m.get("item") or {}
-                if i.get("type") in INTERDIT: stop = Pas("ChatGPT a voulu agir sur l'ordinateur au lieu de répondre. J'ai arrêté l'échange", time.time() + 900)
+                if i.get("type") in INTERDIT and not (outils and i.get("type") == "mcp_tool_call" and i.get("server") == "gustave"): stop = Pas("ChatGPT a voulu agir sur l'ordinateur au lieu de répondre. J'ai arrêté l'échange", time.time() + 900)
                 elif i.get("type") == "agent_message" and i.get("text"): texte = i["text"]; flux and flux(texte)
                 elif t in ("turn.completed", "turn.failed", "error"): fin = m if t != "error" or not fin else fin
             else:
