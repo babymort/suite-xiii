@@ -121,6 +121,7 @@ def page():
     with wave.open(mic, "wb") as w:                                    # trois « phrases » : deux secondes de silence, une seconde et demie de son, puis de quoi laisser répondre
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(hz)
         for _ in range(3): w.writeframes(b"\0\0" * int(hz * 3.2)); w.writeframes(array.array("h", [int(9000 * math.sin(i * .05) * (.6 + .4 * math.sin(i * .0009))) for i in range(int(hz * 1.5))]).tobytes()); w.writeframes(b"\0\0" * int(hz * 20))
+    from xiii import prechauffe; prechauffe.faire(0)                   # comme chez la personne après quelques secondes. Sinon, sur une machine de GitHub chargée, la première réponse tarde 16 secondes et le faux micro la coupe
     s = L.ouvrir(0)
     with sync_playwright() as w:
         args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=%s" % mic]; b = w.chromium.launch(args=args, channel=os.environ.get("GUSTAVE_NAVIGATEUR") or None, env={**os.environ, "HOME": VRAI, "USERPROFILE": VRAI}); X = []; c = b.new_context(viewport={"width": 1100, "height": 760}, permissions=["microphone"]); g = c.new_page(); g.on("pageerror", lambda e: X.append(str(e)))
