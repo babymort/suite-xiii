@@ -1,11 +1,22 @@
 {
- "version": "0.104",
+ "version": "0.105",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "1724c3538090ff6201b7695fc72575c5f08decba"
+  "commit": "6038fa4a6c6351e7bb0ea953ef424be9d618b8a4"
  },
  "nouveautes": [
+  {
+   "version": "0.105",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE peut tout télécharger d'un coup, en bas de « Parcourir les modèles », avec le poids exact",
+    "« Pas bon » sous une réponse la range dans la classe, sur ce PC",
+    "Une réponse vide est redemandée",
+    "Après un échec, il réfléchit avant de recommencer",
+    "« c'est faux » lui fait chercher autre chose"
+   ]
+  },
   {
    "version": "0.104",
    "date": "2027-01-02",
@@ -180,14 +191,6 @@
    "date": "2027-01-01",
    "lignes": [
     "La première question après l'ouverture ne se fait plus attendre, jusqu'à 9 secondes de moins sur un PC lent"
-   ]
-  },
-  {
-   "version": "0.85",
-   "date": "2027-01-01",
-   "lignes": [
-    "« Avec Claude » sur une question déjà posée marche de nouveau",
-    "Moins de phrases creuses à l'oral"
    ]
   }
  ]
