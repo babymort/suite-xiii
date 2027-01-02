@@ -18,7 +18,7 @@ import org.json.*;
 final class Poche {
     static final long REPOS = 4 * 60_000L;
     private static Poche une; static synchronized Poche de(Context c) { return une == null ? une = new Poche(c.getApplicationContext()) : une; }
-    final Context c; final File ou; private Process moteur; private String cle = ""; private int port; private volatile long servi; private volatile boolean arret, tire, stop; private volatile double part; private volatile String erreur = "";
+    final Context c; final File ou; private java.lang.Process moteur; private String cle = ""; private int port; private volatile long servi; private volatile boolean arret, tire, stop; private volatile double part; private volatile String erreur = "";
     private Poche(Context c) { this.c = c; ou = new File(c.getNoBackupFilesDir(), "poche"); ou.mkdirs(); }
 
     private JSONObject fiche() throws IOException, JSONException { try (InputStream e = c.getAssets().open("poche.json")) { return new JSONObject(new String(lire(e), StandardCharsets.UTF_8)); } }
@@ -75,12 +75,12 @@ final class Poche {
         servi = SystemClock.elapsedRealtime(); if (moteur != null && moteur.isAlive()) return; File s = fMoteur(); if (!s.exists() || !fModele().exists()) throw new IOException("Le modèle n'est pas encore là.");
         try (ServerSocket p = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) { port = p.getLocalPort(); } byte[] k = new byte[24]; new SecureRandom().nextBytes(k); cle = Pli.b64(k); int coeurs = Runtime.getRuntime().availableProcessors();
         ProcessBuilder b = new ProcessBuilder("/system/bin/linker64", s.getPath(), "-m", fModele().getPath(), "--host", "127.0.0.1", "--port", "" + port, "-c", "4096", "-np", "1", "-t", "" + Math.max(2, Math.min(4, coeurs / 2)), "--jinja", "--reasoning-budget", "0");          // un programme téléchargé ne se lance pas lui-même sur Android : c'est le chargeur du système qui l'ouvre
-        b.environment().put("LLAMA_API_KEY", cle); b.environment().put("HOME", ou.getPath()); b.directory(s.getParentFile()); b.redirectErrorStream(true); final Process m = moteur = b.start(); final StringBuilder dit = new StringBuilder();
+        b.environment().put("LLAMA_API_KEY", cle); b.environment().put("HOME", ou.getPath()); b.directory(s.getParentFile()); b.redirectErrorStream(true); final java.lang.Process m = moteur = b.start(); final StringBuilder dit = new StringBuilder();
         new Thread(() -> { try (BufferedReader r = new BufferedReader(new InputStreamReader(m.getInputStream()))) { String l; while ((l = r.readLine()) != null) { synchronized (dit) { dit.append(l).append('\n'); if (dit.length() > 4000) dit.delete(0, 2000); } } } catch (IOException x) { } }).start();
         for (int i = 0; i < 240; i++) { if (!m.isAlive()) { synchronized (dit) { android.util.Log.e("GUSTAVE", "moteur : " + dit); } throw new IOException("Le modèle ne démarre pas sur ce téléphone."); } try { HttpURLConnection h = ouvrir("/health", 800); int c = h.getResponseCode(); h.disconnect(); if (c == 200) break; } catch (IOException x) { } SystemClock.sleep(250); if (i == 239) { eteindre(); throw new IOException("Le modèle met trop longtemps à démarrer."); } }
         new Thread(() -> { while (m.isAlive()) { SystemClock.sleep(15000); if (SystemClock.elapsedRealtime() - servi > REPOS) m.destroy(); } }).start();          // il ne garde pas la mémoire du téléphone pour rien
     }
-    private HttpURLConnection ouvrir(String u, int delai) throws IOException { HttpURLConnection h = (HttpURLConnection) new URL("http://127.0.0.1:" + port + u).openConnection(Proxy.NO_PROXY); h.setConnectTimeout(delai); h.setReadTimeout(Math.max(delai, 60000)); h.setRequestProperty("Authorization", "Bearer " + cle); return h; }
+    private HttpURLConnection ouvrir(String u, int delai) throws IOException { HttpURLConnection h = (HttpURLConnection) new URL("http://127.0.0.1:" + port + u).openConnection(java.net.Proxy.NO_PROXY); h.setConnectTimeout(delai); h.setReadTimeout(Math.max(delai, 60000)); h.setRequestProperty("Authorization", "Bearer " + cle); return h; }
     synchronized void eteindre() { if (moteur != null) moteur.destroy(); moteur = null; }
     interface Suite { void dire(String texte, boolean fini, String erreur); }
     void arreter() { arret = true; }

@@ -328,7 +328,7 @@ jobs:
       - name: L'application sur Android
         run: python -B gustave/outils/essai_apk.py GUSTAVE.apk gustave/poste gustave/poste/compat
       - name: Ses écrans
-        if: always()
+        if: ${{ always() && hashFiles('ecrans/*.png') != '' }}
         run: |
           python - <<'PY'
           import base64, glob, io

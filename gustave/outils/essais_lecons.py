@@ -28,7 +28,9 @@ LC._modele = modele
 class F:
     def __init__(s, *M): s.d = type("D", (), {"messages": [{"role": "system", "content": ""}] + list(M), "prive": False, "danger": False, "origine": ""})()
 u = lambda t: {"role": "user", "content": t}; a = lambda t: {"role": "assistant", "content": t}
-def jouer(*M): f = F(*M); f.notes = []; LC.apres(f); time.sleep(.4); return f.notes
+def jouer(*M):
+    import threading
+    f = F(*M); f.notes = []; la = set(threading.enumerate()); LC.apres(f); [x.join(20) for x in threading.enumerate() if x not in la]; time.sleep(.05); return f.notes          # jusqu'au bout du travail : un serveur lent n'est pas une erreur
 REP[0] = json.dumps({"genre": "facon", "quand": "un devis", "faire": "commencer par le prix total, sans liste"}); N = jouer(u("Fais le devis de samedi"), a("- poste 1\n- poste 2"), u("Non, je préfère sans listes, le prix total d'abord"))
 dire(len(N) == 1 and N[0]["titre"] == "C'est noté" and "prix total" in N[0]["texte"] and LC.lire()[0]["quand"] == "un devis", "une façon de faire est retenue, et Visi le dit", N); dire("prix total" in LC.pour("Prépare un devis pour le client") and LC.pour("Quelle heure est-il ?") == "", "elle sert pour un devis, pas pour l'heure", LC.pour("Quelle heure est-il ?")); dire(LC.lire()[0]["sert"] == 1, "il compte quand elle sert")
 N = jouer(u("Un devis"), a("x"), u("Je t'ai déjà dit : je préfère le total d'abord dans un devis")); dire(len(LC.lire()) == 1 and LC.lire()[0]["n"] == 2 and "m'y tiens" in N[0]["titre"], "redite, elle se renforce au lieu de se répéter", LC.lire())
