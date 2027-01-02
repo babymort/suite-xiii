@@ -1,11 +1,18 @@
 {
- "version": "0.107",
+ "version": "0.108",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "f8ee188d27d1820e8d49d6710f87170024408447"
+  "commit": "75d2c5a22b5de79434a0480a654ee85155a60af2"
  },
  "nouveautes": [
+  {
+   "version": "0.108",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE traduit sans rien ajouter autour"
+   ]
+  },
   {
    "version": "0.107",
    "date": "2027-01-02",
@@ -186,16 +193,6 @@
     "« Prêt sans Internet » avant un tournage",
     "Il prévient si un disque est plein ou si la carte chauffe",
     "Conversations à archiver"
-   ]
-  },
-  {
-   "version": "0.88",
-   "date": "2027-01-01",
-   "lignes": [
-    "Colle un lien YouTube, Instagram ou TikTok, choisis la définition et le débit, il te rend la vidéo",
-    "Une boutique de 64 outils, installés en un clic",
-    "Ajax, le modèle de PewDiePie, au catalogue",
-    "Avec ton accord, il prend la souris dans les programmes qui ne se laissent pas lire"
    ]
   }
  ]
