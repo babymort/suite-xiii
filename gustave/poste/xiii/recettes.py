@@ -1,6 +1,6 @@
 # OS XIII — quarante dîners écrits à la main, pour que les menus soient bons sur tous les PC, sans attendre ni Internet (courses.py).
 #   choisir(n, réglages, éviter)   [{id, nom, minutes, ingredients, etapes}], quantités au nombre de personnes
-# Une ligne : nom | minutes | étiquettes | ingrédients pour une personne (« 100 g pâtes » ; « 0.5 oignon » s'arrondit au-dessus) | étapes.
+# Chaque ligne : nom | minutes | étiquettes | ingrédients pour une personne (« 100 g pâtes » ; « 0.5 oignon » s'arrondit au-dessus) | étapes.
 # Recettes de tous les jours, rédigées pour GUSTAVE. Application développée par Matthieu Lamotte.
 import math, random, re, secrets
 from .francais import plat

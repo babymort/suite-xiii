@@ -1,11 +1,25 @@
 {
- "version": "0.117",
+ "version": "0.118",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "b999f983d4fdbbadfef79e50b881ff9a52f26014"
+  "commit": "2fbbfd8dab73cc8dec7eed783653567c1823ec48"
  },
  "nouveautes": [
+  {
+   "version": "0.118",
+   "date": "2027-01-02",
+   "lignes": [
+    "Savoir qui parle dans une interview ou une réunion",
+    "Détourer une image",
+    "Une liste de courses et quarante dîners",
+    "Les papiers et leurs échéances",
+    "Des carnets qui citent la page",
+    "Des carnets qui vont droit au but, et des menus écrits un par un",
+    "Une page Modules, avec chaque dépôt et chaque fichier installé",
+    "« on est trois » fixe le nombre de voix à distinguer"
+   ]
+  },
   {
    "version": "0.117",
    "date": "2027-01-02",
@@ -177,14 +191,6 @@
     "Surligne du texte dans n'importe quel programme, Ctrl + Alt + G, et il le corrige à sa place",
     "Il écoute une réunion, avec l'accord de tous, et rend les décisions et qui fait quoi",
     "Sa réflexion se déplie au-dessus de sa réponse"
-   ]
-  },
-  {
-   "version": "0.98",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE dit en clair comment il partage un gros travail",
-    "Il ne corrige pas ce que tu n'as pas demandé, il te le signale"
    ]
   }
  ]
