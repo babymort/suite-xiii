@@ -6,6 +6,7 @@
 # Données : ~/XIII/.factures/factures.json (communes à tous les projets, pour garder une numérotation unique).
 #   xiii-facturo [FICHIER_DEVISO.json]
 # Application développée par Matthieu Lamotte.
+from .i18n import accord
 import os, sys, json, time, uuid, datetime, subprocess
 
 DOSSIER = os.path.expanduser("~/XIII/.factures")
@@ -233,7 +234,7 @@ def page(v, rafraichir, fenetre=None):
             try: P = lire_deviso(dl.open_finish(r).get_path())
             except GLib.Error: return
             except Exception as e: etat.set_text(str(e)); return
-            n = depuis_deviso(d, P); sauver(d); rafraichir(); etat.set_text("%d facture(s) préparée(s) depuis DEVISO" % len(n))
+            n = depuis_deviso(d, P); sauver(d); rafraichir(); etat.set_text(accord("%d facture(s) préparée(s) depuis DEVISO" % len(n)))
         dlg.open(fenetre, None, fin)
     if fenetre is not None: fenetre._importer = importer
     if fenetre is None:          # page du mode Production (bureau) : les fenêtres s'ouvrent dans l'appli FACTURO (pas au-dessus du fond d'écran)
@@ -247,7 +248,7 @@ def page(v, rafraichir, fenetre=None):
         h.append(bouton(None, "settings", "plat", tip="Vos coordonnées, numérotation, TVA", rappel=lambda: reglages(d, rafraichir, fenetre))); v.append(h)
     etat = label("", "attenue", "petit", wrap=True); v.append(etat)
     def comptable():
-        p, n = fec(d, an.get_selected_item().get_string(), os.path.expanduser("~/Documents")); etat.set_text("%d écriture(s) de ventes et d'encaissements dans %s. Vos achats n'y figurent pas : donnez ce fichier à votre comptable." % (n, p))
+        p, n = fec(d, an.get_selected_item().get_string(), os.path.expanduser("~/Documents")); etat.set_text(accord("%d écriture(s) de ventes et d'encaissements dans %s. Vos achats n'y figurent pas : donnez ce fichier à votre comptable." % (n, p)))
     def relancer(f):
         import urllib.parse
         o, t = relance(d, f); chemin = exporter(d, f)
@@ -255,7 +256,7 @@ def page(v, rafraichir, fenetre=None):
         f.setdefault("relances", []).append({"date": aujourdhui(), "objet": o}); sauver(d); rafraichir(); etat.set_text("Message préparé dans votre messagerie. Joignez-y la facture : " + chemin)
     if not d["emetteur"].get("nom"): v.append(label("Renseignez d'abord vos coordonnées (roue crantée) : elles figurent sur chaque facture.", "attenue", wrap=True))
     tot_du = sum(totaux(f)["du"] for f in d["factures"] if f.get("numero") and f["type"] != "avoir")
-    v.append(label("%d facture(s) · reste à encaisser : %s" % (len(d["factures"]), euros(tot_du)), "groupe-titre"))
+    v.append(label(accord("%d facture(s) · reste à encaisser : %s" % (len(d["factures"]), euros(tot_du))), "groupe-titre"))
     if annees(d):
         r = boite(False, 8); an = Gtk.DropDown.new_from_strings(annees(d)); r.append(label("Pour votre comptable", "petit", "attenue")); r.append(an); r.append(bouton("Exporter les ventes (FEC)", "file-down", "fantome", rappel=comptable)); v.append(r)
     if not d["factures"]: v.append(etat_vide("receipt", "Aucune facture", "Partez d'un devis DEVISO, ou créez-en une à la main."))

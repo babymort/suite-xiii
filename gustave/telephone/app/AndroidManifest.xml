@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.xiii.gustave">
   <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
@@ -14,7 +15,7 @@
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
   <queries><package android:name="com.google.android.gms"/></queries>
-  <application android:label="GUSTAVE" android:icon="@mipmap/icone" android:theme="@style/Theme" android:allowBackup="false" android:dataExtractionRules="@xml/rien" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
+  <application android:label="GUSTAVE" android:icon="@mipmap/icone" android:theme="@style/Theme" android:allowBackup="false" android:dataExtractionRules="@xml/rien" android:fullBackupContent="false" android:networkSecurityConfig="@xml/reseau" android:supportsRtl="true">
     <activity android:name=".Fenetre" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode|density|fontScale" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
       <meta-data android:name="android.app.shortcuts" android:resource="@xml/raccourcis"/>

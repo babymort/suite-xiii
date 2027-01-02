@@ -157,7 +157,7 @@ def widget_pack(i, lib, nom_hote, rouvrir):
     from gi.repository import Gio, GLib
     from .pack import PAR_CLE
     from . import logiciels as LG, hote
-    from .ui import label, bouton
+    from .ui import label, bouton, seul
     from .appli import page
     x = PAR_CLE[i]; src = x[3]; titre = lib or x[1]
     if not LG.installe(src):
@@ -166,7 +166,7 @@ def widget_pack(i, lib, nom_hote, rouvrir):
         def installer():
             et.set_text("Installation en cours… la page s'ouvrira toute seule."); Gio.Subprocess.new(["xiii-pack", i], 0)
             GLib.timeout_add_seconds(3, lambda: (rouvrir(), False)[1] if LG.installe(src) else True)
-        v.append(bouton("Installer " + titre, "download", "pilule", rappel=installer)); v.append(et)
+        seul(v, bouton("Installer " + titre, "download", "pilule", rappel=installer)); v.append(et)
         return sc, None
     if src.startswith("conteneur:"):
         from . import conteneurs as CT

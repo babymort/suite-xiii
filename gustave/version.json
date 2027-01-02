@@ -1,11 +1,18 @@
 {
- "version": "0.114",
+ "version": "0.115",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "dc2eb9223d264845e0a1bfe636a06c5ae713c15c"
+  "commit": "714f0fb6187ea4484fd9117cfc21b406c652b198"
  },
  "nouveautes": [
+  {
+   "version": "0.115",
+   "date": "2027-01-02",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
   {
    "version": "0.114",
    "date": "2027-01-02",
@@ -174,16 +181,6 @@
    "date": "2027-01-01",
    "lignes": [
     "La page « Reprendre de Claude ou ChatGPT » s'ouvre aussi dans l'application"
-   ]
-  },
-  {
-   "version": "0.95",
-   "date": "2027-01-01",
-   "lignes": [
-    "Il apprend à écrire tes mails comme toi",
-    "Reprends ce que Claude ou ChatGPT savent déjà de toi, après l'avoir relu",
-    "Ajoute une diapo au milieu d'une présentation, avec son style",
-    "Chaque version vérifie qu'il ne ralentit pas"
    ]
   }
  ]

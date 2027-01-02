@@ -8,6 +8,7 @@
 # Clic droit › Agrandir (Upscale), et Photos XIII › bouton « Agrandir ».
 # Avec une carte NVIDIA : moteur « diffusion » KandiSuperRes (ai-forever), plus lent mais qui redessine les détails.
 # Application développée par Matthieu Lamotte.
+from .i18n import accord
 import os, sys, json, glob, shutil, hashlib, subprocess, tempfile, zipfile, urllib.request
 from . import config
 
@@ -160,7 +161,7 @@ def main():
             w = Gtk.ApplicationWindow(application=s, title="Agrandir une image", default_width=560); s.w = w
             v = boite(True, 12, margin_top=20, margin_bottom=16, margin_start=24, margin_end=24); w.set_child(v)
             h = boite(False, 12); h.append(ico("image-up", 28, "c")); h.append(label("Agrandir une image", "page-titre", hexpand=True)); v.append(h)
-            v.append(label("%d fichier(s) : %s" % (len(F), ", ".join(os.path.basename(f) for f in F[:4]) + ("…" if len(F) > 4 else "")), "attenue", wrap=True))
+            v.append(label(accord("%d fichier(s) : %s" % (len(F), ", ".join(os.path.basename(f) for f in F[:4]) + ("…" if len(F) > 4 else ""))), "attenue", wrap=True))
             s.fa = Gtk.DropDown.new_from_strings(["×2", "×4"]); s.fa.set_selected(0 if facteur == 2 else 1)
             s.modeles = ["photo", "dessin"] + (["kandi"] if nvidia() else [])
             s.mo = Gtk.DropDown.new_from_strings(["Photo (réaliste)", "Dessin, logo, animation"] + (["Diffusion KandiSuperRes : plus de détails (NVIDIA)"] if nvidia() else []))
@@ -194,7 +195,7 @@ def main():
                 s.go.set_sensitive(True)
                 if isinstance(r, Exception): s.etat.set_text("Échec : %s. Réessayez ; si ça persiste, lancez Diagnostic." % r); return
                 faits, modes = r
-                s.etat.set_text("%d fichier(s) agrandi(s)%s, à côté des originaux." % (len(faits), " par IA" if modes == {"ia"} else " (classique, sans IA)" if modes == {"classique"} else ""))
+                s.etat.set_text(accord("%d fichier(s) agrandi(s)%s, à côté des originaux." % (len(faits), " par IA" if modes == {"ia"} else " (classique, sans IA)" if modes == {"classique"} else "")))
                 subprocess.Popen(["notify-send", "-a", "Agrandir une image", "-i", "emblem-default", "Agrandissement terminé", os.path.basename(faits[-1])], stderr=subprocess.DEVNULL)
             S.en_fond(tache, fini)
     sys.exit(App().run(sys.argv[:1]))

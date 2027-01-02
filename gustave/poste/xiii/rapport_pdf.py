@@ -1,6 +1,7 @@
 # OS XIII — rapport de déchargement (dérush) en PDF : en-tête du projet, support, destinations et leur vérification,
 # chiffres clés (fichiers, taille, durée des rushes, débit), puis la liste complète des fichiers (durée, taille,
 # empreinte, état). Rangé avec les rushes et envoyé dans DOSSIER XIII. Dessiné avec Cairo (aucune dépendance en plus).
+from .i18n import accord
 import os, datetime, subprocess, json
 import cairo
 
@@ -62,7 +63,7 @@ def creer(f, t, lignes, extra):
     c.set_source_rgb(*ACC); c.rectangle(0, 0, A4[0], 6); c.fill()
     P.texte(M, 58, "Rapport de déchargement", 22, True)
     P.texte(M, 76, "%s — %s" % (extra.get("projet") or "Sans projet", t["nom_support"]), 11, False, ATT)
-    etat = "Copies vérifiées" if not ko else "%d fichier(s) en erreur" % ko
+    etat = "Copies vérifiées" if not ko else accord("%d fichier(s) en erreur" % ko)
     c.set_source_rgb(*(OK if not ko else KO)); c.rectangle(A4[0] - M - 150, 40, 150, 26); c.fill()
     P.texte(A4[0] - M - 140, 57, ("✓ " if not ko else "⚠ ") + etat, 10, True, (1, 1, 1))
     # ---- informations

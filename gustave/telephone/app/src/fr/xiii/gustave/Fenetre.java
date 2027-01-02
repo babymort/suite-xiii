@@ -129,7 +129,7 @@ public class Fenetre extends Activity {
     @Override protected void onStop() { super.onStop(); visible = false; if (parti == 0) parti = SystemClock.elapsedRealtime(); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); int f = getColor(R.color.fond); cadre.setBackgroundColor(f); vue.setBackgroundColor(f); boolean clair = (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES; if (Build.VERSION.SDK_INT >= 30) { int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS; getWindow().getInsetsController().setSystemBarsAppearance(clair ? m : 0, m); } }
     @Override public void onBackPressed() { vue.evaluateJavascript("!!(window.LOIN&&LOIN.retour())", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
-    @Override protected void onDestroy() { if (ouverte == this) ouverte = null; stopService(new Intent(this, Veille.class)); cadre.removeAllViews(); vue.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { Poche.de(this).eteindre(); if (ouverte == this) ouverte = null; stopService(new Intent(this, Veille.class)); cadre.removeAllViews(); vue.destroy(); super.onDestroy(); }
 
     // --- une version plus récente de l'application, regardée une fois par jour
     int version() { try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); } catch (PackageManager.NameNotFoundException x) { return 0; } }
@@ -147,6 +147,11 @@ public class Fenetre extends Activity {
         @JavascriptInterface public void poserVerrou(boolean on) { memoire.edit().putBoolean("verrou", on).apply(); if (on && !protege()) dire("Choisis d'abord un code de verrouillage dans les réglages du téléphone."); }
         @JavascriptInterface public void travail(boolean on) { runOnUiThread(() -> { Intent i = new Intent(Fenetre.this, Veille.class); try { if (on && visible) { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !memoire.getBoolean("demande", false)) { memoire.edit().putBoolean("demande", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 5); } startForegroundService(i); } else if (!on) vue.postDelayed(() -> stopService(i), 1500); } catch (RuntimeException x) { } }); }
         @JavascriptInterface public void notifier(String titre, String texte, String fil) { if (!visible) Veille.montrer(Fenetre.this, titre, texte, fil, ""); }
+        /** Le petit modèle du téléphone (Poche.java) : « etat », « telecharger », « stop », « oublier », « arreter ». Rend toujours l'état. */
+        @JavascriptInterface public String poche(String faire) {
+            Poche p = Poche.de(Fenetre.this); switch (faire) { case "telecharger": p.telecharger(); break; case "stop": p.arreterTelechargement(); break; case "oublier": p.oublier(); break; case "arreter": p.arreter(); break; default: } return p.etat();
+        }
+        @JavascriptInterface public void demander(String messages) { Poche.de(Fenetre.this).demander(messages, (t, fini, e) -> js("LOIN.poche(" + JSONObject.quote(t) + "," + fini + "," + JSONObject.quote(e) + ")")); }
         /** Être prévenu, application fermée : la page donne la clé du PC, et reçoit l'adresse par LOIN.abonne dès qu'elle est connue. */
         @JavascriptInterface public void avertir(String pc, String cle) { if (pc.matches("[\\w-]{1,40}") && cle.matches("[\\w-]{80,100}")) Poussee.demander(Fenetre.this, pc, cle); }
         @JavascriptInterface public String abonnement(String pc) { return Poussee.abonnement(Fenetre.this, pc); }
