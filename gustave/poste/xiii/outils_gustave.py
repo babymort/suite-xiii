@@ -244,6 +244,9 @@ def o_modifier_evenement(titre, debut="", annuler=False):
 def o_consommation():
     from . import moniteur
     return moniteur.o_consommation()
+def o_chercher_carnet(question, carnet=""):
+    from . import carnets
+    return carnets.o_chercher(question, carnet)
 def o_creer_tableau(titre, contenu, remplace=""):
     from . import tableaux
     return tableaux.o_creer(titre, contenu, remplace)
@@ -370,6 +373,18 @@ def o_creer_image(description, format="carre"):
     from . import images
     f = images.creer(description, format, DIRE[0], arret=ARRET[0]); J.trace("cree", [f]); return "Image créée : " + f
 
+AU_BESOIN = ("detourer_image", "chercher_carnet")
+def au_besoin():
+    """Ceux qui servent seulement si leur module, ou un carnet, est là : sinon, le grand modèle n'a pas à lire leur mode d'emploi."""
+    from . import carnets, detourer
+    la = {"detourer_image": detourer.la(), "chercher_carnet": os.path.isdir(carnets._d())}; return [o for o in OUTILS if la.get(o[0])]
+def o_detourer_image(fichier, fond=""):
+    from . import detourer as DT, registre as J
+    f = chemin(fichier)
+    if not os.path.isfile(f) or not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic")): return "Erreur : ce n'est pas une image."
+    try: p = DT.detourer(f, fond, DIRE[0])
+    except (ValueError, OSError) as e: return "Erreur : %s." % e
+    J.trace("cree", [p]); return "Image créée : " + p
 def o_retoucher_image(fichier, demande):
     from . import atelier_image as AI
     return AI.o_retoucher(fichier, demande)
@@ -522,6 +537,7 @@ OUTILS = [
     ("ouvrir", "Ouvre à l'écran une appli par son nom, un fichier, un dossier ou une adresse web. À utiliser pour « ouvre / lance / affiche ».", P_("cible", cible="string"), False, o_ouvrir),
     ("creer_image", "Dessine une NOUVELLE image à partir d'une description. À utiliser pour « crée / dessine / génère une image, un logo, une photo ».",
      P_("description", description={"type": "string", "description": "en anglais, détaillée"}, format=CHOIX("carre", "paysage", "portrait")), False, o_creer_image),
+    ("detourer_image", "Enlève le fond d'une image. Une copie .png.", P_("fichier", fichier="string", fond={"type": "string", "description": "une couleur, sinon transparent"}), False, o_detourer_image),
     ("retoucher_image", "Retouche une image existante : noir et blanc, sépia, lumière, contraste, couleurs, netteté, recadrer, tourner. L'original reste.", P_("fichier demande", fichier="string", demande={"type": "string", "description": "en français, par exemple : en noir et blanc, un peu plus claire, en carré"}), False, o_retoucher_image),
     ("creer_musique", "Compose une musique originale : ambiance, générique, chanson. Jamais la voix ni la chanson de quelqu'un.", P_("description", description={"type": "string", "description": "en anglais : genre, instruments, ambiance, tempo, type de voix"}, duree={"type": "number", "description": "en secondes, 30 si rien n'est dit"}, paroles={"type": "string", "description": "paroles neuves, avec [Verse] et [Chorus] ; vide pour un instrumental"}), False, o_creer_musique),
     ("creer_video", "Fabrique une courte vidéo de quelques secondes à partir d'une description. Pas pour convertir, couper ou monter une vidéo existante.", P_("description", description={"type": "string", "description": "en anglais, détaillée, avec le mouvement"}, duree={"type": "number", "description": "en secondes, 3 si rien n'est dit"}, format=CHOIX("paysage", "portrait", "carre")), False, o_creer_video),
@@ -551,6 +567,7 @@ OUTILS = [
     ("revenir_en_arriere", "Remet GUSTAVE (ses modèles et ses compétences) comme il était avant. Pour « remets-toi comme hier », « annule le changement de modèle ».", P_("quand", quand={"type": "string", "description": "hier, lundi, il y a 3 jours, ou : dernier changement de modèle, dernier changement de compétence"}), "chaque", o_revenir_en_arriere),
     ("annuler_action", "Annule ce que tu as fait à la demande précédente (fichiers, tâches, rendez-vous, réglages).", P_(), False, lambda: J.annuler(J.dernier_lot())),
     ("consommation", "Mesure ce que consomment en ce moment le processeur, la mémoire, la carte graphique, les disques, et GUSTAVE lui-même. Pour « pourquoi tu prends autant de mémoire », « qu'est-ce qui ralentit ».", P_(), False, o_consommation),
+    ("chercher_carnet", "Passages des carnets de la personne. Cite la page.", P_("question", question={"type": "string"}, carnet={"type": "string"}), False, o_chercher_carnet),
     ("creer_tableau", "Tableau blanc à déplacer à la main : schéma, préparation, plan de feux. contenu, une chose par ligne : « # Groupe », « - boite: Repérage », « - note: », « - projecteur: », « - camera: Cam A », « - personne: Invité », « Cam A -> Invité : serré ». Plan vu du dessus : finir par « @ gauche devant ».", P_("titre contenu", titre={"type": "string"}, contenu={"type": "string"}, remplace={"type": "string"}), False, o_creer_tableau),
     ("creer_page", "Crée une page à regarder à côté de la conversation : comparatif, chiffres, planning, étapes, schéma, maquette, petit outil. html : une page complète, style et script dedans, aucun lien extérieur, lisible en clair et en sombre. Une question simple se répond par écrit. remplace : l'identifiant d'une page à changer.", {"type": "object", "properties": {"titre": {"type": "string"}, "html": {"type": "string"}, "remplace": {"type": "string"}}, "required": ["titre", "html"]}, False, o_creer_page),
     ("etat_du_pc", "État de l'ordinateur : batterie, place sur le disque, adresse ip, mémoire, lenteur (ce qui l'occupe), Wi-Fi, système (version, processeur, carte graphique), mises à jour, météo.", P_("quoi", quoi=CHOIX("batterie", "disque", "ip", "memoire", "lenteur", "wifi", "systeme", "mises_a_jour", "applications", "meteo")), False, o_etat_du_pc),
@@ -598,13 +615,13 @@ def resume(nom, args):
             "garder_memo": "Garder dans les Mémos : %s" % a.get("texte"),
             "modifier_tache": {"fait": "Cocher la tâche « %s »", "supprimer": "Supprimer la tâche « %s »"}.get(a.get("statut"), "Modifier la tâche « %s »") % a.get("titre"),
             "modifier_evenement": "Retirer « %s » de l'agenda" % a.get("titre") if a.get("annuler") else "Déplacer « %s » : %s" % (a.get("titre"), _moment(a.get("debut"))),
-            "etat_du_pc": "Regarder l'état du PC", "consommation": "Mesurer ce que consomme le PC", "creer_page": "Créer une page : %s" % a.get("titre"), "creer_tableau": "Remplir le tableau blanc : %s" % a.get("titre"), "imprimer": "Imprimer %s" % _ou(a.get("fichier")), "alimentation": {"eteindre": "Éteindre le PC", "redemarrer": "Redémarrer le PC", "veille": "Mettre le PC en veille", "verrouiller": "Verrouiller l'écran"}.get(a.get("action"), ""),
+            "etat_du_pc": "Regarder l'état du PC", "consommation": "Mesurer ce que consomme le PC", "creer_page": "Créer une page : %s" % a.get("titre"), "chercher_carnet": "Chercher dans un carnet : %s" % a.get("question"), "creer_tableau": "Remplir le tableau blanc : %s" % a.get("titre"), "imprimer": "Imprimer %s" % _ou(a.get("fichier")), "alimentation": {"eteindre": "Éteindre le PC", "redemarrer": "Redémarrer le PC", "veille": "Mettre le PC en veille", "verrouiller": "Verrouiller l'écran"}.get(a.get("action"), ""),
             "mettre_a_la_corbeille": "Mettre à la corbeille %s" % _quoi(a.get("cible")), "executer_commande": "Lancer la commande : %s" % a.get("commande"),
             "renommer_en_lot": apercu_renommage(a) if nom == "renommer_en_lot" else "",
             "lister_dossier": "Regarder dans %s" % _ou(a.get("dossier")), "lire_fichier": "Lire %s" % _ou(a.get("fichier")),
             "chercher_fichiers": "Chercher « %s »%s" % (a.get("motif"), " dans " + _ou(a["dossier"]) if a.get("dossier") else ""), "ouvrir": "Ouvrir %s" % _ou(a.get("cible")),
             "site_ouvrir": "Ouvrir %s dans le navigateur de GUSTAVE" % str(a.get("adresse_"))[:120], "site_agir": "Sur le site ouvert : %s" % {"cliquer": "appuyer", "ecrire": "écrire « %s »" % str(a.get("texte") or "")[:80], "choisir": "choisir « %s »" % str(a.get("texte") or "")[:60], "fichier": "déposer %s" % a.get("texte"), "lire": "relire", "defiler": "descendre", "retour": "revenir"}.get(a.get("geste"), ""), "site_capture": "Montrer la page ouverte", "programme_regarder": "Regarder la fenêtre « %s »" % str(a.get("programme"))[:60] if a.get("programme") else "Regarder quelles fenêtres sont ouvertes", "programme_agir": "Dans la fenêtre : %s" % {"cliquer": "appuyer", "ecrire": "écrire « %s »" % str(a.get("texte") or "")[:80], "choisir": "choisir « %s »" % str(a.get("texte") or "")[:60], "lire": "relire", "defiler": "descendre"}.get(a.get("geste"), ""), "autre_pc": "Sur %s : %s %s" % (a.get("pc") or "un autre PC", a.get("geste"), a.get("chemin") or ""), "maison": "Maison : %s %s %s" % (a.get("geste"), a.get("appareil") or "", a.get("valeur") or ""),
-            "creer_image": "Créer une image : %s" % a.get("description"), "retoucher_image": "Retoucher %s : %s" % (_ou(a.get("fichier")), a.get("demande")), "agrandir_image": "Agrandir %s" % _ou(a.get("fichier")), "creer_video": "Faire une vidéo : %s" % a.get("description"), "creer_musique": "Composer une musique : %s" % a.get("description"), "animer_image": "Mettre en mouvement %s" % _ou(a.get("fichier")), "regarder_image": "Regarder %s" % _ou(a.get("fichier")), "capture_ecran": "Capturer l'écran",
+            "creer_image": "Créer une image : %s" % a.get("description"), "detourer_image": "Détourer %s" % _ou(a.get("fichier")), "retoucher_image": "Retoucher %s : %s" % (_ou(a.get("fichier")), a.get("demande")), "agrandir_image": "Agrandir %s" % _ou(a.get("fichier")), "creer_video": "Faire une vidéo : %s" % a.get("description"), "creer_musique": "Composer une musique : %s" % a.get("description"), "animer_image": "Mettre en mouvement %s" % _ou(a.get("fichier")), "regarder_image": "Regarder %s" % _ou(a.get("fichier")), "capture_ecran": "Capturer l'écran",
             "consulter": "Regarder %s" % {"taches": "les tâches", "agenda": "l'agenda", "boite": "la Boîte XIII", "programmes": "les tâches programmées"}.get(a.get("quoi"), "les applis"),
             "ajouter_tache": "Ajouter la tâche « %s »%s" % (a.get("titre"), " pour " + _moment(a["echeance"]) if a.get("echeance") else ""),
             "ajouter_evenement": "Ajouter « %s » à l'agenda, %s" % (a.get("titre"), _moment(a.get("debut"))),

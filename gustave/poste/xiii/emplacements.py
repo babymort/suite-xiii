@@ -29,7 +29,7 @@ def _fichiers(quoi): d = dossier(quoi); return [f for f in (os.listdir(d) if os.
 def _a_nous(quoi, p):
     """Ce dossier est vide, ou ne contient que ce que GUSTAVE y a déjà mis (un disque gardé après une réinstallation) : on s'en sert tel quel."""
     from . import parole as PA
-    bon = {"modeles": lambda f: f.endswith((".gguf", ".part")), "images": lambda f: f.endswith((".gguf", ".safetensors", ".part")), "voix": lambda f: f in PA.PACKS or f == "biblis" or f.startswith("ecoute-"), "appris": lambda f: False}[quoi]
+    bon = {"modeles": lambda f: f.endswith((".gguf", ".part")), "images": lambda f: f.endswith((".gguf", ".safetensors", ".part")), "voix": lambda f: f in PA.PACKS or f in ("biblis", "qui-parle") or f.startswith("ecoute-"), "appris": lambda f: False}[quoi]
     return all(bon(f) for f in os.listdir(p))
 
 _e = {"etape": "", "dit": "", "part": 0.0}; _un = threading.Lock()
@@ -152,7 +152,7 @@ def _noms():
         for f in m["fichiers"]: N.setdefault(("images", os.path.basename(f[2])), (k, m["nom"]))
     for k, m in PA.PACKS.items(): N["voix", k] = (k, "Voix " + m[0])
     for k, m in ecoute.MODELES.items(): N["voix", "ecoute-" + k] = ("ecoute-" + k, m[0])
-    N["voix", "biblis"] = ("biblis", "Moteur de la parole et de l'écoute"); return N
+    N["voix", "qui-parle"] = ("qui-parle", "Savoir qui parle"); N["voix", "biblis"] = ("biblis", "Moteur de la parole et de l'écoute"); return N
 def _servent():
     """Ce que GUSTAVE emploie en ce moment : {(genre, clé)}."""
     from . import parole as PA

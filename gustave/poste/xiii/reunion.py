@@ -78,7 +78,7 @@ def compte_rendu(d, L, dire=lambda t: None):
         if d.arret.is_set(): return None
         dire("Lit ce qui a été dit, partie %d sur %d" % (i + 1, len(P)) if len(P) > 1 else "Écrit le compte rendu"); r = {}
         for _ in range(2):
-            r = alpha._lire_json(alpha.dire(d, o, SYSTEME, "Ce qui a été dit%s :\n<<<\n%s\n>>>" % (" (partie %d sur %d)" % (i + 1, len(P)) if len(P) > 1 else "", p.replace("<<<", "").replace(">>>", "")), schema=FORME, maxi=1800, temperature=.1))
+            r = alpha._lire_json(alpha.dire(d, o, SYSTEME.replace(", et ne dit pas qui parle", ". « Personne 1 », « Personne 2 » sont des voix différentes ; donne leur prénom s'il est dit") if "Personne 1 : " in p else SYSTEME, "Ce qui a été dit%s :\n<<<\n%s\n>>>" % (" (partie %d sur %d)" % (i + 1, len(P)) if len(P) > 1 else "", p.replace("<<<", "").replace(">>>", "")), schema=FORME, maxi=1800, temperature=.1))
             if r: break
         R.append(r)
     if not any(R): raise ValueError("Je n'ai pas réussi à écrire le compte rendu. Ce qui a été dit est gardé : réessaie.")
@@ -98,10 +98,29 @@ def _ranger(i, r, B, duree):
     n = D.fil(time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(2), True); n.titre = r["titre"][:80]
     n.d.messages += [{"role": "user", "content": "Fais le compte rendu de « %s »\nFichier joint : %s" % (r["titre"], p)}, {"role": "assistant", "content": cr + "\n\nC'est une écoute automatique : relis les noms et les dates avant de l'envoyer.", "fichiers": F}]
     n.garder(); r.get("espace") and ET.mettre(n.id, r["espace"]); return n.id
+def _son(i): _f(i); return os.path.join(_d(), i + ".pcm")
+def garder_son(i, t, b):
+    """Le son de la réunion, sur ce PC, le temps de distinguer les voix (module « Savoir qui parle »). Effacé dès que le compte rendu est écrit."""
+    from . import qui_parle as QP
+    if not QP.la() or not 0 <= t <= HEURES * 3600: return
+    with _verrou:
+        lire(i); f = _son(i)
+        with open(os.open(f, os.O_RDWR | os.O_CREAT, 0o600), "r+b") as o: o.seek(int(t * 16000) * 2); o.write(b)
+def _voix(i, r, dire):
+    """Remplace ce qui a été entendu par la même chose, personne par personne. Au moindre souci, on garde ce qu'on avait."""
+    from . import ecoute, qui_parle as QP
+    f = _son(i)
+    if not os.path.exists(f): return
+    try:
+        if QP.la():
+            V = QP.entendre(f, dire)
+            if len({q for _t, q, _x in V}) > 1 and sum(len(x) for _t, _q, x in V) > .6 * sum(len(x) for _t, x in r["L"]): r["L"] = [[round(t, 1), "Personne %d : %s" % (q, x)] for t, q, x in V]; r["voix"] = True; _garder(i, r)
+    except (OSError, ValueError, ecoute.Pas) as x: print("réunion, voix :", x)
+    finally: os.path.exists(f) and os.remove(f)
 def _finir(i, d):
     e = _encours[i]
     try:
-        r = lire(i); duree = r.get("duree") or (r["L"][-1][0] + 10 if r["L"] else 0); B = compte_rendu(d, r["L"], lambda t: e.update(dit=t))
+        r = lire(i); _voix(i, r, lambda t: e.update(dit=t)); duree = r.get("duree") or (r["L"][-1][0] + 10 if r["L"] else 0); B = compte_rendu(d, r["L"], lambda t: e.update(dit=t))
         if B is None: e.update(etat="arrete"); return
         e.update(etat="fini", fil=_ranger(i, r, B, duree)); os.remove(_f(i))
     except Exception as x: e.update(etat="rate", dit=str(x)[:300] if isinstance(x, (ValueError, OSError)) else "Je n'ai pas réussi à écrire le compte rendu. Ce qui a été dit est gardé : réessaie."); print("réunion :", repr(x))
@@ -111,8 +130,8 @@ def panneau():
     for f in sorted(os.listdir(_d())) if os.path.isdir(_d()) else []:
         try: r = lire(f[:-5]); r["L"] and L.append({"id": f[:-5], "titre": r["titre"], "t": r["t"], "n": len(r["L"])})
         except ValueError: pass
-    from . import ecoute
-    return {"L": L, "ecoute": ecoute.pret(), "possible": ecoute.possible()}
+    from . import ecoute, qui_parle as QP
+    return {"L": L, "voix": QP.la(), "ecoute": ecoute.pret(), "possible": ecoute.possible()}
 def ordonner(c):
     q = c.get("faire"); i = str(c.get("id") or "")
     if q == "commencer":
@@ -136,6 +155,5 @@ def ordonner(c):
     if q == "etat": return {k: v for k, v in (_encours.get(i) or {"etat": ""}).items() if k != "d"}
     if q == "jeter":
         e = _encours.get(i); e and e["d"].arret.arreter()
-        if os.path.exists(_f(i)): os.remove(_f(i))
-        return panneau()
+        [os.remove(f) for f in (_f(i), _son(i)) if os.path.exists(f)]; return panneau()
     raise ValueError("Demande inconnue")

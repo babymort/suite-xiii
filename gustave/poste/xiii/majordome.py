@@ -253,7 +253,7 @@ class Majordome:
         if not J_ and not self.d.danger and len(self.d.messages) > 2:          # « cherche encore », « montre le calcul » : la suite de l'échange, pas une action sur l'ordinateur
             from . import suivi
             if suivi.lire(self.d.messages[1:-1], texte).reste(self.dernier.get("geste")) and conduite.directe(texte, plat(texte)) is None: return self.discuter(texte)
-        x = self.g_tableau(texte, plat(texte)) or self.g_musique(texte, plat(texte)) or self.g_filmer(texte) or self.g_atelier(texte) or self.g_programmes(texte)       # avant de couper : « en noir et blanc » n'est pas deux demandes
+        x = self.g_carnet(texte, plat(texte)) or self.g_tableau(texte, plat(texte)) or self.g_musique(texte, plat(texte)) or self.g_filmer(texte) or self.g_atelier(texte) or self.g_programmes(texte)       # avant de couper : « en noir et blanc » n'est pas deux demandes
         if x: return x
         parties = self.couper(texte); R = []
         for t in parties:
@@ -1708,20 +1708,27 @@ class Majordome:
     def g_atelier(self, t):
         """Retoucher, agrandir ou redessiner une image (GA7). None si la phrase parle d'autre chose."""
         p = plat(t).strip(" .!?")
-        if len(p.split()) > 30 or re.match(r"(?:comment|pourquoi|c'est quoi|qu'est-ce|quel|est-ce que (?:c'est|je))", p) or re.search(r"\b(?:fond d'ecran|l'ecran|mon ecran|fenetre)\b", p) or self.dernier.get("geste") != "image" and not re.search(r"\b(?:retouch|mets|mettre|met |pass|rend|fai[st]|transform|converti|tourn|pivot|retourn|recadr|eclairci|assombri|redress|flout|augment|mont|baiss|diminu|reduis|renforc|agrandi|upscal|doubl|rechauff|refroidi|amelior|ajout|enlev|retir|effac|remplac|chang|vignett)\w*", p): return None
-        from . import atelier_image as AI
+        if len(p.split()) > 30 or re.match(r"(?:comment|pourquoi|c'est quoi|qu'est-ce|quel|est-ce que (?:c'est|je))", p) or re.search(r"\b(?:fond d'ecran|l'ecran|mon ecran|fenetre)\b", p) or self.dernier.get("geste") != "image" and not re.search(r"\b(?:retouch|mets|mettre|met |pass|rend|fai[st]|transform|converti|tourn|pivot|retourn|recadr|eclairci|assombri|redress|flout|augment|mont|baiss|diminu|reduis|renforc|agrandi|upscal|doubl|rechauff|refroidi|amelior|ajout|enlev|retir|effac|remplac|chang|vignett|detour|sans (?:le |son )?fond)\w*", p): return None
+        from . import atelier_image as AI, detourer as DT_
         m = self.FICHIER_IMAGE.search(t); L = [x for x in self.dernier.get("fichiers") or [] if os.path.exists(x)]; L = L if L and all(AI.est_image(x) for x in L) else []
         r, dit = AI.gestes(p); grand = AI.AGRANDIR.search(p); contenu = re.search(r"\b(?:ajout|enlev|retir|effac|remplac|chang)\w*", p)
         if m: n = next(g for g in m.groups() if g); F_ = [x for x in self.cibles(n)[0] if AI.est_image(x) and plat(os.path.basename(n)) in plat(os.path.basename(x))]
         elif re.search(r"\bderniere? (?:photo|image|capture)\b", p): F_ = [x for x in [self.extreme(re.search(r"(?i)derni[eè]re? (?:photo|image|capture).{0,60}", t).group(0))] if x and AI.est_image(x)]
         elif L and (self.IMAGE_.search(p) or re.search(r"-(?:l[ae]s?|moi)\b|\b(?:l[ae]s?) (?:mettre|passer|rendre|tourner|agrandir|recadrer|retoucher)\b|\bl'(?:agrandir|eclaircir|assombrir)\b|\b(?:le fond|l'arriere[- ]plan|le ciel)\b", p) or self.dernier.get("geste") == "image" and len(p.split()) < 9): F_ = L
-        elif (r or grand) and self.IMAGE_.search(p) and not re.search(r"\b(?:ecran|fond d'ecran|fenetre|interface|page|video|texte|document|site|carte|icone)s?\b", p):
+        elif (r or grand or DT_.VEUT.search(p)) and self.IMAGE_.search(p) and not re.search(r"\b(?:ecran|fond d'ecran|fenetre|interface|page|video|texte|document|site|carte|icone)s?\b", p):
             if re.search(r"\bmes\b|\b(?:toutes?|tous) les\b", p): return self.dire("Dis-moi lesquelles : donne leur nom, ou joins-les à ta demande. Je fais une copie de chacune, les originales restent.")
             return self.dire("Quelle image ? Donne-moi son nom, ou joins-la à ta demande.")
         else: return None
-        if not (r or grand or contenu): return None
+        from . import detourer as DT
+        det = DT.VEUT.search(p)
+        if not (r or grand or contenu or det): return None
         if m and not F_: return self.dire("Je ne trouve pas « %s »." % next(g for g in m.groups() if g))
         if not F_: return None
+        if det and F_:
+            x = self.faire("detourer_image", fichier=F_[0], fond=DT.fond(p))
+            if self.refus: return ""
+            if not x or x.startswith("Erreur"): return self.dire(self.suite(x, ""))
+            f = x.split(" : ", 1)[1]; self.note("image", fichiers=[f], source=F_[:1]); return self.dire("Voilà, %s : **%s**. L'originale n'a pas bougé." % ("sur fond %s" % DT.fond(p) if DT.fond(p) else "sans le fond", os.path.basename(f)))
         if not (r or grand):
             if re.search(r"\b(?:taches?|liste|agenda|rappel|rendez-vous|memos?|notes?|evenement|nom|format|dossier|corbeille|favoris)\b", p) or re.match(r"(?:supprime|efface|enleve|retire)\w*(?:[- ](?:la|le|les|moi))?(?: (?:cette |la |le |les |ces )?(?:photos?|images?|dessins?))?$", p): return None
             return self.g_changer(t) if len(F_) == 1 else None
@@ -1777,6 +1784,19 @@ class Majordome:
         except ValueError as e: return self.dire(str(e))
         d = TB.garder(dict(d, N=N, F=F)) if d else TB.neuf(titre, N, F); self.d.montrer_visuel(d["id"], d["titre"], "tableau"); self.note("tableau", tableau=d["id"])
         return self.dire("C'est changé sur « %s »." % d["titre"] if suite else "Voilà « %s » : %d éléments, ouverts à côté. Tout se déplace à la main. Tu peux aussi me dire « ajoute… au tableau »." % (d["titre"], len([n for n in N if n["g"] != "zone"])))
+    def g_carnet(self, t, p):
+        """« Ouvre mon carnet Contrat », « dans mon carnet Assurance, quelle est la franchise ? », « fais un carnet avec ces documents »."""
+        from . import carnets as CT
+        if not CT.VOULU.search(p) or re.search(r"\bcarnets? (?:de (?:route|notes?|sante|chant|cheques?|timbres|tickets|vaccination|bal|voyage)|d'adresses?)\b", p): return None
+        x = CT.nomme(re.sub(CT.VOULU, " ", p)); q = re.sub(r"(?i)^\W*(?:dans|d'après|selon|demande à|cherche dans|avec|regarde dans)\s+(?:mon|le|ce|mes)\s+carnet\b", "", t).strip(" ,:?»«\"") if x or CT.liste() else ""
+        if x: q = re.sub(r"(?i)^\W*(?:sur |de |du |d'|« ?)?" + re.escape(x["titre"]) + r"\W*", "", q).strip()
+        if re.search(r"\b(?:ouvre|montre|affiche)\w*\b", p) and x: self.d.montrer_visuel(x["id"], x["titre"], "carnet"); return self.dire("Ton carnet « %s » est là." % x["titre"])
+        if re.search(r"\b(?:fais|faire|cree\w*|creer|ouvre|prepare\w*|nouveau|je (?:veux|voudrais))\b.*\bcarnet\b", p) and not re.match(r"(?:dans|d'apres|selon) ", p):
+            m = re.search(r"(?i)\bcarnet\s+(?:sur|pour|appelé|nommé|intitulé|de)\s+(.{2,60}?)\W*$", t); n = re.sub(r"^(?:mon|ma|mes|le|la|les)\s+|^l'", "", m[1]).strip() if m else ""; c = CT.neuf(n[:1].upper() + n[1:]); self.d.montrer_visuel(c["id"], c["titre"], "carnet"); return self.dire("Le carnet « %s » est ouvert. Ajoute-y tes documents, tes liens ou du texte : je répondrai seulement avec ça." % c["titre"])
+        if not x and len(CT.liste()) == 1 and re.search(r"\bmon carnet\b", p): x = CT.liste()[0]
+        if not x or len(mots(q)) < 1 or not re.match(r"\W*(?:dans|d'apres|selon|demande|cherche|avec|regarde|que dit|qu'est-ce que dit)\b", p): return None
+        r, S = CT.repondre(CT.lire(x["id"]), q, lambda c, e, n: self.modele(c, [{"role": "user", "content": e}], flux=False, temperature=.2, max_tokens=n), dire=self.d.ecran.etat); self.note("carnet", carnet=x["id"])
+        return self.dire(r + ("\n\n" + "\n".join("[%d] %s%s" % (s["n"], s["titre"], ", " + s["lieu"] if s["lieu"] else "") for s in S) if S else ""))
     def g_musique(self, t, p):
         """« Fais une musique d'ambiance de 30 secondes », « écris-moi une chanson sur la pluie »."""
         from . import musique as MU

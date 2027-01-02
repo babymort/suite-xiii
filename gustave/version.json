@@ -1,11 +1,35 @@
 {
- "version": "0.117",
+ "version": "0.119",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "b999f983d4fdbbadfef79e50b881ff9a52f26014"
+  "commit": "ef99399972aced41a0c59d835e6285ecb7210fa1"
  },
  "nouveautes": [
+  {
+   "version": "0.119",
+   "date": "2027-01-02",
+   "lignes": [
+    "Une liste de courses et quarante dîners",
+    "Les papiers et leurs échéances",
+    "Des carnets qui citent la page",
+    "Des carnets qui vont droit au but, et des menus écrits un par un",
+    "Une page Modules, avec chaque dépôt et chaque fichier installé"
+   ]
+  },
+  {
+   "version": "0.118",
+   "date": "2027-01-02",
+   "lignes": [
+    "« on est trois » fixe le nombre de voix à distinguer",
+    "« savoir qui parle » prend ses modèles à une version figée",
+    "Carnets qui ne répondent qu'avec tes documents",
+    "Courses et repas",
+    "Papiers et garanties",
+    "Savoir qui parle",
+    "Détourer une image"
+   ]
+  },
   {
    "version": "0.117",
    "date": "2027-01-02",
@@ -166,25 +190,6 @@
    "date": "2027-01-01",
    "lignes": [
     "Dans un autre programme, il reconnaît mieux un champ de mot de passe, et n'y écrit pas"
-   ]
-  },
-  {
-   "version": "0.99",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE a des espaces : un par client ou par film, avec ses conversations, son dossier, sa consigne et sa mémoire",
-    "Surligne un passage d'une réponse ou d'une page, dis quoi changer, et lui seul bouge",
-    "Surligne du texte dans n'importe quel programme, Ctrl + Alt + G, et il le corrige à sa place",
-    "Il écoute une réunion, avec l'accord de tous, et rend les décisions et qui fait quoi",
-    "Sa réflexion se déplie au-dessus de sa réponse"
-   ]
-  },
-  {
-   "version": "0.98",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE dit en clair comment il partage un gros travail",
-    "Il ne corrige pas ce que tu n'as pas demandé, il te le signale"
    ]
   }
  ]

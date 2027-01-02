@@ -95,10 +95,10 @@ function oralReprendre(o) {
 function oralPause(o) { if (o.lect) { o.lect.pause = true; o.lect.a?.pause(); } }
 /* Rien à dire depuis deux secondes et demie : un mot pour qu'on sache qu'il a entendu. Jamais deux fois de suite. */
 function oralPatience(o) { clearTimeout(o.attente); if (!oralVoix || o.tours - o.patient < 3) return; o.attente = setTimeout(() => { if (oral !== o || o.etat !== "pense" || !o.attend || o.joue || o.file.length) return; o.patient = o.tours; o.file.push(o.attends = ORAL_PATIENCE[o.tours % ORAL_PATIENCE.length]); oralParler(o); }, 2500); }
-async function transcrireSon(f, hz) {
+async function transcrireSon(f, hz, plus = "") {
   if (hz !== 16000) { const o = new OfflineAudioContext(1, Math.max(1, Math.ceil(f.length * 16000 / hz)), 16000), b = o.createBuffer(1, f.length, hz), s = o.createBufferSource(); b.copyToChannel(f, 0); s.buffer = b; s.connect(o.destination); s.start(); f = (await o.startRendering()).getChannelData(0); }
   const b = new Int16Array(f.length); for (let i = 0; i < f.length; i++) b[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
-  const r = await fetch(voie("/api/voix"), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: b }), d = await r.json(); if (!r.ok) throw Error(d.erreur || "Le PC ne répond pas"); return d.texte;
+  const r = await fetch(voie("/api/voix" + plus), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: b }), d = await r.json(); if (!r.ok) throw Error(d.erreur || "Le PC ne répond pas"); return d.texte;
 }
 function reecouter(o, garder) {
   if (oral !== o) return; if (o.appel && !o.suite && o.repondu) return finirOral(o); if (o.appel && !o.flux && !o.coupe) { if (!garder) oralDit(""); oralEtat("ecoute"); return oralGuet(o); } if (!garder) oralDit(""); oralEtat(o.coupe ? "coupe" : "ecoute"); clearTimeout(o.fin); if (!o.coupe) o.fin = setTimeout(() => { if (oral === o && o.etat === "ecoute") finirOral(o); }, o.appel ? 12000 : 90000);          /* le micro ne reste pas ouvert pour rien */

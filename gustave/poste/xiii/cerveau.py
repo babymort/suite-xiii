@@ -299,7 +299,7 @@ class Dialogue:
         moteurs.ecarter(getattr(self, "ias_hors", None)); espaces_travail.entrer(self); self.pensees = ""          # l'espace de cette conversation, avant sa mémoire et sa consigne
         self.slash, texte = competences.appelee(texte)
         from . import causette as causette_; texte = causette_.traduire(texte)
-        if any(o[0] == "retenir" for o in self.outils) and not competences.INVITE: self.outils = [o for o in self.outils if o[0] not in connexions.NOMS and not o[0].startswith("mcp_")] + connexions.outils(texte, self) + connecteurs.outils(texte, self)          # les sites et la maison que la personne a branchés
+        if any(o[0] == "retenir" for o in self.outils) and not competences.INVITE: self.outils = [o for o in self.outils if o[0] not in connexions.NOMS and o[0] not in AU_BESOIN and not o[0].startswith("mcp_")] + au_besoin() + connexions.outils(texte, self) + connecteurs.outils(texte, self)          # les sites et la maison que la personne a branchés
         self.messages[0]["content"] = self.consignes(); F.travail(self.dossier or None); souvenirs.sans_trace(self.prive); jour = date_du_jour(); vus = [m.get("jour", "")[:19] for m in self.messages]
         if len(self.messages) == 1 and any(o[0] == "retenir" for o in self.outils):
             jour += ("\n" + souvenirs.tout()).rstrip()                 # avec la première question : les consignes, elles, ne changent jamais
@@ -328,7 +328,7 @@ class Dialogue:
             if r is None: r = suivi.animal(texte, self.messages[1:-1])
             if r is None: r = suivi.compter(texte, self.messages[1:-1])
             if r is not None: return self.finir(r)
-            from . import bilan_mois, cartes, causette, deroule_dit, hors_ligne, maison_auto, monde, point_matin, verifier, version, video_web, voisinage
+            from . import bilan_mois, cartes, causette, courses, deroule_dit, hors_ligne, maison_auto, monde, papiers, point_matin, verifier, version, video_web, voisinage
             from . import bac
             r = bac.repondre(texte)
             if r is not None: return self.finir(r)
@@ -339,6 +339,8 @@ class Dialogue:
             r = cartes.repondre(texte)                               # un graphique dont les chiffres sont dans la demande
             if r is not None: return self.finir(r)
             r = monde.repondre(self, texte)                          # la météo, « tu as Internet ? » : exact, sans modèle
+            if r is None: r = courses.repondre(texte)                # « ajoute du lait à ma liste de courses »
+            if r is None: r = papiers.repondre(texte)                # « quand finit la garantie de mon lave-linge ? »
             if r is None: r = version.repondre(self, texte)
             if r is None: r = verifier.repondre(self, texte)
             if r is None: r = point_matin.repondre(self, texte)

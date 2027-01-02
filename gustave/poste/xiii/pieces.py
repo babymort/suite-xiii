@@ -60,12 +60,17 @@ def _dedans(ff, p):
     r = subprocess.run([ff, "-hide_banner", "-i", p], capture_output=True, timeout=60, stdin=subprocess.DEVNULL).stderr.decode("utf-8", "replace"); m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r)
     d = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0
     return d, [re.sub(r"\s*\((?:default|und)\)|\[0x\w+\]", "", x).strip()[:150] for x in re.findall(r"Stream #\S+ (.+)", r)][:6]
-def _dit(ff, p, duree, dire):
+def _dit(ff, p, duree, dire, bouts_=40):
     """Ce qui se dit dans ce fichier, par l'écoute de ce PC. « » si elle n'est pas là."""
     from . import ecoute
     try:
         if not ecoute.pret(): return ""
-        T = []; bouts = min(40, int(duree // 55) + 1)
+        from . import qui_parle as QP
+        if QP.la() and duree <= QP.MAXI:
+            try: R = QP.transcrire(ff, p, duree, dire)
+            except (OSError, ValueError, subprocess.SubprocessError) as e: print("qui parle :", e, file=sys.stderr); R = []
+            if R: return QP.en_texte(R)
+        T = []; bouts = min(bouts_, int(duree // 55) + 1)
         for k in range(bouts):
             dire("Écoute %d %%" % (100 * k // bouts)); b = subprocess.run([ff, "-v", "error", "-ss", str(k * 55), "-t", "55", "-i", p, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, timeout=180, stdin=subprocess.DEVNULL).stdout
             t = ecoute.transcrire(b).strip() if len(b) > 6400 else ""
@@ -205,6 +210,9 @@ def lire(p, maxi=MAXI, dire=lambda t: None):
     p = os.path.realpath(os.path.expanduser(p))
     try: s = os.stat(p); k = (p, s.st_mtime_ns, s.st_size)
     except OSError: k = (p, 0, 0)
+    if p.lower().endswith(FILMS + SONS):
+        from . import qui_parle as QP
+        k += (QP.la() and QP.attendu(),)                              # « ils sont trois » : réécouté avec ce nombre
     with _verrou: r = _gardes.get(k)
     if r is None:
         try: r = _lire(p, dire)
@@ -239,6 +247,7 @@ def pour(d, texte, voit=True, place=90000, dire=lambda t: None):
     J = jointes(texte); A = deja(d, texte) if not J else []; L = J or A
     if not L: return texte, []
     q = sans(texte) or "Voici un fichier."; B, V = [], []
+    from . import qui_parle; qui_parle.attendre(qui_parle.combien(q))
     for p in L[:10]:
         dire("Lit %s" % os.path.basename(p)); r = lire(p, max(4000, place // len(L[:10])), dire)
         if r["images"] and voit:

@@ -11,7 +11,7 @@ from . import accords as A, config, ecoute, ecran, emprunt, gustave as G, invite
 
 PAGES = config.partage("gustave-web")
 VOIX = re.compile(r"/voix/([a-z0-9-]{2,20}\.mp3)")
-FICHIERS = {"/": "index.html", "/rapide": "index.html", "/page.js": "page.js", "/page.css": "page.css", "/icone.png": "icone.png", "/gustave.webmanifest": "gustave.webmanifest", "/veilleur.js": "veilleur.js", "/plus.js": "plus.js", "/projet.js": "projet.js", "/cartes.js": "cartes.js", "/progres.js": "progres.js", "/espaces.js": "espaces.js", "/reunion.js": "reunion.js", "/plustard.js": "plustard.js", "/pouce.js": "pouce.js", "/tuto.js": "tuto.js", "/ecart.js": "ecart.js", "/bac.js": "bac.js", "/echange.js": "echange.js", "/catalogue.js": "catalogue.js", "/relief.css": "relief.css", "/themes.css": "themes.css", "/tableau.js": "tableau.js", "/partager.js": "partager.js", "/oral.js": "oral.js", "/oreille.js": "oreille.js", "/plus.css": "plus.css", "/visi.js": "visi.js", "/visage.js": "visage.js", "/arbre.js": "arbre.js", "/changements.js": "changements.js", "/palette.js": "palette.js", "/copies.js": "copies.js", "/deroules.js": "deroules.js", "/pointer.js": "pointer.js", **{"/ia/%s.svg" % k: "ia/%s.svg" % k for k in ("claude", "chatgpt", "gemini", "grok", "copilot", "opencode", "kiro")}}
+FICHIERS = {"/": "index.html", "/rapide": "index.html", "/page.js": "page.js", "/page.css": "page.css", "/icone.png": "icone.png", "/gustave.webmanifest": "gustave.webmanifest", "/veilleur.js": "veilleur.js", "/plus.js": "plus.js", "/projet.js": "projet.js", "/cartes.js": "cartes.js", "/progres.js": "progres.js", "/espaces.js": "espaces.js", "/reunion.js": "reunion.js", "/plustard.js": "plustard.js", "/pouce.js": "pouce.js", "/tuto.js": "tuto.js", "/ecart.js": "ecart.js", "/bac.js": "bac.js", "/echange.js": "echange.js", "/catalogue.js": "catalogue.js", "/relief.css": "relief.css", "/themes.css": "themes.css", "/tableau.js": "tableau.js", "/carnet.js": "carnet.js", "/modules.js": "modules.js", "/partager.js": "partager.js", "/oral.js": "oral.js", "/oreille.js": "oreille.js", "/plus.css": "plus.css", "/visi.js": "visi.js", "/visage.js": "visage.js", "/arbre.js": "arbre.js", "/changements.js": "changements.js", "/palette.js": "palette.js", "/copies.js": "copies.js", "/deroules.js": "deroules.js", "/pointer.js": "pointer.js", **{"/ia/%s.svg" % k: "ia/%s.svg" % k for k in ("claude", "chatgpt", "gemini", "grok", "copilot", "opencode", "kiro")}}
 mimetypes.add_type("image/svg+xml", ".svg"); mimetypes.add_type("text/javascript", ".js")          # la base de Windows ne les connaît pas toujours
 VALIDE, ESSAIS, TEXTE, FICHIER = 600, 10, 1 << 18, 200 << 20         # code : dix minutes, dix essais ; fichier joint : 200 Mo au plus
 ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"                         # sans les signes qui se confondent
@@ -572,7 +572,12 @@ class Porte(http.server.BaseHTTPRequestHandler):
         if u.path == "/api/voix":                                     # une phrase dite dans le téléphone (GS3) : transcrite ici, jamais gardée
             if not self.lie(): return
             if not 0 < n <= ecoute.MAXI * 32000: return self.rendre(413, {"erreur": "Une minute au plus"})
-            try: return self.rendre(200, {"texte": ecoute.transcrire(self.rfile.read(n))})
+            b = self.rfile.read(n); q = dict(urllib.parse.parse_qsl(u.query))
+            if q.get("reunion"):
+                from . import reunion
+                try: reunion.garder_son(q["reunion"], float(q.get("t") or 0), b)
+                except (ValueError, OSError) as e: print("réunion, son :", e)
+            try: return self.rendre(200, {"texte": ecoute.transcrire(b)})
             except ecoute.Pas as e: return self.rendre(503, {"erreur": str(e)})
         try:
             assert n <= TEXTE and self.headers.get("Content-Type", "").startswith("application/json"); c = json.loads(self.rfile.read(n) or b"{}"); assert isinstance(c, dict)
