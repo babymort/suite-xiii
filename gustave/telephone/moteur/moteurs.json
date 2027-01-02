@@ -1,0 +1,14 @@
+{
+ "arm64-v8a": {
+  "version": "b13917",
+  "url": "https://raw.githubusercontent.com/babymort/suite-xiii/beta/gustave/telephone/moteur/llama-server-arm64-v8a",
+  "octets": 15768216,
+  "sha256": "27b2d300cff81ba380cd0217e2c7a74db4397adc819a36cfe1f966239f99a0f8"
+ },
+ "x86_64": {
+  "version": "b13917",
+  "url": "https://raw.githubusercontent.com/babymort/suite-xiii/beta/gustave/telephone/moteur/llama-server-x86_64",
+  "octets": 17170280,
+  "sha256": "9b6453d67c21e2f40711e9796b95209e564a260ce3d1ce415c8855eb0748c864"
+ }
+}
