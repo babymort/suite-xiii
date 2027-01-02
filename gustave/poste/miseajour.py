@@ -43,13 +43,21 @@ def etat(base=None): return lire_json(os.path.join(base or dossier(), "etat.json
 def chemin_version(base, n): return os.path.join(base, "versions", str(int(n)))
 
 # --- réseau : tout est lu à un numéro d'envoi précis, pour ne jamais mélanger deux versions
+PAUSE = time.sleep
 class GitHub:
     def __init__(self, canal): self.branche, self.sha = BRANCHES[canal], None
     def _lire(self, url, maxi):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GUSTAVE-maj"}), timeout=25) as r: b = r.read(maxi + 1)
-        except urllib.error.HTTPError as e: raise (FileNotFoundError(url) if e.code == 404 else Attente("GitHub répond %d" % e.code))
-        except OSError as e: raise Attente("Pas de connexion (%s)" % getattr(e, "reason", e))
+        for essai in range(5):                        # GitHub freine parfois une lecture sur plusieurs centaines (429) : un seul refus annulait toute la mise à jour
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GUSTAVE-maj"}), timeout=25) as r: b = r.read(maxi + 1)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 404: raise FileNotFoundError(url)
+                if essai == 4 or e.code != 429 and e.code < 500: raise Attente("GitHub est très demandé, je réessaierai bientôt" if e.code == 429 else "GitHub répond %d" % e.code)
+                a = str(e.headers.get("Retry-After") or ""); PAUSE(min(60, int(a)) if a.isdigit() else 2 * 2 ** essai)
+            except OSError as e:
+                if essai >= 1: raise Attente("Pas de connexion (%s)" % getattr(e, "reason", e))
+                PAUSE(2)
         if len(b) > maxi: raise Refus("Fichier trop gros : " + url.rsplit("/", 1)[-1])
         return b
     def __call__(self, nom, maxi=MAX_FICHIER):
@@ -116,6 +124,7 @@ def installer(m, base=None, lire=None):
     """Prépare la version à côté de l'ancienne, la contrôle, puis la désigne pour le prochain démarrage."""
     base = base or dossier(); e = etat(base); lire = lire or GitHub(e.get("canal", "public")); n = m["numero"]
     neuf, dest, ancien = os.path.join(base, "versions", ".neuf"), chemin_version(base, n), chemin_version(base, e.get("numero", 0))
+    recus = os.path.join(base, "versions", ".recus"); os.makedirs(recus, exist_ok=True)          # ce qui est déjà arrivé, rangé par empreinte : une mise à jour coupée reprend là où elle en était
     shutil.rmtree(neuf, ignore_errors=True); os.makedirs(neuf)
     try:
         for i, (nom, (h, t)) in enumerate(m["fichiers"].items()):
@@ -124,14 +133,20 @@ def installer(m, base=None, lire=None):
                 with open(os.path.join(ancien, *nom.split("/")), "rb") as o: b = o.read()        # inchangé depuis notre version : rien à télécharger
             except OSError: pass
             if b is None or empreinte(b) != h:
+                try:
+                    with open(os.path.join(recus, h), "rb") as o: b = o.read()
+                except OSError: b = None
+            if b is None or empreinte(b) != h:
                 try: b = lire("poste/" + nom, t)
                 except FileNotFoundError: raise Attente("Version incomplète sur GitHub")
                 if len(b) != t or empreinte(b) != h: raise Refus("Fichier abîmé ou modifié : " + nom)
+                with open(os.path.join(recus, h), "wb") as o: o.write(b)
             f = os.path.join(neuf, *nom.split("/")); os.makedirs(os.path.dirname(f), exist_ok=True)
             with open(f, "wb") as o: o.write(b)
         SUIVI.update(dit="Je vérifie qu'elle démarre sur ce PC", part=.92); rate = controler(neuf)
         if rate: refuser(base, n, rate); raise Refus("La version %s ne démarre pas ici : %s" % (m["version"], rate))
-        shutil.rmtree(dest, ignore_errors=True); os.replace(neuf, dest)
+        shutil.rmtree(dest, ignore_errors=True); os.replace(neuf, dest); shutil.rmtree(recus, ignore_errors=True)
+    except Refus: shutil.rmtree(recus, ignore_errors=True); raise
     finally: shutil.rmtree(neuf, ignore_errors=True)
     e = etat(base); e.update(numero=n, version=m["version"], precedente=e.get("numero", 0), precedente_version=e.get("version", ""), a_confirmer=True); ecrire_json(os.path.join(base, "etat.json"), e); return m["version"]
 

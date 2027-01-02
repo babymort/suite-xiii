@@ -87,6 +87,25 @@ for n in ("../dehors.py", "/etc/x", "C:/x.py", "a\\b.py", "xiii/../../x", "xiii/
 try: M.liste_signee(D, None); ok = False
 except M.Attente: ok = True
 dire(ok, "Sans clé publique posée, aucune mise à jour n'est acceptée")
+# GitHub refuse une lecture sur plusieurs centaines (429, vu le 02/01/2027) : on patiente, puis on reprend où on en était
+import io, urllib.error
+reseau, pauses, M.PAUSE, coups = M.urllib.request.urlopen, [], lambda s: pauses.append(s), [0]
+def freine(n, **h):
+    def f(*a, **k):
+        coups[0] += 1
+        if coups[0] <= n: raise urllib.error.HTTPError("u", 429, "Too Many Requests", h, None)
+        return io.BytesIO(b"bon")
+    coups[0] = 0; pauses.clear(); M.urllib.request.urlopen = f
+freine(3); ok = M.GitHub("beta")._lire("https://x", 99) == b"bon" and pauses == [2, 4, 8]; freine(1, **{"Retry-After": "7"}); ok = ok and M.GitHub("beta")._lire("https://x", 99) == b"bon" and pauses == [7]; freine(99)
+try: M.GitHub("beta")._lire("https://x", 99); ok = False
+except M.Attente as x: ok = ok and "très demandé" in str(x) and len(pauses) == 4
+dire(ok, "GitHub freine : il patiente et réessaie, puis le dit sans rien casser"); M.urllib.request.urlopen, M.PAUSE = reseau, time.sleep
+D.version(3, change={"xiii/un_neuf.py": b"# 1", "xiii/zz_neuf.py": b"# 2"}); z = D.f.pop("poste/xiii/zz_neuf.py"); ok = essai()[0] == "attente"; D.f["poste/xiii/zz_neuf.py"] = z; D.lus.clear(); m = M.chercher(base, D, CLE)
+garde_ = os.path.isdir(os.path.join(base, "versions", ".recus")); vrai_ = M.controler; M.controler = lambda d, delai=90: "essai"
+try: M.installer(m, base, D)
+except M.Refus: pass
+M.controler = vrai_; e_ = E(); e_["refusees"] = []; M.ecrire_json(os.path.join(base, "etat.json"), e_)
+dire(ok and garde_ and "poste/xiii/un_neuf.py" not in D.lus and "poste/xiii/zz_neuf.py" in D.lus and not os.path.exists(os.path.join(base, "versions", ".recus")), "Mise à jour coupée : elle reprend sans retélécharger ce qui était arrivé")
 D.version(3, change={"xiii/cerveau.py": b"import module_qui_n_existe_pas\n"}); refus("Version qui ne se charge pas sur cette machine"); D.lus.clear()
 dire(essai() == ("a_jour", ""), "Cette version n'est plus proposée ensuite")
 

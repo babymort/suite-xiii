@@ -1,11 +1,18 @@
 {
- "version": "0.108",
+ "version": "0.109",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "75d2c5a22b5de79434a0480a654ee85155a60af2"
+  "commit": "65070d3339fbbdaeedc064bf6b4d74f78cb3015b"
  },
  "nouveautes": [
+  {
+   "version": "0.109",
+   "date": "2027-01-02",
+   "lignes": [
+    "Améliorations du cerveau de GUSTAVE"
+   ]
+  },
   {
    "version": "0.108",
    "date": "2027-01-02",
@@ -179,20 +186,6 @@
    "lignes": [
     "Ton agenda marche aussi sous Windows et Mac, avec ses rappels",
     "Les vidéos se récupèrent sur tous les Linux"
-   ]
-  },
-  {
-   "version": "0.89",
-   "date": "2027-01-01",
-   "lignes": [
-    "Équipes toutes prêtes (Économe, Qualité, Hors ligne)",
-    "« Faire vérifier » sous une réponse",
-    "Le point du matin et tes agents à heure fixe",
-    "« / » appelle une compétence",
-    "Les rendez-vous se répètent",
-    "« Prêt sans Internet » avant un tournage",
-    "Il prévient si un disque est plein ou si la carte chauffe",
-    "Conversations à archiver"
    ]
   }
  ]
