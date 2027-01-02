@@ -1,11 +1,21 @@
 {
- "version": "0.103",
+ "version": "0.104",
  "date": "2027-01-02",
  "source": {
   "depot": "babymort/xiii-os",
-  "commit": "c9ad15ece163eb66565b4a277bed40c9087fcafd"
+  "commit": "1724c3538090ff6201b7695fc72575c5f08decba"
  },
  "nouveautes": [
+  {
+   "version": "0.104",
+   "date": "2027-01-02",
+   "lignes": [
+    "GUSTAVE sait partout où tu habites dès que tu le lui dis",
+    "Le mode discussion prend toute la page, avec la conversation en petit sur le côté",
+    "Une case par IA et par modèle à côté de « Réflexion », pour chaque conversation",
+    "Une ébauche à regarder dès la première réponse d'un projet"
+   ]
+  },
   {
    "version": "0.103",
    "date": "2027-01-02",
@@ -178,14 +188,6 @@
    "lignes": [
     "« Avec Claude » sur une question déjà posée marche de nouveau",
     "Moins de phrases creuses à l'oral"
-   ]
-  },
-  {
-   "version": "0.84",
-   "date": "2027-01-01",
-   "lignes": [
-    "GUSTAVE à voix haute : il parle comme on parle, attend la fin de ta phrase, reprend après un simple « oui », et sait où tu l'as coupé",
-    "XIII pour Windows : un installateur à cases à cocher (Backup, Mélangeur, Tally, Prompteur, Renommer, Calculatrice, applications mobiles, GUSTAVE), essayé sur un vrai Windows"
    ]
   }
  ]
