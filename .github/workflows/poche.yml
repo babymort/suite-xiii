@@ -1,28 +1,35 @@
 name: Petit modèle du téléphone
-# Le moteur que l'application télécharge pour répondre sans le PC (NV7) : ce qu'il y a dans l'archive officielle de llama.cpp, et le même construit pour l'émulateur.
+# Construit le moteur que l'application télécharge pour répondre sans le PC (NV7) : llama-server de llama.cpp, licence MIT, en un seul fichier, pour les téléphones et pour l'émulateur d'essai.
+# L'archive officielle demande Android 14 et pèse 300 Mo dépliée : celui-ci marche dès Android 10. À relancer en changeant VERSION ; les fichiers et leur empreinte se rangent dans gustave/telephone/moteur.
 on:
   push:
     branches: [beta]
-    paths: ['.github/workflows/poche.yml', 'gustave/outils/essai_poche.py']
-permissions: { contents: read }
+    paths: ['.github/workflows/poche.yml']
+permissions: { contents: write }
+env: { VERSION: b13917 }
 jobs:
   moteur:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
-      - name: L'archive officielle pour Android
-        id: o
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - uses: actions/checkout@v4
+      - name: Construire
         run: |
-          gh api 'repos/ggml-org/llama.cpp/releases?per_page=30' --jq '.[] | .tag_name as $t | .assets[] | select(.name | test("android")) | [$t, .name, .size, .digest, .browser_download_url] | @tsv' | head -5 | tee a.tsv
-          T=$(head -1 a.tsv | cut -f1); U=$(head -1 a.tsv | cut -f5); echo "tag=$T" >> "$GITHUB_OUTPUT"; curl -sSLo a.tgz "$U"; tar tzvf a.tgz | head -80
-          mkdir x; tar xzf a.tgz -C x; F=$(find x -name llama-server | head -1); file $F; readelf -d $F | grep -E 'NEEDED|RUNPATH'; readelf -l $F | grep -E 'LOAD|interp' | head
-      - uses: actions/cache@v4
-        id: c
-        with: { path: moteur-x86, key: 'moteur-x86-${{ steps.o.outputs.tag }}' }
-      - name: Le même, pour l'émulateur
-        if: steps.c.outputs.cache-hit != 'true'
+          git clone -q --depth 1 -b $VERSION https://github.com/ggml-org/llama.cpp /tmp/s; NDK=$(ls -d $ANDROID_HOME/ndk/* | sort -V | tail -1); echo $NDK; mkdir -p gustave/telephone/moteur
+          for A in arm64-v8a x86_64; do
+            X=""; [ $A = arm64-v8a ] && X="-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod"
+            cmake -S /tmp/s -B /tmp/b-$A -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=$A -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_C_FLAGS_MINSIZEREL="-O3 -DNDEBUG" -DCMAKE_CXX_FLAGS_MINSIZEREL="-O2 -DNDEBUG" -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF -DGGML_LLAMAFILE=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_WEBUI=OFF -DLLAMA_BUILD_UI=OFF $X > /tmp/c-$A.txt || { tail -30 /tmp/c-$A.txt; exit 1; }
+            cmake --build /tmp/b-$A -j4 --target llama-server > /tmp/b-$A.txt 2>&1 || { grep -n "error" /tmp/b-$A.txt | head; tail -30 /tmp/b-$A.txt; exit 1; }
+            cp /tmp/b-$A/bin/llama-server gustave/telephone/moteur/llama-server-$A; $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip gustave/telephone/moteur/llama-server-$A
+            readelf -d gustave/telephone/moteur/llama-server-$A | grep NEEDED; readelf -lW gustave/telephone/moteur/llama-server-$A | grep LOAD | head -2
+          done
+          cp /tmp/s/LICENSE gustave/telephone/moteur/LICENCE-llama.cpp.txt
+          python3 - <<'PY'
+          import hashlib, json, os
+          d = "gustave/telephone/moteur/"; R = {}
+          for a in ("arm64-v8a", "x86_64"): f = d + "llama-server-" + a; R[a] = {"version": os.environ["VERSION"], "url": "https://raw.githubusercontent.com/babymort/suite-xiii/beta/" + f, "octets": os.path.getsize(f), "sha256": hashlib.sha256(open(f, "rb").read()).hexdigest()}
+          open(d + "moteurs.json", "w").write(json.dumps(R, indent=1) + "\n"); print("MOTEURS " + json.dumps(R))
+          PY
+      - name: Ranger
         run: |
-          git clone -q --depth 1 -b ${{ steps.o.outputs.tag }} https://github.com/ggml-org/llama.cpp s; NDK=$(ls -d $ANDROID_HOME/ndk/* | sort -V | tail -1); echo $NDK
-          cmake -S s -B b -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=x86_64 -DANDROID_PLATFORM=android-29 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF -DGGML_LLAMAFILE=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
-          cmake --build b -j4 --target llama-server 2>&1 | tail -5; mkdir moteur-x86; cp b/bin/llama-server moteur-x86/; $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip moteur-x86/llama-server; ls -la moteur-x86
+          git config user.name GUSTAVE; git config user.email gustave@localhost; git add gustave/telephone/moteur; git commit -qm "Moteur du téléphone : llama.cpp $VERSION"; for i in 1 2 3 4 5; do git pull -q --rebase origin beta && git push -q origin HEAD:beta && exit 0; sleep 5; done; exit 1
